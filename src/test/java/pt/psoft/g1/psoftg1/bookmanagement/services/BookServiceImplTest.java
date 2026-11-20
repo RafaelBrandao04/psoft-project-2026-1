@@ -104,7 +104,7 @@ class BookServiceImplTest {
         request.setAuthors(List.of(1L, 99L)); // 99L does not exist and should be skipped
 
         Author author1 = mock(Author.class);
-        Genre genre = new Genre("Software");
+        Genre genre = mock(Genre.class);
 
         when(bookRepository.findByIsbn("9780132350884")).thenReturn(Optional.empty());
         when(authorRepository.findByAuthorNumber(1L)).thenReturn(Optional.of(author1));
@@ -131,7 +131,7 @@ class BookServiceImplTest {
         request.setPhotoURI(null);
 
         Author author = mock(Author.class);
-        Genre genre = new Genre("Software");
+        Genre genre = mock(Genre.class);
         when(bookRepository.findByIsbn("9780132350884")).thenReturn(Optional.empty());
         when(authorRepository.findByAuthorNumber(1L)).thenReturn(Optional.of(author));
         when(genreRepository.findByString("Software")).thenReturn(Optional.of(genre));
@@ -163,7 +163,7 @@ class BookServiceImplTest {
         );
 
         Author author = mock(Author.class);
-        Genre genre = new Genre("Software");
+        Genre genre = mock(Genre.class);
 
         when(bookRepository.findByIsbn("9780132350884")).thenReturn(Optional.empty());
         when(bookInfoProvider.findBookByIsbn("9780132350884")).thenReturn(Optional.of(externalDto));
@@ -200,7 +200,7 @@ class BookServiceImplTest {
         request.setGenre("Fantasy");
 
         Author author = mock(Author.class);
-        Genre genre = new Genre("Fantasy");
+        Genre genre = mock(Genre.class);
         Book book = mock(Book.class);
 
         when(bookRepository.findByIsbn("9780132350884")).thenReturn(Optional.of(book));
@@ -358,7 +358,8 @@ class BookServiceImplTest {
     @Test
     void testGetBooksSuggestionsForReader_Success_RespectsGenreLimit() {
         ReaderDetails readerDetails = mock(ReaderDetails.class);
-        Genre genre = new Genre("Sci-Fi");
+        Genre genre = mock(Genre.class);
+        when(genre.toString()).thenReturn("Sci-Fi");
         when(readerRepository.findByReaderNumber("2026/1")).thenReturn(Optional.of(readerDetails));
         when(readerDetails.getInterestList()).thenReturn(List.of(genre));
 

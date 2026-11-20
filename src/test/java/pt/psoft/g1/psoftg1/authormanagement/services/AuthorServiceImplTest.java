@@ -18,6 +18,7 @@ import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookRepository;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
+import pt.psoft.g1.psoftg1.shared.model.Photo;
 import pt.psoft.g1.psoftg1.shared.repositories.PhotoRepository;
 
 import java.util.Collections;
@@ -58,9 +59,7 @@ class AuthorServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        sampleAuthor = new Author("Manuel Antonio Pina",
-                "Manuel António Pina foi um jornalista e escritor português.",
-                "authorPhotos/photo1.jpg");
+        sampleAuthor = mock(Author.class);
     }
 
     @Test
@@ -77,6 +76,7 @@ class AuthorServiceImplTest {
     @Test
     @DisplayName("findByAuthorNumber returns author when exists")
     void testFindByAuthorNumber_Found() {
+        given(sampleAuthor.getName()).willReturn("Manuel Antonio Pina");
         given(authorRepository.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
 
         Optional<Author> result = authorService.findByAuthorNumber(1L);
@@ -100,6 +100,7 @@ class AuthorServiceImplTest {
     @Test
     @DisplayName("findByName calls repository startsWith search")
     void testFindByName() {
+        given(sampleAuthor.getName()).willReturn("Manuel Antonio Pina");
         given(authorRepository.searchByNameNameStartsWith("Manuel")).willReturn(List.of(sampleAuthor));
 
         List<Author> result = authorService.findByName("Manuel");
@@ -113,7 +114,8 @@ class AuthorServiceImplTest {
     @DisplayName("create without photo delegates to mapper and saves author")
     void testCreate_WithoutPhoto() {
         CreateAuthorRequest request = new CreateAuthorRequest("Jose Saramago", "Premio Nobel", null, null);
-        Author createdAuthor = new Author("Jose Saramago", "Premio Nobel", null);
+        Author createdAuthor = mock(Author.class);
+        given(createdAuthor.getName()).willReturn("Jose Saramago");
 
         given(mapper.create(request)).willReturn(createdAuthor);
         given(authorRepository.save(createdAuthor)).willReturn(createdAuthor);
@@ -132,7 +134,7 @@ class AuthorServiceImplTest {
     void testCreate_WithPhotoAndURI() {
         MultipartFile mockFile = mock(MultipartFile.class);
         CreateAuthorRequest request = new CreateAuthorRequest("Jose Saramago", "Premio Nobel", mockFile, "uploads/photo.jpg");
-        Author createdAuthor = new Author("Jose Saramago", "Premio Nobel", "uploads/photo.jpg");
+        Author createdAuthor = mock(Author.class);
 
         given(mapper.create(request)).willReturn(createdAuthor);
         given(authorRepository.save(createdAuthor)).willReturn(createdAuthor);
@@ -148,7 +150,7 @@ class AuthorServiceImplTest {
     @DisplayName("create resets photo and URI when photo is null but photoURI is present")
     void testCreate_MismatchedPhoto_NullPhotoValidURI() {
         CreateAuthorRequest request = new CreateAuthorRequest("Jose Saramago", "Premio Nobel", null, "invalid/path.jpg");
-        Author createdAuthor = new Author("Jose Saramago", "Premio Nobel", null);
+        Author createdAuthor = mock(Author.class);
 
         given(mapper.create(request)).willReturn(createdAuthor);
         given(authorRepository.save(createdAuthor)).willReturn(createdAuthor);
@@ -166,7 +168,7 @@ class AuthorServiceImplTest {
     void testCreate_MismatchedPhoto_ValidPhotoNullURI() {
         MultipartFile mockFile = mock(MultipartFile.class);
         CreateAuthorRequest request = new CreateAuthorRequest("Jose Saramago", "Premio Nobel", mockFile, null);
-        Author createdAuthor = new Author("Jose Saramago", "Premio Nobel", null);
+        Author createdAuthor = mock(Author.class);
 
         given(mapper.create(request)).willReturn(createdAuthor);
         given(authorRepository.save(createdAuthor)).willReturn(createdAuthor);
@@ -186,11 +188,10 @@ class AuthorServiceImplTest {
         given(authorRepository.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
         given(authorRepository.save(sampleAuthor)).willReturn(sampleAuthor);
 
-        Author updated = authorService.partialUpdate(1L, request, sampleAuthor.getVersion());
+        Author updated = authorService.partialUpdate(1L, request, 0L);
 
-        assertNotNull(updated);
-        assertEquals("Novo Nome", updated.getName());
-        assertEquals("Nova Bio", updated.getBio());
+        assertSame(sampleAuthor, updated);
+        verify(sampleAuthor).applyPatch(0L, request);
         verify(authorRepository, times(1)).save(sampleAuthor);
     }
 
@@ -211,10 +212,11 @@ class AuthorServiceImplTest {
         given(authorRepository.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
         given(authorRepository.save(sampleAuthor)).willReturn(sampleAuthor);
 
-        authorService.partialUpdate(1L, request, sampleAuthor.getVersion());
+        authorService.partialUpdate(1L, request, 0L);
 
         assertNull(request.getPhotoURI());
         assertNull(request.getPhoto());
+        verify(sampleAuthor).applyPatch(0L, request);
     }
 
     @Test
@@ -254,14 +256,17 @@ class AuthorServiceImplTest {
     @Test
     @DisplayName("removeAuthorPhoto removes photo, saves author, and deletes from photoRepository")
     void testRemoveAuthorPhoto_Success() {
-        String expectedPhotoFile = sampleAuthor.getPhoto().getPhotoFile();
+        String expectedPhotoFile = "authorPhotos/photo1.jpg";
+        Photo mockPhoto = mock(Photo.class);
+        given(mockPhoto.getPhotoFile()).willReturn(expectedPhotoFile);
+        given(sampleAuthor.getPhoto()).willReturn(mockPhoto);
         given(authorRepository.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
         given(authorRepository.save(sampleAuthor)).willReturn(sampleAuthor);
 
-        Optional<Author> result = authorService.removeAuthorPhoto(1L, sampleAuthor.getVersion());
+        Optional<Author> result = authorService.removeAuthorPhoto(1L, 0L);
 
         assertTrue(result.isPresent());
-        assertNull(result.get().getPhoto());
+        verify(sampleAuthor).removePhoto(0L);
         verify(authorRepository, times(1)).save(sampleAuthor);
         verify(photoRepository, times(1)).deleteByPhotoFile(expectedPhotoFile);
     }
@@ -279,7 +284,12 @@ class AuthorServiceImplTest {
     @Test
     @DisplayName("removeAuthorPhoto throws ConflictException when desired version mismatches")
     void testRemoveAuthorPhoto_ConflictException() {
+        Photo mockPhoto = mock(Photo.class);
+        given(mockPhoto.getPhotoFile()).willReturn("authorPhotos/photo1.jpg");
+        given(sampleAuthor.getPhoto()).willReturn(mockPhoto);
         given(authorRepository.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
+        doThrow(new ConflictException("Provided version does not match latest version of this object"))
+                .when(sampleAuthor).removePhoto(999L);
 
         assertThrows(ConflictException.class, () -> authorService.removeAuthorPhoto(1L, 999L));
         verify(authorRepository, never()).save(any());

@@ -3,6 +3,7 @@ package pt.psoft.g1.psoftg1.bookmanagement.model;
 import org.hibernate.StaleObjectStateException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.services.UpdateBookRequest;
@@ -18,9 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class BookTest {
     private final String validIsbn = "9782826012092";
     private final String validTitle = "Encantos de contar";
-    private final Author validAuthor1 = new Author("João Alberto", "O João Alberto nasceu em Chaves e foi pedreiro a maior parte da sua vida.", null);
-    private final Author validAuthor2 = new Author("Maria José", "A Maria José nasceu em Viseu e só come laranjas às segundas feiras.", null);
-    private final Genre validGenre = new Genre("Fantasia");
+    private final Author validAuthor1 = Mockito.mock(Author.class);
+    private final Author validAuthor2 = Mockito.mock(Author.class);
+    private final Genre validGenre = Mockito.mock(Genre.class);
     private ArrayList<Author> authors = new ArrayList<>();
 
     @BeforeEach
@@ -105,8 +106,8 @@ class BookTest {
         Book book = new Book(validIsbn, validTitle, "Old Description", validGenre, authors, "old_photo.png");
         ReflectionTestUtils.setField(book, "version", 0L);
 
-        Genre newGenre = new Genre("Ficção Científica");
-        Author newAuthor = new Author("Arthur C Clarke", "Famous sci-fi author", null);
+        Genre newGenre = Mockito.mock(Genre.class);
+        Author newAuthor = Mockito.mock(Author.class);
         UpdateBookRequest request = new UpdateBookRequest();
         request.setTitle("2001: A Space Odyssey");
         request.setDescription("A journey to Jupiter");

@@ -11,13 +11,15 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class ReaderDetailsTest {
 
     @Test
     void testConstructor_Success() {
-        Reader reader = new Reader("reader@example.com", "Password123!");
-        Genre genre = new Genre("Fantasy");
+        Reader reader = mock(Reader.class);
+        Genre genre = mock(Genre.class);
         ReaderDetails rd = new ReaderDetails(1, reader, "2000-01-01", "912345678", true, true, false, "photo.jpg", List.of(genre));
 
         assertThat(rd.getReader()).isSameAs(reader);
@@ -36,21 +38,21 @@ class ReaderDetailsTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new ReaderDetails(1, null, "2000-01-01", "912345678", true, false, false, null, null));
 
-        Reader reader = new Reader("reader@example.com", "Password123!");
+        Reader reader = mock(Reader.class);
         assertThrows(IllegalArgumentException.class,
                 () -> new ReaderDetails(1, reader, "2000-01-01", null, true, false, false, null, null));
     }
 
     @Test
     void testConstructor_NoGdpr_ThrowsException() {
-        Reader reader = new Reader("reader@example.com", "Password123!");
+        Reader reader = mock(Reader.class);
         assertThrows(IllegalArgumentException.class,
                 () -> new ReaderDetails(1, reader, "2000-01-01", "912345678", false, false, false, null, null));
     }
 
     @Test
     void testApplyPatch_ThrowsConflict_WhenVersionMismatch() {
-        Reader reader = new Reader("reader@example.com", "Password123!");
+        Reader reader = mock(Reader.class);
         ReaderDetails rd = new ReaderDetails(1, reader, "2000-01-01", "912345678", true, false, false, null, null);
         ReflectionTestUtils.setField(rd, "version", 2L);
 
@@ -60,7 +62,7 @@ class ReaderDetailsTest {
 
     @Test
     void testApplyPatch_Success_UpdatesFields() {
-        Reader reader = new Reader("reader@example.com", "Password123!");
+        Reader reader = mock(Reader.class);
         ReaderDetails rd = new ReaderDetails(1, reader, "2000-01-01", "912345678", true, false, false, null, null);
         ReflectionTestUtils.setField(rd, "version", 1L);
 
@@ -73,21 +75,23 @@ class ReaderDetailsTest {
         request.setPassword("NewPass123!");
         request.setFullName("Updated Name");
 
-        Genre newGenre = new Genre("History");
+        Genre newGenre = mock(Genre.class);
         rd.applyPatch(1L, request, "new_photo.jpg", List.of(newGenre));
 
         assertThat(rd.getBirthDate().toString()).isEqualTo("1995-5-15");
         assertThat(rd.getPhoneNumber()).isEqualTo("933333333");
         assertTrue(rd.isMarketingConsent());
         assertTrue(rd.isThirdPartySharingConsent());
-        assertThat(rd.getReader().getUsername()).isEqualTo("newreader@example.com");
+        verify(reader).setUsername("newreader@example.com");
+        verify(reader).setPassword("NewPass123!");
+        verify(reader).setName("Updated Name");
         assertThat(rd.getInterestList()).containsExactly(newGenre);
         assertThat(rd.getPhoto().getPhotoFile()).isEqualTo("new_photo.jpg");
     }
 
     @Test
     void testRemovePhoto_VersionConflict_ThrowsException() {
-        Reader reader = new Reader("reader@example.com", "Password123!");
+        Reader reader = mock(Reader.class);
         ReaderDetails rd = new ReaderDetails(1, reader, "2000-01-01", "912345678", true, false, false, "photo.jpg", null);
         ReflectionTestUtils.setField(rd, "version", 2L);
 
@@ -96,7 +100,7 @@ class ReaderDetailsTest {
 
     @Test
     void testRemovePhoto_Success() {
-        Reader reader = new Reader("reader@example.com", "Password123!");
+        Reader reader = mock(Reader.class);
         ReaderDetails rd = new ReaderDetails(1, reader, "2000-01-01", "912345678", true, false, false, "photo.jpg", null);
         ReflectionTestUtils.setField(rd, "version", 1L);
 

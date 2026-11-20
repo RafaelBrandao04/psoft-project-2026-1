@@ -1,17 +1,15 @@
+/*CAIXA OPACA */
 package pt.psoft.g1.psoftg1.lendingmanagement.policies;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.configuration.LendingPolicyProperties;
 import pt.psoft.g1.psoftg1.exceptions.LendingForbiddenException;
-import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
-import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -47,10 +45,25 @@ class AdaptiveLendingPolicyTest {
     void setUp() {
         policy = new AdaptiveLendingPolicy(6, 2, 4, 30, 15, 7, 2, 15);
 
-        List<Author> authors = List.of(new Author("Eça de Queirós", "Bio", null));
-        book = new Book("9782826012092", "Os Maias", "Descrição", new Genre("Romance"), authors, null);
-        Reader reader = Reader.newReader("adaptive.reader@example.com", "Password123!", "Maria Adaptive");
-        readerDetails = new ReaderDetails(1, reader, "1992-03-10", "912345678", true, false, false, null, null);
+        // Dummies: AdaptiveLendingPolicy does not read state or invoke methods on Book or ReaderDetails
+        book = Mockito.mock(Book.class);
+        readerDetails = Mockito.mock(ReaderDetails.class);
+    }
+
+    private Lending createLendingStub(int daysDelayed, int renewalCount, LocalDate returnedDate) {
+        Lending l = Mockito.mock(Lending.class);
+        when(l.getDaysDelayed()).thenReturn(daysDelayed);
+        when(l.getRenewalCount()).thenReturn(renewalCount);
+        when(l.getReturnedDate()).thenReturn(returnedDate);
+        return l;
+    }
+
+    private Lending createHistoryLendingStub(LocalDate startDate, LocalDate returnedDate, int daysDelayed) {
+        Lending l = Mockito.mock(Lending.class);
+        when(l.getStartDate()).thenReturn(startDate);
+        when(l.getReturnedDate()).thenReturn(returnedDate);
+        when(l.getDaysDelayed()).thenReturn(daysDelayed);
+        return l;
     }
 
     private List<Lending> createActiveLendings(int count) {
@@ -197,7 +210,7 @@ class AdaptiveLendingPolicyTest {
     @Test
     @DisplayName("Section 3.6: validateCanRenew and getRenewalPeriodInDays under AdaptiveLendingPolicy")
     void testValidateCanRenewAndAdaptiveRenewalPeriod() {
-        Lending lending = new Lending(book, readerDetails, 1, 30, 200);
+        Lending lending = createLendingStub(0, 0, null);
 
         // Null lending -> IllegalArgumentException
         assertThrows(IllegalArgumentException.class,
@@ -218,29 +231,27 @@ class AdaptiveLendingPolicyTest {
         // 5 total active (4 other active = SecondThreshold = 4) -> ShortPeriod (7)
         assertEquals(7, policy.getRenewalPeriodInDays(createActiveLendings(5)));
 
-        // Perform 2 renewals (up to MaxRenewals = 2)
-        lending.renew(30);
-        assertDoesNotThrow(() -> policy.validateCanRenew(lending, readerDetails, List.of(lending)));
-        lending.renew(30);
+        // 1 renewal so far (< MaxRenewals = 2) -> allowed
+        Lending oneRenewal = createLendingStub(0, 1, null);
+        assertDoesNotThrow(() -> policy.validateCanRenew(oneRenewal, readerDetails, List.of(oneRenewal)));
 
         // At MaxRenewals = 2 -> forbidden
+        Lending maxRenewalsReached = createLendingStub(0, 2, null);
         assertThrows(LendingForbiddenException.class,
-                () -> policy.validateCanRenew(lending, readerDetails, List.of(lending)));
+                () -> policy.validateCanRenew(maxRenewalsReached, readerDetails, List.of(maxRenewalsReached)));
 
         // Overdue lending -> forbidden
-        Lending overdue = Lending.newBootstrappingLending(
-                book, readerDetails, 2026, 2, LocalDate.now().minusDays(40), null, 30, 200);
+        Lending overdue = createLendingStub(10, 0, null);
         assertThrows(LendingForbiddenException.class,
                 () -> policy.validateCanRenew(overdue, readerDetails, List.of(overdue)));
 
         // Returned lending -> forbidden
-        Lending returned = new Lending(book, readerDetails, 3, 30, 200);
-        returned.setReturned(0L, "Done");
+        Lending returned = createLendingStub(0, 0, LocalDate.now());
         assertThrows(LendingForbiddenException.class,
                 () -> policy.validateCanRenew(returned, readerDetails, List.of()));
 
         // Active lendings equal to MaxActiveLendings (6 <= 6) -> allowed
-        Lending freshLending = new Lending(book, readerDetails, 4, 30, 200);
+        Lending freshLending = createLendingStub(0, 0, null);
         assertDoesNotThrow(() -> policy.validateCanRenew(freshLending, readerDetails, createActiveLendings(6)));
 
         // Active lendings exceeding MaxActiveLendings (7 > 6) -> forbidden
@@ -257,10 +268,10 @@ class AdaptiveLendingPolicyTest {
         assertFalse(policy.isApplicable(readerDetails, book, List.of(), List.of()));
 
         LocalDate recent = LocalDate.now().minusMonths(1);
-        Lending c1 = Lending.newBootstrappingLending(book, readerDetails, 2026, 1, recent, recent.plusDays(5), 15, 200);
-        Lending c2 = Lending.newBootstrappingLending(book, readerDetails, 2026, 2, recent, recent.plusDays(5), 15, 200);
-        Lending c3 = Lending.newBootstrappingLending(book, readerDetails, 2026, 3, recent, recent.plusDays(5), 15, 200);
-        Lending c4Late = Lending.newBootstrappingLending(book, readerDetails, 2026, 4, recent, recent.plusDays(25), 15, 200);
+        Lending c1 = createHistoryLendingStub(recent, recent.plusDays(5), 0);
+        Lending c2 = createHistoryLendingStub(recent, recent.plusDays(5), 0);
+        Lending c3 = createHistoryLendingStub(recent, recent.plusDays(5), 0);
+        Lending c4Late = createHistoryLendingStub(recent, recent.plusDays(25), 10);
 
         // 2 completed (< minCompleted=3) -> false
         assertFalse(policy.isApplicable(readerDetails, book, List.of(), List.of(c1, c2)));
@@ -272,7 +283,7 @@ class AdaptiveLendingPolicyTest {
         assertFalse(policy.isApplicable(readerDetails, book, List.of(), List.of(c1, c2, c4Late)));
 
         // Overdue active lending -> false
-        Lending overdue = Lending.newBootstrappingLending(book, readerDetails, 2026, 5, LocalDate.now().minusDays(30), null, 15, 200);
+        Lending overdue = createHistoryLendingStub(LocalDate.now().minusDays(30), null, 15);
         assertFalse(policy.isApplicable(readerDetails, book, List.of(overdue), List.of(c1, c2, c3)));
         assertFalse(policy.isApplicable(readerDetails, book, List.of(), List.of(c1, c2, c3, overdue)));
     }

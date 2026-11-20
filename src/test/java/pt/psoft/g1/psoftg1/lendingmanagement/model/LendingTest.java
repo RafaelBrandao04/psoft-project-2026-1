@@ -1,23 +1,22 @@
+/*CAIXA TRANSPARENTE */
 package pt.psoft.g1.psoftg1.lendingmanagement.model;
 
 import org.hibernate.StaleObjectStateException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
-import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
-import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
+import pt.psoft.g1.psoftg1.bookmanagement.model.Title;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
-import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 class LendingTest {
-    private static final ArrayList<Author> authors = new ArrayList<>();
     private static Book book;
     private static ReaderDetails readerDetails;
     private final int lendingDurationInDays = 14;
@@ -25,25 +24,12 @@ class LendingTest {
 
     @BeforeAll
     public static void setup(){
-        Author author = new Author("Manuel Antonio Pina",
-                "Manuel António Pina foi um jornalista e escritor português, premiado em 2011 com o Prémio Camões",
-                null);
-        authors.add(author);
-        book = new Book("9782826012092",
-                "O Inspetor Max",
-                "conhecido pastor-alemão que trabalha para a Judiciária, vai ser fundamental para resolver um importante caso de uma rede de malfeitores que quer colocar uma bomba num megaconcerto de uma ilustre cantora",
-                new Genre("Romance"),
-                authors,
-                null);
-        readerDetails = new ReaderDetails(1,
-                Reader.newReader("manuel@gmail.com", "Manuelino123!", "Manuel Sarapinto das Coives"),
-                "2000-01-01",
-                "919191919",
-                true,
-                true,
-                true,
-                null,
-                null);
+        Title titleStub = Mockito.mock(Title.class);
+        when(titleStub.toString()).thenReturn("O Inspetor Max");
+        book = Mockito.mock(Book.class);
+        when(book.getTitle()).thenReturn(titleStub);
+
+        readerDetails = Mockito.mock(ReaderDetails.class);
     }
 
     @Test

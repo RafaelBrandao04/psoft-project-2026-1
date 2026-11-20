@@ -115,7 +115,7 @@ class ReaderServiceImplTest {
         request.setFullName("John Doe");
         request.setInterestList(List.of("Sci-Fi"));
 
-        Genre genre = new Genre("Sci-Fi");
+        Genre genre = mock(Genre.class);
         Reader reader = mock(Reader.class);
         ReaderDetails readerDetails = mock(ReaderDetails.class);
 
@@ -197,7 +197,7 @@ class ReaderServiceImplTest {
     void testUpdate_Success() {
         UpdateReaderRequest request = new UpdateReaderRequest();
         request.setInterestList(List.of("Horror"));
-        Genre genre = new Genre("Horror");
+        Genre genre = mock(Genre.class);
         ReaderDetails rd = mock(ReaderDetails.class);
         Reader reader = mock(Reader.class);
 
