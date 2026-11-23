@@ -4,13 +4,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
+import pt.psoft.g1.psoftg1.bookmanagement.model.Title;
 import pt.psoft.g1.psoftg1.configuration.LendingPolicyProperties;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
-import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -55,22 +54,41 @@ class LendingPolicyResolverTest {
         // HistoryPeriod = 6 months, MinCompletedLendings = 4, MinOnTimeRatio = 75.0%
         resolver = new LendingPolicyResolver(standardPolicy, adaptivePolicy, 6, 4, 75.0);
 
-        List<Author> authors = List.of(new Author("Autor", "Bio", null));
-        regularBook = new Book("9782826012092", "Romance Histórico", "Desc", new Genre("Romance"), authors, null);
-        referenceBook = new Book("8175257660", "Dicionário de Referência", "Desc", new Genre("Reference"), authors, null);
+        regularBook = createBookStub("Romance", "Romance Histórico");
+        referenceBook = createBookStub("Reference", "Dicionário de Referência");
 
-        Reader r = Reader.newReader("reader@example.com", "Pass1234!", "Leitor");
-        reader = new ReaderDetails(1, r, "1990-01-01", "910000001", true, false, false, null, null);
+        // Dummy: LendingPolicyResolver and tested policies do not read fields from ReaderDetails
+        reader = Mockito.mock(ReaderDetails.class);
+    }
+
+    private Book createBookStub(String genreName, String titleText) {
+        Genre genre = Mockito.mock(Genre.class);
+        when(genre.getGenre()).thenReturn(genreName);
+        Title title = Mockito.mock(Title.class);
+        when(title.toString()).thenReturn(titleText);
+
+        Book book = Mockito.mock(Book.class);
+        when(book.getGenre()).thenReturn(genre);
+        when(book.getTitle()).thenReturn(title);
+        return book;
     }
 
     private Lending createCompletedLending(int seq, LocalDate startDate, boolean onTime) {
         LocalDate returnedDate = onTime ? startDate.plusDays(10) : startDate.plusDays(25);
-        return Lending.newBootstrappingLending(regularBook, reader, 2026, seq, startDate, returnedDate, 15, 200);
+        Lending lending = Mockito.mock(Lending.class);
+        when(lending.getStartDate()).thenReturn(startDate);
+        when(lending.getReturnedDate()).thenReturn(returnedDate);
+        when(lending.getDaysDelayed()).thenReturn(onTime ? 0 : 10);
+        return lending;
     }
 
     private Lending createActiveLending(int seq, boolean overdue) {
         LocalDate startDate = overdue ? LocalDate.now().minusDays(20) : LocalDate.now().minusDays(5);
-        return Lending.newBootstrappingLending(regularBook, reader, 2026, seq, startDate, null, 15, 200);
+        Lending lending = Mockito.mock(Lending.class);
+        when(lending.getStartDate()).thenReturn(startDate);
+        when(lending.getReturnedDate()).thenReturn(null);
+        when(lending.getDaysDelayed()).thenReturn(overdue ? 5 : 0);
+        return lending;
     }
 
     @Test

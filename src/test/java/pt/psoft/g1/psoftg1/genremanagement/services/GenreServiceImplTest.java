@@ -36,7 +36,7 @@ class GenreServiceImplTest {
 
     @Test
     void testFindByString_Found() {
-        Genre genre = new Genre("Fantasy");
+        Genre genre = mock(Genre.class);
         when(genreRepository.findByString("Fantasy")).thenReturn(Optional.of(genre));
 
         Optional<Genre> result = genreService.findByString("Fantasy");
@@ -55,7 +55,7 @@ class GenreServiceImplTest {
 
     @Test
     void testFindAll() {
-        List<Genre> genres = List.of(new Genre("Fantasy"), new Genre("Sci-Fi"));
+        List<Genre> genres = List.of(mock(Genre.class), mock(Genre.class));
         when(genreRepository.findAll()).thenReturn(genres);
 
         Iterable<Genre> result = genreService.findAll();
@@ -65,7 +65,7 @@ class GenreServiceImplTest {
 
     @Test
     void testSave() {
-        Genre genre = new Genre("History");
+        Genre genre = mock(Genre.class);
         when(genreRepository.save(genre)).thenReturn(genre);
 
         Genre saved = genreService.save(genre);

@@ -70,9 +70,7 @@ class AuthorControllerTest {
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(authorController).build();
 
-        sampleAuthor = new Author("Manuel Antonio Pina",
-                "Manuel António Pina foi um jornalista e escritor português.",
-                "authorPhotos/photo1.jpg");
+        sampleAuthor = mock(Author.class);
 
         sampleAuthorView = new AuthorView();
         sampleAuthorView.setAuthorNumber(1L);
@@ -84,6 +82,7 @@ class AuthorControllerTest {
     @Test
     @DisplayName("GET /api/authors/{authorNumber} returns 200 OK with eTag and author view")
     void testFindByAuthorNumber_Success() throws Exception {
+        given(sampleAuthor.getVersion()).willReturn(0L);
         given(authorService.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
         given(authorViewMapper.toAuthorView(sampleAuthor)).willReturn(sampleAuthorView);
 
@@ -146,6 +145,7 @@ class AuthorControllerTest {
     @Test
     @DisplayName("PATCH /api/authors/{authorNumber} with valid If-Match returns 200 OK")
     void testPartialUpdate_Success() throws Exception {
+        given(sampleAuthor.getVersion()).willReturn(0L);
         given(concurrencyService.getVersionFromIfMatchHeader("\"0\"")).willReturn(0L);
         given(authorService.partialUpdate(eq(1L), any(UpdateAuthorRequest.class), eq(0L))).willReturn(sampleAuthor);
         given(authorViewMapper.toAuthorView(sampleAuthor)).willReturn(sampleAuthorView);
@@ -164,7 +164,7 @@ class AuthorControllerTest {
     @Test
     @DisplayName("DELETE /api/authors/{authorNumber}/photo when author has no photo returns 404 Not Found")
     void testDeleteAuthorPhoto_NoPhoto_ReturnsNotFound() throws Exception {
-        Author authorWithoutPhoto = new Author("Jose Saramago", "Nobel", null);
+        Author authorWithoutPhoto = mock(Author.class);
         given(authorService.findByAuthorNumber(2L)).willReturn(Optional.of(authorWithoutPhoto));
 
         mockMvc.perform(delete("/api/authors/2/photo"))
@@ -177,16 +177,22 @@ class AuthorControllerTest {
     @Test
     @DisplayName("DELETE /api/authors/{authorNumber}/photo when author has photo deletes file and returns 200 OK")
     void testDeleteAuthorPhoto_Success() throws Exception {
-        String expectedPhotoFile = sampleAuthor.getPhoto().getPhotoFile();
+        String expectedPhotoFile = "authorPhotos/photo1.jpg";
+        Photo mockPhoto = mock(Photo.class);
+        given(mockPhoto.getPhotoFile()).willReturn(expectedPhotoFile);
+        given(sampleAuthor.getPhoto()).willReturn(mockPhoto);
+        given(sampleAuthor.getAuthorNumber()).willReturn(1L);
+        given(sampleAuthor.getVersion()).willReturn(0L);
+
         given(authorService.findByAuthorNumber(1L)).willReturn(Optional.of(sampleAuthor));
         doNothing().when(fileStorageService).deleteFile(expectedPhotoFile);
-        given(authorService.removeAuthorPhoto(sampleAuthor.getAuthorNumber(), sampleAuthor.getVersion()))
+        given(authorService.removeAuthorPhoto(1L, 0L))
                 .willReturn(Optional.of(sampleAuthor));
 
         mockMvc.perform(delete("/api/authors/1/photo"))
                 .andExpect(status().isOk());
 
         verify(fileStorageService, times(1)).deleteFile(expectedPhotoFile);
-        verify(authorService, times(1)).removeAuthorPhoto(sampleAuthor.getAuthorNumber(), sampleAuthor.getVersion());
+        verify(authorService, times(1)).removeAuthorPhoto(1L, 0L);
     }
 }

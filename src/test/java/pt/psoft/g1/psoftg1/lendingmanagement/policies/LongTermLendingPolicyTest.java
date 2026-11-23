@@ -4,14 +4,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.configuration.LendingPolicyProperties;
 import pt.psoft.g1.psoftg1.exceptions.LendingForbiddenException;
-import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
-import pt.psoft.g1.psoftg1.usermanagement.model.Reader;
 
 import java.util.List;
 
@@ -29,10 +26,9 @@ class LongTermLendingPolicyTest {
         LendingPolicyProperties properties = new LendingPolicyProperties();
         policy = new LongTermLendingPolicy(properties);
 
-        List<Author> authors = List.of(new Author("Alexandre Dumas", "Bio", null));
-        book = new Book("9782826012092", "Os Três Mosqueteiros", "Descrição", new Genre("Aventura"), authors, null);
-        Reader reader = Reader.newReader("reader@example.com", "Password123!", "Reader");
-        readerDetails = new ReaderDetails(1, reader, "1995-05-15", "912345678", true, false, false, null, null);
+        // Dummies: LongTermLendingPolicy does not read attributes from Book or ReaderDetails
+        book = Mockito.mock(Book.class);
+        readerDetails = Mockito.mock(ReaderDetails.class);
     }
 
     @Test
