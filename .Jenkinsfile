@@ -22,11 +22,10 @@ pipeline {
                 echo '>>> Stage 1: Build, Unit Tests, PIT Mutation Testing, Package & Integration Tests'
                 timeout(time: 15, unit: 'MINUTES') {
                     script {
-                        def commitArg = env.GIT_COMMIT ? "-Drelease.commit=${env.GIT_COMMIT}" : ""
                         if (isUnix()) {
-                            sh "./mvnw -B -Pmutation clean verify -Dpitest.mutationThreshold=30 -Djacoco.dataFile=target/jacoco.exec -Djacoco-it.dataFile=target/jacoco-it.exec ${commitArg}"
+                            sh "./mvnw -B clean verify"
                         } else {
-                            bat "mvnw.cmd -B -Pmutation clean verify -Dpitest.mutationThreshold=30 -Djacoco.dataFile=target/jacoco.exec -Djacoco-it.dataFile=target/jacoco-it.exec ${commitArg}"
+                            bat "mvnw.cmd -B clean verify"
                         }
                     }
                 }

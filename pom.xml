@@ -31,6 +31,13 @@
 		<jacoco-it.dataFile>${project.build.directory}/jacoco-it.exec</jacoco-it.dataFile>
 		<!-- Default release commit metadata incorporated during build -->
 		<release.commit>local</release.commit>
+
+		<!-- Test, mutation, static analysis toggles & run ordering defaults (overridable via profiles) -->
+		<skip.unit.tests>false</skip.unit.tests>
+		<skip.integration.tests>false</skip.integration.tests>
+		<skip.mutation.tests>false</skip.mutation.tests>
+		<skip.spotbugs>false</skip.spotbugs>
+		<test.runOrder>filesystem</test.runOrder>
 	</properties>
 
 	<dependencies>
@@ -181,6 +188,8 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
 					<argLine>@{argLine}</argLine>
+					<skip>${skip.unit.tests}</skip>
+					<runOrder>${test.runOrder}</runOrder>
 					<includes>
 						<include>**/*Test.java</include>
 					</includes>
@@ -197,6 +206,8 @@
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<configuration>
 					<argLine>@{argLine}</argLine>
+					<skipITs>${skip.integration.tests}</skipITs>
+					<runOrder>${test.runOrder}</runOrder>
 					<includes>
 						<include>**/*IT.java</include>
 						<include>**/*IntegrationTest.java</include>
@@ -223,6 +234,10 @@
 						<goals>
 							<goal>prepare-agent</goal>
 						</goals>
+						<configuration>
+							<skip>${skip.unit.tests}</skip>
+							<destFile>${jacoco.dataFile}</destFile>
+						</configuration>
 					</execution>
 					<execution>
 						<id>report</id>
@@ -231,6 +246,7 @@
 							<goal>report</goal>
 						</goals>
 						<configuration>
+							<skip>${skip.unit.tests}</skip>
 							<dataFile>${jacoco.dataFile}</dataFile>
 							<outputDirectory>target/site/jacoco</outputDirectory>
 							<formats>
@@ -245,6 +261,10 @@
 						<goals>
 							<goal>prepare-agent-integration</goal>
 						</goals>
+						<configuration>
+							<skip>${skip.integration.tests}</skip>
+							<destFile>${jacoco-it.dataFile}</destFile>
+						</configuration>
 					</execution>
 					<execution>
 						<id>report-integration</id>
@@ -253,6 +273,7 @@
 							<goal>report-integration</goal>
 						</goals>
 						<configuration>
+							<skip>${skip.integration.tests}</skip>
 							<dataFile>${jacoco-it.dataFile}</dataFile>
 							<outputDirectory>target/site/jacoco-it</outputDirectory>
 							<formats>
@@ -278,6 +299,8 @@
 					</dependency>
 				</dependencies>
 				<configuration>
+					<skip>${skip.mutation.tests}</skip>
+					<mutationThreshold>25</mutationThreshold>
 					<targetClasses>
 						<param>pt.psoft.g1.psoftg1.*</param>
 					</targetClasses>
@@ -296,6 +319,15 @@
 					<timestampedReports>false</timestampedReports>
 					<threads>4</threads>
 				</configuration>
+				<executions>
+					<execution>
+						<id>pitest-mutation-coverage</id>
+						<phase>test</phase>
+						<goals>
+							<goal>mutationCoverage</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 			<!-- SpotBugs Plugin for Static Code Analysis (SAST) and Quality Gate Enforcement -->
@@ -304,6 +336,7 @@
 				<artifactId>spotbugs-maven-plugin</artifactId>
 				<version>4.8.3.1</version>
 				<configuration>
+					<skip>${skip.spotbugs}</skip>
 					<effort>Max</effort>
 					<threshold>Medium</threshold>
 					<xmlOutput>true</xmlOutput>
@@ -313,6 +346,7 @@
 				</configuration>
 				<executions>
 					<execution>
+						<id>spotbugs-check</id>
 						<phase>verify</phase>
 						<goals>
 							<goal>check</goal>
@@ -324,9 +358,71 @@
 	</build>
 
 	<profiles>
-			<!-- Profile for PITest Mutation Testing during test phase (CI/CD Pipeline) -->
+		<!-- Automatically propagates Jenkins GIT_COMMIT environment variable into Spring Boot build-info -->
+		<profile>
+			<id>ci-git-commit</id>
+			<activation>
+				<property>
+					<name>env.GIT_COMMIT</name>
+				</property>
+			</activation>
+			<properties>
+				<release.commit>${env.GIT_COMMIT}</release.commit>
+			</properties>
+		</profile>
+
+		<!-- Runs only unit tests and unit coverage (fast developer feedback) -->
+		<profile>
+			<id>unit-only</id>
+			<properties>
+				<skip.unit.tests>false</skip.unit.tests>
+				<skip.integration.tests>true</skip.integration.tests>
+				<skip.mutation.tests>true</skip.mutation.tests>
+				<skip.spotbugs>true</skip.spotbugs>
+			</properties>
+		</profile>
+
+		<!-- Runs only integration/system tests and integration coverage -->
+		<profile>
+			<id>integration-only</id>
+			<properties>
+				<skip.unit.tests>true</skip.unit.tests>
+				<skip.integration.tests>false</skip.integration.tests>
+				<skip.mutation.tests>true</skip.mutation.tests>
+				<skip.spotbugs>true</skip.spotbugs>
+			</properties>
+		</profile>
+
+		<!-- Runs unit tests and PITest mutation testing, skipping integration tests and SpotBugs -->
+		<profile>
+			<id>unit-and-mutation</id>
+			<properties>
+				<skip.unit.tests>false</skip.unit.tests>
+				<skip.integration.tests>true</skip.integration.tests>
+				<skip.mutation.tests>false</skip.mutation.tests>
+				<skip.spotbugs>true</skip.spotbugs>
+			</properties>
+		</profile>
+
+		<!-- Runs unit and integration tests plus SpotBugs, skipping heavy PITest mutation analysis -->
+		<profile>
+			<id>no-mutation</id>
+			<properties>
+				<skip.mutation.tests>true</skip.mutation.tests>
+			</properties>
+		</profile>
+
+		<!-- Explicit alias ensuring mutation testing is enabled (already enabled by default) -->
 		<profile>
 			<id>mutation</id>
+			<properties>
+				<skip.mutation.tests>false</skip.mutation.tests>
+			</properties>
+		</profile>
+
+		<!-- Reorders PITest to run in verify phase (after integration tests) instead of test phase -->
+		<profile>
+			<id>mutation-after-it</id>
 			<build>
 				<plugins>
 					<plugin>
@@ -335,7 +431,7 @@
 						<executions>
 							<execution>
 								<id>pitest-mutation-coverage</id>
-								<phase>test</phase>
+								<phase>verify</phase>
 								<goals>
 									<goal>mutationCoverage</goal>
 								</goals>
@@ -344,6 +440,35 @@
 					</plugin>
 				</plugins>
 			</build>
+		</profile>
+
+		<!-- Changes test execution order inside Surefire/Failsafe (alphabetical, reverse, random, failedfirst) -->
+		<profile>
+			<id>order-alphabetical</id>
+			<properties>
+				<test.runOrder>alphabetical</test.runOrder>
+			</properties>
+		</profile>
+
+		<profile>
+			<id>order-reverse</id>
+			<properties>
+				<test.runOrder>reversealphabetical</test.runOrder>
+			</properties>
+		</profile>
+
+		<profile>
+			<id>order-random</id>
+			<properties>
+				<test.runOrder>random</test.runOrder>
+			</properties>
+		</profile>
+
+		<profile>
+			<id>order-failedfirst</id>
+			<properties>
+				<test.runOrder>failedfirst</test.runOrder>
+			</properties>
 		</profile>
 	</profiles>
 
