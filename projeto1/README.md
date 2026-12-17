@@ -327,4 +327,3 @@ A documentação detalhada encontra-se organizada na pasta `Docs/`:
   * [Configuração Multi-Ambiente e Isolamento Systemd (Twelve-Factor)](Docs/ODSOFT/deployment/containerization-and-multi-environment.md)
   * [Manual de Preparação e Operação de Ambientes (deploy/README.md)](deploy/README.md)
   * [Avaliação e Melhoria do Processo de CI/CD (Métricas DORA e ISO 25010)](Docs/ODSOFT/process-evaluation/process-evaluation-and-improvement.md)
-
