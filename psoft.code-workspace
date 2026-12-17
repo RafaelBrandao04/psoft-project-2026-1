@@ -1,0 +1,36 @@
+{
+    // Multi-root workspace: open with "File > Open Workspace from File...".
+    // Each Maven project is its own workspace folder, so ${workspaceFolder} (used as the
+    // working directory when running/testing from VS Code) is the project folder itself.
+    // This keeps relative paths of Project 1 working (.env, uploads-psoft-g1/).
+    "folders": [
+        { "name": "projeto1", "path": "projeto1" },
+        { "name": "lms-authnusers", "path": "projeto2/services/lms-authnusers" },
+        { "name": "lms-books", "path": "projeto2/services/lms-books" },
+        { "name": "repo", "path": "." }
+    ],
+    "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "java.jdt.ls.lombokSupport.enabled": true,
+        "java.compile.nullAnalysis.mode": "disabled",
+        "python.terminal.useEnvFile": true,
+        // Avoid showing the Maven projects twice: they already have their own folders above.
+        "files.exclude": {
+            "projeto1": true,
+            "projeto2/services": true
+        }
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "type": "java",
+                "name": "P1 - PsoftG1Application",
+                "request": "launch",
+                "mainClass": "pt.psoft.g1.psoftg1.PsoftG1Application",
+                "projectName": "psoft-g1",
+                "cwd": "${workspaceFolder:projeto1}"
+            }
+        ]
+    }
+}
