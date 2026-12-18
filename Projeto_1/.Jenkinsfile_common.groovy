@@ -1,7 +1,7 @@
 // .Jenkinsfile_common.groovy
 // Bridge module delegating to deploy/jenkins-deploy.groovy
 // Paths below are relative to the current directory: load this file from inside
-// dir('projeto1') (as the .Jenkinsfile* pipelines do) so deploy/ resolves correctly.
+// dir('Projeto_1') (as the .Jenkinsfile* pipelines do) so deploy/ resolves correctly.
 
 def getModule() {
     return load('deploy/jenkins-deploy.groovy')

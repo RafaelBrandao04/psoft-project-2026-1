@@ -8,8 +8,8 @@ Membros do grupo: [MEMBERS.md](MEMBERS.md)
 
 ```
 .
-├── projeto1/      Projeto 1: monólito LMS (psoft-g1), Java 17, pipeline Jenkins DEV → UAT → PROD
-├── projeto2/      Projeto 2: microserviços LMS, Java 21, deploy independente por serviço
+├── Projeto_1/     Projeto 1: monólito LMS (psoft-g1), Java 17, pipeline Jenkins DEV → UAT → PROD
+├── Projeto_2/     Projeto 2: microserviços LMS, Java 21, deploy independente por serviço
 │   ├── docs/        enunciado, documentação ARQSOFT e ODSOFT
 │   ├── services/    um projeto Maven por microserviço
 │   ├── infra/       docker compose, Traefik, Pact Broker, scripts de rollout
@@ -18,23 +18,23 @@ Membros do grupo: [MEMBERS.md](MEMBERS.md)
 └── psoft.code-workspace   workspace VS Code multi-root (um folder por projeto Maven)
 ```
 
-Cada projeto é independente: não há `pom.xml` na raiz. Os comandos Maven correm **dentro** da pasta do projeto (`projeto1/` ou `projeto2/services/<serviço>/`).
+Cada projeto é independente: não há `pom.xml` na raiz. Os comandos Maven correm **dentro** da pasta do projeto (`Projeto_1/` ou `Projeto_2/services/<serviço>/`).
 
 ## Projeto 1
 
-Ver [projeto1/README.md](projeto1/README.md).
+Ver [Projeto_1/README.md](Projeto_1/README.md).
 
 ```bash
-cd projeto1
+cd Projeto_1
 ./mvnw clean verify
-./mvnw spring-boot:run      # lê projeto1/.env, se existir
+./mvnw spring-boot:run      # lê Projeto_1/.env, se existir
 ```
 
-Pipelines Jenkins: `projeto1/.Jenkinsfile` (DEV), `projeto1/.Jenkinsfile_uat`, `projeto1/.Jenkinsfile_prod`.
+Pipelines Jenkins: `Projeto_1/.Jenkinsfile` (DEV), `Projeto_1/.Jenkinsfile_uat`, `Projeto_1/.Jenkinsfile_prod`.
 
 ## Projeto 2
 
-Ver [projeto2/README.md](projeto2/README.md).
+Ver [Projeto_2/README.md](Projeto_2/README.md).
 
 ## Desenvolvimento no VS Code
 

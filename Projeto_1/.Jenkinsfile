@@ -1,9 +1,9 @@
-// projeto1/.Jenkinsfile
+// Projeto_1/.Jenkinsfile
 // Pipeline for DEV Job (Continuous Integration + Deploy to DEV)
 // Triggered on push via Webhook Relay (or GitHub / Bitbucket Webhook)
 //
-// Monorepo layout: Project 1 (monolith) lives in the 'projeto1/' subfolder.
-// Jenkins job "Script Path" must be 'projeto1/.Jenkinsfile'. Every step that touches
+// Monorepo layout: Project 1 (monolith) lives in the 'Projeto_1/' subfolder.
+// Jenkins job "Script Path" must be 'Projeto_1/.Jenkinsfile'. Every step that touches
 // Maven, target/, deploy/ or the artifact folders runs inside dir(P1_DIR), so all the
 // relative paths used by this pipeline and by deploy/jenkins-deploy.groovy keep working.
 
@@ -35,7 +35,7 @@ pipeline {
         JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8 -Djava.awt.headless=true'
         UAT_JOB_NAME = 'lms-uat'
         // Subfolder of the monorepo that contains Project 1
-        P1_DIR = 'projeto1'
+        P1_DIR = 'Projeto_1'
     }
 
     stages {
@@ -172,7 +172,7 @@ pipeline {
                         }
 
                         // 6. Archive validated artifacts with fingerprinting
-                        //    (archived relative to projeto1/, so downstream jobs still see 'validated/**')
+                        //    (archived relative to Projeto_1/, so downstream jobs still see 'validated/**')
                         archiveArtifacts artifacts: 'validated/**', fingerprint: true, allowEmptyArchive: false
 
                         // 7. Trigger the downstream UAT Job asynchronously

@@ -4,7 +4,7 @@ Repositório unificado do Sistema de Gestão de Biblioteca (*Library Management 
 * **ARQSOFT** — Arquitetura de Software
 * **ODSOFT** — Organização e Desenvolvimento de Software
 
-> **Projeto 1 (monólito).** Este projeto vive na pasta `projeto1/` do repositório, que também contém o Projeto 2 (`projeto2/`). Todos os comandos deste README (`./mvnw`, `scp -r deploy ...`, etc.) devem ser executados **dentro de `projeto1/`**, e o ficheiro `.env` local deve estar em `projeto1/.env`. Visão geral do repositório: [`../README.md`](../README.md).
+> **Projeto 1 (monólito).** Este projeto vive na pasta `Projeto_1/` do repositório, que também contém o Projeto 2 (`Projeto_2/`). Todos os comandos deste README (`./mvnw`, `scp -r deploy ...`, etc.) devem ser executados **dentro de `Projeto_1/`**, e o ficheiro `.env` local deve estar em `Projeto_1/.env`. Visão geral do repositório: [`../README.md`](../README.md).
 
 ---
 
@@ -97,7 +97,7 @@ Para compilar e executar o projeto localmente é necessário:
 ## 4. Como Compilar e Executar a Aplicação
 
 ### 4.1. Compilação
-No terminal, na pasta `projeto1/` (raiz do projeto Maven do P1):
+No terminal, na pasta `Projeto_1/` (raiz do projeto Maven do P1):
 
 * **Linux / macOS:**
   ```bash
@@ -143,7 +143,7 @@ A esteira de entrega contínua é composta por **três pipelines declarativas em
 * **Topologia e Acesso ao Jenkins (ADR-01):**
   * **Controlador Jenkins:** Executado localmente em `localhost:8080`, eliminando o risco de congelamento/OOM das máquinas virtuais do DEI durante compilações Maven e testes de mutação PITest pesados.
   * **Túnel Seguro de Webhook:** Integração com o GitHub através de túnel persistente de saída WebSocket (`WSS`) gerido pelo **Webhook Relay Plugin** (sem necessidade de expor portas públicas no router).
-* **Localização no monorepo:** nos jobs Jenkins, o *Script Path* é `projeto1/.Jenkinsfile`, `projeto1/.Jenkinsfile_uat` e `projeto1/.Jenkinsfile_prod`. Todos os passos correm dentro de `dir('projeto1')`, e o job DEV ignora pushes que não alterem `projeto1/` (stage *Detect P1 Changes* + *Included Regions* `projeto1/.*` na configuração Git do job).
+* **Localização no monorepo:** nos jobs Jenkins, o *Script Path* é `Projeto_1/.Jenkinsfile`, `Projeto_1/.Jenkinsfile_uat` e `Projeto_1/.Jenkinsfile_prod`. Todos os passos correm dentro de `dir('Projeto_1')`, e o job DEV ignora pushes que não alterem `Projeto_1/` (stage *Detect P1 Changes* + *Included Regions* `Projeto_1/.*` na configuração Git do job).
 * **Os 3 Pipelines Declarativos:**
   1. **[`.Jenkinsfile`](.Jenkinsfile) (`lms-dev`):** Disparado automaticamente a cada `git push` na branch `main`. Executa compilação, análise SpotBugs, 377 testes unitários, 44 testes de integração, PITest ($\ge 30\%$), empacota o binário imutável `app.jar` com carimbo de commit, implanta em **DEV** (`vs806:8081`), valida o smoke test contratual e dispara o job seguinte.
   2. **[`.Jenkinsfile_uat`](.Jenkinsfile_uat) (`lms-uat`):** Recupera o binário validado via `copyArtifacts` (sem recompilar), implanta em **UAT** (`vs806:8082`), valida o smoke test e liberta o agente Jenkins (`agent none` + `stash`) enquanto aguarda aprovação humana (até 7 dias) no botão *"Aceitar e promover"*. Após aprovação, revalida a saúde do serviço e dispara PROD.

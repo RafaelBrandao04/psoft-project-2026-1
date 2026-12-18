@@ -1,7 +1,7 @@
 {
     // Used when the repository root is opened as a single folder (instead of psoft.code-workspace).
     // Project 1 reads .env and uploads-psoft-g1/ relative to the working directory,
-    // so it must run with cwd = projeto1/.
+    // so it must run with cwd = Projeto_1/.
     "version": "0.2.0",
     "configurations": [
         {
@@ -10,7 +10,7 @@
             "request": "launch",
             "mainClass": "pt.psoft.g1.psoftg1.PsoftG1Application",
             "projectName": "psoft-g1",
-            "cwd": "${workspaceFolder}/projeto1"
+            "cwd": "${workspaceFolder}/Projeto_1"
         }
     ]
 }

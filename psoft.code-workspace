@@ -4,9 +4,9 @@
     // working directory when running/testing from VS Code) is the project folder itself.
     // This keeps relative paths of Project 1 working (.env, uploads-psoft-g1/).
     "folders": [
-        { "name": "projeto1", "path": "projeto1" },
-        { "name": "lms-authnusers", "path": "projeto2/services/lms-authnusers" },
-        { "name": "lms-books", "path": "projeto2/services/lms-books" },
+        { "name": "Projeto_1", "path": "Projeto_1" },
+        { "name": "lms-authnusers", "path": "Projeto_2/services/lms-authnusers" },
+        { "name": "lms-books", "path": "Projeto_2/services/lms-books" },
         { "name": "repo", "path": "." }
     ],
     "settings": {
@@ -16,8 +16,8 @@
         "python.terminal.useEnvFile": true,
         // Avoid showing the Maven projects twice: they already have their own folders above.
         "files.exclude": {
-            "projeto1": true,
-            "projeto2/services": true
+            "Projeto_1": true,
+            "Projeto_2/services": true
         }
     },
     "launch": {
@@ -29,7 +29,7 @@
                 "request": "launch",
                 "mainClass": "pt.psoft.g1.psoftg1.PsoftG1Application",
                 "projectName": "psoft-g1",
-                "cwd": "${workspaceFolder:projeto1}"
+                "cwd": "${workspaceFolder:Projeto_1}"
             }
         ]
     }

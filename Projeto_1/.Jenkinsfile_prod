@@ -1,9 +1,9 @@
-// projeto1/.Jenkinsfile_prod
+// Projeto_1/.Jenkinsfile_prod
 // Pipeline for PROD Job (Final Continuous Delivery to Live Production Environment)
 // Parameterized project triggered by UAT Job after human approval (does NOT run on Git push)
 //
-// Monorepo layout: Project 1 lives in 'projeto1/'. Jenkins job "Script Path" must be
-// 'projeto1/.Jenkinsfile_prod'. All steps run inside dir(P1_DIR) so artifact/, deploy/, stash and
+// Monorepo layout: Project 1 lives in 'Projeto_1/'. Jenkins job "Script Path" must be
+// 'Projeto_1/.Jenkinsfile_prod'. All steps run inside dir(P1_DIR) so artifact/, deploy/, stash and
 // copyArtifacts keep the same relative paths as before the move.
 
 pipeline {
@@ -21,7 +21,7 @@ pipeline {
     environment {
         JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8 -Djava.awt.headless=true'
         // Subfolder of the monorepo that contains Project 1
-        P1_DIR = 'projeto1'
+        P1_DIR = 'Projeto_1'
     }
 
     stages {
