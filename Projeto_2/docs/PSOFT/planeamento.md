@@ -321,7 +321,7 @@ Como **ARQSOFT e ODSOFT têm avaliações separadas**, a distribuição foi cali
 | **1. Continuous Integration** (`10%`) | Coordenação de **`1.4` CDC** e do caso de incompatibilidade (`ISSUE-12`) | **`1.1`, `1.2`, `1.3`, `1.5` em todos os serviços** + verificação Pact no pipeline (`ISSUE-13`) | `1.4` contratos `lms-lendings` (`ISSUE-12`) |
 | **2. Provisioning & Hosting** (`20%`) | Instrumentação de métricas para as campanhas (`ISSUE-18`) | **`2.2` Registry** (`ISSUE-13`) | **IaC Dev/Staging/Prod (≥2 réplicas) + Traefik + segredos `2.1` (70% de C2)** (`ISSUE-14`) |
 | **3. Rollout / Deployment** (`45%`) | **`3.4` Carga em Staging** (`ISSUE-25`), **`3.5` Scripts Scaling** (`ISSUE-28`), `3.6` Smoke (`ISSUE-17`), **`3.8` Blue/Green** (`ISSUE-19`) | `3.1` Auto-deploy Serviço A, **`3.2` Aprovação Manual Serviço B** (`ISSUE-15`), **`3.8` Canary** (`ISSUE-20`) | **`3.3` Docker Remoto**, `3.7` Health + Rollback (`ISSUE-16`), **`3.8` Rolling Update** (`ISSUE-21`) |
-| **4. Exposure / Release** (`45%`) | **`4.1` Exposição sem interrupção** (`ISSUE-19`), **`4.4` Release Gradual** (`ISSUE-23`) | **`4.2` Revogação Automática** (`ISSUE-20`), **`4.4` Acesso Interno/Beta** (`ISSUE-22`) | **`4.3` Dark Launch & Kill Switch** (`ISSUE-21`), **`4.4` A/B Testing** (`ISSUE-24`) |
+| **4. Exposure / Release** (`45%`) | **`4.1` Exposição sem interrupção** (`ISSUE-23`, apoio `ISSUE-19`), **`4.4` Release Gradual** (`ISSUE-23`) | **`4.2` Revogação Automática** (`ISSUE-20`), **`4.4` Acesso Interno/Beta** (`ISSUE-22`) | **`4.3` Dark Launch & Kill Switch** (`ISSUE-21`), **`4.4` A/B Testing** (`ISSUE-24`) |
 
 ---
 
@@ -558,13 +558,13 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 
 ### Bloco F — Estratégias Individuais de Rollout e Release (`ISSUE-19` a `ISSUE-24`)
 
-#### `ISSUE-19` ([#48](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/48)) `[ODSOFT]` — Rollout Individual (Daniel): Blue/Green Deployment + Exposição Progressiva Sem Interrupção Observável
+#### `ISSUE-19` ([#48](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/48)) `[ODSOFT]` — Rollout Individual (Daniel): Blue/Green Deployment
 - **Responsável:** **Daniel**
-- **Critérios / ASRs:** `ODSOFT 3.8` *(individual — 30/150)* + `ODSOFT 4.1` *(20% de Release!)*
-- **Dependências:** `ISSUE-14`, `ISSUE-17`
+- **Critérios / ASRs:** `ODSOFT 3.8` *(individual — 30/150)* + evidência complementar para `ODSOFT 4.1`
+- **Dependências:** `ISSUE-14`, `ISSUE-17`, `ISSUE-18`
 - **Tarefas:**
   - [ ] Implementar/adaptar e versionar o fluxo **Blue/Green** (aproveitando/melhorando `infra/rollout/switchBlueGreen.sh`, `runBlueDarkDeployment.sh`, `runGreenDarkDeployment.sh` e Traefik) com validação prévia da cor inativa antes da troca de tráfego.
-  - [ ] Executar transição Blue → Green sob tráfego contínuo medido (antes, durante e depois), recolhendo pedidos, taxa de erro e disponibilidade para comprovar **exposição progressiva sem interrupção observável** (`ODSOFT 4.1`).
+  - [ ] Executar transição Blue → Green sob tráfego contínuo medido (antes, durante e depois), recolhendo pedidos, taxa de erro e disponibilidade como evidência de zero-downtime no deployment (apoio complementar a `ODSOFT 4.1`, cuja evidência principal de etapas progressivas está na `ISSUE-23`).
   - [ ] Induzir falha controlada na nova versão e demonstrar recuperação imediata (switch-back para a cor anterior).
   - [ ] Documentar autoria individual, logs, comparação com Canary/Rolling Update, limites da medição e compromissos de capacidade/custo.
 - **Critérios de Aceitação (Nível 5):** Execução reproduzível de Blue/Green com zero erros observados na transição sob carga definida, recuperação imediata validada e análise crítica completa.
@@ -601,15 +601,16 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [ ] Recolher métricas de uso/erro da audiência beta, definir critérios objetivos de progressão para público geral e analisar riscos de exposição e enviesamento de amostra.
 - **Critérios de Aceitação (Nível 5):** Evidência reproduzível de inclusão/exclusão, métricas recolhidas, comparação com release gradual e A/B testing e análise crítica de limitações.
 
-#### `ISSUE-23` ([#52](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/52)) `[ODSOFT]` — Release Individual (Daniel): Release Gradual (Gradual Release)
+#### `ISSUE-23` ([#52](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/52)) `[ODSOFT]` — Release Individual (Daniel): Release Gradual (Gradual Release) + Exposição Progressiva Sem Interrupção Observável
 - **Responsável:** **Daniel**
-- **Critérios / ASRs:** `ODSOFT 4.4` *(individual — 30% de Release!)*
-- **Dependências:** `ISSUE-19`
+- **Critérios / ASRs:** `ODSOFT 4.4` *(individual — 30% de Release!)* + `ODSOFT 4.1` *(20% de Release!)*
+- **Dependências:** `ISSUE-14`, `ISSUE-18` *(desacoplada de `ISSUE-19` — controlo de exposição separado do deployment)*
 - **Tarefas:**
-  - [ ] Implementar estratégia de **Release Gradual** por anéis/percentagem de utilizadores ou tráfego controlada por feature flag/routing separado do deployment (ex.: 10% → 25% → 50% → 100%).
-  - [ ] Validar inclusão/exclusão por grupo, monitorizar métricas por etapa (latência, erros, adoção) e aplicar condições explícitas de progressão ou recuo.
-  - [ ] Comparar alternativas, analisar riscos de exposição progressiva e limites das métricas recolhidas.
-- **Critérios de Aceitação (Nível 5):** Etapas graduais demonstráveis com métricas comparáveis por fase, critérios de progressão justificados e análise crítica dos compromissos.
+  - [ ] Implementar estratégia de **Release Gradual** por anéis/percentagem de utilizadores ou tráfego controlada por feature flag/segmentação em runtime **com estado partilhado entre réplicas** (sem redeploy, ex.: `0% → 10% → 25% → 50% → 100%`).
+  - [ ] Validar inclusão/exclusão por grupo em cada etapa, monitorizar métricas por fase (latência, erros, adoção) e aplicar condições explícitas de progressão ou recuo.
+  - [ ] Executar tráfego contínuo medido ao longo de todas as etapas de progressão (recolhendo pedidos, erros HTTP = `0`, latência e disponibilidade antes, durante e depois de cada transição, com condições e limites de medição explicitados) para comprovar **exposição progressiva sem interrupção observável** (`ODSOFT 4.1`).
+  - [ ] Comparar alternativas (Beta, A/B), analisar riscos de exposição progressiva e limites/enviesamentos das métricas recolhidas.
+- **Critérios de Aceitação (Nível 5):** Etapas graduais demonstráveis com zero erros observados sob tráfego contínuo (`4.1`), métricas comparáveis por fase, critérios de progressão justificados e análise crítica dos compromissos.
 
 #### `ISSUE-24` ([#53](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/53)) `[ODSOFT]` — Release Individual (Gonçalo): A/B Testing
 - **Responsável:** **Gonçalo**
