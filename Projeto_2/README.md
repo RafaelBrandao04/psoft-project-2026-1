@@ -17,7 +17,18 @@ Ponto de partida: os dois microserviços fornecidos pelos docentes (ver C1 em [`
 
 Novos microserviços (ex.: readers, lendings) devem ser criados em `services/<nome>/`, cada um com o seu `pom.xml`, `Dockerfile` e `Jenkinsfile`.
 
+## Ambiente local
+
+Requer Docker e JDK 21 (`JAVA_HOME`). A partir de `Projeto_2/`:
+
+```bash
+./infra/dev-up.sh        # Postgres + RabbitMQ, lms-books (8087, 8088) e lms-authnusers (8084)
+./infra/dev-up.sh down   # pára e remove os contentores (os volumes ficam)
+```
+
+As BDs `books_1`, `books_2` e `users_1` são criadas por [`infra/postgres-init/`](infra/postgres-init/) na primeira vez que o volume do Postgres é inicializado. RabbitMQ: <http://localhost:15672> (guest/guest).
+
 ## Notas
 
 - `infra/traefik.yml` monta `./rollout/dynamic`: correr o `docker compose`/`docker stack` a partir de `infra/`.
-- Os ficheiros em `infra/lms-*/` vieram dos serviços originais e ainda têm `build.context: ..`. Isso tem de ser corrigido para `../../services/<serviço>` (pendente, juntamente com as restantes correções aos microserviços fornecidos).
+- As imagens têm versões fixas (nada de `:latest`); as dos serviços seguem a versão do `pom.xml` e podem ser trocadas com `LMSBOOKS_TAG` / `LMSUSERS_TAG`.

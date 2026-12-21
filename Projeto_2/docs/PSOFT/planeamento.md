@@ -336,12 +336,13 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** Pré-requisito técnico para `ARQSOFT 2.1, 2.4` e `ODSOFT 2.1`
 - **Dependências:** Nenhuma
 - **Tarefas:**
-  - [ ] Corrigir `build.context` em `Projeto_2/infra/lms-authnusers/` e `Projeto_2/infra/lms-books/` para `../../services/<serviço>`.
-  - [ ] Limpar flags duplicadas em `Projeto_2/infra/traefik.yml` e validar arranque do Traefik + `PactDockerCompose.yml` + RabbitMQ + PostgreSQL.
-  - [ ] Validar `./mvnw clean verify` e arranque em Docker de `lms-authnusers` e `lms-books`.
-  - [ ] Repor a permissão de execução dos `mvnw` dos serviços e dos scripts de `Projeto_2/infra/rollout/`, perdida na reorganização do repositório (`git update-index --chmod=+x`).
-  - [ ] Fixar as versões das imagens nos compose (há `postgres:latest`, `lmsbooks:latest` e `pact-broker:latest`) e trocar a imagem descontinuada `openjdk:21-jdk-slim` (ex.: `eclipse-temurin:21`).
-  - [ ] Verificar arranque funcional do monólito em `Projeto_1/` para servir de *baseline* (Strangler Fig e testes de desempenho).
+  - [x] Corrigir `build.context` em `Projeto_2/infra/lms-authnusers/` e `Projeto_2/infra/lms-books/` para `../../services/<serviço>`.
+  - [x] Limpar flags duplicadas em `Projeto_2/infra/traefik.yml` e validar arranque do `PactDockerCompose.yml` + RabbitMQ + PostgreSQL.
+  - [ ] Validar o arranque do Traefik em Swarm (`docker stack deploy`); por agora só a sintaxe está validada.
+  - [x] Validar `./mvnw clean verify` e arranque em Docker de `lms-authnusers` e `lms-books`.
+  - [x] Repor a permissão de execução dos `mvnw` dos serviços e dos scripts de `Projeto_2/infra/rollout/`, perdida na reorganização do repositório (`git update-index --chmod=+x`).
+  - [x] Fixar as versões das imagens nos compose (há `postgres:latest`, `lmsbooks:latest` e `pact-broker:latest`) e trocar a imagem descontinuada `openjdk:21-jdk-slim` (ex.: `eclipse-temurin:21`).
+  - [x] Verificar arranque funcional do monólito em `Projeto_1/` para servir de *baseline* (Strangler Fig e testes de desempenho).
 - **Critérios de Aceitação (Nível 5):** Todos os membros conseguem subir o ambiente base local com um comando documentado e compilar os dois serviços fornecidos sem erros; baseline P1 pronta a receber tráfego de teste.
 
 #### `ISSUE-02` ([#31](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/31)) `[AMBOS]` — Elicitação de Requisitos com o PO, Cenários de Qualidade (ARQSOFT) e Avaliação (ODSOFT)
