@@ -1,7 +1,7 @@
 # Pact Docker Compose file
 services:
   db:
-    image: postgres:14
+    image: postgres:14.15
     container_name: pact-server-db
     environment:
       POSTGRES_USER: pactuser
@@ -16,7 +16,7 @@ services:
       start_period: 5s
 
   pact-broker:
-    image: pactfoundation/pact-broker:latest
+    image: pactfoundation/pact-broker:3.3.1-pactbroker2.125.0
     container_name: pact-server
     ports:
       - "9292:9292"

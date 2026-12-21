@@ -1,14 +1,9 @@
-# Use the official OpenJDK 21 slim image (Debian-based, Ubuntu-compatible)
-FROM openjdk:21-jdk-slim
+# Imagem base com versão fixa (a openjdk:21-jdk-slim deixou de existir no Docker Hub)
+FROM eclipse-temurin:21.0.5_11-jre-alpine
 
-# Set a working directory inside the container
 WORKDIR /app
 
-# Copy the JAR file into the container
-COPY target/LMSBooks-0.0.1-SNAPSHOT.jar /app/app.jar
+# O nome do JAR segue a versão do pom.xml
+COPY target/LMSBooks-*.jar /app/app.jar
 
-# Informative only; it has no influence in the port effectively exposed by the container.
-#EXPOSE 8080
-
-# Set the command to run the JAR file
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

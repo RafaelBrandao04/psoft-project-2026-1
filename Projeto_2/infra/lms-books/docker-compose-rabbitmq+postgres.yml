@@ -2,7 +2,7 @@
 services:
     postgres_in_lms_network:
         container_name: postgres_in_lms_network
-        image: postgres:latest
+        image: postgres:16.6
         restart: unless-stopped
         ports:
             - "5432:5432"
@@ -10,7 +10,8 @@ services:
             POSTGRES_USER: postgres
             POSTGRES_PASSWORD: password
         volumes:
-            - "postgres_volume:/var/lib/postgresql"
+            - "postgres_volume:/var/lib/postgresql/data"
+            - "../postgres-init:/docker-entrypoint-initdb.d:ro"
         networks:
             - lms_network
         healthcheck:
@@ -21,7 +22,7 @@ services:
 
     rabbitmq_in_lms_network:
         container_name: rabbitmq_in_lms_network
-        image: rabbitmq:3-management
+        image: rabbitmq:3.13.7-management
         restart: unless-stopped
         ports:
             - "5672:5672" # RabbitMQ main port

@@ -1,30 +1,34 @@
 
 services:
     lmsbooks_1:
-        image: lmsbooks:latest
+        image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
         container_name: books1_in_lms_network
         build:
-            context: ..
+            context: ../../services/lms-books
             dockerfile: Dockerfile
         ports:
             - "8087:8080"
         environment:
             SPRING_PROFILES_ACTIVE: instance1,bootstrap
+            # O perfil instance1 serve para correr fora do Docker (0.0.0.0, porta 8088).
+            # Dentro do contentor estes valores sobrepõem-se aos do perfil.
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_in_lms_network:5432/books_1
+            SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
+            SERVER_PORT: "8080"
         networks:
             - lms_network
         volumes:
             - "uploaded_files_volume_1:/tmp"
 
     lmsbooks_2:
-        image: lmsbooks:latest
+        image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
         container_name: books2_in_lms_network
-        build:
-            context: ..
-            dockerfile: Dockerfile
         ports:
             - "8088:8080"
         environment:
             SPRING_PROFILES_ACTIVE: instance2,bootstrap
+        depends_on:
+            - lmsbooks_1
         networks:
             - lms_network
         volumes:

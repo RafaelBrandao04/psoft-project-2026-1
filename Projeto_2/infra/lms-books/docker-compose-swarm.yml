@@ -1,6 +1,6 @@
 services:
   lmsbooks:
-    image: lmsbooks:latest
+    image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
     environment:
       - SPRING_PROFILES_ACTIVE=bootstrap
       - spring.datasource.url=jdbc:postgresql://postgres:${POSTGRES_PORT:-5432}/postgres
@@ -18,7 +18,7 @@ services:
       - lms_network
 
   postgres:
-    image: postgres:latest
+    image: postgres:16.6
     environment:
       - POSTGRES_DB=postgres
       - POSTGRES_USER=postgres
@@ -35,7 +35,7 @@ services:
       - lms_network
 
   rabbitmq:
-    image:	rabbitmq:3-management
+    image: rabbitmq:3.13.7-management
     container_name: rabbitmq
     restart:	always
     deploy:

@@ -1,10 +1,10 @@
 
 services:
     users:
-        image: lmsusers:latest
+        image: lmsusers:${LMSUSERS_TAG:-0.0.1-SNAPSHOT}
         container_name: users_in_lms_network
         build:
-            context: ..
+            context: ../../services/lms-authnusers
             dockerfile: Dockerfile
         ports:
             - "8084:8080"
@@ -18,7 +18,7 @@ services:
 
 #    postgres_in_lms_network:   # if the database is not a common service, this would be necessary
 #        container_name: postgres_in_lms_network
-#        image: postgres:latest
+#        image: postgres:16.6
 #        restart: always
 #        ports:
 #            - "5432:5432"
