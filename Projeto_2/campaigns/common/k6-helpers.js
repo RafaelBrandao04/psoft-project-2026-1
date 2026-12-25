@@ -1,0 +1,106 @@
+/**
+ * Módulo k6 partilhado pelas campanhas do Projeto 2 (ISSUE-18 / #47).
+ *
+ * Garante:
+ *  - Exportação obrigatória de `p(99)` em `--summary-export` (`SUMMARY_TREND_STATS`);
+ *  - Discriminação de respostas HTTP por classe (`2xx`, `4xx`, `5xx`, transporte `status=0`)
+ *    para cálculo rigoroso de disponibilidade (M3/M4) em `summarize-run.py`;
+ *  - Dataset de bootstrap comum entre o monólito Projeto_1 e os microserviços Projeto_2;
+ *  - Helper de autenticação JWT reutilizável no `setup()` do k6.
+ */
+import http from 'k6/http';
+import { Counter } from 'k6/metrics';
+
+export const SUMMARY_TREND_STATS = ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'];
+
+// Conjunto base de 10 ISBNs presentes no perfil `bootstrap` de Projeto_1 e lms-books
+export const BOOTSTRAP_ISBNS = [
+  '9789720706386',
+  '9789723716160',
+  '9789895612864',
+  '9782722203402',
+  '9789722328296',
+  '9789895702756',
+  '9789897776090',
+  '9789896379636',
+  '9789896378905',
+  '9789896375225',
+];
+
+export const httpStatus2xx = new Counter('http_status_2xx');
+export const httpStatus4xx = new Counter('http_status_4xx');
+export const httpStatus5xx = new Counter('http_status_5xx');
+export const httpStatusTransport = new Counter('http_status_transport');
+
+/**
+ * Classifica o código HTTP devolvido por uma resposta k6 nos contadores canónicos do protocolo.
+ * @param {import('k6/http').RefinedResponse} res
+ */
+export function recordStatusClass(res) {
+  const status = res && typeof res.status === 'number' ? res.status : 0;
+  if (status === 0) {
+    httpStatusTransport.add(1);
+  } else if (status >= 200 && status < 300) {
+    httpStatus2xx.add(1);
+  } else if (status >= 400 && status < 500) {
+    httpStatus4xx.add(1);
+  } else if (status >= 500) {
+    httpStatus5xx.add(1);
+  }
+}
+
+/**
+ * Seleciona um ISBN de bootstrap de forma determinística a partir de um índice inteiro.
+ * @param {number} index
+ * @returns {string}
+ */
+export function pickBootstrapIsbn(index) {
+  const safeIdx = Math.abs(Math.trunc(index)) % BOOTSTRAP_ISBNS.length;
+  return BOOTSTRAP_ISBNS[safeIdx];
+}
+
+/**
+ * Efetua login em `/api/public/login` e devolve o token JWT (cabeçalho `Authorization`).
+ * As credenciais devem ser passadas por variáveis de ambiente (`LMS_USERNAME` / `LMS_PASSWORD`)
+ * ou parâmetros explícitos, nunca hardcoded em resultados.
+ *
+ * @param {string} authBaseUrl Ex.: http://localhost:8084 ou http://localhost:8080 (P1)
+ * @param {string} username
+ * @param {string} password
+ * @returns {string} Token Bearer sem prefixo "Bearer "
+ */
+export function loginJwt(authBaseUrl, username, password) {
+  const url = `${authBaseUrl.replace(/\/+$/, '')}/api/public/login`;
+  const payload = JSON.stringify({ username, password });
+  const res = http.post(url, payload, {
+    headers: { 'Content-Type': 'application/json' },
+    tags: { operation: 'login', phase: 'setup' },
+  });
+
+  if (res.status !== 200) {
+    throw new Error(`Falha de autenticação em ${url}: HTTP ${res.status}`);
+  }
+
+  const rawHeader = res.headers['Authorization'] || res.headers['authorization'] || '';
+  const token = rawHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    throw new Error(`Resposta de login em ${url} sem cabeçalho Authorization.`);
+  }
+  return token;
+}
+
+/**
+ * Constrói os cabeçalhos HTTP autenticados padrão.
+ * @param {string} token
+ * @param {Record<string, string>} [extra]
+ * @returns {Record<string, string>}
+ */
+export function authHeaders(token, extra = {}) {
+  return Object.assign(
+    {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    extra
+  );
+}
