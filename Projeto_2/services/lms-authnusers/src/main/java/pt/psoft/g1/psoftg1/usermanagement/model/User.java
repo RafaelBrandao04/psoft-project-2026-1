@@ -91,6 +91,10 @@ public class User implements UserDetails {
     @Getter
     private boolean enabled = true;
 
+    @Getter
+    @Column(name = "disabled_by_saga_id")
+    private java.util.UUID disabledBySagaId;
+
     @Setter
     @Column(unique = true, /* updatable = false, */ nullable = false)
     @Email
@@ -189,5 +193,29 @@ public class User implements UserDetails {
 
     public void setName(String name) {
         this.name = new Name(name);
+    }
+
+    /**
+     * RF2 logical deactivation preserving the historical user record (ISSUE-08 / ISSUE-09).
+     */
+    public boolean disableForSaga(java.util.UUID sagaId) {
+        if (!this.enabled) {
+            return false;
+        }
+        this.enabled = false;
+        this.disabledBySagaId = sagaId;
+        return true;
+    }
+
+    /**
+     * RF2 semantic compensation: only reactivates if disabled by this exact sagaId (Saga Rule #5).
+     */
+    public boolean reactivateIfDisabledBySaga(java.util.UUID sagaId) {
+        if (this.enabled || sagaId == null || !sagaId.equals(this.disabledBySagaId)) {
+            return false;
+        }
+        this.enabled = true;
+        this.disabledBySagaId = null;
+        return true;
     }
 }

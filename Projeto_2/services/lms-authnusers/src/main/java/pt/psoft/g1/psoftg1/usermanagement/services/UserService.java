@@ -30,7 +30,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
+import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
+import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 import pt.psoft.g1.psoftg1.shared.repositories.ForbiddenNameRepository;
 import pt.psoft.g1.psoftg1.shared.services.Page;
 import pt.psoft.g1.psoftg1.usermanagement.model.Librarian;
@@ -39,8 +42,11 @@ import pt.psoft.g1.psoftg1.usermanagement.model.Role;
 import pt.psoft.g1.psoftg1.usermanagement.model.User;
 import pt.psoft.g1.psoftg1.usermanagement.repositories.UserRepository;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Based on https://github.com/Yoh0xFF/java-spring-security-example
@@ -56,6 +62,10 @@ public class UserService implements UserDetailsService {
     private final ForbiddenNameRepository forbiddenNameRepository;
 
     private final PasswordEncoder passwordEncoder;
+
+    private final OutboxWriter outboxWriter;
+
+    private final RabbitmqProperties rabbitmqProperties;
 
     public List<User> findByName(String name) {
         return this.userRepo.findByNameName(name);
@@ -105,17 +115,68 @@ public class UserService implements UserDetailsService {
         final User user = userRepo.getById(id);
         userEditMapper.update(request, user);
 
-        return userRepo.save(user);
+        User saved = userRepo.save(user);
+        enqueueUserUpdatedEvent(saved);
+        return saved;
     }
 
     @Transactional
     public User delete(final Long id) {
         final User user = userRepo.getById(id);
 
-        // user.setUsername(user.getUsername().replace("@", String.format("_%s@",
-        // user.getId().toString())));
+        // Preserve historical user record (username and row kept intact)
         user.setEnabled(false);
-        return userRepo.save(user);
+        User saved = userRepo.save(user);
+        enqueueUserUpdatedEvent(saved);
+        return saved;
+    }
+
+    /**
+     * Disables a user account logically by business key (username) preserving historical record (RF2 / ISSUE-08).
+     */
+    @Transactional
+    public User disableAccountByUsername(final String username, final UUID sagaId) {
+        User user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException(User.class, username));
+
+        if (user.disableForSaga(sagaId)) {
+            user = userRepo.save(user);
+            enqueueUserUpdatedEvent(user);
+        }
+        return user;
+    }
+
+    /**
+     * RF2 semantic compensation: reactivates account only if it was disabled by the same sagaId (Saga Rule #5).
+     */
+    @Transactional
+    public boolean reactivateAccountIfDisabledBySaga(final String username, final UUID sagaId) {
+        Optional<User> opt = userRepo.findByUsername(username);
+        if (opt.isEmpty()) {
+            return false;
+        }
+        User user = opt.get();
+        if (user.reactivateIfDisabledBySaga(sagaId)) {
+            User saved = userRepo.save(user);
+            enqueueUserUpdatedEvent(saved);
+            return true;
+        }
+        return false;
+    }
+
+    private void enqueueUserUpdatedEvent(User user) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("username", user.getUsername());
+        payload.put("fullName", user.getName() != null ? user.getName().toString() : null);
+        payload.put("enabled", user.isEnabled());
+
+        outboxWriter.enqueue(
+                "User",
+                user.getUsername(),
+                "UserUpdated",
+                rabbitmqProperties.getRoutingKeys().getUserUpdated(),
+                null,
+                payload);
     }
 
     @Override
