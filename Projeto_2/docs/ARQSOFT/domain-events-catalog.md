@@ -1,0 +1,465 @@
+# Catálogo de Domain Events — LMS Microserviços (Projeto 2)
+
+> **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Autor:** Daniel Silva (`1231046`)  
+> **Documento pai:** [add-iteracao-2-avail-compat.md](add-iteracao-2-avail-compat.md)  
+> **Alinhamento direto:** `ISSUE-05` (`#34` Topologia RabbitMQ & Sagas — Gonçalo) · `ISSUE-08` (`#37` `lms-readers`/`lms-authnusers`) · `ISSUE-12` (`#41` Contratos CDC / Pact)  
+> **Estado:** 🟡 **Proposta base pronta para implementação e alinhamento** — nomes de *exchanges*, *routing keys* e eventos de Saga marcados com `TODO(#34)` para confirmação final com o Gonçalo.
+
+---
+
+## 1. Envelope Canónico, Semântica de Entrega e Compatibilidade
+
+### 1.1 Envelope JSON Padrão (`DomainEventEnvelope`)
+
+Todos os novos eventos de domínio e de Saga publicados via **Transactional Outbox** seguem um envelope uniforme, desacoplado de chaves primárias geradas por BD (Regra #9 das Sagas):
+
+```json
+{
+  "eventId": "3f9c4e12-8a7b-4f0c-9d2a-1e6b8c4a0d55",
+  "eventType": "ReaderClosureRequested",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T12:30:00Z",
+  "producer": "lms-readers",
+  "correlationId": "a1b2c3d4-e5f6-4789-9abc-def012345678",
+  "payload": { }
+}
+```
+
+| Campo | Tipo | Obrigatório | Regra |
+|---|---|---|---|
+| `eventId` | `UUID` (string) | Sim | Gerado no backend antes do *commit* local; chave primária de idempotência em `processed_events` nos consumidores. |
+| `eventType` | `string` | Sim | Nome lógico imutável do evento (PascalCase para novos eventos; mantém `BOOK_CREATED`/`BOOK_UPDATED`/`BOOK_DELETED` no legado de `lms-books` para compatibilidade). |
+| `eventVersion` | `int` | Sim | Versão inteira do esquema (`1`, `2`, ...). Só incrementa em alterações incompatíveis (*breaking*). |
+| `occurredAt` | `ISO-8601 UTC` | Sim | Instante de criação do evento no produtor. |
+| `producer` | `string` | Sim | Nome lógico do microserviço emissor (`lms-books`, `lms-readers`, `lms-lendings`, `lms-authnusers`). |
+| `correlationId` | `UUID` (string) | Sim | Identificador de correlação distribuída (nas Sagas corresponde ao `sagaId` devolvido no `202 Accepted`). |
+| `payload` | `object` | Sim | Dados de negócio estritamente necessários aos consumidores, identificados por **chaves de negócio** (`readerNumber`, `username`, `isbn`, `lendingNumber`, `genreName`) e nunca por PKs internas de BD. |
+
+### 1.2 Regras de Entrega, Idempotência e Evolução (`ASR-AVAIL` & `ASR-COMPAT`)
+
+1. **Entrega *at-least-once* via Transactional Outbox:** um evento só sai após *commit* ACID na BD local e pode ser entregue mais do que uma vez em cenários de falha/reenvio.
+2. **Consumidores idempotentes obrigatórios:** todo o consumidor valida e grava `eventId` em `processed_events` dentro da mesma transação local que altera o seu estado (ou regista efeitos colaterais idempotentes no caso de notificações).
+3. **Política de evolução *Non-Breaking* (*Tolerant Reader*):**
+   - **Permitido em `eventVersion = 1`:** adicionar novos campos opcionais ao `payload`.
+   - **Proibido na mesma versão:** remover campos obrigatórios, renomear campos, alterar tipos ou mudar o significado semântico de um campo.
+   - Todos os consumidores configuram Jackson com `FAIL_ON_UNKNOWN_PROPERTIES = false`.
+4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após falhas repetidas de processamento `[TODO(#34) — confirmar convenção de nomes de exchanges/queues/DLQs com ISSUE-05]`.
+
+---
+
+## 2. Matriz Produtor → Evento → Consumidores
+
+| # | Evento | Versão | Produtor | Consumidores | Tipo / Fluxo | Contrato Pact (`ISSUE-12`) |
+|---:|---|---:|---|---|---|---|
+| 1 | `BOOK_CREATED` | legado | `lms-books` | `lms-books` (réplicas), `lms-lendings` | Replicação catálogo (fornecido) | Existente (reparar + estender a `lms-lendings`) |
+| 2 | `BOOK_UPDATED` | legado | `lms-books` | `lms-books` (réplicas), `lms-lendings` | Replicação catálogo (fornecido) | Adicionar em `BooksCDCConsumerIT` |
+| 3 | `BOOK_DELETED` | legado | `lms-books` | `lms-books` (réplicas), `lms-lendings` | Replicação catálogo (fornecido) | Opcional / estender |
+| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
+| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
+| 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
+| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings` | Replicação projeção leitor | **Obrigatório (Fase B)** |
+| 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings` | Atualização projeção leitor | Recomendado |
+| 9 | `UserUpdated` | `1` | `lms-authnusers` | `lms-readers` | Sincronização `email`/`fullName` | **Obrigatório (Fase A/B)** |
+| 10 | `GenreConsolidationRequested` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | **Obrigatório (Fase B)** |
+| 11 | `GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-books` | **Saga RF1** (confirmação / falha) | **Obrigatório (Fase B)** |
+| 12 | `GenreConsolidationCancelled` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` *(só se alterou estado)* | **Saga RF1** (compensação / timeout) | **Obrigatório (Fase B)** |
+| 13 | `ReaderClosureRequested` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (pedido) | **Obrigatório (Fase B)** |
+| 14 | `ReaderLoansVerified` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers`, `lms-authnusers` *(fan-out paralelo!)* | **Saga RF2** (sem empréstimos ativos + bloqueio `PENDING_CLOSURE`) | **Obrigatório (Fase B)** |
+| 15 | `ReaderHasActiveLoans` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers` | **Saga RF2** (rejeição de negócio) | **Obrigatório (Fase B)** |
+| 16 | `UserAccountDisabled` / `UserAccountDisableFailed` `[TODO(#34)]` | `1` | `lms-authnusers` | `lms-readers` | **Saga RF2** (confirmação / falha) | **Obrigatório (Fase B)** |
+| 17 | `ReaderMembershipClosed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (confirmação final `PENDING_CLOSURE` → `CLOSED`) | **Obrigatório (Fase B)** |
+| 18 | `ReaderClosureCancelled` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings`, `lms-authnusers` *(só quem alterou estado compensa)* | **Saga RF2** (compensação / timeout) | **Obrigatório (Fase B)** |
+| 19 | `BookCopyLossReported` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(fan-out paralelo!)* | **Saga RF3** (pedido) | **Obrigatório (Fase B)** |
+| 20 | `BookCopyMarkedLost` / `BookCopyMarkLostFailed` `[TODO(#34)]` | `1` | `lms-books` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
+| 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
+| 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | **Obrigatório (Fase B)** |
+
+---
+
+## 3. Esquemas JSON Detalhados por Domínio
+
+### 3.1 Eventos Existentes de Catálogo (`lms-books` — Compatibilidade Preservada)
+
+Mantêm-se compatíveis com [`BookViewAMQP`](../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/api/BookViewAMQP.java) e [`BookEvents`](../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/shared/model/BookEvents.java) (`BOOK_CREATED`, `BOOK_UPDATED`, `BOOK_DELETED`) para não quebrar contratos fornecidos:
+
+```json
+{
+  "isbn": "9789720706386",
+  "title": "Os Maias",
+  "description": "Romance realista de Eça de Queirós",
+  "authorIds": [1],
+  "genre": "Romance",
+  "version": 1
+}
+```
+
+> **Evolução recomendada (`ISSUE-06` / `ISSUE-12`):** adicionar `eventId` no *header* AMQP (`messageId`) ou campo opcional no payload, garantindo *Tolerant Reader* nos consumidores.
+
+---
+
+### 3.2 Eventos de Notificação a Leitores (Migrados de `Projeto_1`)
+
+Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent` e `LendingOverdueEvent` do monólito P1, preservando todos os campos necessários a `LendingNotificationListener` em `lms-readers`:
+
+#### `LendingCreated` (`lms-lendings` → `lms-readers`)
+
+```json
+{
+  "eventId": "9a0d7f12-4321-4b5a-8c9d-0123456789ab",
+  "eventType": "LendingCreated",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T10:15:00Z",
+  "producer": "lms-lendings",
+  "correlationId": "9a0d7f12-4321-4b5a-8c9d-0123456789ab",
+  "payload": {
+    "lendingNumber": "2026/15",
+    "readerNumber": "2026/4",
+    "bookTitle": "Os Maias",
+    "isbn": "9789720706386",
+    "limitDate": "2027-01-06"
+  }
+}
+```
+
+#### `LendingReturned` (`lms-lendings` → `lms-readers`)
+
+```json
+{
+  "eventId": "8b1e6e23-5432-4c6b-9d0e-123456789abc",
+  "eventType": "LendingReturned",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T11:00:00Z",
+  "producer": "lms-lendings",
+  "correlationId": "8b1e6e23-5432-4c6b-9d0e-123456789abc",
+  "payload": {
+    "lendingNumber": "2026/15",
+    "readerNumber": "2026/4",
+    "bookTitle": "Os Maias",
+    "returnedDate": "2027-01-09",
+    "daysDelayed": 3,
+    "fineValueInCents": 150
+  }
+}
+```
+
+#### `LendingOverdue` (`lms-lendings` → `lms-readers`)
+
+```json
+{
+  "eventId": "7c2f5d34-6543-4d7c-ae1f-23456789abcd",
+  "eventType": "LendingOverdue",
+  "eventVersion": 1,
+  "occurredAt": "2027-01-08T08:00:00Z",
+  "producer": "lms-lendings",
+  "correlationId": "7c2f5d34-6543-4d7c-ae1f-23456789abcd",
+  "payload": {
+    "lendingNumber": "2026/15",
+    "readerNumber": "2026/4",
+    "bookTitle": "Os Maias",
+    "limitDate": "2027-01-06",
+    "daysOverdue": 2,
+    "fineValueInCents": 100
+  }
+}
+```
+
+---
+
+### 3.3 Eventos de Ciclo de Vida / Replicação Controlada (`lms-readers` e `lms-authnusers`)
+
+#### `ReaderRegistered` / `ReaderUpdated` (`lms-readers` → `lms-lendings`)
+
+```json
+{
+  "eventId": "11111111-2222-4333-8444-555555555555",
+  "eventType": "ReaderRegistered",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T09:00:00Z",
+  "producer": "lms-readers",
+  "correlationId": "11111111-2222-4333-8444-555555555555",
+  "payload": {
+    "readerNumber": "2026/4",
+    "username": "reader4@mail.com",
+    "fullName": "Ana Silva",
+    "membershipStatus": "ACTIVE",
+    "blockedForLending": false
+  }
+}
+```
+
+#### `UserUpdated` (`lms-authnusers` → `lms-readers`)
+
+Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notificações sem acoplamento de BD:
+
+```json
+{
+  "eventId": "22222222-3333-4444-8555-666666666666",
+  "eventType": "UserUpdated",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T09:30:00Z",
+  "producer": "lms-authnusers",
+  "correlationId": "22222222-3333-4444-8555-666666666666",
+  "payload": {
+    "username": "reader4@mail.com",
+    "fullName": "Ana Maria Silva",
+    "enabled": true
+  }
+}
+```
+
+---
+
+### 3.4 Eventos Coreografados das Sagas (RF1, RF2, RF3) `[TODO(#34) — confirmar nomes finais na ISSUE-05]`
+
+#### A. Saga RF2 — Encerramento de Filiação de Leitor e Desativação de Conta (Daniel — `ISSUE-09`)
+
+1. **`ReaderClosureRequested`** (`lms-readers` → `lms-lendings`): emitido após `lms-readers` marcar o leitor como `PENDING_CLOSURE` e devolver `202 Accepted` com `sagaId`.
+```json
+{
+  "eventId": "a0000001-0000-4000-8000-000000000001",
+  "eventType": "ReaderClosureRequested",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T14:00:00Z",
+  "producer": "lms-readers",
+  "correlationId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+  "payload": {
+    "sagaId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "readerNumber": "2026/4",
+    "username": "reader4@mail.com"
+  }
+}
+```
+
+2. **`ReaderLoansVerified`** (`lms-lendings` → `lms-readers` + `lms-authnusers`, **fan-out paralelo**): emitido após `lms-lendings` confirmar `0` empréstimos ativos e bloquear novos empréstimos na projeção local (`PENDING_CLOSURE`).
+```json
+{
+  "eventId": "a0000002-0000-4000-8000-000000000002",
+  "eventType": "ReaderLoansVerified",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T14:00:01Z",
+  "producer": "lms-lendings",
+  "correlationId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+  "payload": {
+    "sagaId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "readerNumber": "2026/4",
+    "username": "reader4@mail.com",
+    "activeLoansCount": 0
+  }
+}
+```
+
+3. **`ReaderHasActiveLoans`** (`lms-lendings` → `lms-readers`): rejeição de negócio quando o leitor tem empréstimos ativos.
+```json
+{
+  "eventId": "a0000003-0000-4000-8000-000000000003",
+  "eventType": "ReaderHasActiveLoans",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T14:00:01Z",
+  "producer": "lms-lendings",
+  "correlationId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+  "payload": {
+    "sagaId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "readerNumber": "2026/4",
+    "activeLoansCount": 2,
+    "reason": "Reader still has active loans"
+  }
+}
+```
+
+4. **`UserAccountDisabled` / `UserAccountDisableFailed`** (`lms-authnusers` → `lms-readers`): resultado da desativação lógica (`enabled = false`) da conta.
+```json
+{
+  "eventId": "a0000004-0000-4000-8000-000000000004",
+  "eventType": "UserAccountDisabled",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T14:00:02Z",
+  "producer": "lms-authnusers",
+  "correlationId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+  "payload": {
+    "sagaId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "readerNumber": "2026/4",
+    "username": "reader4@mail.com",
+    "disabled": true,
+    "errorReason": null
+  }
+}
+```
+
+5. **`ReaderMembershipClosed`** (`lms-readers` → `lms-lendings`): confirmação final após *fan-in* completo (filiação fechada + conta desativada), permitindo a `lms-lendings` transitar a projeção do leitor de `PENDING_CLOSURE` para `CLOSED` preservando o histórico de empréstimos.
+```json
+{
+  "eventId": "a0000005-0000-4000-8000-000000000005",
+  "eventType": "ReaderMembershipClosed",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T14:00:03Z",
+  "producer": "lms-readers",
+  "correlationId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+  "payload": {
+    "sagaId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "readerNumber": "2026/4",
+    "username": "reader4@mail.com",
+    "membershipStatus": "CLOSED"
+  }
+}
+```
+
+6. **`ReaderClosureCancelled`** (`lms-readers` → `lms-lendings` + `lms-authnusers`): evento de compensação (em falha parcial ou *timeout* da Saga). **Regra #5:** apenas participantes que alteraram estado executam compensação (`lms-lendings` liberta `PENDING_CLOSURE`; `lms-authnusers` reativa `enabled = true` apenas se tiver desativado nesta `sagaId`).
+```json
+{
+  "eventId": "a0000006-0000-4000-8000-000000000006",
+  "eventType": "ReaderClosureCancelled",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T14:00:32Z",
+  "producer": "lms-readers",
+  "correlationId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+  "payload": {
+    "sagaId": "f9e8d7c6-b5a4-4321-9876-543210fedcba",
+    "readerNumber": "2026/4",
+    "username": "reader4@mail.com",
+    "reason": "SAGA_TIMEOUT_OR_PARTICIPANT_FAILURE"
+  }
+}
+```
+
+#### B. Saga RF1 — Consolidação de Género Redundante (Rafael — `ISSUE-07`, handler em `lms-readers`)
+
+1. **`GenreConsolidationRequested`** (`lms-books` → `lms-readers`):
+```json
+{
+  "eventId": "b0000001-0000-4000-8000-000000000001",
+  "eventType": "GenreConsolidationRequested",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T15:00:00Z",
+  "producer": "lms-books",
+  "correlationId": "1111aaaa-2222-4333-8444-555566667777",
+  "payload": {
+    "sagaId": "1111aaaa-2222-4333-8444-555566667777",
+    "sourceGenre": "Sci-Fi",
+    "targetGenre": "Ficção Científica"
+  }
+}
+```
+
+2. **`GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed`** (`lms-readers` → `lms-books`):
+```json
+{
+  "eventId": "b0000002-0000-4000-8000-000000000002",
+  "eventType": "GenreConsolidationReadersUpdated",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T15:00:01Z",
+  "producer": "lms-readers",
+  "correlationId": "1111aaaa-2222-4333-8444-555566667777",
+  "payload": {
+    "sagaId": "1111aaaa-2222-4333-8444-555566667777",
+    "sourceGenre": "Sci-Fi",
+    "targetGenre": "Ficção Científica",
+    "updatedReadersCount": 12,
+    "errorReason": null
+  }
+}
+```
+
+3. **`GenreConsolidationCancelled`** (`lms-books` → `lms-readers`): compensação em *timeout* ou falha parcial, revertendo apenas os interesses modificados sob `sagaId`.
+```json
+{
+  "eventId": "b0000003-0000-4000-8000-000000000003",
+  "eventType": "GenreConsolidationCancelled",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T15:00:31Z",
+  "producer": "lms-books",
+  "correlationId": "1111aaaa-2222-4333-8444-555566667777",
+  "payload": {
+    "sagaId": "1111aaaa-2222-4333-8444-555566667777",
+    "sourceGenre": "Sci-Fi",
+    "targetGenre": "Ficção Científica",
+    "reason": "SAGA_TIMEOUT_OR_PARTICIPANT_FAILURE"
+  }
+}
+```
+
+#### C. Saga RF3 — Perda de Exemplar em Empréstimo Ativo (Gonçalo — `ISSUE-11`, handler em `lms-readers`)
+
+1. **`BookCopyLossReported`** (`lms-lendings` → `lms-books` + `lms-readers`, **fan-out paralelo**):
+```json
+{
+  "eventId": "c0000001-0000-4000-8000-000000000001",
+  "eventType": "BookCopyLossReported",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T16:00:00Z",
+  "producer": "lms-lendings",
+  "correlationId": "9999cccc-8888-4777-8666-555544443333",
+  "payload": {
+    "sagaId": "9999cccc-8888-4777-8666-555544443333",
+    "lendingNumber": "2026/15",
+    "isbn": "9789720706386",
+    "copyId": "COPY-9789720706386-01",
+    "readerNumber": "2026/4"
+  }
+}
+```
+
+2. **`BookCopyMarkedLost` / `BookCopyMarkLostFailed`** (`lms-books` → `lms-lendings`):
+```json
+{
+  "eventId": "c0000002-0000-4000-8000-000000000002",
+  "eventType": "BookCopyMarkedLost",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T16:00:01Z",
+  "producer": "lms-books",
+  "correlationId": "9999cccc-8888-4777-8666-555544443333",
+  "payload": {
+    "sagaId": "9999cccc-8888-4777-8666-555544443333",
+    "isbn": "9789720706386",
+    "copyId": "COPY-9789720706386-01",
+    "markedLost": true,
+    "errorReason": null
+  }
+}
+```
+
+3. **`ReaderBlocked` / `ReaderBlockFailed`** (`lms-readers` → `lms-lendings`):
+```json
+{
+  "eventId": "c0000003-0000-4000-8000-000000000003",
+  "eventType": "ReaderBlocked",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T16:00:01Z",
+  "producer": "lms-readers",
+  "correlationId": "9999cccc-8888-4777-8666-555544443333",
+  "payload": {
+    "sagaId": "9999cccc-8888-4777-8666-555544443333",
+    "readerNumber": "2026/4",
+    "blocked": true,
+    "errorReason": null
+  }
+}
+```
+
+4. **`BookCopyLossCancelled`** (`lms-lendings` → `lms-books` + `lms-readers`): compensação em *timeout* ou falha parcial (apenas quem alterou estado reverte).
+```json
+{
+  "eventId": "c0000004-0000-4000-8000-000000000004",
+  "eventType": "BookCopyLossCancelled",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-22T16:00:31Z",
+  "producer": "lms-lendings",
+  "correlationId": "9999cccc-8888-4777-8666-555544443333",
+  "payload": {
+    "sagaId": "9999cccc-8888-4777-8666-555544443333",
+    "lendingNumber": "2026/15",
+    "isbn": "9789720706386",
+    "copyId": "COPY-9789720706386-01",
+    "readerNumber": "2026/4",
+    "reason": "SAGA_TIMEOUT_OR_PARTICIPANT_FAILURE"
+  }
+}
+```
+
+---
+
+## 4. Alinhamento com os Contratos CDC / Pact (`ISSUE-12`)
+
+Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes **Pact Message (Asynchronous CDC)**:
+1. **Lado Consumidor (ex.: `lms-readers`):** define a interação esperada (campos mínimos consumidos com *matchers* Pact — *Tolerant Reader*), gera o ficheiro `.json` e publica no **Pact Broker** com versão ligada ao Git SHA.
+2. **Lado Produtor (ex.: `lms-lendings`, `lms-authnusers`, `lms-books`):** executa a verificação do fornecedor na sua pipeline CI independente sem levantar os restantes microserviços e valida `can-i-deploy`.
+3. **Caso de incompatibilidade demonstrável (`ARQSOFT 2.3` e `ODSOFT 1.4`):** remover ou renomear um campo obrigatório (ex.: `readerNumber` em `LendingCreated` ou `username` em `UserAccountDisabled`) tem de falhar a verificação no produtor e bloquear a promoção na CI.

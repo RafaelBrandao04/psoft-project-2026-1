@@ -1,0 +1,58 @@
+@startuml event-data-flow
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+skinparam component {
+  BorderColor #2B6CB0
+  BackgroundColor #EBF4FF
+}
+skinparam database {
+  BorderColor #2F855A
+  BackgroundColor #F0FFF4
+}
+skinparam queue {
+  BorderColor #B7791F
+  BackgroundColor #FFFFF0
+}
+
+title Fluxo de Dados e Domain Events entre Microserviços LMS (ISSUE-04 · Alinhar topologia em ISSUE-05 #34)
+
+rectangle "lms-books\n(Catálogo, Géneros, Cópias,\nFontes P1 · RF1)" as BOOKS {
+  database "books_1 + Read Store\n(+ outbox & processed_events)" as DB_B
+}
+
+rectangle "lms-readers\n(Leitores, Interesses,\nNotificações P1 · RF2)" as READERS {
+  database "readers_1\n(+ outbox & processed_events)" as DB_R
+}
+
+rectangle "lms-lendings\n(Empréstimos, Políticas P1 · RF3)" as LENDINGS {
+  database "lendings_1\n(+ outbox & processed_events)" as DB_L
+}
+
+rectangle "lms-authnusers\n(JWT Auth, Contas · RF2)" as USERS {
+  database "users_1\n(+ outbox & processed_events)" as DB_U
+}
+
+queue "RabbitMQ\n(Exchanges + Filas Duráveis + DLQ)\n[TODO #34: validar nomes finais]" as MQ
+
+' --- Publicações (via Outbox) ---
+BOOKS -down-> MQ : BOOK_CREATED / UPDATED / DELETED\nGenreConsolidationRequested / Cancelled (RF1)\nBookCopyMarkedLost / MarkLostFailed (RF3)
+READERS -down-> MQ : ReaderRegistered / Updated\nGenreConsolidationReadersUpdated / Failed (RF1)\nReaderClosureRequested / Cancelled / MembershipClosed (RF2)\nReaderBlocked / BlockFailed (RF3)
+LENDINGS -up-> MQ : LendingCreated / Returned / Overdue (P1)\nReaderLoansVerified / HasActiveLoans (RF2)\nBookCopyLossReported / Cancelled (RF3)
+USERS -up-> MQ : UserUpdated\nUserAccountDisabled / DisableFailed (RF2)
+
+' --- Subscrições (Idempotentes) ---
+MQ -up-> BOOKS : GenreConsolidationReadersUpdated / Failed (RF1)\nBookCopyLossReported / Cancelled (RF3)
+MQ -up-> READERS : LendingCreated / Returned / Overdue (P1)\nUserUpdated\nGenreConsolidationRequested / Cancelled (RF1)\nReaderLoansVerified / HasActiveLoans (RF2)\nUserAccountDisabled / DisableFailed (RF2)\nBookCopyLossReported / Cancelled (RF3)
+MQ -down-> LENDINGS : BOOK_CREATED / UPDATED\nReaderRegistered / Updated\nReaderClosureRequested / Cancelled / MembershipClosed (RF2)\nBookCopyMarkedLost / MarkLostFailed (RF3)\nReaderBlocked / BlockFailed (RF3)
+MQ -down-> USERS : ReaderLoansVerified (RF2 · fan-out)\nReaderClosureCancelled (RF2)
+
+note bottom of MQ
+  Regras transversais (ISSUE-04 / ISSUE-05):
+  1. Publicação via Transactional Outbox (at-least-once, retry limitado)
+  2. Consumidores idempotentes (tabela processed_events por eventId UUID)
+  3. Tolerant Reader (ignora campos desconhecidos) + Contratos CDC (Pact · ISSUE-12)
+end note
+@enduml

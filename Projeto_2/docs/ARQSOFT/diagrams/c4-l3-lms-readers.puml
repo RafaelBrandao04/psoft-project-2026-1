@@ -1,0 +1,74 @@
+@startuml c4-l3-lms-readers
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+skinparam package {
+  BorderColor #1F4E79
+  BackgroundColor #F5F9FC
+}
+skinparam component {
+  BorderColor #2B6CB0
+  BackgroundColor #EBF4FF
+}
+skinparam database {
+  BorderColor #2F855A
+  BackgroundColor #F0FFF4
+}
+skinparam queue {
+  BorderColor #B7791F
+  BackgroundColor #FFFFF0
+}
+
+title C4 Nível 3 (Componentes) — Microserviço lms-readers (ISSUE-04 · Daniel Silva)
+
+rectangle "API Gateway / Traefik\n(Strangler Fig · TODO #32)" as GW #EDF2F7
+queue "RabbitMQ Message Broker\n(Filas duráveis + DLQ · TODO #34)" as MQ
+cloud "Canais Externos de Notificação\n(SMTP / SMS Gateway / Webhook)" as EXT
+
+package "Container: lms-readers (Java 21 · Spring Boot 3.2.5)" {
+  component "JwtResourceServerFilter\n[Spring Security]\nValidação stateless via rsa.public.key" as JWT
+  component "ReaderController\n[REST API]\nContratos /api/readers/** (compatível P1)" as API
+  component "ClosureSagaController\n[REST API]\nPOST 202 Accepted + GET status (RF2)" as SAGA_API
+  component "Spring Boot Actuator\n[Observability]\n/actuator/health, /info, /metrics" as ACT
+
+  component "ReaderService\n[Application Service]\nPerfil, interesses, bloqueio (UUIDs backend)" as RSVC
+  component "ReaderClosureSagaService\n[Saga Choreography]\nEstado PENDING_CLOSURE, fan-in, compensação" as SSVC
+  component "SagaTimeoutScheduler\n[@Scheduled]\nCompensa sagas PENDING expiradas (Regra #6)" as TMO
+
+  component "OutboxWriter\n[Transactional Outbox]\nGrava evento na mesma @Transactional" as OUT_W
+  component "OutboxRelay\n[@Scheduled]\nFOR UPDATE SKIP LOCKED + retry limitado" as OUT_R
+
+  component "RabbitMQ Event Consumers\n[AMQP Listeners · Tolerant Reader]\nIdempotência via processed_events\n(Lending*, RF1, RF2, RF3, UserUpdated)" as CONS
+  component "NotificationConfig +\nCompositeNotificationSender\n[P1 Setup-Time Config]\nEmail / SMS / Webhook isolados" as NOTIF
+
+  database "PostgreSQL: readers_1\n(Database-per-Service)\n• reader_details (c/ email, fullName)\n• reader_interests\n• reader_closure_sagas\n• outbox_events\n• processed_events" as DB
+}
+
+GW --> JWT : HTTPS + JWT
+JWT --> API
+JWT --> SAGA_API
+GW ..> ACT : Health / Metrics
+
+API --> RSVC
+SAGA_API --> SSVC
+
+RSVC --> DB : JPA / SQL
+RSVC --> OUT_W : Domain events
+SSVC --> DB : JPA / SQL
+SSVC --> OUT_W : Saga events
+TMO --> DB : Query PENDING expired
+TMO --> OUT_W : ReaderClosureCancelled
+OUT_W --> DB : INSERT outbox_events
+
+OUT_R --> DB : Poll PENDING\n(SKIP LOCKED)
+OUT_R --> MQ : Publish at-least-once\n(Publisher Confirms)
+
+MQ --> CONS : Consume durable queues
+CONS --> DB : Check/Insert eventId\n(processed_events)
+CONS --> RSVC : Update interests / block / profile
+CONS --> SSVC : Handle RF2 replies
+CONS --> NOTIF : LendingCreated /\nReturned / Overdue
+NOTIF --> EXT : Envio isolado por canal
+@enduml

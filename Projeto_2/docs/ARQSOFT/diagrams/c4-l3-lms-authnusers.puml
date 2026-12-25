@@ -1,0 +1,61 @@
+@startuml c4-l3-lms-authnusers
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+skinparam package {
+  BorderColor #1F4E79
+  BackgroundColor #F5F9FC
+}
+skinparam component {
+  BorderColor #2B6CB0
+  BackgroundColor #EBF4FF
+}
+skinparam database {
+  BorderColor #2F855A
+  BackgroundColor #F0FFF4
+}
+skinparam queue {
+  BorderColor #B7791F
+  BackgroundColor #FFFFF0
+}
+
+title C4 Nível 3 (Componentes) — Microserviço lms-authnusers (ISSUE-04 · Daniel Silva)
+
+rectangle "API Gateway / Traefik\n(Strangler Fig · TODO #32)" as GW #EDF2F7
+queue "RabbitMQ Message Broker\n(Filas duráveis + DLQ · TODO #34)" as MQ
+
+package "Container: lms-authnusers (Java 21 · Spring Boot 3.2.5)" {
+  component "AuthApi\n[REST API]\nPOST /api/public/login & /register\nEmissão de JWT assinado (RSA private key)" as AUTH
+  component "UserAdminApi\n[REST API · Role ADMIN]\nCRUD /api/admin/users/**" as ADMIN
+  component "Spring Boot Actuator\n[Observability]\n/actuator/health, /info, /metrics" as ACT
+
+  component "UserService\n[Application Service]\nGestão de contas, disableUser (enabled=false)\ne reativação em compensação RF2" as USVC
+
+  component "OutboxWriter\n[Transactional Outbox]\nGrava evento na mesma @Transactional" as OUT_W
+  component "OutboxRelay\n[@Scheduled]\nFOR UPDATE SKIP LOCKED + retry limitado" as OUT_R
+
+  component "UserSagaEventConsumer\n[AMQP Listener · Tolerant Reader]\nIdempotência via processed_events\n(ReaderLoansVerified, ReaderClosureCancelled)" as UCONS
+
+  database "PostgreSQL: users_1\n(Database-per-Service)\n• t_user (enabled, username, roles)\n• outbox_events\n• processed_events" as DB
+}
+
+GW --> AUTH : HTTPS (Login / Register)
+GW --> ADMIN : HTTPS + ADMIN JWT
+GW ..> ACT : Health / Metrics
+
+AUTH --> USVC
+ADMIN --> USVC
+
+USVC --> DB : JPA / SQL
+USVC --> OUT_W : UserUpdated /\nUserAccountDisabled /\nUserAccountDisableFailed
+OUT_W --> DB : INSERT outbox_events
+
+OUT_R --> DB : Poll PENDING\n(SKIP LOCKED)
+OUT_R --> MQ : Publish at-least-once\n(Publisher Confirms)
+
+MQ --> UCONS : Consume durable queue
+UCONS --> DB : Check/Insert eventId\n(processed_events)
+UCONS --> USVC : Disable / Compensate account
+@enduml
