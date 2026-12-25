@@ -1,0 +1,115 @@
+package pt.psoft.g1.psoftg1.shared.outbox;
+
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class OutboxRelayTest {
+
+    private OutboxEvent samplePendingEvent() {
+        return new OutboxEvent(
+                UUID.randomUUID(),
+                "Reader",
+                "2026/1",
+                "ReaderRegistered",
+                1,
+                "readers.reader.registered",
+                UUID.randomUUID(),
+                "{\"eventType\":\"ReaderRegistered\"}",
+                Instant.now().minusSeconds(1));
+    }
+
+    @Test
+    void publishesPendingEventAndMarksPublishedWithMetric() {
+        OutboxEventRepository repo = mock(OutboxEventRepository.class);
+        RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
+        RabbitmqProperties props = new RabbitmqProperties();
+        SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+
+        OutboxEvent event = samplePendingEvent();
+        when(repo.findReadyForPublishLocked(any(Instant.class), anyInt())).thenReturn(List.of(event));
+
+        OutboxRelay relay = new OutboxRelay(repo, rabbitTemplate, props, meterRegistry, true, 10, 3, 2);
+        int published = relay.relayPendingEvents();
+
+        assertEquals(1, published);
+        assertEquals(OutboxStatus.PUBLISHED, event.getStatus());
+        assertNotNull(event.getPublishedAt());
+        verify(rabbitTemplate).send(eq("lms.events"), eq("readers.reader.registered"), any(Message.class), any(CorrelationData.class));
+        assertEquals(1.0, meterRegistry.counter("outbox_events_published_total").count());
+    }
+
+    @Test
+    void appliesBoundedExponentialBackoffAndEscalatesToFailedAfterMaxRetries() {
+        OutboxEventRepository repo = mock(OutboxEventRepository.class);
+        RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
+        RabbitmqProperties props = new RabbitmqProperties();
+        SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+
+        OutboxEvent event = samplePendingEvent();
+        when(repo.findReadyForPublishLocked(any(Instant.class), anyInt())).thenReturn(List.of(event));
+        doThrow(new RuntimeException("RabbitMQ connection refused"))
+                .when(rabbitTemplate).send(any(), any(), any(Message.class), any(CorrelationData.class));
+
+        OutboxRelay relay = new OutboxRelay(repo, rabbitTemplate, props, meterRegistry, true, 10, 3, 2);
+
+        // Attempt 1 -> PENDING with backoff
+        assertEquals(0, relay.relayPendingEvents());
+        assertEquals(OutboxStatus.PENDING, event.getStatus());
+        assertEquals(1, event.getRetryCount());
+        assertTrue(event.getNextAttemptAt().isAfter(Instant.now()));
+
+        // Attempt 2 -> PENDING with increased backoff
+        assertEquals(0, relay.relayPendingEvents());
+        assertEquals(OutboxStatus.PENDING, event.getStatus());
+        assertEquals(2, event.getRetryCount());
+
+        // Attempt 3 -> reaches maxRetries=3 -> escalates to FAILED + increments metric
+        assertEquals(0, relay.relayPendingEvents());
+        assertEquals(OutboxStatus.FAILED, event.getStatus());
+        assertEquals(3, event.getRetryCount());
+        assertEquals(1.0, meterRegistry.counter("outbox_events_failed_total").count());
+    }
+
+    @Test
+    void publisherConfirmNackTriggersRetryAndDoesNotMarkPublished() {
+        OutboxEventRepository repo = mock(OutboxEventRepository.class);
+        RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
+        RabbitmqProperties props = new RabbitmqProperties();
+        SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+
+        OutboxEvent event = samplePendingEvent();
+        when(repo.findReadyForPublishLocked(any(Instant.class), anyInt())).thenReturn(List.of(event));
+        org.mockito.Mockito.doAnswer(inv -> {
+            CorrelationData cd = inv.getArgument(3);
+            cd.getFuture().complete(new CorrelationData.Confirm(false, "broker-nack"));
+            return null;
+        }).when(rabbitTemplate).send(any(), any(), any(Message.class), any(CorrelationData.class));
+
+        OutboxRelay relay = new OutboxRelay(repo, rabbitTemplate, props, meterRegistry, true, 10, 3, 2, 1000L);
+        int published = relay.relayPendingEvents();
+
+        assertEquals(0, published);
+        assertEquals(OutboxStatus.PENDING, event.getStatus());
+        assertEquals(1, event.getRetryCount());
+        assertTrue(event.getLastError().contains("broker-nack"));
+    }
+}

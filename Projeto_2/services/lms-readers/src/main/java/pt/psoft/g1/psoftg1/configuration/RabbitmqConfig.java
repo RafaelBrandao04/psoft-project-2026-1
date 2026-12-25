@@ -1,0 +1,163 @@
+package pt.psoft.g1.psoftg1.configuration;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.core.TopicExchange;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Durable RabbitMQ queues + Dead-Letter Queues (DLQ) for lms-readers (TM-04 / ISSUE-04).
+ * Replaces non-durable AnonymousQueue from legacy starter code.
+ * [TODO(#34)] Confirm final topology conventions with ISSUE-05.
+ */
+@Configuration
+@RequiredArgsConstructor
+public class RabbitmqConfig {
+
+    private final RabbitmqProperties props;
+
+    @Bean
+    public TopicExchange lmsEventsExchange() {
+        return new TopicExchange(props.getExchange(), true, false);
+    }
+
+    @Bean
+    public DirectExchange lmsDeadLetterExchange() {
+        return new DirectExchange(props.getDlx(), true, false);
+    }
+
+    // --- Durable queues with DLX routing ---
+
+    @Bean
+    public Queue readersLendingsQueue() {
+        return QueueBuilder.durable(props.getQueues().getLendings())
+                .withArgument("x-dead-letter-exchange", props.getDlx())
+                .withArgument("x-dead-letter-routing-key", props.getQueues().getLendings() + ".dlq")
+                .build();
+    }
+
+    @Bean
+    public Queue readersLendingsDlq() {
+        return QueueBuilder.durable(props.getQueues().getLendings() + ".dlq").build();
+    }
+
+    @Bean
+    public Queue readersUsersQueue() {
+        return QueueBuilder.durable(props.getQueues().getUsers())
+                .withArgument("x-dead-letter-exchange", props.getDlx())
+                .withArgument("x-dead-letter-routing-key", props.getQueues().getUsers() + ".dlq")
+                .build();
+    }
+
+    @Bean
+    public Queue readersUsersDlq() {
+        return QueueBuilder.durable(props.getQueues().getUsers() + ".dlq").build();
+    }
+
+    @Bean
+    public Queue readersGenresQueue() {
+        return QueueBuilder.durable(props.getQueues().getGenres())
+                .withArgument("x-dead-letter-exchange", props.getDlx())
+                .withArgument("x-dead-letter-routing-key", props.getQueues().getGenres() + ".dlq")
+                .build();
+    }
+
+    @Bean
+    public Queue readersGenresDlq() {
+        return QueueBuilder.durable(props.getQueues().getGenres() + ".dlq").build();
+    }
+
+    @Bean
+    public Queue readersSagasQueue() {
+        return QueueBuilder.durable(props.getQueues().getSagas())
+                .withArgument("x-dead-letter-exchange", props.getDlx())
+                .withArgument("x-dead-letter-routing-key", props.getQueues().getSagas() + ".dlq")
+                .build();
+    }
+
+    @Bean
+    public Queue readersSagasDlq() {
+        return QueueBuilder.durable(props.getQueues().getSagas() + ".dlq").build();
+    }
+
+    // --- Bindings ---
+
+    @Bean
+    public Binding bindLendingCreated(TopicExchange lmsEventsExchange, Queue readersLendingsQueue) {
+        return BindingBuilder.bind(readersLendingsQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getLendingCreated());
+    }
+
+    @Bean
+    public Binding bindLendingReturned(TopicExchange lmsEventsExchange, Queue readersLendingsQueue) {
+        return BindingBuilder.bind(readersLendingsQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getLendingReturned());
+    }
+
+    @Bean
+    public Binding bindLendingOverdue(TopicExchange lmsEventsExchange, Queue readersLendingsQueue) {
+        return BindingBuilder.bind(readersLendingsQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getLendingOverdue());
+    }
+
+    @Bean
+    public Binding bindUserUpdated(TopicExchange lmsEventsExchange, Queue readersUsersQueue) {
+        return BindingBuilder.bind(readersUsersQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getUserUpdated());
+    }
+
+    @Bean
+    public Binding bindGenreConsolidationRequested(TopicExchange lmsEventsExchange, Queue readersGenresQueue) {
+        return BindingBuilder.bind(readersGenresQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getGenreConsolidationRequested());
+    }
+
+    @Bean
+    public Binding bindGenreConsolidationCancelled(TopicExchange lmsEventsExchange, Queue readersGenresQueue) {
+        return BindingBuilder.bind(readersGenresQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getGenreConsolidationCancelled());
+    }
+
+    @Bean
+    public Binding bindBookCopyLossReported(TopicExchange lmsEventsExchange, Queue readersSagasQueue) {
+        return BindingBuilder.bind(readersSagasQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getBookCopyLossReported());
+    }
+
+    @Bean
+    public Binding bindBookCopyLossCancelled(TopicExchange lmsEventsExchange, Queue readersSagasQueue) {
+        return BindingBuilder.bind(readersSagasQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getBookCopyLossCancelled());
+    }
+
+    // --- DLQ Bindings ---
+
+    @Bean
+    public Binding bindLendingsDlq(DirectExchange lmsDeadLetterExchange, Queue readersLendingsDlq) {
+        return BindingBuilder.bind(readersLendingsDlq).to(lmsDeadLetterExchange)
+                .with(props.getQueues().getLendings() + ".dlq");
+    }
+
+    @Bean
+    public Binding bindUsersDlq(DirectExchange lmsDeadLetterExchange, Queue readersUsersDlq) {
+        return BindingBuilder.bind(readersUsersDlq).to(lmsDeadLetterExchange)
+                .with(props.getQueues().getUsers() + ".dlq");
+    }
+
+    @Bean
+    public Binding bindGenresDlq(DirectExchange lmsDeadLetterExchange, Queue readersGenresDlq) {
+        return BindingBuilder.bind(readersGenresDlq).to(lmsDeadLetterExchange)
+                .with(props.getQueues().getGenres() + ".dlq");
+    }
+
+    @Bean
+    public Binding bindSagasDlq(DirectExchange lmsDeadLetterExchange, Queue readersSagasDlq) {
+        return BindingBuilder.bind(readersSagasDlq).to(lmsDeadLetterExchange)
+                .with(props.getQueues().getSagas() + ".dlq");
+    }
+}
