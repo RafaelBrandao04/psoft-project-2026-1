@@ -4,6 +4,7 @@
 > **Equipa:** Daniel Silva, Rafael Brandão (`1220879`), Gonçalo Neto (`1260529`)  
 > **Prazo de entrega:** `2027-01-03` (ARQSOFT e ODSOFT — avaliações individuais e independentes)  
 > **Data da análise:** `2026-12-20` *(14 dias até à entrega — **atenção: atravessa Natal e Ano Novo**)*  
+> **Última atualização:** `2026-12-25` — `lms-authnusers` já com AMQP, Actuator e `instance2` em PostgreSQL (`ISSUE-08`). Anterior (`2026-12-21`): `ISSUE-01` (`#30`) praticamente concluída pelo Rafael (`f795abf`, `a9c7726`); Secções 0, 1, 2 e 4 ajustadas.  
 > **Regra de trabalho nas 6 issues `[AMBOS]` partilhadas:** cada uma tem um **Lead** designado — **o Lead executa e os outros dois revisam**.  
 > **Documentos base analisados:**
 > - [planeamento.md](planeamento.md)
@@ -13,20 +14,23 @@
 
 ---
 
-## 0. Ponto de Situação Atual do Repositório (`2026-12-20`)
+## 0. Ponto de Situação Atual do Repositório (`2026-12-21`)
 
-- **Issues GitHub (`#30`–`#59`):** todas as 30 issues estão `open`, sem PRs nem branches adicionais além de `main`.
+- **Issues GitHub (`#30`–`#59`):** sem PRs nem branches adicionais além de `main`. A `ISSUE-01` (`#30`) foi feita por **commits diretos na `main`** (`f795abf` correções, `a9c7726` documentação), **sem PR** — a revisão passa a ser verificação pós-merge (Passo 4). No [planeamento.md](planeamento.md) só fica aberta a tarefa "validar o Traefik em Swarm".
+- **Ambiente base local (novo):** `./infra/dev-up.sh` (a partir de `Projeto_2/`, requer Docker + JDK 21 em `JAVA_HOME`) sobe Postgres + RabbitMQ, `lms-books` (`8087`, `8088`) e `lms-authnusers` (`8084`); `./infra/dev-up.sh down` pára tudo. As BDs `books_1`, `books_2` e `users_1` são criadas por [infra/postgres-init/](../../infra/postgres-init/) **só na 1.ª inicialização do volume**. Correções documentadas em [system-fixes.md](../ODSOFT/system-fixes/system-fixes.md).
 - **Serviços existentes em `Projeto_2/services/`:** apenas os 2 microserviços fornecidos (`lms-books` e `lms-authnusers`). Ainda não existem `lms-readers` nem `lms-lendings`.
 - **Documentação / CI / Campanhas:** `Projeto_2/docs/ARQSOFT/`, `Projeto_2/docs/ODSOFT/`, `Projeto_2/ci/` e `Projeto_2/campaigns/` têm apenas os `README.md` iniciais.
 - **Armadilhas reais detetadas no código/infra atuais:**
-  - **Para sinalizar ao Rafael e verificar na revisão da `ISSUE-01` (`#30`, Lead: Rafael):**
-    - `Projeto_2/infra/`: apenas as permissões `chmod +x` dos `mvnw` e scripts de rollout foram repostas (`d26fde2`). Ainda existem: `build.context: ..` nos compose; flags duplicadas **e `- mode: host` solto (YAML inválido)** em [traefik.yml](../../infra/traefik.yml); tags `:latest` e `openjdk:21-jdk-slim`; `postgres` com `replicas: 2` em [docker-compose-swarm.yml](../../infra/lms-books/docker-compose-swarm.yml) e volume `/var/lib/postgresql` em [lms-books/docker-compose-rabbitmq+postgres.yml](../../infra/lms-books/docker-compose-rabbitmq+postgres.yml) (ao fixar `postgres:16-alpine`/`17-alpine`, deve ser `/var/lib/postgresql/data`; em Postgres 18+ o caminho padrão mudou para `/var/lib/postgresql`).
-    - **Dockerfiles fornecidos:** [lms-books/Dockerfile](../../services/lms-books/Dockerfile) copia `LMSBooks-0.0.1-SNAPSHOT.jar`, mas [lms-books/pom.xml](../../services/lms-books/pom.xml) tem versão `2.0.2` (o `docker build` falha); `DockerfileWithPackaging` em ambos os serviços usa `COPY ../pom.xml .` (sintaxe Docker inválida).
-    - **`lms-authnusers` config:** [lms-authnusers/application-instance2.properties](../../services/lms-authnusers/src/main/resources/application-instance2.properties) ainda aponta para H2 local em vez de Postgres.
+  - **✅ Corrigido pelo Rafael na `ISSUE-01` (`#30`) em `2026-12-21`:** `build.context` → `../../services/<serviço>`; [traefik.yml](../../infra/traefik.yml) sem flags duplicadas nem `- mode: host`; imagens com versão fixa (`postgres:16.6`, `rabbitmq:3.13.7-management`, `eclipse-temurin:21.0.5_11-jre-alpine`, `maven:3.9.9-eclipse-temurin-21-alpine`, pact-broker versionado; imagens dos serviços seguem o `pom.xml` via `LMSBOOKS_TAG`/`LMSUSERS_TAG`); volume Postgres em `/var/lib/postgresql/data`; `Dockerfile` com `COPY target/LMS*-*.jar`; `DockerfileWithPackaging` reescritos; wrapper Maven 3.3.4 *only-script* (igual ao P1) em ambos os serviços; `lmsbooks_1` com `SPRING_DATASOURCE_URL`/`SPRING_RABBITMQ_HOST`/`SERVER_PORT` a sobrepor o perfil `instance1` (que aponta para `0.0.0.0:8088`).
+  - **⚠️ Ainda em aberto após a `ISSUE-01` (comentar na `#30` e combinar dono):**
+    - `postgres` continua com **`replicas: 2`** em [docker-compose-swarm.yml](../../infra/lms-books/docker-compose-swarm.yml) — 2 Postgres independentes atrás do mesmo nome de serviço (dados divergentes). Afeta `ISSUE-14`, `19` e `25`: decidir se fica com o Gonçalo (`ISSUE-14`, Swarm/IaC) ou contigo.
+    - **Traefik em Swarm** (`docker stack deploy`) só tem a sintaxe validada (tarefa ainda aberta na `ISSUE-01`).
+    - ✅ *Resolvido na `ISSUE-08`:* [lms-authnusers/application-instance2.properties](../../services/lms-authnusers/src/main/resources/application-instance2.properties) deixou de apontar para H2 local e usa PostgreSQL `users_1` (partilhado pelas réplicas do serviço) + RabbitMQ.
+    - **Baseline `Projeto_1/`** marcada como verificada no [planeamento.md](planeamento.md), mas sem commits no `Projeto_1/` — confirmar na tua máquina (Passo 4).
   - **Para o Daniel resolver diretamente nas suas issues (`ISSUE-08`, `12`, `19`):**
-    - **`lms-authnusers` (`ISSUE-08`):** [lms-authnusers/pom.xml](../../services/lms-authnusers/pom.xml) **não tem** `spring-boot-starter-amqp` (RabbitMQ), `spring-boot-starter-actuator`, `micrometer-registry-prometheus`, dependências Pact nem plugins QA; `User.java` usa `@GeneratedValue Long id` e apenas `boolean enabled`.
+    - **`lms-authnusers` (`ISSUE-08`):** [lms-authnusers/pom.xml](../../services/lms-authnusers/pom.xml) já tem `spring-boot-starter-amqp` (RabbitMQ), `spring-boot-starter-actuator` e `micrometer-registry-prometheus`; **ainda não tem** dependências Pact nem plugins QA. `User.java` mantém `@GeneratedValue Long id` e passou a ter `disabledBySagaId` além de `enabled`.
     - **Pact em `lms-books` (`ISSUE-12`):** em [BooksCDCDefinitionTest.java](../../services/lms-books/src/test/java/CDC/consumer/BooksCDCDefinitionTest.java) o corpo dos `@Test` está comentado propositadamente porque as asserções foram separadas para [BooksCDCConsumerIT.java](../../services/lms-books/src/test/java/CDC/consumer/BooksCDCConsumerIT.java). Os **problemas reais** são: `BooksCDCConsumerIT.java` só valida `book_created` (falta `book_updated`), o profile `pact-consumer-tests` em [lms-books/pom.xml](../../services/lms-books/pom.xml) tem o `curl` comentado **e chama `<executable>bash</executable>`** (cuidado em Windows), e os testes existentes são **auto-contratos** (`lms-books ↔ lms-books`), já que `lms-books` e `lms-authnusers` não trocam eventos RabbitMQ (JWT validado *stateless* via chave pública RSA).
-    - **Scripts de rollout (`ISSUE-19`):** em `Projeto_2/infra/rollout/`, [runBlueDarkDeployment.sh](../../infra/rollout/runBlueDarkDeployment.sh) / `runGreenDarkDeployment.sh` lançam 1 Postgres separado por réplica com `lmsbooks:2.0.2` hardcoded; [activateService.sh](../../infra/rollout/activateService.sh) só expõe `PathPrefix('/actuator')` (não `/api`); [100requests.sh](../../infra/rollout/100requests.sh) tem erro no header (`Authorization Bearer` sem `:`).
+    - **Scripts de rollout (`ISSUE-19`)** *(não tocados na `ISSUE-01`)*: em `Projeto_2/infra/rollout/`, [runBlueDarkDeployment.sh](../../infra/rollout/runBlueDarkDeployment.sh) / [runGreenDarkDeployment.sh](../../infra/rollout/runGreenDarkDeployment.sh) lançam 1 Postgres separado por réplica com a imagem **`postgres` sem tag** (`:latest` implícito, escapou à fixação de versões) e imagem da app hardcoded (**`lmsbooks:1.3.0`** no Blue — versão que não existe — e `lmsbooks:2.0.2` no Green); [activateService.sh](../../infra/rollout/activateService.sh) só expõe `PathPrefix('/actuator')` (não `/api`); [100requests.sh](../../infra/rollout/100requests.sh) tem erro no header (`Authorization Bearer` sem `:`).
 
 ---
 
@@ -57,13 +61,13 @@
 |---:|---|---|---|---|---|---|
 | 1 | **`ISSUE-04` (`#33`)** | `[ARQSOFT]` | **Responsável** | `ARQ 1.1, 1.2, 1.3` (`ASR-AVAIL`, `ASR-COMPAT`) | `ISSUE-02` (Gonçalo) *(+ alinhar eventos c/ `03`, `05`)* | 🟡 **~75–80% já** — ADRs, 3 padrões e C4 já; fecha 100% após rever `ISSUE-02` (Gonçalo) e alinhar nomes de eventos com `05` |
 | 2 | **`ISSUE-18` (`#47`)** | `[AMBOS]` | **Lead** *(colegas revisam)* | `C1` Protocolo, `OD 3.4, 3.5, 4.1`, `ARQ 2.4` | `ISSUE-02` (Gonçalo), `ISSUE-14` (Gonçalo) | 🟡 **~70–75% já** — redigir estrutura do protocolo já; fechar limiares após `ISSUE-02`; scripts de métricas fecham após `ISSUE-14` |
-| 3 | **`ISSUE-08` (`#37`)** | `[ARQSOFT]` | **Responsável** | `ARQ 2.1, 2.2` (`lms-readers` + `lms-authnusers`) | `ISSUE-01` (Rafael), `04` (tu), `05` (Gonçalo) *(+ `10` p/ notif. P1)* | 🟡 **~55–60% já** — criar `lms-readers` + Notificações P1 + Outbox já (zero conflito); mexer em `lms-authnusers` após merge da `01`; 100% após `05` e `10` |
-| 4 | **`ISSUE-25` (`#54`)** | `[AMBOS]` | **Lead** *(colegas revisam)* | `OD 3.4` (9%) + `ARQ 2.4` (12,5%–18%) | **Bloco 1 (P1):** `01` (Rafael), `18` · **Bloco 2 (OD):** `14`, `18` · **Bloco 3 (ARQ):** `+ 06, 08, 10` | 🔴 **Bloco 1 na Onda 2** — preparar scripts k6/JMeter já; baseline P1 corre logo após `01` (Rafael) + protocolo `18`; Staging após `14`; P2 após `06`+`08`+`10` |
-| 5 | **`ISSUE-12` (`#41`)** | `[AMBOS]` | **Coordenador** *(Coletiva)* | `ARQ 2.3` (12,5%–18%) + `OD 1.4` (**60% de C1!**) | **Fase A:** `01` (Rafael), `13` (Rafael) · **Fase B:** `06`, `08`, `10` | 🔴 **Fase A na Onda 2** — subir Pact Broker + reparar fluxo `lms-books` + 1.º contrato entre serviços distintos + `can-i-deploy` assim que `01` fechar; Fase B após `06`, `08`, `10` |
-| 6 | **`ISSUE-17` (`#46`)** | `[ODSOFT]` | **Responsável** | `OD 3.6` (**1,5%** = 5/150 de C3) + base de `3.1` e `4.2` | `ISSUE-01` (local), `ISSUE-13` (Rafael), `ISSUE-14` (Gonçalo) | 🔴 **Esperar** — escrever scripts locais na Onda 2 (após `01`); fecha após pipelines (`13`) + Dev/Staging (`14`) |
+| 3 | **`ISSUE-08` (`#37`)** | `[ARQSOFT]` | **Responsável** | `ARQ 2.1, 2.2` (`lms-readers` + `lms-authnusers`) | `ISSUE-01` (Rafael), `04` (tu), `05` (Gonçalo) *(+ `10` p/ notif. P1)* | 🟡 **~55–60% já** — criar `lms-readers` + Notificações P1 + Outbox já (zero conflito); `lms-authnusers` **já desbloqueado** (`01` na `main` desde 21/12); 100% após `05` e `10` |
+| 4 | **`ISSUE-25` (`#54`)** | `[AMBOS]` | **Lead** *(colegas revisam)* | `OD 3.4` (9%) + `ARQ 2.4` (12,5%–18%) | **Bloco 1 (P1):** `01` (Rafael), `18` · **Bloco 2 (OD):** `14`, `18` · **Bloco 3 (ARQ):** `+ 06, 08, 10` | 🔴 **Bloco 1 na Onda 2** — preparar scripts k6/JMeter já; baseline P1 já só espera o protocolo `18` (`01` ✅); Staging após `14`; P2 após `06`+`08`+`10` |
+| 5 | **`ISSUE-12` (`#41`)** | `[AMBOS]` | **Coordenador** *(Coletiva)* | `ARQ 2.3` (12,5%–18%) + `OD 1.4` (**60% de C1!**) | **Fase A:** `01` (Rafael), `13` (Rafael) · **Fase B:** `06`, `08`, `10` | 🟡 **Fase A já desbloqueada** (`01` ✅, `PactDockerCompose.yml` com versões fixas) — subir Pact Broker + reparar fluxo `lms-books` + 1.º contrato entre serviços distintos já; `can-i-deploy` em CI com `13`; Fase B após `06`, `08`, `10` |
+| 6 | **`ISSUE-17` (`#46`)** | `[ODSOFT]` | **Responsável** | `OD 3.6` (**1,5%** = 5/150 de C3) + base de `3.1` e `4.2` | `ISSUE-01` (local), `ISSUE-13` (Rafael), `ISSUE-14` (Gonçalo) | 🔴 **Esperar** — scripts locais já possíveis sobre `./infra/dev-up.sh` (`01` ✅); fecha após pipelines (`13`) + Dev/Staging (`14`) |
 | 7 | **`ISSUE-09` (`#38`)** | `[ARQSOFT]` | **Responsável** *(Individual)* | `ARQ 2.1, 2.2` (**RF2 Saga**) | `ISSUE-05` (Gonçalo), `ISSUE-08` (tu), `ISSUE-10` (Gonçalo) | 🔴 **Esperar** — adiantar UML + lado `readers`/`authnusers` (validável com stub RabbitMQ); 100% depende de `lms-lendings` (`ISSUE-10`) |
 | 8 | **`ISSUE-19` (`#48`)** | `[ODSOFT]` | **Responsável** *(Individual)* | `OD 3.8` Blue/Green (9%) + apoio `OD 4.1` | `ISSUE-14` (Gonçalo), `ISSUE-17` (tu), `ISSUE-18` (tu) *(+ confirmar local vs. remoto `16`)* | 🔴 **Esperar** — corrigir scripts de `infra/rollout/` na Onda 2/3; 100% sobre stack oficial da `ISSUE-14` + `17` |
-| 9 | **`ISSUE-23` (`#52`)** | `[ODSOFT]` | **Responsável** *(Individual)* | `OD 4.4` Release Gradual (**13,5%**) + **`OD 4.1` (9%)** | `ISSUE-02` (feature alvo), `ISSUE-14` (Gonçalo), `ISSUE-18` (tu) + **feature flag partilhada** *(desacoplada da `19`!)* | 🔴 **Esperar** — preparar mecanismo de feature flags com estado partilhado entre réplicas após `01`+`02`; corre em paralelo com `19` após `14` |
+| 9 | **`ISSUE-23` (`#52`)** | `[ODSOFT]` | **Responsável** *(Individual)* | `OD 4.4` Release Gradual (**13,5%**) + **`OD 4.1` (9%)** | `ISSUE-02` (feature alvo), `ISSUE-14` (Gonçalo), `ISSUE-18` (tu) + **feature flag partilhada** *(desacoplada da `19`!)* | 🔴 **Esperar** — preparar mecanismo de feature flags com estado partilhado entre réplicas após `02` (`01` ✅); corre em paralelo com `19` após `14` |
 | 10 | **`ISSUE-28` (`#57`)** | `[ODSOFT]` | **Responsável** | `OD 3.5` Scaling (6%) | `ISSUE-14` (Gonçalo), `ISSUE-25` (tu) | 🔴 **Esperar** — limiares têm de sair dos números reais da `ISSUE-25` *(bloqueia `ISSUE-26` do Gonçalo!)* |
 | 11 | **`ISSUE-29` (`#58`)** | `[ARQSOFT]` | Co-resp. *(Coletiva; coord. Rafael)* | `ARQ 1.1–2.4` + `C1` | `ISSUE-03` a `12`, `25` a `27` | 🔴 **Esperar** — fechar as tuas secções + revisão cruzada + ensaio defesa ARQSOFT |
 | 12 | **`ISSUE-30` (`#59`)** | `[ODSOFT]` | Co-resp. *(Coletiva; coord. Gonçalo)* | `OD 1.1–4.4` + `C1` | `ISSUE-12` a `28` | 🔴 **Esperar** — fechar as tuas secções + índice grelha + ensaio defesa ODSOFT |
@@ -76,7 +80,7 @@ Nestas 4 issues **não implementas** — o Lead faz e tu revisas o PR/entregáve
 
 | Issue (GitHub) | Lead (Faz) | Quando revisas | O que tens de verificar na revisão |
 |---|---|---|---|
-| **`ISSUE-01` (`#30`)** | **Rafael** | **Onda 1 (Dias 1–2)** | Verificar correção de todos os bugs da Secção 0 (`build.context`, `lms-books/Dockerfile`, `DockerfileWithPackaging`, `traefik.yml` `- mode: host`, `:latest`/`openjdk`, `postgres` `replicas: 2`/volume, `application-instance2.properties`) + testar arranque local de `lms-books`, `lms-authnusers`, `PactDockerCompose.yml` e baseline `Projeto_1/`. |
+| **`ISSUE-01` (`#30`)** | **Rafael** | **Onda 1 — já** *(entregue direto na `main` a 21/12, sem PR: verificação pós-merge)* | Testar na tua máquina `./infra/dev-up.sh`, `./mvnw clean verify` dos 2 serviços, `PactDockerCompose.yml` e baseline `Projeto_1/`; comentar na `#30` os pontos ainda em aberto da Secção 0 (`postgres` `replicas: 2` no Swarm, Traefik em Swarm por validar, baseline P1 sem evidência). |
 | **`ISSUE-02` (`#31`)** | **Gonçalo** | **Onda 1 (Dias 1–2)** | Verificar cenários mensuráveis de **`ASR-AVAIL`** e **`ASR-COMPAT`**, pressupostos (`Y`, SLAs, duração/escopo de falhas), clarificação das 2 ambiguidades (*Student B = Daniel RF2*; *Serviço A vs. B*), **serviço/feature-alvo para Release Gradual (`ISSUE-23`)**, decisão **Swarm local vs. remoto (`ISSUE-16`)** e sincronização de `4.1` nas issues `#48`/`#52`. |
 | **`ISSUE-26` (`#55`)** | **Gonçalo** | **Onda 5–6 (Dias 11–13)** | Verificar aderência ao teu protocolo (`ISSUE-18`), uso correto dos teus scripts de scaling (`ISSUE-28`), série temporal completa (`base → >Y → base`) comprovando scale-up, scale-down e libertação de recursos, e coerência das interpretações ARQSOFT e ODSOFT. |
 | **`ISSUE-27` (`#56`)** | **Rafael** | **Onda 5–6 (Dias 11–13)** | Verificar aderência ao teu protocolo (`ISSUE-18`), cobertura dos 4 cenários de falha/continuidade (incluindo comportamento de Outbox/degradação em `lms-readers` e `lms-authnusers`), logs/tempos de recuperação e interpretações ARQSOFT e ODSOFT. |
@@ -93,11 +97,12 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 ## 2. Plano Passo a Passo (por Ondas de Execução)
 
-> **Gestão do risco de calendário (20 dez → 3 jan inclui Natal e Ano Novo):** como `ISSUE-01` (Rafael) e `ISSUE-02` (Gonçalo) são executadas pelos respetivos Leads, na **Onda 1** não ficas à espera — arrancas já o trabalho autónomo de `ISSUE-04`, `ISSUE-18` e o novo serviço `lms-readers` (`ISSUE-08`) sem gerar conflitos de merge, e fechas a revisão de `01` e `02` assim que abrirem PR. Convém combinar entregas alvo: **`ISSUE-01` e `ISSUE-02` até ao Dia 2**, e **entrega mínima da `ISSUE-14` (Gonçalo)** até ao **Dia 4–5**.
+> **Gestão do risco de calendário (20 dez → 3 jan inclui Natal e Ano Novo):** como `ISSUE-01` (Rafael) e `ISSUE-02` (Gonçalo) são executadas pelos respetivos Leads, na **Onda 1** não ficas à espera — arrancas já o trabalho autónomo de `ISSUE-04`, `ISSUE-18` e o novo serviço `lms-readers` (`ISSUE-08`) sem gerar conflitos de merge, e fechas a revisão de `01` e `02` assim que abrirem PR. Convém combinar entregas alvo: **`ISSUE-01` e `ISSUE-02` até ao Dia 2**, e **entrega mínima da `ISSUE-14` (Gonçalo)** até ao **Dia 4–5**.  
+> **Atualização `2026-12-21` (Dia 2):** a `ISSUE-01` chegou à `main` no prazo (commits diretos, sem PR). Isto **antecipa para já** a parte da Onda 2 que só dependia dela: `lms-authnusers` no Passo 5, Pact Broker no Passo 7 e smoke tests locais no Passo 8. A baseline P1 (Passo 6) continua à espera do protocolo da `ISSUE-18`. Combinar com o Rafael que as próximas `[AMBOS]` (`ISSUE-27`) passam por PR, para cumprir a regra "o Lead faz, os outros revisam".
 
 ### Onda 1 — O que podes fazer **HOJE / JÁ** (sem esperar pelos Leads) + Revisões `01` e `02` (Dias 1–2)
 
-> **Primeira ação de 5 minutos antes de começar:** enviar ao Rafael a lista dos bugs de infra/Dockerfiles (Secção 0) para a `ISSUE-01`, e enviar ao Gonçalo os pontos críticos para incluir na `ISSUE-02` (serviço/feature-alvo para `ISSUE-23`, decisão local vs. remoto `ISSUE-16`, e valores de `ASR-AVAIL`/`ASR-COMPAT`).
+> **Primeira ação de 5 minutos antes de começar:** ~~enviar ao Rafael a lista dos bugs de infra/Dockerfiles~~ *(✅ a `ISSUE-01` já os corrigiu — falta apenas comentar na `#30` os pontos "ainda em aberto" da Secção 0)*, e enviar ao Gonçalo os pontos críticos para incluir na `ISSUE-02` (serviço/feature-alvo para `ISSUE-23`, decisão local vs. remoto `ISSUE-16`, e valores de `ASR-AVAIL`/`ASR-COMPAT`).
 
 #### Passo 1: Avançar `ISSUE-04` (`#33`) — ADD Iteração 2 `[ARQSOFT]` — 🟡 ~75–80% já / 100% após revisão de `02` + alinhamento `05`
 - **Alvo:** Nível 5 (18–20) em `ARQSOFT 1.1, 1.2, 1.3`.
@@ -123,8 +128,13 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 #### Passo 3: Arrancar `lms-readers` na `ISSUE-08` (`#37`) `[ARQSOFT]` — 🟡 ~55–60% já (zero conflitos com `ISSUE-01`!)
 - **Alvo:** Nível 5 em `ARQSOFT 2.1, 2.2`.
-- **Nota de coordenação Git:** na Onda 1 trabalha apenas no **novo diretório `Projeto_2/services/lms-readers/`** (evita tocar em `lms-authnusers/` enquanto o Rafael fecha a `ISSUE-01`, para zero conflitos de merge).
-- [ ] Criar projeto Maven autónomo `Projeto_2/services/lms-readers/` (Java 21, Spring Boot 3.2.5, `pom.xml`, `Dockerfile` multi-stage com `eclipse-temurin:21`, PostgreSQL dedicado — **Database-per-Service**).
+- **Nota de coordenação Git:** ~~na Onda 1 trabalha apenas no novo diretório `lms-readers/`~~ *(a `ISSUE-01` já está na `main`, por isso `lms-authnusers/` também está livre — faz `git pull` antes, porque o Rafael reescreveu os `Dockerfile` e o `mvnw` dos dois serviços)*.
+- [ ] Criar projeto Maven autónomo `Projeto_2/services/lms-readers/` (Java 21, Spring Boot 3.2.5, `pom.xml`, PostgreSQL dedicado — **Database-per-Service**), **seguindo o padrão fixado na `ISSUE-01`**:
+  - [ ] `Dockerfile` com `eclipse-temurin:21.0.5_11-jre-alpine` (runtime) e `maven:3.9.9-eclipse-temurin-21-alpine` (build), com `COPY target/LMSReaders-*.jar` (o nome segue a versão do `pom.xml`).
+  - [ ] Wrapper Maven 3.3.4 *only-script* (copiar `mvnw`, `mvnw.cmd` e `.mvn/wrapper/maven-wrapper.properties` de `lms-books`; `mvnw` com modo `755`).
+  - [ ] Compose em `Projeto_2/infra/lms-readers/` com `build.context: ../../services/lms-readers`, imagem `lmsreaders:${LMSREADERS_TAG:-<versão do pom>}` (nada de `:latest`) e variáveis `SPRING_*` em vez de perfis com `0.0.0.0`.
+  - [ ] Acrescentar `CREATE DATABASE readers_1;` a [infra/postgres-init/01-create-databases.sql](../../infra/postgres-init/01-create-databases.sql). **Atenção:** só corre num volume novo, por isso quem já subiu o ambiente tem de recriar o volume (`./infra/dev-up.sh down` + `docker volume rm lms-base_postgres_volume`) ou criar a BD à mão — avisar a equipa.
+  - [ ] Adicionar `lms-readers` ao ciclo de build e ao `up` de [infra/dev-up.sh](../../infra/dev-up.sh) e à secção "Ambiente local" do [README.md](../../README.md).
 - [ ] Portar/preservar os **mecanismos configuráveis de notificação do P1** (`NotificationConfig` via `library.properties` / variáveis de ambiente com `email`, `sms`, `webhook` individualmente ou em combinação, selecionáveis em setup time) e preparar o **`LendingNotificationListener` como consumidor RabbitMQ** dos eventos `LendingCreated`, `LendingReturned` e `LendingOverdue` (que substituem o `@TransactionalEventListener` in-process do P1).
   - [ ] **Atenção `Database-per-Service`:** no monólito P1, `LendingNotificationListener` lê `reader.getReader().getUsername()` (email) e `getName()` por relação JPA direta com `User`. Em microserviços, `lms-readers` tem de **armazenar/replicar localmente `email` e `name` em `ReaderDetails`** (preenchidos no registo do leitor e/ou sincronizados via eventos de `lms-authnusers`) para disparar notificações sem acoplar BDs nem fazer chamadas HTTP síncronas bloqueantes.
 - [ ] Implementar capacidades de domínio em `lms-readers`:
@@ -135,9 +145,13 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [ ] Configurar no `pom.xml` de `lms-readers` análise estática, testes unitários (≥2 classes) e PITest em domínio (pronto para a `ISSUE-13` do Rafael).
 
 #### Passo 4: Revisões Obrigatórias da Onda 1 (`ISSUE-01` e `ISSUE-02`) — 👀 Revisão do Daniel
-- [ ] **Rever `ISSUE-01` (`#30`, Lead: Rafael):**
-  - [ ] Confirmar correção de `build.context`, `lms-books/Dockerfile`, `DockerfileWithPackaging`, `traefik.yml` (incluindo `- mode: host`), imagens sem `:latest`/`openjdk:21-jdk-slim`, `postgres` (1 réplica + volume coerente) e `lms-authnusers/application-instance2.properties`.
-  - [ ] Testar na tua máquina o comando único documentado de arranque + `./mvnw clean verify` de `lms-books`/`lms-authnusers` + `PactDockerCompose.yml` + baseline `Projeto_1/`.
+- [ ] **Verificar `ISSUE-01` (`#30`, Lead: Rafael) — já na `main` (`f795abf`, `a9c7726`), sem PR, por isso é verificação pós-merge:**
+  - [x] Confirmar no código a correção de `build.context`, `lms-books/Dockerfile`, `DockerfileWithPackaging`, `traefik.yml` (incluindo `- mode: host`), imagens sem `:latest`/`openjdk:21-jdk-slim` e volume Postgres coerente *(verificado a 21/12)*.
+  - [ ] Na tua máquina (Git Bash + Docker Desktop + `JAVA_HOME` no JDK 21), a partir de `Projeto_2/`: `./infra/dev-up.sh` e confirmar os 3 contentores a responder (`8084`, `8087`, `8088`) + RabbitMQ em `http://localhost:15672`.
+  - [ ] `./mvnw clean verify` em `services/lms-books` e `services/lms-authnusers`.
+  - [ ] Subir `infra/PactDockerCompose.yml` e abrir o Pact Broker em `http://localhost:9292`.
+  - [ ] Arrancar a baseline `Projeto_1/` (está marcada como feita no [planeamento.md](planeamento.md), mas sem commits que o evidenciem).
+  - [ ] Comentar na `#30` os pontos ainda em aberto (Secção 0): `postgres` `replicas: 2` no Swarm e Traefik em Swarm por validar — e combinar quem fica com cada um.
 - [ ] **Rever `ISSUE-02` (`#31`, Lead: Gonçalo):**
   - [ ] Validar os cenários de qualidade de `ASR-AVAIL` e `ASR-COMPAT` (Estímulo, Fonte, Ambiente, Artefacto, Resposta, Medida de Resposta) e os pressupostos numéricos (`Y`, SLA p95, taxa de erro, falhas controladas).
   - [ ] Confirmar documentação das 2 ambiguidades (*Student B = Daniel RF2*; *Serviço A vs. B*), definição do **serviço/feature-alvo para Release Gradual (`ISSUE-23`)**, definição **Swarm local vs. servidor remoto (`ISSUE-16`)** e atualização de `ODSOFT 4.1` nas issues `#48`/`#52`.
@@ -145,24 +159,25 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 ---
 
-### Onda 2 — Evolução `lms-authnusers` + Baseline P1 + Fase A de CDC & Smoke (Dias 3–6, após merge de `01` e `02`)
+### Onda 2 — Evolução `lms-authnusers` + Baseline P1 + Fase A de CDC & Smoke (Dias 3–6; `01` ✅ na `main` desde 21/12, `02` pendente)
 
-#### Passo 5: Completar `ISSUE-08` (`#37`) — Evolução de `lms-authnusers` `[ARQSOFT]` — 🟡 100% após `01`, `04`, `05`, `10`
-- [ ] *(Logo após merge da `ISSUE-01` do Rafael)* Evoluir `Projeto_2/services/lms-authnusers/`:
+#### Passo 5: Completar `ISSUE-08` (`#37`) — Evolução de `lms-authnusers` `[ARQSOFT]` — 🟡 100% após `04`, `05`, `10` (`01` ✅)
+- [ ] *(Já desbloqueado — `ISSUE-01` na `main`; fazer `git pull` antes)* Evoluir `Projeto_2/services/lms-authnusers/`:
   - [ ] Adicionar ao [lms-authnusers/pom.xml](../../services/lms-authnusers/pom.xml) as dependências em falta: `spring-boot-starter-amqp`, `spring-boot-starter-actuator`, `micrometer-registry-prometheus` e dependências **Pact** (coordenando plugins QA/Checkstyle/SpotBugs/PITest com o Rafael em `ISSUE-13` para evitar conflitos).
   - [ ] Implementar Outbox/eventos RabbitMQ e operação de desativação de conta preservando histórico (atenção: `User.java` usa `@GeneratedValue Long id` — correlacionar na Saga via `sagaId` UUID gerado no backend + `username`/identificador de negócio).
-  - [ ] Expor Actuator (`/actuator/health` liveness/readiness, `/actuator/info`, `/actuator/metrics`).
+  - [x] Expor Actuator (`/actuator/health` liveness/readiness, `/actuator/info`, `/actuator/metrics`).
+  - [x] Corrigir [application-instance2.properties](../../services/lms-authnusers/src/main/resources/application-instance2.properties) (H2 → Postgres `users_1`, partilhado pelas réplicas, + RabbitMQ) — necessário para a 2.ª réplica de `lms-authnusers` (`ISSUE-25`, `27`, `28`).
 - **O que falta para 100%:** convenção final RabbitMQ (`ISSUE-05`, Gonçalo) e contratos dos 3 eventos de notificação com `lms-lendings` (`ISSUE-10`, Gonçalo).
 
 #### Passo 6: Executar Bloco 1 da `ISSUE-25` (`#54`) — Baseline Monólito P1 `[AMBOS]` *(Lead: Daniel — colegas revisam)*
-- **Dependências:** `ISSUE-01` (Rafael) + Protocolo da `ISSUE-18` (fechado e revisto).
+- **Dependências:** ~~`ISSUE-01` (Rafael)~~ ✅ + Protocolo da `ISSUE-18` (fechado e revisto) — **é agora o único bloqueio**.
 - [ ] Versionar os scripts de carga (normal e pico `>Y`) em `Projeto_2/campaigns/load/` com datasets reprodutíveis.
 - [ ] Executar e arquivar (CSV/JSON brutos + resumos) a **baseline do monólito `Projeto_1/`** segundo o protocolo da `ISSUE-18`, retirando esta carga da Onda 5.
 
 #### Passo 7: Executar Fase A da `ISSUE-12` (`#41`) — Pact Broker + Gate CI `[AMBOS]` *(Coordenador: Daniel)*
 - **Peso crítico:** **60% do Critério 1 de ODSOFT (`1.4`)** + **12,5%–18% de ARQSOFT (`2.3`)**.
-- **Dependências:** `ISSUE-01` (Rafael) — desbloqueia `ISSUE-13` e `ISSUE-15` do Rafael!
-- [ ] Subir o Pact Broker ([PactDockerCompose.yml](../../infra/PactDockerCompose.yml)) e validar autenticação/publicação ligada ao Git SHA.
+- **Dependências:** ~~`ISSUE-01` (Rafael)~~ ✅ — **pode arrancar já**; desbloqueia `ISSUE-13` e `ISSUE-15` do Rafael!
+- [ ] Subir o Pact Broker ([PactDockerCompose.yml](../../infra/PactDockerCompose.yml), já com `postgres:14.15` e `pact-broker:3.3.1-pactbroker2.125.0`) e validar autenticação/publicação ligada ao Git SHA.
 - [ ] Reparar e estender os testes Pact já existentes em `lms-books`:
   - [ ] Manter a separação definição vs. execução entre [BooksCDCDefinitionTest.java](../../services/lms-books/src/test/java/CDC/consumer/BooksCDCDefinitionTest.java) e [BooksCDCConsumerIT.java](../../services/lms-books/src/test/java/CDC/consumer/BooksCDCConsumerIT.java), **adicionando a validação de `book_updated`** em `BooksCDCConsumerIT.java` (atualmente só testa `book_created`).
   - [ ] Reativar o download de pacts no profile `pact-consumer-tests` de [lms-books/pom.xml](../../services/lms-books/pom.xml) (garantindo portabilidade Windows vs. Jenkins Linux, pois o `exec-maven-plugin` atual invoca `bash`).
@@ -172,7 +187,7 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 #### Passo 8: Preparar `ISSUE-17` (`#46`) — Smoke Tests e Suite de Validação Pós-Deploy `[ODSOFT]` — 🔴 Esperar `13` e `14` para 100%
 - **Nota C1:** ODSOFT corre já sobre **`lms-books` e `lms-authnusers`**, sem esperar por `lms-readers`/`lms-lendings`.
-- [ ] *(Adiantar localmente após `ISSUE-01`)* Escrever **smoke tests** automatizados (verificar `/actuator/health`, autenticação JWT e operações essenciais de `lms-books` e `lms-authnusers`).
+- [ ] *(Já possível localmente sobre `./infra/dev-up.sh` — `lms-books` em `8087`/`8088`, `lms-authnusers` em `8084`)* Escrever **smoke tests** automatizados (verificar `/actuator/health`, autenticação JWT e operações essenciais de `lms-books` e `lms-authnusers`). Nota: `lms-authnusers` já expõe Actuator (`ISSUE-08`), por isso o smoke valida `/actuator/health` e o login/JWT.
 - [ ] *(Adiantar localmente)* Escrever **suite de validação pós-deploy/pós-exposição** (reutilizada pelo Rafael em `ISSUE-15` Serviço A e `ISSUE-20` auto-revoke, e por ti em `ISSUE-19` Blue/Green).
 - [ ] *(Após `ISSUE-13` Rafael + `ISSUE-14` Gonçalo)* Integrar no pipeline Jenkins em **Dev e Staging**, gerar evidência de **sucesso e falha induzida a bloquear progressão**, e documentar âmbito, falsos positivos/negativos e tempos de execução (Nível 5 em `ODSOFT 3.6`).
 
@@ -219,8 +234,9 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 #### Passo 11: Executar `ISSUE-19` (`#48`) — Blue/Green Deployment `[ODSOFT]` — 🔴 Esperar `14` (Gonçalo) e `17` (tu)
 - **Critérios:** `ODSOFT 3.8` (Individual — 9%) + evidência complementar para `ODSOFT 4.1`.
-- [ ] *(Adiantar após `ISSUE-01`)* Adaptar e corrigir os scripts de `Projeto_2/infra/rollout/`:
-  - [ ] Remover a criação de 1 container Postgres por réplica e a imagem hardcoded `lmsbooks:2.0.2` em [runBlueDarkDeployment.sh](../../infra/rollout/runBlueDarkDeployment.sh) / `runGreenDarkDeployment.sh` (alinhar com a BD/imagem versionada da `ISSUE-14`).
+- [ ] *(Já possível — `ISSUE-01` ✅; o [traefik.yml](../../infra/traefik.yml) já está limpo)* Adaptar e corrigir os scripts de `Projeto_2/infra/rollout/`:
+  - [ ] Remover a criação de 1 container Postgres por réplica (com imagem `postgres` **sem tag**) e as imagens hardcoded (`lmsbooks:1.3.0` no Blue, `lmsbooks:2.0.2` no Green) em [runBlueDarkDeployment.sh](../../infra/rollout/runBlueDarkDeployment.sh) / [runGreenDarkDeployment.sh](../../infra/rollout/runGreenDarkDeployment.sh) — parametrizar com `LMSBOOKS_TAG` (convenção da `ISSUE-01`) e alinhar com a BD/imagem versionada da `ISSUE-14`.
+  - [ ] Garantir dono para o `postgres` com `replicas: 2` em [docker-compose-swarm.yml](../../infra/lms-books/docker-compose-swarm.yml) (Gonçalo na `ISSUE-14` ou tu) antes de medir o Blue/Green em Swarm.
   - [ ] Corrigir [activateService.sh](../../infra/rollout/activateService.sh) para encaminhar as rotas reais (`/api/...` além de `/actuator`).
   - [ ] Corrigir o typo `-H "Authorization: Bearer $TOKEN"` em [100requests.sh](../../infra/rollout/100requests.sh).
 - [ ] *(Após `ISSUE-14` e `ISSUE-17`)* Implantar cor inativa (dark) sobre o stack oficial e validar com a suite da `ISSUE-17` antes de trocar tráfego.
@@ -281,7 +297,7 @@ Em ambas as rubricas, **não demonstrar competência individual nos aspetos esse
 
 ```mermaid
 flowchart LR
-    I01["ISSUE-01 #30\nInfra Base + P1\n(Lead: Rafael · Daniel revisa)"]
+    I01["ISSUE-01 #30 ✅ main 21/12\nInfra Base + P1\n(Lead: Rafael · Daniel verifica)"]
     I02["ISSUE-02 #31\nPO + ASR + Feature Alvo\n(Lead: Gonçalo · Daniel revisa)"]
 
     I04["ISSUE-04 #33\nADD AVAIL/COMPAT\n(Daniel)"]
@@ -336,13 +352,14 @@ flowchart LR
 ## 4. Resumo Executivo: Ações Imediatas vs. Bloqueios a Cobrar
 
 1. **Começar JÁ hoje (sem pisar o trabalho dos outros Leads):**
-   - Passar ao **Rafael** a lista dos bugs de infra/Dockerfiles (Secção 0) para a **`ISSUE-01` (`#30`)** e ao **Gonçalo** os pontos-chave para a **`ISSUE-02` (`#31`)** (cenários `ASR-AVAIL`/`COMPAT`, feature-alvo da `ISSUE-23`, decisão local vs. remoto `ISSUE-16`), ficando pronto para **rever os dois PRs**.
+   - **Verificar na tua máquina a `ISSUE-01` (`#30`)**, já na `main` (Passo 4: `./infra/dev-up.sh`, `./mvnw clean verify`, Pact Broker, `Projeto_1/`), e comentar na `#30` os pontos ainda em aberto (Secção 0). Passar ao **Gonçalo** os pontos-chave para a **`ISSUE-02` (`#31`)** (cenários `ASR-AVAIL`/`COMPAT`, feature-alvo da `ISSUE-23`, decisão local vs. remoto `ISSUE-16`), ficando pronto para **rever o PR**.
    - Avançar já **`ISSUE-04` (`#33`)** (~75–80%: ADRs, compatibilidade REST P1, DB-per-Service / Outbox / Domain Events, diagramas C4).
    - Redigir já a estrutura do Protocolo de Medição da **`ISSUE-18` (`#47`, Lead: Daniel)** (~70–75%), para fechar e enviar a revisão logo que `ISSUE-02` saia.
-   - Iniciar já o projeto novo **`lms-readers`** na **`ISSUE-08` (`#37`)** (~55–60%: Notificações P1, `ReaderDetails` com `email`/`name` replicados, Outbox, UUIDs, Actuator, testes), deixando alterações em `lms-authnusers/` para depois do merge da `ISSUE-01`.
+   - Iniciar já o projeto novo **`lms-readers`** na **`ISSUE-08` (`#37`)** (~55–60%: Notificações P1, `ReaderDetails` com `email`/`name` replicados, Outbox, UUIDs, Actuator, testes), seguindo o padrão de Dockerfile/wrapper/compose/`postgres-init` da `ISSUE-01` (Passo 3).
+   - **Antecipado pela `ISSUE-01` (já desbloqueado):** evolução de `lms-authnusers` (Passo 5), Pact Broker + 1.º contrato entre serviços distintos da `ISSUE-12` Fase A (Passo 7), smoke tests locais da `ISSUE-17` (Passo 8) e correção dos scripts de `infra/rollout/` da `ISSUE-19` (Passo 11).
 2. **Bloqueios externos a acompanhar de perto (atenção ao Natal / Ano Novo):**
    - **Imediatos (Alvo: Dia 1–2):**
-     - **Rafael — `ISSUE-01` (`#30`, Lead):** desbloqueia `lms-authnusers` (`ISSUE-08`), Pact Broker (`ISSUE-12` Fase A), smoke local (`ISSUE-17`) e Baseline P1 (`ISSUE-25` Bloco 1).
+     - ~~**Rafael — `ISSUE-01` (`#30`, Lead)**~~ ✅ *entregue a 21/12.* Restos sem dono: `postgres` `replicas: 2` no Swarm e Traefik em Swarm por validar.
      - **Gonçalo — `ISSUE-02` (`#31`, Lead):** desbloqueia o fecho de `ISSUE-04`, o fecho do protocolo `ISSUE-18` (obrigatório antes de qualquer campanha!) e a definição da feature-alvo de `ISSUE-23`.
    - **Estruturais (Alvo: Dias 4–7):**
      - **Gonçalo — `ISSUE-14` (`#43`, IaC Dev/Staging/Prod + Traefik):** maior gargalo de ODSOFT — bloqueia `ISSUE-17`, `18` (scripts), `19`, `23`, `25` (Staging) e `28`. **Alvo recomendado:** entrega mínima funcional para `lms-books` e `lms-authnusers` até ao **Dia 4–5**.
