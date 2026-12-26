@@ -5,6 +5,7 @@
  *  - Exportação obrigatória de `p(99)` em `--summary-export` (`SUMMARY_TREND_STATS`);
  *  - Discriminação de respostas HTTP por classe (`2xx`, `4xx`, `5xx`, transporte `status=0`)
  *    para cálculo rigoroso de disponibilidade (M3/M4) em `summarize-run.py`;
+ *  - Exclusão dos pedidos do `setup()` (login) das métricas de medição (`measurementOptions`);
  *  - Dataset de bootstrap comum entre o monólito Projeto_1 e os microserviços Projeto_2;
  *  - Helper de autenticação JWT reutilizável no `setup()` do k6.
  */
@@ -12,6 +13,35 @@ import http from 'k6/http';
 import { Counter } from 'k6/metrics';
 
 export const SUMMARY_TREND_STATS = ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'];
+
+// O k6 só exporta uma submétrica se houver um threshold sobre ela. Estes são sempre verdadeiros.
+const MEASURE_SUBMETRICS = {
+  'http_reqs{phase:measure}': ['count>=0'],
+  'http_req_duration{phase:measure}': ['max>=0'],
+  'http_req_failed{phase:measure}': ['rate>=0'],
+};
+
+/**
+ * Constrói as `options` do k6 marcando os cenários com `phase:measure`. O `summarize-run.py` usa só esses pedidos,
+ * porque o `http_reqs` global inclui o login feito no `setup()`, que distorce a contagem e a latência máxima.
+ *
+ * @param {Record<string, object>} scenarios Cenários k6
+ * @param {Record<string, string[]>} [thresholds] Ex.: { 'http_req_duration{phase:measure}': ['p(95)<300'] }
+ */
+export function measurementOptions(scenarios, thresholds = {}) {
+  const tagged = {};
+  for (const name of Object.keys(scenarios)) {
+    const scenario = scenarios[name];
+    tagged[name] = Object.assign({}, scenario, {
+      tags: Object.assign({}, scenario.tags, { phase: 'measure' }),
+    });
+  }
+  return {
+    summaryTrendStats: SUMMARY_TREND_STATS,
+    scenarios: tagged,
+    thresholds: Object.assign({}, MEASURE_SUBMETRICS, thresholds),
+  };
+}
 
 // Conjunto base de 10 ISBNs presentes no perfil `bootstrap` de Projeto_1 e lms-books
 export const BOOTSTRAP_ISBNS = [

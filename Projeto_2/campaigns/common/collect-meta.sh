@@ -80,6 +80,7 @@ export META_AUTHOR="$AUTHOR"
 export META_PROTOCOL_VERSION="$PROTOCOL_VERSION"
 export META_NOTES="$NOTES"
 export META_OUTPUT="$OUTPUT"
+export PYTHONIOENCODING=utf-8
 
 # shellcheck disable=SC2086
 $PYTHON_CMD - <<'PY'
@@ -91,12 +92,13 @@ import platform
 import re
 import socket
 import subprocess
+import sys
 from pathlib import Path
 
 
 def run_cmd(cmd):
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
         return res.returncode, res.stdout.strip(), res.stderr.strip()
     except Exception as exc:
         return 1, "", str(exc)
@@ -151,7 +153,10 @@ if rc_sha != 0:
 rc_br, git_branch, _ = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
 if rc_br != 0:
     git_branch = "unknown"
-rc_st, git_status, _ = run_cmd(["git", "status", "--porcelain"])
+# Os resultados das próprias campanhas não contam: senão, todas as execuções ficavam "dirty"
+rc_st, git_status, _ = run_cmd([
+    "git", "status", "--porcelain", "--", ":(top)", ":(top,exclude,glob)Projeto_2/campaigns/**/results/**"
+])
 git_dirty = bool(git_status) if rc_st == 0 else None
 
 rc_k6, k6_out, _ = run_cmd(["k6", "version"])
@@ -166,6 +171,8 @@ containers = []
 swarm_services = []
 
 rc_dv, dv_out, _ = run_cmd(["docker", "info", "--format", "{{.ServerVersion}}|{{.Swarm.LocalNodeState}}"])
+if rc_dv != 0:
+    print("[collect-meta] AVISO: o Docker não respondeu; imagens e réplicas ficam por registar", file=sys.stderr)
 if rc_dv == 0 and dv_out:
     docker_available = True
     parts = dv_out.split("|")

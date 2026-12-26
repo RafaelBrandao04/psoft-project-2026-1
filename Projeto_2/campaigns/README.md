@@ -6,13 +6,15 @@ Campanhas automatizadas e repetíveis (carga, falha controlada, update/rollback,
 
 | Pasta | Conteúdo | Issue |
 |---|---|---|
-| [`common/`](common/) | Scripts partilhados de metadados (`collect-meta.sh`), telemetria (`collect-metrics.sh`), módulo `k6` (`k6-helpers.js`) e agregação (`summarize-run.py`) | `ISSUE-18` (`#47`) |
+| [`common/`](common/) | Scripts partilhados de metadados (`collect-meta.sh`), telemetria (`collect-metrics.sh`), registo de falhas (`mark-event.sh`), módulo `k6` (`k6-helpers.js`) e agregação (`summarize-run.py`) | `ISSUE-18` (`#47`) |
 | `load/` | Scripts `k6` e resultados brutos/resumidos de Staging e P1 vs. P2 | `ISSUE-25` (`#54`) |
 | `elasticity/` | Perfil variável (`base → >Y → base`) + scaling e resultados | `ISSUE-26` (`#55`) |
 | `availability/` | Cenários de update, queda de réplica, falha de health check/rollback e broker | `ISSUE-27` (`#56`) |
 | `rollout-release/` | Medições contínuas de zero-downtime em Blue/Green, Release Gradual (`4.1`) e estratégias `4.2–4.4` | `ISSUE-19` (`#48`), `ISSUE-23` (`#52`) |
 
 ## Uso Rápido dos Scripts Partilhados (`common/`)
+
+Requer Python 3.8+ e k6. No Windows, correr no Git Bash; o Python instala-se com `winget install Python.Python.3.12 --scope user` (e reabrir o terminal), e nos comandos abaixo usa-se `python` em vez de `python3`.
 
 A partir da raiz `Projeto_2/`:
 
@@ -35,22 +37,46 @@ mkdir -p "$RUN_DIR"
   --output "$RUN_DIR/container-metrics.csv" \
   --interval 2 \
   --filter "lms|books|users|postgres|rabbitmq|traefik" \
-  --probe books1=http://localhost:8087/actuator/health &
+  --probe books1=http://localhost:8087/actuator/health \
+  --probe readers=http://localhost:8085/actuator/health/readiness \
+  --prometheus readers=http://localhost:8085/actuator/prometheus \
+  --stop-file "$RUN_DIR/.stop" &
 METRICS_PID=$!
 
 # 4) Executar a medição k6 (exportando p(99) e contadores 2xx/4xx/5xx/transporte)
 # k6 run \
 #   --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" \
 #   --summary-export="$RUN_DIR/k6-summary.json" \
+#   --out csv="$RUN_DIR/k6-timeseries.csv" \
 #   campaigns/load/<script>.js
+# Nas campanhas com falhas, imediatamente antes de a provocar:
+# ./campaigns/common/mark-event.sh "$RUN_DIR" fault_injected "docker kill readers_in_lms_network"
 
 # 5) Terminar telemetria e gerar summary.md + summary.json
-kill -INT "$METRICS_PID" && wait "$METRICS_PID"
-./campaigns/common/summarize-run.py --run-dir "$RUN_DIR"
+touch "$RUN_DIR/.stop" && wait "$METRICS_PID"
+rm "$RUN_DIR/.stop"
+python3 campaigns/common/summarize-run.py --run-dir "$RUN_DIR"
 
 # 6) Agregar n repetições (mediana, min, max, desvio padrão e IQR)
-# ./campaigns/common/summarize-run.py --compare "$RUN_DIR_R1" "$RUN_DIR_R2" "$RUN_DIR_R3" \
+# python3 campaigns/common/summarize-run.py --compare "$RUN_DIR_R1" "$RUN_DIR_R2" "$RUN_DIR_R3" \
 #   --out-md campaigns/load/results/staging-nominal-summary.md \
 #   --out-json campaigns/load/results/staging-nominal-summary.json
+
+# 7) Comparar antes e depois (ex.: P1 vs. P2, 2 vs. 4 réplicas)
+# python3 campaigns/common/summarize-run.py --baseline "$P1_R1" "$P1_R2" "$P1_R3" --candidate "$P2_R1" "$P2_R2" "$P2_R3" \
+#   --out-md campaigns/load/results/p1-vs-p2.md --out-json campaigns/load/results/p1-vs-p2.json
 ```
 
+Um script k6 mínimo, com o login fora das métricas:
+
+```js
+import http from 'k6/http';
+import { authHeaders, loginJwt, measurementOptions, recordStatusClass } from '../common/k6-helpers.js';
+
+export const options = measurementOptions(
+  { nominal: { executor: 'constant-arrival-rate', rate: 20, timeUnit: '1s', duration: '120s', preAllocatedVUs: 50, maxVUs: 200 } },
+  { 'http_req_duration{phase:measure}': ['p(95)<300'] },
+);
+export const setup = () => ({ token: loginJwt(__ENV.AUTH_URL, __ENV.LMS_USERNAME, __ENV.LMS_PASSWORD) });
+export default (data) => recordStatusClass(http.get(`${__ENV.BASE_URL}/api/books/9789720706386`, { headers: authHeaders(data.token) }));
+```

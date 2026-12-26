@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ODSOFT *(reutilizado parcialmente em ARQSOFT via [`experimental-evaluation-design.md`](../ARQSOFT/experimental-evaluation-design.md))*  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
-> **Versão do protocolo:** `v0.9-pre-freeze` (`2026-12-22`)  
+> **Versão do protocolo:** `v0.9-pre-freeze` (`2026-12-26`)  
 > **Estado:** 🟡 **Parte A concluída (~75%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts locais concluídos; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** da execução de qualquer campanha.
 
 ---
@@ -54,12 +54,12 @@ Todas as campanhas devem reportar um subconjunto definido e consistente das mét
 | **M1** | **Latência (`p50`, `p95`, `p99`, média, máx)** | `ms` | Percentis da duração total de pedido HTTP (`http_req_duration`) na janela de medição (excluindo *warm-up*). | k6 (`k6-summary.json`) |
 | **M2** | **Débito (*Throughput*)** | `req/s` | Total de pedidos HTTP concluídos dividido pela duração efetiva da janela de medição. | k6 (`http_reqs.rate`) |
 | **M3** | **Taxa de Erro HTTP** | `%` | `(pedidos com status ≥ 400 ou timeout/erro de rede) / total de pedidos × 100`, discriminando `4xx`, `5xx` e falhas de transporte (`status = 0`). | k6 (`http_req_failed` + contadores por classe) |
-| **M4** | **Disponibilidade Observada** | `%` | `(1 − taxa_erro_5xx_ou_transporte) × 100` durante a janela de medição ativa; complementarmente, fração de intervalos de amostragem (`1 s`) com ≥1 resposta `2xx` e 0 erros `5xx`. | k6 (série temporal) + probes |
+| **M4** | **Disponibilidade Observada** | `%` | `(1 − taxa_erro_5xx_ou_transporte) × 100` durante a janela de medição ativa; complementarmente, fração de intervalos de `1 s` com ≥1 resposta `2xx` e 0 erros `5xx` ou de transporte, calculada pelo `summarize-run.py`. | k6 (`k6-timeseries.csv`) + probes |
 | **M5** | **Consumo de CPU e Memória** | `% CPU`, `MiB` | Série temporal de CPU% e RSS/Working Set (`MemUsage`) por contentor aplicacional e de infraestrutura (Traefik, PostgreSQL, RabbitMQ). | `collect-metrics.sh` (`docker stats`) |
 | **M6** | **Contagem de Réplicas (Desejadas vs. Ativas/Saudáveis)** | `unidades` | Número de réplicas configuradas vs. em estado `running`/`healthy` ao longo do tempo. | `collect-metrics.sh` (`docker service ls` / `docker ps`) |
-| **M7** | **Tempo de Deteção (`TTD`) e Recuperação (`TTR`)** | `s` | `TTD = t_deteção − t_injeção_falha`; `TTR = t_serviço_saudável_e_erros_zero − t_injeção_falha`. | Registo de eventos do script de campanha + `container-metrics.csv` + logs Docker/Traefik |
+| **M7** | **Tempo de Deteção (`TTD`) e Recuperação (`TTR`)** | `s` | `TTD = t_deteção − t_injeção_falha`; `TTR = t_serviço_saudável_e_erros_zero − t_injeção_falha`. | `events.csv` (`mark-event.sh`) + `container-metrics.csv` + `k6-timeseries.csv`. A origem de cada instante (marcado ou deduzido) fica no `summary.md` |
 | **M8** | **Tempo de Reação de Scaling e Libertação de Recursos** | `s`, `%` / `MiB` | `T_scale_up = t_novas_réplicas_saudáveis − t_ultrapassagem_limiar`; `T_scale_down = t_réplicas_reduzidas − t_descida_carga`; variação de CPU/RAM antes, no pico e após *cool-down*. | `collect-metrics.sh` + logs do script de scaling (`ISSUE-28`) |
-| **M9** | **Métricas Internas JVM / HTTP / Outbox *(opcional/complementar)*** | vários | `http_server_requests_seconds`, `jvm_memory_used_bytes`, taxa de eventos `outbox` `PENDING`/`FAILED` (quando `/actuator/prometheus` estiver exposto). | Spring Actuator / Micrometer |
+| **M9** | **Métricas Internas JVM / HTTP / Outbox *(opcional/complementar)*** | vários | `http_server_requests_seconds`, `jvm_memory_used_bytes`, eventos da Outbox: `outbox_backlog_pending`, `outbox_backlog_failed`, `outbox_backlog_oldest_pending_seconds`, `outbox_events_published_total`, `outbox_events_failed_total`. As réplicas partilham a BD e mostram o mesmo *backlog*: agregar com máximo, não com soma. | `collect-metrics.sh --prometheus` → `app-metrics.csv` |
 
 ---
 
@@ -80,8 +80,11 @@ A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` a
 | Serviço / Sistema | Actuator no `pom.xml` | Micrometer Prometheus | `/actuator/health` aberto em `SecurityConfig` | Nota operacional |
 |---|---|---|---|---|
 | **`lms-books`** (`Projeto_2/services/lms-books`) | ✅ Presente (`pom.xml:213`) | ✅ Presente (`pom.xml:208`) | ✅ `/actuator/health/**` e `/actuator/info` (`SecurityConfig.java:96`) | [`application.properties`](../../services/lms-books/src/main/resources/application.properties) ainda não declara `management.endpoints.web.exposure.include=health,info,metrics,prometheus` nem `management.endpoint.health.probes.enabled=true` (liveness/readiness). `/actuator/prometheus` requer autorização ou abertura controlada em rede interna. |
-| **`lms-authnusers`** (`Projeto_2/services/lms-authnusers`) | ✅ Presente (`pom.xml:151`) | ✅ Presente (`pom.xml:155`) | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` (`SecurityConfig.java:115`) | Adicionado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* ativos em [`application.properties`](../../services/lms-authnusers/src/main/resources/application.properties). O *health probe* usa `/actuator/health`; a telemetria de recursos continua a usar `docker stats`. |
+| **`lms-authnusers`** (`Projeto_2/services/lms-authnusers`) | ✅ Presente (`pom.xml:151`) | ✅ Presente (`pom.xml:155`) | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` (`SecurityConfig.java:115`) | Adicionado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* ativos em [`application.properties`](../../services/lms-authnusers/src/main/resources/application.properties). O *health probe* usa `/actuator/health/readiness`; a telemetria de recursos continua a usar `docker stats`. |
+| **`lms-readers`** (`Projeto_2/services/lms-readers`) | ✅ Presente | ✅ Presente | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` | Criado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* e métricas da Outbox. |
 | **Monólito P1** (`Projeto_1`) | ✅ Presente (`pom.xml:54`) | ❌ Ausente | A confirmar na execução local | Telemetria de recursos recolhida via `docker stats` (ou `ps`/processo local) e latência/débito via k6 para comparação justa com P2. |
+
+> **Probe a usar:** `/actuator/health/readiness` em `lms-readers` e `lms-authnusers`. O `/actuator/health` geral passa a `503` quando o RabbitMQ cai, embora o serviço continue a responder (medido em `2026-12-26`), o que daria uma indisponibilidade falsa em `C-AVAIL`.
 
 > **Regra de portabilidade dos coletores:** `collect-metrics.sh` funciona **sempre** ao nível de contentores/Swarm (`docker stats` + `docker ps`/`docker service ls`), sendo a recolha de `/actuator/health` e `/actuator/prometheus` **opcional e parametrizável** por URL. Assim, o mesmo coletor funciona hoje em `ISSUE-01` (Compose local), na Baseline P1 (`Projeto_1`) e futuramente nos stacks Swarm de `ISSUE-14` (`#43`) e no servidor remoto de `ISSUE-16` (`#45`).
 
@@ -97,8 +100,8 @@ A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` a
 |---|---|---|
 | **Orquestrador** | Docker Compose (`./infra/dev-up.sh`) | `[TODO(#43)]` Docker Swarm (`ISSUE-14`) |
 | **Host / Localização** | Máquina local do executante | `[TODO(#31/#45)]` Confirmar Swarm local vs. Servidor Docker Remoto (`ISSUE-16`) |
-| **Ponto de Entrada HTTP** | `lms-books`: `http://localhost:8087` e `:8088`; `lms-authnusers`: `http://localhost:8084`; `Projeto_1`: `http://localhost:8080` | `[TODO(#43)]` Traefik (`http://<host>:80` / rotas por ambiente Staging vs. Prod) |
-| **Réplicas Base** | 2 contentores `lms-books`, 1 `lms-authnusers` | `≥ 2` réplicas concorrentes por serviço em Staging e `≥ 2` separadas em Production (`ODSOFT §1.4.2`) |
+| **Ponto de Entrada HTTP** | `lms-books`: `http://localhost:8087` e `:8088`; `lms-authnusers`: `http://localhost:8084`; `lms-readers`: `http://localhost:8085`; `Projeto_1`: `http://localhost:8080` | `[TODO(#43)]` Traefik (`http://<host>:80` / rotas por ambiente Staging vs. Prod) |
+| **Réplicas Base** | 2 contentores `lms-books`, 1 `lms-authnusers`, 1 `lms-readers` | `≥ 2` réplicas concorrentes por serviço em Staging e `≥ 2` separadas em Production (`ODSOFT §1.4.2`) |
 | **Posição do Gerador k6** | Mesmo host (com limitação declarada na Secção 7) | Preferencialmente máquina/nó separado; se no mesmo host, limitar CPU do k6 e registar em `run-meta.json` |
 
 ### 4.2 Dataset e operações representativas (`[EXPERIMENTAL]`)
@@ -111,7 +114,7 @@ Tanto o monólito [`Projeto_1`](../../../Projeto_1/src/main/java/pt/psoft/g1/pso
 |---:|---|---|---|
 | **50%** | Consulta de livro por ISBN | `GET /api/books/{isbn}` *(rotação determinística sobre os 10 ISBNs de bootstrap)* | `READER` / `LIBRARIAN` (JWT obtido 1× no `setup()` do k6) |
 | **25%** | Pesquisa paginada no catálogo | `POST /api/books/search` *(filtros determinísticos de título/género/autor)* | `READER` / `LIBRARIAN` |
-| **15%** | Consulta de autor / livros do autor | `GET /api/authors/{authorNumber}` ou `GET /api/authors` | `READER` / `LIBRARIAN` |
+| **15%** | Consulta de autor / livros do autor | `GET /api/authors/{authorNumber}` ou `GET /api/authors?name={nome}` *(o parâmetro `name` é obrigatório)* | `READER` / `LIBRARIAN` |
 | **10%** | Autenticação / Escrita controlada | `POST /api/public/login` (sobre `lms-authnusers` / P1) e/ou `PATCH /api/books/{isbn}` com `If-Match` controlado sobre ISBNs dedicados ao teste (evitando poluir o *dataset* base) | `LIBRARIAN` |
 
 - **Regra de integridade de estado:** qualquer campanha que crie/altere registos deve usar prefixos de teste dedicados ou repor o estado inicial (base de dados limpa + perfil `bootstrap`) entre configurações comparadas, registando o *seed* em `run-meta.json`.
@@ -124,6 +127,8 @@ Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permiti
 2. **Fase de *Warm-up* (estritamente excluída de `k6-summary.json`):** mínimo **`30 s`** a carga moderada (ex.: 20–30% da carga alvo) para aquecer JIT, *connection pools* HikariCP e caches. **Regra técnica de exclusão no `k6`:** executar o *warm-up* como **pré-comando `k6 run` separado** (sem `--summary-export`), imediatamente antes do `k6 run` de medição — evitando que os pedidos de *warm-up* contaminem os percentis de `http_req_duration` em `k6-summary.json`.
 3. **Configuração obrigatória do `k6` (`k6-helpers.js`):** todos os scripts `k6` devem importar [`campaigns/common/k6-helpers.js`](../../campaigns/common/k6-helpers.js), ativando:
    - `summaryTrendStats: SUMMARY_TREND_STATS` (ou `--summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)"`), pois por omissão o `k6` **não exporta `p(99)`**;
+   - `measurementOptions(cenários, thresholds)`, que marca os pedidos dos cenários com `phase:measure`. O `summarize-run.py` usa só esses pedidos: sem isto, o login do `setup()` entrava na contagem e na latência máxima;
+   - `--out csv=<pasta>/k6-timeseries.csv` em `C-AVAIL`, `C-ELAST`, `C-ROLLOUT-REL` e `C-REL-TEAM`, para a disponibilidade por segundo, o `TTD` e o `TTR`;
    - `recordStatusClass(res)` para emitir os contadores discriminados `http_status_2xx`, `http_status_4xx`, `http_status_5xx` e `http_status_transport`, permitindo ao `summarize-run.py` calcular a disponibilidade (`M4`) estritamente sobre falhas de servidor/transporte (`5xx + status=0`).
 4. **Janela de Medição Estável:**
    - Campanhas de carga (`C-LOAD-P1`, `C-LOAD-STG`, `C-SCALE`): mínimo **`120 s`** por nível de carga (nominal e pico `>Y`).
@@ -133,7 +138,9 @@ Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permiti
 6. **Número de repetições (`n`):**
    - `C-LOAD-P1`, `C-LOAD-STG`, `C-SCALE`: **`n = 3` execuções independentes** por configuração; reportar **mediana** (estatística robusta), **mínimo/máximo** e **desvio padrão ou IQR** entre repetições.
    - `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`, `C-REL-TEAM`: mínimo **`n = 2`** (idealmente `n = 3` quando o tempo permitir) para demonstrar reprodutibilidade, arquivando todas as séries temporais brutas.
-7. **Intervalo de amostragem de telemetria:** `2 s` por omissão (`1 s` nas campanhas curtas de continuidade `C-AVAIL` e `C-ROLLOUT-REL`).
+   - **Eventos operacionais:** registar cada falha provocada com `mark-event.sh <pasta> fault_injected` imediatamente antes de a provocar e, quando o sistema os revelar, `fault_detected` e `recovered`. Se faltarem, os instantes são deduzidos da primeira falha observada e da primeira amostra boa depois da última falha.
+   - **Antes/depois:** `summarize-run.py --baseline <r1 r2 r3> --candidate <r1 r2 r3>` calcula a variação entre medianas e assinala quando os intervalos dos dois grupos se sobrepõem. Os avisos sobre cenários, *commits* ou `n` diferentes têm de ser resolvidos ou justificados no relatório.
+7. **Intervalo de amostragem de telemetria:** `2 s` por omissão (`1 s` nas campanhas curtas de continuidade `C-AVAIL` e `C-ROLLOUT-REL`). Os *probes* HTTP cumprem este intervalo; o `docker stats` demora cerca de 2 s por amostra, por isso CPU e RAM ficam com essa resolução mínima.
 
 ---
 
@@ -163,14 +170,18 @@ Projeto_2/campaigns/
 ├── README.md                         # Índice de campanhas e guia rápido de execução
 ├── common/                           # Scripts partilhados criados na ISSUE-18
 │   ├── collect-meta.sh               # Recolhe run-meta.json (commit, imagens/digests, host, réplicas)
-│   ├── collect-metrics.sh            # Recolhe container-metrics.csv (docker stats + réplicas + probes)
-│   ├── k6-helpers.js                 # Módulo k6: p(99), 10 ISBNs bootstrap, login JWT, contadores 2xx/4xx/5xx/0
+│   ├── collect-metrics.sh            # Recolhe container-metrics.csv (docker stats + réplicas + probes) e app-metrics.csv
+│   ├── mark-event.sh                 # Regista em events.csv os instantes de falha, deteção e recuperação
+│   ├── k6-helpers.js                 # Módulo k6: p(99), 10 ISBNs bootstrap, login JWT, contadores 2xx/4xx/5xx/0, fase de medição
 │   └── summarize-run.py              # Agrega k6 + CSV + meta → summary.md e summary.json
 ├── load/                             # ISSUE-25 (scripts k6 + resultados P1, Staging, P2)
 │   └── results/<YYYYMMDD-HHMMSS>_<cenario>_r<N>/
 │       ├── run-meta.json
 │       ├── k6-summary.json
 │       ├── container-metrics.csv
+│       ├── k6-timeseries.csv         # campanhas de continuidade e elasticidade
+│       ├── events.csv                # campanhas com falhas ou transições
+│       ├── app-metrics.csv           # opcional: métricas da Outbox
 │       └── summary.md
 ├── elasticity/                       # ISSUE-26 (perfil variável + scaling + resultados)
 ├── availability/                     # ISSUE-27 (updates, falhas parciais, rollback + resultados)
@@ -185,8 +196,9 @@ Projeto_2/campaigns/
    - Colunas fixas: `timestamp_utc,elapsed_s,source,service_or_container,replicas_running,replicas_desired,cpu_pct,mem_used_mib,mem_limit_mib,mem_pct,net_rx_mb,net_tx_mb,probe_url,probe_http_code,probe_latency_ms`.
 3. **`k6-summary.json`** *(exportado via `k6 run --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" --summary-export=...`)*:
    - Contém `http_reqs`, `http_req_duration` (`med`, `p(90)`, `p(95)`, `p(99)`, `avg`, `max`), `http_req_failed`, `checks`, `vus_max` e os contadores discriminados `http_status_2xx`, `http_status_4xx`, `http_status_5xx` e `http_status_transport` emitidos por [`k6-helpers.js`](../../campaigns/common/k6-helpers.js).
-4. **`summary.md` e `summary.json`** *(gerados por [`summarize-run.py`](../../campaigns/common/summarize-run.py))*:
-   - Tabela consolidada ligando metadados do commit/imagem às métricas de carga, disponibilidade (base `5xx+transport`), discriminação de códigos HTTP e consumo de recursos (pronta para citar na documentação ODSOFT e ARQSOFT).
+4. **`k6-timeseries.csv`** *(`k6 run --out csv=...`)*, **`events.csv`** *(`timestamp_utc,event,detail`)* e **`app-metrics.csv`** *(`timestamp_utc,elapsed_s,service,metric,value`)*.
+5. **`summary.md` e `summary.json`** *(gerados por [`summarize-run.py`](../../campaigns/common/summarize-run.py))*:
+   - Tabela consolidada ligando metadados do commit/imagem às métricas de carga, disponibilidade (base `5xx+transport`), discriminação de códigos HTTP, `TTD`/`TTR`, pedidos que o k6 não conseguiu lançar e consumo de recursos (pronta para citar na documentação ODSOFT e ARQSOFT).
 
 ---
 
@@ -199,7 +211,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 | **Validade Interna (Hardware Partilhado)** | Gerador de carga (`k6`), microserviços, PostgreSQL, RabbitMQ e Traefik a correr na mesma máquina (ou VM com recursos limitados). | Contenção de CPU/I/O distorce latências p95/p99 e mascara ganhos reais de escalabilidade horizontal. | Registar CPU/RAM do host em `run-meta.json`, correr `k6` a partir de host separado sempre que possível, e monitorizar CPU do próprio host/contentores durante o ensaio. |
 | **Validade de Medição (Granularidade de Amostragem)** | `docker stats` e *probes* de saúde amostrados a cada `1–2 s` podem não capturar picos sub-segundo de CPU ou micro-cortes `< 1 s`. | Disponibilidade aparente de `100%` nos *probes* mesmo com pequenas falhas transitórias. | A disponibilidade (`M4`) é medida primariamente pelo fluxo contínuo de pedidos do `k6` (todos os pedidos contam, via `http_status_5xx` + `http_status_transport`), usando `collect-metrics.sh` apenas para recursos e estado de réplicas. |
 | **Validade de Medição (Âmbito por Nó em Swarm)** | Em Docker Swarm, `docker stats --no-stream` reporta apenas os contentores em execução no nó Docker alvo (enquanto `docker service ls` vê a contagem global de réplicas). | Num cluster Swarm multi-nó, o consumo de CPU/RAM de réplicas noutros nós não apareceria num único `docker stats`. | Em Swarm single-node (Docker Desktop ou VM única ISEP) todas as réplicas correm no mesmo nó; se houver vários nós na `ISSUE-16`, recolher por nó ou documentar explicitamente a limitação. |
-| **Validade de Medição (*Coordinated Omission*)** | Em carga em malha fechada (VUs bloqueados à espera de resposta), um abrandamento do servidor reduz artificialmente a taxa de chegada de novos pedidos. | Latências de cauda (`p99`) ficam subestimadas durante falhas ou saturação. | Nas campanhas de taxa fixa (`C-LOAD-*`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`), usar executores de **taxa de chegada aberta** no k6 (`constant-arrival-rate` / `ramping-arrival-rate`). |
+| **Validade de Medição (*Coordinated Omission*)** | Em carga em malha fechada (VUs bloqueados à espera de resposta), um abrandamento do servidor reduz artificialmente a taxa de chegada de novos pedidos. | Latências de cauda (`p99`) ficam subestimadas durante falhas ou saturação. | Nas campanhas de taxa fixa (`C-LOAD-*`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`), usar executores de **taxa de chegada aberta** no k6 (`constant-arrival-rate` / `ramping-arrival-rate`), com `maxVUs` suficiente: o `summary.md` avisa se o k6 deixou pedidos por lançar. |
 | **Validade Interna (Estado da BD e Cache / JIT)** | Primeira execução com JVM fria ou crescimento acumulado da BD entre ensaios altera tempos de resposta. | Resultados não comparáveis entre a repetição 1 e a repetição 3. | *Warm-up* obrigatório de `30 s` corrido como pré-comando separado (excluído de `k6-summary.json`), `n = 3` repetições com mediana + IQR, e *dataset*/*bootstrap* controlado entre configurações. |
 | **Validade Externa (Representatividade)** | *Dataset* de 10 livros e carga sintética de laboratório não reproduzem tráfego de produção real com milhares de registos e padrões sazonais complexos. | Resultados provam tendências comparativas relativas (P1 vs. P2, 2 vs. 4 réplicas), não capacidade absoluta de produção. | Declarar explicitamente o escopo da carga e interpretar os resultados como **comparação controlada sob condições documentadas**. |
 | **Validade Operacional (`ISSUE-01` Swarm `postgres`)** | Atualmente [`infra/lms-books/docker-compose-swarm.yml`](../../infra/lms-books/docker-compose-swarm.yml) tem `postgres` com `replicas: 2` (2 BDs independentes atrás do mesmo nome). | Leituras inconsistentes/erros intermitentes em Swarm antes de `ISSUE-14` corrigir para 1 instância lógica de BD por serviço. | Pré-requisito de execução em Swarm: só executar campanhas oficiais sobre os stacks corrigidos da `ISSUE-14` (`TODO(#43)`). |

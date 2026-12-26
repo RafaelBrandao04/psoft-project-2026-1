@@ -12,6 +12,10 @@ MODE="auto"
 FILTER=""
 PROBE_TIMEOUT=2
 PROBES=()
+PROMETHEUS=()
+PROMETHEUS_OUTPUT=""
+PROMETHEUS_FILTER="^outbox_"
+STOP_FILE=""
 
 usage() {
   cat <<'EOF'
@@ -25,6 +29,10 @@ Opções:
   --filter <regex>           Regex para filtrar contentores/serviços Docker (opcional)
   --probe <nome=url>         Probe HTTP repetível (ex.: --probe books1=http://localhost:8087/actuator/health)
   --timeout <segundos>       Timeout de cada probe HTTP [default: 2]
+  --prometheus <nome=url>    Endpoint /actuator/prometheus a recolher (repetível)
+  --prometheus-output <csv>  CSV dessas métricas [default: app-metrics.csv, junto ao --output]
+  --prometheus-filter <re>   Regex dos nomes das métricas a guardar [default: ^outbox_]
+  --stop-file <ficheiro>     Termina quando este ficheiro existir (no Windows o SIGINT não chega ao Python)
   -h, --help                 Mostra esta ajuda
 EOF
 }
@@ -54,6 +62,10 @@ while [[ $# -gt 0 ]]; do
     --filter) FILTER="$2"; shift 2 ;;
     --probe) PROBES+=("$2"); shift 2 ;;
     --timeout) PROBE_TIMEOUT="$2"; shift 2 ;;
+    --prometheus) PROMETHEUS+=("$2"); shift 2 ;;
+    --prometheus-output) PROMETHEUS_OUTPUT="$2"; shift 2 ;;
+    --prometheus-filter) PROMETHEUS_FILTER="$2"; shift 2 ;;
+    --stop-file) STOP_FILE="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Opção desconhecida: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -67,6 +79,16 @@ if [[ ${#PROBES[@]} -gt 0 ]]; then
   PROBES_JOINED="$(printf '%s\n' "${PROBES[@]}")"
 fi
 
+PROMETHEUS_JOINED=""
+if [[ ${#PROMETHEUS[@]} -gt 0 ]]; then
+  PROMETHEUS_JOINED="$(printf '%s\n' "${PROMETHEUS[@]}")"
+fi
+
+export PYTHONIOENCODING=utf-8
+export METRICS_PROMETHEUS="$PROMETHEUS_JOINED"
+export METRICS_PROMETHEUS_OUTPUT="${PROMETHEUS_OUTPUT:-$(dirname "$OUTPUT")/app-metrics.csv}"
+export METRICS_PROMETHEUS_FILTER="$PROMETHEUS_FILTER"
+export METRICS_STOP_FILE="$STOP_FILE"
 export METRICS_OUTPUT="$OUTPUT"
 export METRICS_INTERVAL="$INTERVAL"
 export METRICS_DURATION="$DURATION"
@@ -75,14 +97,17 @@ export METRICS_FILTER="$FILTER"
 export METRICS_PROBE_TIMEOUT="$PROBE_TIMEOUT"
 export METRICS_PROBES="$PROBES_JOINED"
 
+# exec: o PID devolvido por "&" passa a ser o do Python e "kill -INT" chega mesmo ao coletor
 # shellcheck disable=SC2086
-$PYTHON_CMD - <<'PY'
+exec $PYTHON_CMD - <<'PY'
 import csv
 import datetime
 import os
 import re
+import shutil
 import signal
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -171,12 +196,38 @@ def parse_pct(text):
         return ""
 
 
-def run_cmd(cmd, timeout=8):
+def run_cmd(cmd, timeout=20):
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return res.returncode, res.stdout.strip()
     except Exception:
         return 1, ""
+
+
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def named_urls(raw_lines):
+    pairs = []
+    for raw in raw_lines.splitlines():
+        raw = raw.strip()
+        if raw:
+            label, url = raw.split("=", 1) if "=" in raw else (raw, raw)
+            pairs.append((label.strip(), url.strip()))
+    return pairs
+
+
+def scrape_prometheus(url, timeout, name_re):
+    """Devolve [(série, valor)] das métricas cujo nome respeita o filtro."""
+    with urllib.request.urlopen(url, timeout=timeout) as resp:
+        text = resp.read().decode("utf-8", "replace")
+    found = []
+    for line in text.splitlines():
+        if line and not line.startswith("#") and name_re.search(line):
+            series, _, value = line.rpartition(" ")
+            found.append((series.strip(), value))
+    return found
 
 
 def probe_http(url, timeout):
@@ -208,24 +259,21 @@ filter_str = os.environ["METRICS_FILTER"]
 filter_re = re.compile(filter_str) if filter_str else None
 probe_timeout = float(os.environ["METRICS_PROBE_TIMEOUT"])
 
-probes = []
-for raw in os.environ["METRICS_PROBES"].splitlines():
-    raw = raw.strip()
-    if not raw:
-        continue
-    if "=" in raw:
-        label, url = raw.split("=", 1)
-    else:
-        label, url = raw, raw
-    probes.append((label.strip(), url.strip()))
+probes = named_urls(os.environ["METRICS_PROBES"])
+prometheus = named_urls(os.environ["METRICS_PROMETHEUS"])
+prometheus_re = re.compile(os.environ["METRICS_PROMETHEUS_FILTER"])
+prometheus_path = Path(os.environ["METRICS_PROMETHEUS_OUTPUT"])
+stop_file = Path(os.environ["METRICS_STOP_FILE"]) if os.environ["METRICS_STOP_FILE"] else None
 
 docker_ok = False
 swarm_active = False
-if mode != "probes-only":
-    rc, info = run_cmd(["docker", "info", "--format", "{{.Swarm.LocalNodeState}}"])
-    if rc == 0:
-        docker_ok = True
-        swarm_active = info.strip() == "active"
+if mode != "probes-only" and (mode != "auto" or shutil.which("docker")):
+    # Com o host sob carga o Docker pode demorar: esperar, e nunca continuar sem CPU/RAM (M5) sem avisar
+    rc, info = run_cmd(["docker", "info", "--format", "{{.Swarm.LocalNodeState}}"], timeout=45)
+    if rc != 0:
+        raise SystemExit("Erro: o Docker não respondeu. Para recolher só probes HTTP, usar --mode probes-only.")
+    docker_ok = True
+    swarm_active = info.strip() == "active"
 
 if mode == "auto":
     effective_mode = "swarm" if swarm_active else ("compose" if docker_ok else "probes-only")
@@ -240,19 +288,80 @@ print(
 
 start_mono = time.monotonic()
 samples_written = 0
+docker_samples_lost = 0
+write_lock = threading.Lock()
+
+
+def should_stop():
+    if STOP or (stop_file is not None and stop_file.exists()):
+        return True
+    return duration > 0 and time.monotonic() - start_mono >= duration
+
+
+def wait_next(loop_start):
+    """Espera pelo próximo intervalo em passos curtos, para reagir depressa à paragem."""
+    while not should_stop():
+        remaining = interval - (time.monotonic() - loop_start)
+        if remaining <= 0:
+            return
+        time.sleep(min(remaining, 0.25))
+
+
+def run_probe(label, url):
+    # Uma thread por probe: "docker stats" demora ~2 s e um probe em timeout não pode atrasar os outros (M7)
+    global samples_written
+    while True:
+        loop_start = time.monotonic()
+        row_ts = utc_now()
+        code, lat_ms = probe_http(url, probe_timeout)
+        with write_lock:
+            writer.writerow([
+                row_ts, f"{loop_start - start_mono:.2f}", "http_probe", label,
+                "", "", "", "", "", "", "", "",
+                url, str(code), lat_ms,
+            ])
+            fh.flush()
+            samples_written += 1
+        wait_next(loop_start)
+        if should_stop():
+            return
+
+
+def run_prometheus():
+    prometheus_path.parent.mkdir(parents=True, exist_ok=True)
+    with prometheus_path.open("w", newline="", encoding="utf-8") as app_fh:
+        app_writer = csv.writer(app_fh)
+        app_writer.writerow(["timestamp_utc", "elapsed_s", "service", "metric", "value"])
+        while True:
+            loop_start = time.monotonic()
+            for label, url in prometheus:
+                row_ts = utc_now()
+                try:
+                    series = scrape_prometheus(url, probe_timeout, prometheus_re)
+                except Exception:
+                    series = [("scrape_failed", "1")]
+                for name, value in series:
+                    app_writer.writerow([row_ts, f"{loop_start - start_mono:.2f}", label, name, value])
+            app_fh.flush()
+            wait_next(loop_start)
+            if should_stop():
+                return
 
 with out_path.open("w", newline="", encoding="utf-8") as fh:
     writer = csv.writer(fh)
     writer.writerow(HEADER)
     fh.flush()
 
-    while not STOP:
+    threads = [threading.Thread(target=run_probe, args=probe) for probe in probes]
+    if prometheus:
+        threads.append(threading.Thread(target=run_prometheus))
+    for thread in threads:
+        thread.start()
+
+    while not should_stop():
         loop_start = time.monotonic()
         elapsed = loop_start - start_mono
-        if duration > 0 and elapsed >= duration and samples_written > 0:
-            break
-
-        ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts = utc_now()
         elapsed_str = f"{elapsed:.2f}"
         rows = []
 
@@ -261,6 +370,8 @@ with out_path.open("w", newline="", encoding="utf-8") as fh:
                 "docker", "stats", "--no-stream",
                 "--format", "{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}"
             ])
+            if rc_st != 0:
+                docker_samples_lost += 1
             if rc_st == 0 and st_out:
                 for line in st_out.splitlines():
                     cols = line.split("\t")
@@ -303,25 +414,18 @@ with out_path.open("w", newline="", encoding="utf-8") as fh:
                         "", "", "", "", "", "", "", "", "",
                     ])
 
-        for label, url in probes:
-            code, lat_ms = probe_http(url, probe_timeout)
-            rows.append([
-                ts, elapsed_str, "http_probe", label,
-                "", "", "", "", "", "", "", "",
-                url, str(code), lat_ms,
-            ])
-
         if rows:
-            writer.writerows(rows)
-            fh.flush()
-            samples_written += len(rows)
+            with write_lock:
+                writer.writerows(rows)
+                fh.flush()
+                samples_written += len(rows)
 
-        if duration > 0 and (time.monotonic() - start_mono) >= duration:
-            break
+        wait_next(loop_start)
 
-        sleep_for = interval - (time.monotonic() - loop_start)
-        if sleep_for > 0 and not STOP:
-            time.sleep(sleep_for)
+    for thread in threads:
+        thread.join()
 
 print(f"[collect-metrics] Concluído: {samples_written} linhas gravadas em {out_path}", flush=True)
+if docker_samples_lost:
+    print(f"[collect-metrics] AVISO: {docker_samples_lost} amostra(s) de docker stats perdida(s)", flush=True)
 PY

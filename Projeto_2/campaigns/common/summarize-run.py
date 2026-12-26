@@ -8,15 +8,21 @@ Suporta:
      e gera `summary.json` + `summary.md`.
   2) Comparação/agregação de múltiplas execuções ou repetições (`--compare <dir1> <dir2> ...`):
      Calcula mediana, mínimo, máximo e desvio padrão/IQR entre repetições (ODSOFT 3.4 / ARQSOFT 2.4).
+  3) Antes/depois (`--baseline <dirs> --candidate <dirs>`): variação percentual entre as medianas dos dois grupos.
+
+Com `k6-timeseries.csv` (`k6 run --out csv=...`) calcula também a disponibilidade por segundo e, com `events.csv`
+(`mark-event.sh`), os tempos de deteção e recuperação (M7).
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import json
 import math
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -57,7 +63,16 @@ def parse_k6_summary(path: Path) -> dict[str, Any] | None:
     raw = json.loads(path.read_text(encoding="utf-8"))
     metrics = raw.get("metrics", {})
 
+    # Pedidos da janela de medição (k6-helpers.js: measurementOptions). Sem essa etiqueta, usa o total do ensaio.
+    def is_measured(metric_name: str) -> bool:
+        m = metrics.get(metric_name + "{phase:measure}")
+        return isinstance(m, dict) and bool(m)
+
+    measured_only = is_measured("http_reqs")
+
     def mval(metric_name: str, key: str) -> float | None:
+        if measured_only and is_measured(metric_name):
+            metric_name += "{phase:measure}"
         m = metrics.get(metric_name, {})
         # Suporta formato k6 padrão (`values: {...}`) e formato plano (`med`, `p(95)`, ...)
         if isinstance(m, dict) and "values" in m and isinstance(m["values"], dict):
@@ -92,6 +107,7 @@ def parse_k6_summary(path: Path) -> dict[str, Any] | None:
     checks_pass_pct = checks_rate * 100.0 if checks_rate is not None else None
 
     return {
+        "requests_scope": "phase:measure" if measured_only else "ensaio completo (inclui setup)",
         "total_requests": int(total_reqs) if total_reqs is not None else None,
         "throughput_rps": throughput_rps,
         "latency_avg_ms": mval("http_req_duration", "avg"),
@@ -108,6 +124,7 @@ def parse_k6_summary(path: Path) -> dict[str, Any] | None:
         "observed_availability_pct": availability_pct,
         "availability_basis": availability_basis,
         "checks_pass_pct": checks_pass_pct,
+        "dropped_iterations": int(mval("dropped_iterations", "count") or 0),
         "vus_max": int(mval("vus_max", "max") or mval("vus_max", "value") or 0) or None,
     }
 
@@ -219,6 +236,128 @@ def parse_container_metrics(path: Path) -> dict[str, Any] | None:
     }
 
 
+def parse_instant(text: str | None) -> float | None:
+    """Converte ISO 8601 ou segundos Unix em segundos Unix."""
+    if not text:
+        return None
+    number = safe_float(text)
+    if number is not None:
+        return number
+    try:
+        return datetime.datetime.fromisoformat(text.strip().replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def parse_k6_timeseries(path: Path) -> list[tuple[int, bool]] | None:
+    """Lista (segundo, disponível) da janela de medição. Disponível = pelo menos um 2xx e nenhum 5xx/transporte (M4)."""
+    if not path.is_file():
+        return None
+    ok: dict[int, int] = defaultdict(int)
+    failed: dict[int, int] = defaultdict(int)
+    with path.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("metric_name") != "http_reqs" or "phase=setup" in (row.get("extra_tags") or ""):
+                continue
+            instant = parse_instant(row.get("timestamp"))
+            if instant is None:
+                continue
+            status = int(safe_float(row.get("status")) or 0)
+            if 200 <= status < 300:
+                ok[int(instant)] += 1
+            elif status == 0 or status >= 500:
+                failed[int(instant)] += 1
+    seconds = set(ok) | set(failed)
+    if not seconds:
+        return None
+    return [(s, ok[s] > 0 and failed[s] == 0) for s in range(min(seconds), max(seconds) + 1)]
+
+
+def summarize_seconds(seconds: list[tuple[int, bool]]) -> dict[str, Any]:
+    longest = current = 0
+    for _, available in seconds:
+        current = 0 if available else current + 1
+        longest = max(longest, current)
+    up = sum(1 for _, available in seconds if available)
+    return {
+        "seconds": len(seconds),
+        "seconds_available": up,
+        "availability_pct": up / len(seconds) * 100.0,
+        "longest_outage_s": longest,
+    }
+
+
+def parse_events(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    with path.open("r", encoding="utf-8", newline="") as fh:
+        rows = [{"instant": parse_instant(r.get("timestamp_utc")), "event": (r.get("event") or "").strip(),
+                 "detail": r.get("detail") or "", "timestamp_utc": r.get("timestamp_utc")}
+                for r in csv.DictReader(fh)]
+    return sorted((r for r in rows if r["instant"] is not None), key=lambda r: r["instant"])
+
+
+def read_probe_samples(path: Path) -> dict[str, list[tuple[float, bool]]]:
+    if not path.is_file():
+        return {}
+    samples: dict[str, list[tuple[float, bool]]] = defaultdict(list)
+    with path.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            instant = parse_instant(row.get("timestamp_utc"))
+            if row.get("source") == "http_probe" and instant is not None:
+                name = (row.get("service_or_container") or "probe").strip()
+                code = safe_float(row.get("probe_http_code")) or 0
+                samples[f"probe:{name}"].append((instant, 200 <= code < 300))
+    return dict(samples)
+
+
+def compute_recovery(events: list[dict[str, Any]], probes: dict[str, list[tuple[float, bool]]],
+                     seconds: list[tuple[int, bool]] | None) -> dict[str, Any] | None:
+    """TTD e TTR desde a primeira fault_injected. Instantes marcados têm prioridade sobre os deduzidos.
+
+    A recuperação deduzida é avaliada por fonte (cada probe HTTP e a série k6): um probe que nunca falhou não pode
+    mascarar outro que continua em baixo, e todas as fontes que falharam têm de voltar a responder bem.
+    """
+    injected = next((e["instant"] for e in events if e["event"] == "fault_injected"), None)
+    if injected is None:
+        return None
+
+    def marked(name: str) -> float | None:
+        return next((e["instant"] for e in events if e["event"] == name and e["instant"] >= injected), None)
+
+    sources: dict[str, list[tuple[float, bool]]] = {
+        name: sorted(s for s in series if s[0] >= injected) for name, series in probes.items()
+    }
+    if seconds:
+        # O segundo que contém a injeção conta como posterior a ela
+        sources["k6"] = sorted((max(float(s), injected), up) for s, up in seconds if s + 1 > injected)
+
+    first_failures: list[float] = []
+    source_recoveries: list[float | None] = []
+    for series in sources.values():
+        fails = [t for t, up in series if not up]
+        if not fails:
+            continue
+        first_failures.append(fails[0])
+        source_recoveries.append(next((t for t, up in series if up and t > fails[-1]), None))
+
+    detected, detected_by = marked("fault_detected"), "events.csv"
+    if detected is None:
+        detected, detected_by = (min(first_failures) if first_failures else None), "primeira falha observada"
+    recovered, recovered_by = marked("recovered"), "events.csv"
+    if recovered is None and first_failures:
+        if all(t is not None for t in source_recoveries):
+            recovered = max(t for t in source_recoveries if t is not None)
+            recovered_by = "primeira amostra boa de cada fonte depois da última falha"
+    return {
+        "ttd_s": None if detected is None else detected - injected,
+        "ttd_basis": detected_by if detected is not None else "sem falha observada",
+        "ttr_s": None if recovered is None else recovered - injected,
+        "ttr_basis": recovered_by if recovered is not None
+        else ("não recuperou durante o ensaio" if first_failures else "sem falha observada"),
+    }
+
+
 def render_single_markdown(summary: dict[str, Any]) -> str:
     meta = summary.get("meta") or {}
     k6 = summary.get("k6")
@@ -264,6 +403,40 @@ def render_single_markdown(summary: dict[str, Any]) -> str:
                 f"`5xx={k6['status_5xx'] or 0}`, `transporte/timeout={k6['status_transport'] or 0}`.",
                 "",
             ]
+
+    if k6:
+        lines += [f"*Âmbito dos pedidos:* {k6['requests_scope']}.", ""]
+        if k6["dropped_iterations"]:
+            lines += [f"> **Aviso:** o k6 não conseguiu lançar {k6['dropped_iterations']} pedidos previstos (VUs esgotados). "
+                      "A carga aplicada foi menor do que a pretendida.", ""]
+
+    per_second = summary.get("availability_per_second")
+    if per_second:
+        lines += [
+            "## Disponibilidade por segundo (`k6-timeseries.csv`)",
+            "",
+            "| Segundos medidos | Disponíveis | Disponibilidade (%) | Maior interrupção (s) |",
+            "|---:|---:|---:|---:|",
+            f"| {per_second['seconds']} | {per_second['seconds_available']} "
+            f"| {fmt(per_second['availability_pct'], 3)} | {per_second['longest_outage_s']} |",
+            "",
+        ]
+
+    recovery = summary.get("recovery")
+    if recovery:
+        lines += [
+            "## Deteção e recuperação (M7)",
+            "",
+            "| Tempo | Valor (s) | Origem do instante |",
+            "|---|---:|---|",
+            f"| TTD | {fmt(recovery['ttd_s'], 1)} | {recovery['ttd_basis']} |",
+            f"| TTR | {fmt(recovery['ttr_s'], 1)} | {recovery['ttr_basis']} |",
+            "",
+        ]
+    if summary.get("events"):
+        lines += ["| Instante (UTC) | Evento | Detalhe |", "|---|---|---|"]
+        lines += [f"| `{e['timestamp_utc']}` | `{e['event']}` | {e['detail']} |" for e in summary["events"]]
+        lines.append("")
 
     if tel and tel.get("containers"):
         lines += [
@@ -318,24 +491,96 @@ def summarize_single(run_dir: Path, meta_file: Path | None, k6_file: Path | None
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
     k6 = parse_k6_summary(k6_path)
     telemetry = parse_container_metrics(metrics_path)
+    seconds = parse_k6_timeseries(run_dir / "k6-timeseries.csv")
+    events = parse_events(run_dir / "events.csv")
 
     return {
         "meta": meta,
         "k6": k6,
+        "availability_per_second": summarize_seconds(seconds) if seconds else None,
+        "recovery": compute_recovery(events, read_probe_samples(metrics_path), seconds),
+        "events": events,
         "telemetry": telemetry,
     }
 
 
+def group_warnings(runs: list[dict[str, Any]], label: str) -> list[str]:
+    """Só são repetições execuções com o mesmo cenário, ambiente e commit, e com o repositório limpo."""
+    found = []
+    checks = [
+        ("cenário", lambda m: m.get("scenario")),
+        ("ambiente", lambda m: m.get("environment")),
+        ("commit", lambda m: (m.get("git") or {}).get("commit")),
+    ]
+    for name, getter in checks:
+        values = sorted({str(getter(r.get("meta") or {})) for r in runs})
+        if len(values) > 1:
+            found.append(f"{label}: mistura mais de um {name} ({', '.join(v[:40] for v in values)}); não são repetições.")
+    if any((r.get("meta") or {}).get("git", {}).get("dirty") for r in runs):
+        found.append(f"{label}: há execuções com alterações por commitar (dirty), que não se conseguem repetir.")
+    if len(runs) < 3:
+        found.append(f"{label}: n = {len(runs)}. As campanhas de carga pedem n = 3.")
+    if any(not r.get("k6") for r in runs):
+        found.append(f"{label}: há execuções sem k6-summary.json, que ficam fora das estatísticas.")
+    return found
+
+
+def render_warnings(warnings: list[str]) -> list[str]:
+    return ["> **Avisos**", ">"] + [f"> - {w}" for w in warnings] + [""] if warnings else []
+
+
+def summarize_before_after(baseline: list[Path], candidate: list[Path]) -> tuple[dict[str, Any], str]:
+    before, _ = summarize_comparison(baseline)
+    after, _ = summarize_comparison(candidate)
+    higher_is_better = {"throughput_rps", "observed_availability_pct"}
+    warnings = group_warnings(before["runs"], "Baseline") + group_warnings(after["runs"], "Candidato")
+    rows = {}
+    lines = []
+    for key, label in METRIC_KEYS:
+        b, c = before["aggregates"].get(key), after["aggregates"].get(key)
+        if not b or not c:
+            continue
+        change = (c["median"] - b["median"]) / b["median"] * 100.0 if b["median"] else None
+        # Sem sobreposição entre os intervalos observados, a diferença não se explica só pela variação entre repetições
+        overlap = b["min"] <= c["max"] and c["min"] <= b["max"]
+        if c["median"] == b["median"]:
+            verdict = "igual"
+        else:
+            better = (c["median"] > b["median"]) == (key in higher_is_better)
+            verdict = ("melhor" if better else "pior") + (" (intervalos sobrepostos)" if overlap else "")
+        rows[key] = {"baseline_median": b["median"], "candidate_median": c["median"], "change_pct": change,
+                     "ranges_overlap": overlap, "verdict": verdict}
+        sign = "+" if change is not None and change > 0 else ""
+        lines.append(
+            f"| {label} | {fmt(b['median'])} ({fmt(b['min'])}–{fmt(b['max'])}) "
+            f"| {fmt(c['median'])} ({fmt(c['min'])}–{fmt(c['max'])}) "
+            f"| {sign}{fmt(change, 1, ' %')} | {verdict} |")
+    header = [
+        f"# Antes / depois (`n = {len(baseline)}` vs. `n = {len(candidate)}`)", "",
+        *render_warnings(warnings),
+        "| Métrica | Baseline: mediana (mín–máx) | Candidato: mediana (mín–máx) | Variação | Leitura |",
+        "|---|---:|---:|---:|---|",
+    ]
+    footer = ["", f"Baseline: {', '.join(f'`{i}`' for i in before['run_ids'])}  ",
+              f"Candidato: {', '.join(f'`{i}`' for i in after['run_ids'])}", ""]
+    report = {"warnings": warnings, "metrics": rows, "baseline": before, "candidate": after}
+    return report, "\n".join(header + lines + footer)
+
+
+METRIC_KEYS = [
+    ("throughput_rps", "Débito (req/s)"),
+    ("latency_p50_ms", "Latência p50 (ms)"),
+    ("latency_p95_ms", "Latência p95 (ms)"),
+    ("latency_p99_ms", "Latência p99 (ms)"),
+    ("error_rate_pct", "Taxa de Erro (%)"),
+    ("observed_availability_pct", "Disponibilidade (%)"),
+]
+
+
 def summarize_comparison(run_dirs: list[Path]) -> tuple[dict[str, Any], str]:
     runs = [summarize_single(d, None, None, None) for d in run_dirs]
-    metric_keys = [
-        ("throughput_rps", "Débito (req/s)"),
-        ("latency_p50_ms", "Latência p50 (ms)"),
-        ("latency_p95_ms", "Latência p95 (ms)"),
-        ("latency_p99_ms", "Latência p99 (ms)"),
-        ("error_rate_pct", "Taxa de Erro (%)"),
-        ("observed_availability_pct", "Disponibilidade (%)"),
-    ]
+    metric_keys = METRIC_KEYS
+    warnings = group_warnings(runs, "Repetições")
 
     aggregates: dict[str, Any] = {}
     for key, _ in metric_keys:
@@ -357,6 +602,7 @@ def summarize_comparison(run_dirs: list[Path]) -> tuple[dict[str, Any], str]:
 
     report = {
         "runs_count": len(runs),
+        "warnings": warnings,
         "run_ids": [(r.get("meta") or {}).get("run_id", str(d)) for r, d in zip(runs, run_dirs)],
         "aggregates": aggregates,
         "runs": runs,
@@ -365,6 +611,7 @@ def summarize_comparison(run_dirs: list[Path]) -> tuple[dict[str, Any], str]:
     lines = [
         f"# Comparação / Agregação de Repetições (`n = {len(runs)}`)",
         "",
+        *render_warnings(warnings),
         "## Estatísticas Agregadas (Mediana, Dispersão e Limites)",
         "",
         "| Métrica | n | Mediana | Média | Mín | Máx | Desvio Padrão | IQR |",
@@ -398,17 +645,31 @@ def summarize_comparison(run_dirs: list[Path]) -> tuple[dict[str, Any], str]:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Sumariza resultados de campanhas ODSOFT/ARQSOFT (ISSUE-18).")
     parser.add_argument("--run-dir", type=Path, help="Diretório de uma execução contendo run-meta.json, k6-summary.json e container-metrics.csv")
     parser.add_argument("--meta", type=Path, help="Caminho explícito para run-meta.json")
     parser.add_argument("--k6", type=Path, help="Caminho explícito para k6-summary.json")
     parser.add_argument("--metrics", type=Path, help="Caminho explícito para container-metrics.csv")
     parser.add_argument("--compare", type=Path, nargs="+", help="Lista de diretórios de execução para agregar/comparar (n repetições)")
+    parser.add_argument("--baseline", type=Path, nargs="+", help="Execuções de referência (ex.: P1, 2 réplicas)")
+    parser.add_argument("--candidate", type=Path, nargs="+", help="Execuções a comparar com --baseline (ex.: P2, 4 réplicas)")
     parser.add_argument("--out-md", type=Path, help="Ficheiro Markdown de saída")
     parser.add_argument("--out-json", type=Path, help="Ficheiro JSON de saída")
     args = parser.parse_args()
 
-    if args.compare:
+    if bool(args.baseline) != bool(args.candidate):
+        parser.error("--baseline e --candidate têm de ser usados em conjunto")
+    for run_dir in (args.compare or []) + (args.baseline or []) + (args.candidate or []):
+        if not run_dir.is_dir():
+            parser.error(f"a pasta '{run_dir}' não existe")
+
+    if args.baseline:
+        report, md = summarize_before_after(args.baseline, args.candidate)
+        out_json = args.out_json or Path("before-after.json")
+        out_md = args.out_md or Path("before-after.md")
+    elif args.compare:
         report, md = summarize_comparison(args.compare)
         out_json = args.out_json or Path("comparison-summary.json")
         out_md = args.out_md or Path("comparison-summary.md")
