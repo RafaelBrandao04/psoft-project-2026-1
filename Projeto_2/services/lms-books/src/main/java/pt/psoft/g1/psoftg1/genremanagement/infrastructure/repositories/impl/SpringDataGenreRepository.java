@@ -1,6 +1,7 @@
 package pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -29,6 +31,11 @@ public interface SpringDataGenreRepository extends GenreRepository, GenreRepoCus
     @Override
     @Query("SELECT g FROM Genre g WHERE g.genre = :genreName")
     Optional<Genre> findByString(@Param("genreName") @NotNull String genre);
+
+    @Override
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT g FROM Genre g WHERE g.genre = :genreName")
+    Optional<Genre> findByStringForUpdate(@Param("genreName") @NotNull String genre);
 
 //    @Override
 //    @Query("SELECT new pt.psoft.g1.psoftg1.bookmanagement.services.GenreBookCountDTO(g.genre, COUNT(b))"

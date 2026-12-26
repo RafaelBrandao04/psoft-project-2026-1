@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.services.BookCountDTO;
 import pt.psoft.g1.psoftg1.bookmanagement.services.SearchBooksQuery;
+import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,6 +32,9 @@ public interface BookRepository {
     List<Book> searchBooks(pt.psoft.g1.psoftg1.shared.services.Page page, SearchBooksQuery query);
 
     Book save(Book book);
+
+    /** Moves every book of one genre to another and bumps their version (RF1). Returns the number of books. */
+    int reassignGenre(Genre source, Genre target);
 
     void delete(Book book);
 }

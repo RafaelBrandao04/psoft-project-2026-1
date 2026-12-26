@@ -119,6 +119,9 @@ public class SecurityConfig {
                 //.requestMatchers(HttpMethod.GET, "/api/books/suggestions").hasRole(Role.READER)
                 .requestMatchers(HttpMethod.POST, "/api/books/search").hasAnyRole(Role.LIBRARIAN, Role.READER)
                 // endBooks
+                // RF1 genre consolidation (Process API)
+                .requestMatchers(HttpMethod.POST, "/api/genres/consolidations").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/genres/consolidations/{sagaId}").hasRole(Role.LIBRARIAN)
 //                // genres
 //                .requestMatchers(HttpMethod.GET, "/api/genres/top5").hasRole(Role.LIBRARIAN)
 //                .requestMatchers(HttpMethod.GET, "/api/genres/avgLendings").hasRole(Role.LIBRARIAN)

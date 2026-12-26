@@ -17,6 +17,9 @@ public interface GenreRepository {
 
     Optional<Genre> findByString(String genreName);
 
+    /** Same lookup with a pessimistic write lock, held until the end of the transaction (RF1 start). */
+    Optional<Genre> findByStringForUpdate(String genreName);
+
     Genre save(Genre genre);
 
 //    Page<GenreBookCountDTO> findTop5GenreByBookCount(Pageable pageable);

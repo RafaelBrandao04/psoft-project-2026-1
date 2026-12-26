@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -27,6 +28,11 @@ public interface SpringDataBookRepository extends BookRepository, BookRepoCustom
 
     @Query("SELECT b " + "FROM Book b " + "WHERE b.isbn.isbn = :isbn")
     Optional<Book> findByIsbn(@Param("isbn") String isbn);
+
+    @Override
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Book b SET b.genre = :target, b.version = b.version + 1 WHERE b.genre = :source")
+    int reassignGenre(@Param("source") Genre source, @Param("target") Genre target);
 
 //    @Override
 //    @Query("SELECT new pt.psoft.g1.psoftg1.bookmanagement.services.BookCountDTO(b, COUNT(l)) " + "FROM Book b "

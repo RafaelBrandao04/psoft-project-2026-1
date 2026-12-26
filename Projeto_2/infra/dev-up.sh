@@ -21,6 +21,8 @@ if [[ "${1:-up}" == "down" ]]; then
 fi
 
 docker compose "${BASE[@]}" up -d --wait
+# Volumes criados antes de um serviço novo não têm a BD dele: o script é idempotente e cria só as que faltam.
+docker exec -i postgres_in_lms_network psql -q -U postgres < "$INFRA/postgres-init/01-create-databases.sql"
 
 for s in lms-books lms-authnusers lms-readers; do
   (cd "$SERVICES/$s" && ./mvnw -B -q package -DskipTests)

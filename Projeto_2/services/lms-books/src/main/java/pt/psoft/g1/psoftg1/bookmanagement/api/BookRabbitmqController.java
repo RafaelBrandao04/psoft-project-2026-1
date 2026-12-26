@@ -4,13 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import pt.psoft.g1.psoftg1.bookmanagement.services.BookService;
 import org.springframework.amqp.core.Message;
 
 import java.nio.charset.StandardCharsets;
 
-@Service
+/**
+ * Legacy replica synchronisation of the supplied code. Not a component: RabbitmqClientConfig creates it, only
+ * outside the test profile, together with the anonymous queues its listeners refer to.
+ */
 @RequiredArgsConstructor
 public class BookRabbitmqController {
 

@@ -15,20 +15,32 @@ services:
             SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_in_lms_network:5432/books_1
             SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
             SERVER_PORT: "8080"
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+            interval: 5s
+            timeout: 3s
+            retries: 30
+            start_period: 20s
         networks:
             - lms_network
         volumes:
             - "uploaded_files_volume_1:/tmp"
 
+    # Segunda réplica do mesmo serviço: partilha a BD books_1 (ADD Iteração 1, B6). Sem o perfil bootstrap e só
+    # depois de a primeira estar pronta, para não criarem o esquema e os dados de arranque ao mesmo tempo.
     lmsbooks_2:
         image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
         container_name: books2_in_lms_network
         ports:
             - "8088:8080"
         environment:
-            SPRING_PROFILES_ACTIVE: instance2,bootstrap
+            SPRING_PROFILES_ACTIVE: instance2
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_in_lms_network:5432/books_1
+            SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
+            SERVER_PORT: "8080"
         depends_on:
-            - lmsbooks_1
+            lmsbooks_1:
+                condition: service_healthy
         networks:
             - lms_network
         volumes:
