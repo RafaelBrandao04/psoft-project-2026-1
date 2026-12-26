@@ -33,10 +33,16 @@ public class EmailNotificationSender implements NotificationSender {
         this(mailSender, "notifications@library.psoft.pt");
     }
 
+    /** Spring creates a JavaMailSender even for a blank host, so a blank host means simulation. */
     @Autowired
     public EmailNotificationSender(
             @Autowired(required = false) JavaMailSender mailSender,
+            @Value("${spring.mail.host:}") String mailHost,
             @Value("${notification.email.from:notifications@library.psoft.pt}") String fromAddress) {
+        this(mailHost == null || mailHost.isBlank() ? null : mailSender, fromAddress);
+    }
+
+    public EmailNotificationSender(JavaMailSender mailSender, String fromAddress) {
         this.mailSender = mailSender;
         this.fromAddress = (fromAddress != null && !fromAddress.trim().isEmpty())
                 ? fromAddress.trim()

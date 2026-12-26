@@ -23,9 +23,6 @@ public interface ReaderRepository extends JpaRepository<ReaderDetails, UUID> {
 
     List<ReaderDetails> findByFullNameContainingIgnoreCase(String name);
 
-    @Query("SELECT COUNT(r) FROM ReaderDetails r WHERE r.readerNumber.readerNumber LIKE CONCAT(:yearPrefix, '%')")
-    int countByYearPrefix(@Param("yearPrefix") String yearPrefix);
-
     @Query("SELECT DISTINCT r FROM ReaderDetails r JOIN r.interestList i WHERE LOWER(i) = LOWER(:genreName)")
     List<ReaderDetails> findByInterestIgnoreCase(@Param("genreName") String genreName);
 }

@@ -10,17 +10,22 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OptimisticLock;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.readermanagement.services.UpdateReaderRequest;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -30,7 +35,7 @@ import java.util.UUID;
  * - Uses backend-generated UUID as primary key (Saga Rule #9).
  * - Replicates email (username) and fullName locally so notifications and queries never join lms-authnusers.
  * - Stores genre interests as business names (reader_interests) instead of JPA @ManyToMany Genre.
- * - Tracks membershipStatus (RF2) and blockedForLending / blockedBySagaId (RF3).
+ * - Tracks membershipStatus (RF2) and blockedForLending with every loss Saga that keeps the block (RF3).
  */
 @Entity
 @Table(name = "reader_details")
@@ -96,9 +101,17 @@ public class ReaderDetails {
     @Getter
     private String blockedReason;
 
-    @Column(name = "blocked_by_saga_id")
-    @Getter
-    private UUID blockedBySagaId;
+    /** Reason of the block by Saga: the reader stays blocked while at least one loss Saga holds it. */
+    @ElementCollection
+    @CollectionTable(name = "reader_lending_blocks", joinColumns = @JoinColumn(name = "reader_id"))
+    @MapKeyColumn(name = "saga_id")
+    @Column(name = "reason", nullable = false)
+    private Map<UUID, String> lendingBlocks = new HashMap<>();
+
+    /** When lms-authnusers last changed the identity applied here. Not part of the ETag version. */
+    @Column(name = "identity_updated_at")
+    @OptimisticLock(excluded = true)
+    private Instant identityUpdatedAt;
 
     @Version
     @Getter
@@ -206,12 +219,26 @@ public class ReaderDetails {
     }
 
     /**
-     * Synchronizes locally replicated identity fields from UserUpdated events emitted by lms-authnusers.
+     * Applies the identity of a UserUpdated event emitted by lms-authnusers. Events older than the last one applied
+     * are ignored, because redeliveries and replicas can change their order. Returns true if something changed.
      */
-    public void syncIdentity(String newFullName) {
-        if (newFullName != null && !newFullName.isBlank()) {
-            this.fullName = newFullName.trim();
+    public boolean syncIdentity(String newUsername, String newFullName, Instant occurredAt) {
+        if (occurredAt != null) {
+            if (this.identityUpdatedAt != null && occurredAt.isBefore(this.identityUpdatedAt)) {
+                return false;
+            }
+            this.identityUpdatedAt = occurredAt;
         }
+        boolean changed = false;
+        if (newUsername != null && !newUsername.isBlank() && !newUsername.trim().equals(this.username)) {
+            this.username = newUsername.trim();
+            changed = true;
+        }
+        if (newFullName != null && !newFullName.isBlank() && !newFullName.trim().equals(this.fullName)) {
+            this.fullName = newFullName.trim();
+            changed = true;
+        }
+        return changed;
     }
 
     /**
@@ -309,32 +336,37 @@ public class ReaderDetails {
     }
 
     /**
-     * RF3 support: blocks reader for new lendings and records owning sagaId for conditional compensation (Saga Rule #5).
+     * RF3 support: blocks the reader for new lendings on behalf of a Saga. A reader with two lost copies has two
+     * blocks, one per Saga. Returns false if this Saga already holds its block.
      */
     public boolean blockForLending(UUID sagaId, String reason) {
-        if (this.blockedForLending) {
+        Objects.requireNonNull(sagaId, "sagaId must not be null");
+        String effectiveReason = reason != null ? reason : "Book copy reported lost";
+        if (this.lendingBlocks.putIfAbsent(sagaId, effectiveReason) != null) {
             return false;
         }
-        this.blockedForLending = true;
-        this.blockedReason = reason != null ? reason : "Book copy reported lost";
-        this.blockedBySagaId = sagaId;
+        if (!this.blockedForLending) {
+            this.blockedForLending = true;
+            this.blockedReason = effectiveReason;
+        }
         return true;
     }
 
     /**
-     * RF3 compensation support: only unblocks if this reader was blocked by the given sagaId (Saga Rule #5).
+     * RF3 compensation support: removes only the block of the given Saga (Saga Rule #5). The reader can borrow again
+     * when no other Saga holds a block. Returns false if this Saga had no block.
      */
     public boolean unblockIfBlockedBySaga(UUID sagaId) {
-        if (!this.blockedForLending) {
+        if (sagaId == null || this.lendingBlocks.remove(sagaId) == null) {
             return false;
         }
-        if (sagaId == null || !sagaId.equals(this.blockedBySagaId)) {
-            return false;
-        }
-        this.blockedForLending = false;
-        this.blockedReason = null;
-        this.blockedBySagaId = null;
+        this.blockedForLending = !this.lendingBlocks.isEmpty();
+        this.blockedReason = this.lendingBlocks.values().stream().findFirst().orElse(null);
         return true;
+    }
+
+    public Set<UUID> getBlockingSagaIds() {
+        return Set.copyOf(this.lendingBlocks.keySet());
     }
 
     public String getReaderNumber() {

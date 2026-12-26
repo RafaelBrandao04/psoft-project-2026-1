@@ -31,6 +31,7 @@ public class RabbitmqProperties {
         private String readerRegistered = "readers.reader.registered";
         private String readerUpdated = "readers.reader.updated";
         private String lendingCreated = "lendings.lending.created";
+        private String lendingRenewed = "lendings.lending.renewed";
         private String lendingReturned = "lendings.lending.returned";
         private String lendingOverdue = "lendings.lending.overdue";
         private String userUpdated = "users.user.updated";

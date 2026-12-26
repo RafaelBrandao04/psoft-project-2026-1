@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,7 +19,8 @@ public class CreateReaderRequest {
     @Email
     private String username;
 
-    @Nullable
+    @NotBlank
+    @ToString.Exclude
     private String password;
 
     @NotBlank

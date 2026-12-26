@@ -5,8 +5,10 @@ import org.springframework.security.access.AccessDeniedException;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.readermanagement.services.UpdateReaderRequest;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -108,7 +110,8 @@ class ReaderDetailsTest {
 
         assertTrue(reader.blockForLending(sagaA, "Lost copy"));
         assertTrue(reader.isBlockedForLending());
-        assertEquals(sagaA, reader.getBlockedBySagaId());
+        assertEquals(Set.of(sagaA), reader.getBlockingSagaIds());
+        assertFalse(reader.blockForLending(sagaA, "Same saga again"));
 
         // Saga Rule #5: unrelated saga must not undo another saga's block
         assertFalse(reader.unblockIfBlockedBySaga(sagaB));
@@ -117,7 +120,24 @@ class ReaderDetailsTest {
         // Owning saga cleanly compensates
         assertTrue(reader.unblockIfBlockedBySaga(sagaA));
         assertFalse(reader.isBlockedForLending());
-        assertNull(reader.getBlockedBySagaId());
+        assertNull(reader.getBlockedReason());
+        assertTrue(reader.getBlockingSagaIds().isEmpty());
+    }
+
+    @Test
+    void rf3ReaderStaysBlockedWhileAnotherLossSagaHoldsItsBlock() {
+        ReaderDetails reader = newSampleReader(List.of("Romance"));
+        UUID sagaA = UUID.randomUUID();
+        UUID sagaB = UUID.randomUUID();
+        assertTrue(reader.blockForLending(sagaA, "Lost copy A"));
+        assertTrue(reader.blockForLending(sagaB, "Lost copy B"));
+
+        assertTrue(reader.unblockIfBlockedBySaga(sagaA));
+        assertTrue(reader.isBlockedForLending());
+        assertEquals("Lost copy B", reader.getBlockedReason());
+
+        assertTrue(reader.unblockIfBlockedBySaga(sagaB));
+        assertFalse(reader.isBlockedForLending());
     }
 
     @Test
@@ -141,7 +161,11 @@ class ReaderDetailsTest {
         assertEquals("photo.png", reader.getPhotoURI());
         assertEquals(List.of("História"), reader.getInterestList());
 
-        reader.syncIdentity("Ana Sincronizada");
+        Instant syncedAt = Instant.now();
+        assertTrue(reader.syncIdentity("ana.sync@mail.com", "Ana Sincronizada", syncedAt));
+        assertEquals("ana.sync@mail.com", reader.getUsername());
+        assertFalse(reader.syncIdentity("ana.sync@mail.com", "Ana Sincronizada", syncedAt), "nothing new");
+        assertFalse(reader.syncIdentity("ana.old@mail.com", "Ana Antiga", syncedAt.minusSeconds(1)), "older event");
         assertEquals("Ana Sincronizada", reader.getFullName());
 
         reader.removePhoto(0L);

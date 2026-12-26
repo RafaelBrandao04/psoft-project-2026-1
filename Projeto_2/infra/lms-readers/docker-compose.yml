@@ -15,7 +15,17 @@ services:
             SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
             SPRING_RABBITMQ_PORT: "5672"
             SERVER_PORT: "8080"
+            LMS_AUTHNUSERS_BASE_URL: http://lms-authnusers:8080
             NOTIFICATION_CHANNELS: ${NOTIFICATION_CHANNELS:-email,sms,webhook}
+            # Vazio = o canal só escreve no log. Ver .env.example.
+            NOTIFICATION_SMS_GATEWAY_URL: ${NOTIFICATION_SMS_GATEWAY_URL:-}
+            NOTIFICATION_WEBHOOK_URL: ${NOTIFICATION_WEBHOOK_URL:-}
+            SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+            SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-2525}
+            SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+            SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+            SPRING_MAIL_SMTP_AUTH: ${SPRING_MAIL_SMTP_AUTH:-true}
+            SPRING_MAIL_SMTP_STARTTLS: ${SPRING_MAIL_SMTP_STARTTLS:-true}
         networks:
             - lms_network
         volumes:

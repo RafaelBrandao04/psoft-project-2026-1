@@ -7,6 +7,7 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,7 @@ import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.external.service.ApiNinjasService;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.readermanagement.services.CreateReaderRequest;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderLendingService;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderService;
 import pt.psoft.g1.psoftg1.readermanagement.services.SearchReadersQuery;
 import pt.psoft.g1.psoftg1.readermanagement.services.UpdateReaderRequest;
@@ -41,12 +43,14 @@ import pt.psoft.g1.psoftg1.shared.services.ConcurrencyService;
 import pt.psoft.g1.psoftg1.shared.services.FileStorageService;
 import pt.psoft.g1.psoftg1.shared.services.SearchRequest;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Decoupled ReaderController preserving P1 REST endpoints (ASR-COMPAT)
- * using stateless JWT extraction without calling lms-authnusers or lms-lendings.
+ * with stateless JWT validation: reads never call another service. Only the registration and the change of username,
+ * password or name call lms-authnusers, which owns the login accounts.
  */
 @Tag(name = "Readers", description = "Endpoints to manage readers")
 @RestController
@@ -55,6 +59,7 @@ import java.util.Optional;
 public class ReaderController {
 
     private final ReaderService readerService;
+    private final ReaderLendingService readerLendingService;
     private final ReaderViewMapper readerViewMapper;
     private final ConcurrencyService concurrencyService;
     private final FileStorageService fileStorageService;
@@ -194,11 +199,62 @@ public class ReaderController {
         String username = extractUsername(authentication);
         String fileName = fileStorageService.getRequestPhoto(readerRequest.getPhoto());
         ReaderDetails updated = readerService.updateByUsername(
-                username, readerRequest, concurrencyService.getVersionFromIfMatchHeader(ifMatchValue), fileName);
+                username, readerRequest, concurrencyService.getVersionFromIfMatchHeader(ifMatchValue), fileName,
+                ((Jwt) authentication.getPrincipal()).getTokenValue());
 
         return ResponseEntity.ok()
                 .eTag(Long.toString(updated.getVersion()))
                 .body(readerViewMapper.toReaderView(updated));
+    }
+
+    @Operation(summary = "Gets the lendings of a reader for one book")
+    @GetMapping("/{year}/{seq}/lendings")
+    public List<ReaderLendingView> getReaderLendings(
+            Authentication authentication,
+            @PathVariable("year") final Integer year,
+            @PathVariable("seq") final Integer seq,
+            @RequestParam("isbn") @Parameter(description = "The ISBN of the Book to find") final String isbn,
+            @RequestParam(value = "returned", required = false)
+                @Parameter(description = "Filter by returned") final Boolean returned) {
+        String readerNumber = year + "/" + seq;
+        if (readerService.findByReaderNumber(readerNumber).isEmpty()) {
+            throw new NotFoundException(ReaderDetails.class, readerNumber);
+        }
+        if (!hasRole(authentication, Role.LIBRARIAN) && !hasRole(authentication, Role.ADMIN)) {
+            String username = extractUsername(authentication);
+            ReaderDetails loggedReader = readerService.findByUsername(username)
+                    .orElseThrow(() -> new NotFoundException(ReaderDetails.class, username));
+            if (!readerNumber.equals(loggedReader.getReaderNumber())) {
+                throw new AccessDeniedException("Reader does not have permission to view these lendings");
+            }
+        }
+        var lendings = readerLendingService.findByReaderAndIsbn(readerNumber, isbn, returned);
+        if (lendings.isEmpty()) {
+            throw new NotFoundException("No lendings found with provided ISBN");
+        }
+        LocalDate today = LocalDate.now();
+        return lendings.stream().map(lending -> ReaderLendingView.of(lending, today)).toList();
+    }
+
+    @Operation(summary = "Gets the 5 readers with most lendings")
+    @GetMapping("/top5")
+    public ListResponse<ReaderView> getTop() {
+        return new ListResponse<>(readerLendingService.findTop5().stream()
+                .map(top -> readerViewMapper.toReaderView(top.reader())).toList());
+    }
+
+    @Operation(summary = "Gets the 5 readers with most lendings of a genre in a period")
+    @GetMapping("/top5ByGenre")
+    public ListResponse<ReaderCountView> getTop5ReaderByGenre(
+            @RequestParam("genre") final String genre,
+            @RequestParam("startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate startDate,
+            @RequestParam("endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate endDate) {
+        var top = readerLendingService.findTop5ByGenre(genre, startDate, endDate);
+        if (top.isEmpty()) {
+            throw new NotFoundException("No lendings found with provided parameters");
+        }
+        return new ListResponse<>(top.stream().map(entry -> new ReaderCountView(
+                readerViewMapper.toReaderView(entry.reader()), entry.lendingCount())).toList());
     }
 
     @PostMapping("/search")

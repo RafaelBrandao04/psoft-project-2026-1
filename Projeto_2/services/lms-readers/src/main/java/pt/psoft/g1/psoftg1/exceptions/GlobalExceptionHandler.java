@@ -10,6 +10,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -35,7 +36,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler({ StaleObjectStateException.class, ConflictException.class })
+    @ExceptionHandler({ StaleObjectStateException.class, OptimisticLockingFailureException.class,
+            ConflictException.class })
     @ResponseStatus(HttpStatus.CONFLICT)
     protected ResponseEntity<Object> handleConflict(final HttpServletRequest request, final Exception ex) {
         log.error("ConflictException {}", request.getRequestURI(), ex);
@@ -54,6 +56,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         details.put("message", "The identity of the object you tried to create is already in use");
         details.put("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiCallError<>("Conflict", details.entrySet()));
+    }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ResponseEntity<ApiCallError<String>> handleServiceUnavailable(final HttpServletRequest request,
+            final ServiceUnavailableException ex) {
+        log.error("ServiceUnavailableException {}", request.getRequestURI(), ex);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "5")
+                .body(new ApiCallError<>("Service unavailable", List.of(ex.getMessage())));
     }
 
     @ExceptionHandler({ IllegalArgumentException.class, NumberFormatException.class })

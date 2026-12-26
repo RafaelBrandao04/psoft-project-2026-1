@@ -4,16 +4,19 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.readermanagement.model.GenreConsolidationAudit;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.GenreConsolidationAuditRepository;
+import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderNumberAllocator;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderRepository;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 import pt.psoft.g1.psoftg1.shared.services.Page;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,24 +31,48 @@ public class ReaderServiceImpl implements ReaderService {
 
     private final ReaderRepository readerRepo;
     private final GenreConsolidationAuditRepository auditRepo;
+    private final ReaderLendingService readerLendingService;
     private final OutboxWriter outboxWriter;
     private final RabbitmqProperties rabbitmqProperties;
+    private final ReaderNumberAllocator readerNumberAllocator;
+    private final ReaderAccountClient accountClient;
+    private final TransactionTemplate transactionTemplate;
 
     @Value("${minimumReaderAge:12}")
     private int minimumReaderAge = 12;
 
+    /**
+     * The account is created over HTTP with no database transaction open. Everything that can be refused locally is
+     * checked before that call, so a refused registration leaves no account behind.
+     */
     @Override
-    @Transactional
     public ReaderDetails create(CreateReaderRequest request, String photoURI) {
-        if (readerRepo.findByUsername(request.getUsername()).isPresent()) {
+        requireNewReader(request);
+        ReaderDetails validated = newReader(1, request, photoURI);
+        accountClient.registerReader(validated.getUsername(), request.getPassword(), validated.getFullName());
+        return createForExistingAccount(request, photoURI);
+    }
+
+    @Override
+    public ReaderDetails createForExistingAccount(CreateReaderRequest request, String photoURI) {
+        return transactionTemplate.execute(status -> {
+            requireNewReader(request);
+            int number = readerNumberAllocator.nextFor(LocalDate.now().getYear());
+            ReaderDetails saved = readerRepo.save(newReader(number, request, photoURI));
+            enqueueReaderEvent(saved, "ReaderRegistered", rabbitmqProperties.getRoutingKeys().getReaderRegistered());
+            return saved;
+        });
+    }
+
+    private void requireNewReader(CreateReaderRequest request) {
+        if (readerRepo.findByUsername(request.getUsername().trim()).isPresent()) {
             throw new ConflictException("Reader with username already exists: " + request.getUsername());
         }
+    }
 
-        int currentYear = LocalDate.now().getYear();
-        int count = readerRepo.countByYearPrefix(currentYear + "/");
-
-        ReaderDetails rd = new ReaderDetails(
-                count + 1,
+    private ReaderDetails newReader(int number, CreateReaderRequest request, String photoURI) {
+        return new ReaderDetails(
+                number,
                 request.getUsername(),
                 request.getFullName(),
                 request.getBirthDate(),
@@ -56,38 +83,36 @@ public class ReaderServiceImpl implements ReaderService {
                 photoURI,
                 request.getInterestList(),
                 minimumReaderAge);
-
-        ReaderDetails saved = readerRepo.save(rd);
-
-        outboxWriter.enqueue(
-                "Reader",
-                saved.getReaderNumber(),
-                "ReaderRegistered",
-                rabbitmqProperties.getRoutingKeys().getReaderRegistered(),
-                null,
-                buildReaderProjectionPayload(saved));
-
-        return saved;
     }
 
     @Override
-    @Transactional
-    public ReaderDetails updateByUsername(String username, UpdateReaderRequest request, long desiredVersion, String photoURI) {
-        ReaderDetails readerDetails = readerRepo.findByUsername(username)
+    public ReaderDetails updateByUsername(String username, UpdateReaderRequest request, long desiredVersion,
+            String photoURI, String accessToken) {
+        ReaderDetails current = readerRepo.findByUsername(username)
                 .orElseThrow(() -> new NotFoundException("Cannot find reader with username: " + username));
+        UUID readerId = current.getId();
+        String newUsername = changedValue(request.getUsername(), current.getUsername());
+        String newFullName = changedValue(request.getFullName(), current.getFullName());
+        String newPassword = changedValue(request.getPassword(), null);
 
-        readerDetails.applyPatch(desiredVersion, request, photoURI, request.getInterestList(), minimumReaderAge);
-        ReaderDetails saved = readerRepo.save(readerDetails);
+        // Rehearsal on the detached copy: a patch that is refused here must not reach the account.
+        current.applyPatch(desiredVersion, request, photoURI, request.getInterestList(), minimumReaderAge);
+        if (newUsername != null || newFullName != null || newPassword != null) {
+            accountClient.updateOwnAccount(accessToken, newUsername, newPassword, newFullName);
+        }
 
-        outboxWriter.enqueue(
-                "Reader",
-                saved.getReaderNumber(),
-                "ReaderUpdated",
-                rabbitmqProperties.getRoutingKeys().getReaderUpdated(),
-                null,
-                buildReaderProjectionPayload(saved));
+        return transactionTemplate.execute(status -> {
+            ReaderDetails reader = readerRepo.findById(readerId)
+                    .orElseThrow(() -> new NotFoundException("Cannot find reader with username: " + username));
+            reader.applyPatch(desiredVersion, request, photoURI, request.getInterestList(), minimumReaderAge);
+            ReaderDetails saved = readerRepo.saveAndFlush(reader);
+            enqueueReaderEvent(saved, "ReaderUpdated", rabbitmqProperties.getRoutingKeys().getReaderUpdated());
+            return saved;
+        });
+    }
 
-        return saved;
+    private static String changedValue(String requested, String current) {
+        return requested == null || requested.isBlank() || requested.trim().equals(current) ? null : requested.trim();
     }
 
     @Override
@@ -153,23 +178,24 @@ public class ReaderServiceImpl implements ReaderService {
 
     @Override
     @Transactional
-    public void syncUserIdentity(String username, String fullName) {
-        readerRepo.findByUsername(username).ifPresent(reader -> {
-            reader.syncIdentity(fullName);
+    public void syncUserIdentity(String username, String previousUsername, String fullName, Instant occurredAt) {
+        Optional<ReaderDetails> found = readerRepo.findByUsername(username);
+        if (found.isEmpty() && previousUsername != null && !previousUsername.isBlank()) {
+            found = readerRepo.findByUsername(previousUsername);
+        }
+        found.ifPresent(reader -> {
+            boolean changed = reader.syncIdentity(username, fullName, occurredAt);
             ReaderDetails saved = readerRepo.save(reader);
-            outboxWriter.enqueue(
-                    "Reader",
-                    saved.getReaderNumber(),
-                    "ReaderUpdated",
-                    rabbitmqProperties.getRoutingKeys().getReaderUpdated(),
-                    null,
-                    buildReaderProjectionPayload(saved));
+            if (changed) {
+                enqueueReaderEvent(saved, "ReaderUpdated", rabbitmqProperties.getRoutingKeys().getReaderUpdated());
+            }
         });
     }
 
     @Override
     @Transactional
     public int consolidateGenreInterests(UUID sagaId, String sourceGenre, String targetGenre) {
+        readerLendingService.consolidateGenre(sagaId, sourceGenre, targetGenre);
         List<ReaderDetails> affected = readerRepo.findByInterestIgnoreCase(sourceGenre);
         int updatedCount = 0;
 
@@ -188,6 +214,7 @@ public class ReaderServiceImpl implements ReaderService {
     @Override
     @Transactional
     public int revertGenreConsolidation(UUID sagaId) {
+        readerLendingService.revertGenreConsolidation(sagaId);
         List<GenreConsolidationAudit> audits = auditRepo.findBySagaIdAndCompensatedFalse(sagaId);
         int revertedCount = 0;
 
@@ -228,6 +255,11 @@ public class ReaderServiceImpl implements ReaderService {
             readerRepo.save(reader);
         }
         return changed;
+    }
+
+    private void enqueueReaderEvent(ReaderDetails reader, String eventType, String routingKey) {
+        outboxWriter.enqueue("Reader", reader.getReaderNumber(), eventType, routingKey, null,
+                buildReaderProjectionPayload(reader));
     }
 
     private Map<String, Object> buildReaderProjectionPayload(ReaderDetails reader) {

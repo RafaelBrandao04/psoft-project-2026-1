@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
@@ -29,6 +30,7 @@ import pt.psoft.g1.psoftg1.readermanagement.infrastructure.notifications.Webhook
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.GenreConsolidationAuditRepository;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderRepository;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderAccountClient;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxEvent;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxEventRepository;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxRelay;
@@ -97,6 +99,12 @@ class LMSReadersIntegrationIT {
     @MockBean
     private RabbitTemplate rabbitTemplate;
 
+    @MockBean
+    private ReaderAccountClient accountClient;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Value("${jwt.public.key}")
     private RSAPublicKey rsaPublicKey;
 
@@ -109,6 +117,7 @@ class LMSReadersIntegrationIT {
         processedEventRepository.deleteAll();
         outboxEventRepository.deleteAll();
         readerRepository.deleteAll();
+        jdbcTemplate.update("DELETE FROM reader_number_sequences");
         emailSender.resetMetrics();
         smsSender.resetMetrics();
         webhookSender.resetMetrics();
@@ -148,6 +157,7 @@ class LMSReadersIntegrationIT {
     void createReaderWritesOutboxAtomicallyAndRelayPublishesUsingSkipLocked() throws Exception {
         mockMvc.perform(multipart("/api/readers")
                         .param("username", "daniel@mail.com")
+                        .param("password", "StrongPass1!")
                         .param("fullName", "Daniel Silva")
                         .param("birthDate", "1999-03-15")
                         .param("phoneNumber", "912345678")
@@ -161,6 +171,7 @@ class LMSReadersIntegrationIT {
                 .andExpect(jsonPath("$.email").value("daniel@mail.com"))
                 .andExpect(jsonPath("$.fullName").value("Daniel Silva"))
                 .andExpect(jsonPath("$.membershipStatus").value("ACTIVE"));
+        verify(accountClient).registerReader("daniel@mail.com", "StrongPass1!", "Daniel Silva");
 
         List<OutboxEvent> events = outboxEventRepository.findByEventTypeOrderByCreatedAtAsc("ReaderRegistered");
         assertEquals(1, events.size());
@@ -180,8 +191,12 @@ class LMSReadersIntegrationIT {
         String readerToken = generateJwt("10,daniel@mail.com", "READER");
         String librarianToken = generateJwt("1,librarian@mail.com", "LIBRARIAN");
 
+        // As in P1, only the librarian looks readers up by number: a reader uses GET /api/readers
         mockMvc.perform(get("/api/readers/{year}/{seq}", parts[0], parts[1])
                         .header("Authorization", "Bearer " + readerToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/readers/{year}/{seq}", parts[0], parts[1])
+                        .header("Authorization", "Bearer " + librarianToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("daniel@mail.com"))
                 .andExpect(jsonPath("$.quote").exists());
@@ -197,6 +212,7 @@ class LMSReadersIntegrationIT {
                         .param("fullName", "Daniel Silva Atualizado"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Daniel Silva Atualizado"));
+        verify(accountClient).updateOwnAccount(readerToken, null, null, "Daniel Silva Atualizado");
 
         assertEquals(1, outboxEventRepository.findByEventTypeOrderByCreatedAtAsc("ReaderUpdated").size());
 
@@ -210,6 +226,7 @@ class LMSReadersIntegrationIT {
                         .header("If-Match", "0")
                         .param("fullName", "Stale Update"))
                 .andExpect(status().isConflict());
+        verify(accountClient, times(1)).updateOwnAccount(any(), any(), any(), any());
 
         // Verify Librarian local search & name query (no lms-authnusers call!)
         mockMvc.perform(get("/api/readers")

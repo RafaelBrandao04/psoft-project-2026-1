@@ -3,15 +3,22 @@ package pt.psoft.g1.psoftg1.readermanagement.services;
 import pt.psoft.g1.psoftg1.readermanagement.model.ReaderDetails;
 import pt.psoft.g1.psoftg1.shared.services.Page;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface ReaderService {
 
+    /** Registers a reader: login account in lms-authnusers first, reader profile here second. */
     ReaderDetails create(CreateReaderRequest request, String photoURI);
 
-    ReaderDetails updateByUsername(String username, UpdateReaderRequest request, long desiredVersion, String photoURI);
+    /** Creates only the reader profile, for an account that already exists in lms-authnusers (seed data). */
+    ReaderDetails createForExistingAccount(CreateReaderRequest request, String photoURI);
+
+    /** Updates the profile. Username, password and name also change in the account of the owner of accessToken. */
+    ReaderDetails updateByUsername(String username, UpdateReaderRequest request, long desiredVersion, String photoURI,
+            String accessToken);
 
     Optional<ReaderDetails> findByReaderNumber(String readerNumber);
 
@@ -27,7 +34,7 @@ public interface ReaderService {
 
     List<ReaderDetails> searchReaders(Page page, SearchReadersQuery query);
 
-    void syncUserIdentity(String username, String fullName);
+    void syncUserIdentity(String username, String previousUsername, String fullName, Instant occurredAt);
 
     int consolidateGenreInterests(UUID sagaId, String sourceGenre, String targetGenre);
 

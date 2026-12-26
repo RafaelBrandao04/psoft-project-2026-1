@@ -29,6 +29,10 @@ Requer Docker e JDK 21 (`JAVA_HOME`). A partir de `Projeto_2/`:
 
 As BDs `books_1`, `books_2`, `users_1` e `readers_1` são criadas por [`infra/postgres-init/`](infra/postgres-init/) na primeira vez que o volume do Postgres é inicializado (quem já inicializou o volume antes da adição de `readers_1` deve recriar o volume `lms-base_postgres_volume` ou criar a BD manualmente). RabbitMQ: <http://localhost:15672> (guest/guest).
 
+Para as notificações do `lms-readers` saírem de facto (email, SMS, webhook), copiar [`infra/lms-readers/.env.example`](infra/lms-readers/.env.example) para `infra/lms-readers/.env` e preencher. Sem isso, cada canal só escreve no log.
+
+O registo de leitores (`POST /api/readers`) cria a conta de acesso no `lms-authnusers`, por isso precisa dos dois serviços a correr.
+
 ## Notas
 
 - `infra/traefik.yml` monta `./rollout/dynamic`: correr o `docker compose`/`docker stack` a partir de `infra/`.

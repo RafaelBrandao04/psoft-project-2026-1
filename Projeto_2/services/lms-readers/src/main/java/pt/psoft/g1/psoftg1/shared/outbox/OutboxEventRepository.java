@@ -1,6 +1,7 @@
 package pt.psoft.g1.psoftg1.shared.outbox;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -29,4 +30,14 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
     List<OutboxEvent> findByStatusOrderByCreatedAtAsc(OutboxStatus status);
 
     List<OutboxEvent> findByEventTypeOrderByCreatedAtAsc(String eventType);
+
+    long countByStatus(OutboxStatus status);
+
+    @Query("SELECT MIN(e.createdAt) FROM OutboxEvent e WHERE e.status = :status")
+    Instant findOldestCreatedAt(@Param("status") OutboxStatus status);
+
+    @Modifying
+    @Query("DELETE FROM OutboxEvent e "
+            + "WHERE e.status = pt.psoft.g1.psoftg1.shared.outbox.OutboxStatus.PUBLISHED AND e.publishedAt < :cutoff")
+    int deletePublishedBefore(@Param("cutoff") Instant cutoff);
 }
