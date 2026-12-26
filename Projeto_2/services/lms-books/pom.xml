@@ -34,6 +34,11 @@
         <PACT_BROKER_URL>http://localhost:9292</PACT_BROKER_URL>
         <PACT_BROKER_TOKEN></PACT_BROKER_TOKEN>
         <skipITs>true</skipITs>
+
+        <!-- CI quality gates (#42): everything runs in `mvnw -B clean verify`; -Punit-only skips them locally -->
+        <skip.mutation.tests>false</skip.mutation.tests>
+        <skip.spotbugs>false</skip.spotbugs>
+        <release.commit>local</release.commit>
 	</properties>
 
 	<dependencies>
@@ -216,6 +221,28 @@
 	</dependencies>
 
     <profiles>
+        <!-- In Jenkins (GIT_COMMIT set) the commit is stamped into build-info / actuator info -->
+        <profile>
+            <id>ci-git-commit</id>
+            <activation>
+                <property>
+                    <name>env.GIT_COMMIT</name>
+                </property>
+            </activation>
+            <properties>
+                <release.commit>${env.GIT_COMMIT}</release.commit>
+            </properties>
+        </profile>
+
+        <!-- Fast local build: unit tests only -->
+        <profile>
+            <id>unit-only</id>
+            <properties>
+                <skip.mutation.tests>true</skip.mutation.tests>
+                <skip.spotbugs>true</skip.spotbugs>
+            </properties>
+        </profile>
+
         <profile>
             <id>pact-tests</id>
             <build>
@@ -484,6 +511,102 @@
                 </executions>
             </plugin>
 
+            <!-- Unit test coverage (report: target/site/jacoco) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.11</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipTests}</skip>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Mutation testing on the domain classes only (report: target/pit-reports) -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.15.8</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>1.2.1</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <skip>${skip.mutation.tests}</skip>
+                    <mutationThreshold>45</mutationThreshold>
+                    <targetClasses>
+                        <param>pt.psoft.g1.psoftg1.bookmanagement.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.authormanagement.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.genremanagement.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.shared.model.*</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>model.*</param>
+                        <param>pt.psoft.g1.psoftg1.*.model.*</param>
+                    </targetTests>
+                    <outputFormats>
+                        <outputFormat>XML</outputFormat>
+                        <outputFormat>HTML</outputFormat>
+                    </outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <threads>4</threads>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>pitest-mutation-coverage</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>mutationCoverage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Static analysis gate: the build fails on any Medium/High finding not excluded in spotbugs-exclude.xml -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.8.3.1</version>
+                <configuration>
+                    <skip>${skip.spotbugs}</skip>
+                    <effort>Max</effort>
+                    <threshold>Medium</threshold>
+                    <xmlOutput>true</xmlOutput>
+                    <htmlOutput>true</htmlOutput>
+                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+                    <failOnError>true</failOnError>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotbugs-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>au.com.dius.pact.provider</groupId>
                 <artifactId>maven</artifactId>
@@ -513,6 +636,11 @@
                         <goals>
                             <goal>build-info</goal>
                         </goals>
+                        <configuration>
+                            <additionalProperties>
+                                <git.commit>${release.commit}</git.commit>
+                            </additionalProperties>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
