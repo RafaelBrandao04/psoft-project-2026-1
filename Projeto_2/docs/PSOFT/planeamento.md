@@ -496,10 +496,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 1.1, 1.2, 1.3, 1.5, 2.2`, `ODSOFT NFR 4`
 - **Dependências:** `ISSUE-01`
 - **Tarefas:**
-  - [ ] Criar o modelo de pipeline comum (lógica Groovy reutilizável em `Projeto_2/ci/`) e um `Jenkinsfile` por serviço em `Projeto_2/services/<serviço>/`, com **Included Regions** para que cada alteração só dispare o pipeline do seu serviço. Começar pelos dois serviços fornecidos e acrescentar `lms-readers` e `lms-lendings` quando existirem.
+  - [x] Criar o modelo de pipeline comum (lógica Groovy reutilizável em `Projeto_2/ci/`) e um `Jenkinsfile` por serviço em `Projeto_2/services/<serviço>/`, com **Included Regions** para que cada alteração só dispare o pipeline do seu serviço. Começar pelos dois serviços fornecidos e acrescentar `lms-readers` e `lms-lendings` quando existirem.
   - [ ] Manter o build num único `./mvnw -B clean verify` por serviço, com análise estática (regras versionadas), testes unitários (≥2 classes) e mutação (PITest em classes de domínio) configurados no `pom.xml`, como no P1; registar **casos de sucesso e de falha induzida** que bloqueiam o pipeline, com análise de falsos positivos e mutantes sobreviventes.
   - [ ] Integrar no pipeline a publicação dos pacts e a verificação do fornecedor (`can-i-deploy`) definidas na `ISSUE-12`.
-  - [ ] Automatizar o build de imagem Docker versionada (versão + commit SHA, sem `:latest`) e a publicação no Container Registry com credenciais protegidas no Jenkins; demonstrar o `pull` da mesma imagem no destino.
+  - [x] Automatizar o build de imagem Docker versionada (versão + commit SHA, sem `:latest`) e a publicação no Container Registry com credenciais protegidas no Jenkins; demonstrar o `pull` da mesma imagem no destino.
 - **Critérios de Aceitação (Nível 5):** Um pipeline por serviço, disparado só por alterações desse serviço; relatórios ligados ao commit; imagem com tag/digest rastreável no registry; casos de falha controlada documentados.
 
 #### `ISSUE-14` ([#43](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/43)) `[ODSOFT]` — Aprovisionamento e Configuração de Ambientes como Código (Dev, Staging, Prod com ≥2 Réplicas + Traefik) e Gestão de Segredos

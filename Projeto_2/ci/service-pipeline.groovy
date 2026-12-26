@@ -111,9 +111,10 @@ def recordSafely(String id, String name, String parser, String pattern) {
     }
     try {
         // Generated MapStruct mappers (*MapperImpl) live under generated-sources, not src/main/java.
+        // Paths are relative to the current dir(), which publishReports() already sets to SERVICE_DIR.
         recordCoverage(id: id, name: name, tools: [[parser: parser, pattern: pattern]],
-            sourceDirectories: [[path: env.SERVICE_DIR + '/src/main/java'],
-                                [path: env.SERVICE_DIR + '/target/generated-sources/annotations']])
+            sourceDirectories: [[path: 'src/main/java'],
+                                [path: 'target/generated-sources/annotations']])
     } catch (Throwable t) {
         echo "Notice: '${name}' could not be recorded: ${t.message}"
     }

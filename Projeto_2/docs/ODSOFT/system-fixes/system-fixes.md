@@ -34,4 +34,4 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 |---|---|
 | Builds em paralelo partilhavam o login no GHCR: com um `config.json` vazio o Docker guarda as credenciais no `wincred` da conta LocalSystem, e o `logout` de um job apagava as do outro (`pull` *unauthorized* no `lms-books`, *push* `denied` no `lms-authnusers`). | A configuração Docker de cada build já traz `auths` para o registo, por isso o login fica só no `config.json` do workspace, que é apagado no fim. |
 | `lms-books/pom.xml` declarava o `spring-boot-maven-plugin` duas vezes (aviso do Maven em cada build). | Uma só declaração, com o `repackage` em ZIP e o `build-info`. |
-| A cobertura não encontrava o código dos `*MapperImpl` gerados pelo MapStruct (`[-ERROR-]` no log). | `recordCoverage` também procura em `target/generated-sources/annotations`. |
+| A cobertura não encontrava o código dos `*MapperImpl` gerados pelo MapStruct (`[-ERROR-]` no log). | `recordCoverage` também procura em `target/generated-sources/annotations`, com caminho relativo ao `dir()` do serviço (a 1.ª versão juntava `SERVICE_DIR` duas vezes). |
