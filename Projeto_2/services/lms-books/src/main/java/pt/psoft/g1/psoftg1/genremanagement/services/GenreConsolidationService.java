@@ -22,6 +22,7 @@ import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.model.GenreConsolidation;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreConsolidationRepository;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
+import pt.psoft.g1.psoftg1.shared.events.CatalogEventPublisher;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
 /**
@@ -51,6 +52,7 @@ public class GenreConsolidationService {
     private final GenreRepository genreRepository;
     private final BookRepository bookRepository;
     private final OutboxWriter outboxWriter;
+    private final CatalogEventPublisher catalogEvents;
     private final RabbitmqProperties.RoutingKeys routingKeys;
     private final Duration timeout;
     private final int overdueBatchSize;
@@ -60,6 +62,7 @@ public class GenreConsolidationService {
             GenreRepository genreRepository,
             BookRepository bookRepository,
             OutboxWriter outboxWriter,
+            CatalogEventPublisher catalogEvents,
             RabbitmqProperties rabbitmqProperties,
             @Value("${lms.sagas.genre-consolidation.timeout:60s}") Duration timeout,
             @Value("${lms.sagas.genre-consolidation.batch-size:20}") int overdueBatchSize) {
@@ -67,6 +70,7 @@ public class GenreConsolidationService {
         this.genreRepository = genreRepository;
         this.bookRepository = bookRepository;
         this.outboxWriter = outboxWriter;
+        this.catalogEvents = catalogEvents;
         this.routingKeys = rabbitmqProperties.getRoutingKeys();
         this.timeout = timeout;
         this.overdueBatchSize = overdueBatchSize > 0 ? overdueBatchSize : 20;
@@ -168,8 +172,11 @@ public class GenreConsolidationService {
         }
         int moved = genreRepository.findByString(saga.getSourceGenre())
                 .map(source -> {
+                    List<String> movedIsbns = bookRepository.findIsbnsByGenre(source);
                     int count = bookRepository.reassignGenre(source, target.get());
                     genreRepository.delete(source);
+                    // Each reclassified book is published with its new version, so the read model (TM-01) follows.
+                    movedIsbns.forEach(isbn -> bookRepository.findByIsbn(isbn).ifPresent(catalogEvents::bookUpdated));
                     return count;
                 })
                 .orElse(0);

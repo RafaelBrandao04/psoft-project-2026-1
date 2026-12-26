@@ -118,6 +118,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/books/{isbn}/photo").hasRole(Role.LIBRARIAN)
                 //.requestMatchers(HttpMethod.GET, "/api/books/suggestions").hasRole(Role.READER)
                 .requestMatchers(HttpMethod.POST, "/api/books/search").hasAnyRole(Role.LIBRARIAN, Role.READER)
+                .requestMatchers(HttpMethod.GET, "/api/books/external/{isbn}").hasRole(Role.LIBRARIAN)
+                // book copies (inventory): registered on the command side, read on the query side
+                .requestMatchers(HttpMethod.POST, "/api/books/{isbn}/copies").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/books/{isbn}/copies", "/api/books/{isbn}/copies/{copyId}")
+                .hasRole(Role.LIBRARIAN)
+                // rebuild of the read model (command side)
+                .requestMatchers(HttpMethod.POST, "/api/admin/catalog/republish").hasRole(Role.LIBRARIAN)
                 // endBooks
                 // RF1 genre consolidation (Process API)
                 .requestMatchers(HttpMethod.POST, "/api/genres/consolidations").hasRole(Role.LIBRARIAN)

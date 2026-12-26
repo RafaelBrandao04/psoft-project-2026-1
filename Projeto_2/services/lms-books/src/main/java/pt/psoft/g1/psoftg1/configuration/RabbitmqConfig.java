@@ -3,8 +3,6 @@ package pt.psoft.g1.psoftg1.configuration;
 import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
@@ -16,9 +14,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.policy.SimpleRetryPolicy;
 
 /**
- * Durable queue + Dead-Letter Queue for the Saga replies consumed by lms-books (TM-04).
- * Topic exchange and DLX are declared with the same names and arguments as in lms-readers, so either service can
- * start first.
+ * Broker topology shared by both roles of lms-books: the topic exchange of the Domain Events, its Dead-Letter
+ * Exchange and the listener retry policy (TM-04). Exchange and DLX are declared with the same names and arguments as
+ * in lms-readers, so any service can start first. Each role declares its own durable queues.
  */
 @Configuration
 @RequiredArgsConstructor
@@ -48,34 +46,15 @@ public class RabbitmqConfig {
         return new DirectExchange(props.getDlx(), true, false);
     }
 
-    @Bean
-    public Queue booksSagasQueue() {
-        return QueueBuilder.durable(props.getQueues().getSagas())
-                .withArgument("x-dead-letter-exchange", props.getDlx())
-                .withArgument("x-dead-letter-routing-key", props.getQueues().getSagas() + ".dlq")
+    /** A durable queue whose rejected messages go to {@code <name>.dlq} through the DLX. */
+    public static Queue durableWithDeadLetter(String name, String dlx) {
+        return QueueBuilder.durable(name)
+                .withArgument("x-dead-letter-exchange", dlx)
+                .withArgument("x-dead-letter-routing-key", name + ".dlq")
                 .build();
     }
 
-    @Bean
-    public Queue booksSagasDlq() {
-        return QueueBuilder.durable(props.getQueues().getSagas() + ".dlq").build();
-    }
-
-    @Bean
-    public Binding bindGenreConsolidationReadersUpdated(TopicExchange lmsEventsExchange, Queue booksSagasQueue) {
-        return BindingBuilder.bind(booksSagasQueue).to(lmsEventsExchange)
-                .with(props.getRoutingKeys().getGenreConsolidationReadersUpdated());
-    }
-
-    @Bean
-    public Binding bindGenreConsolidationReadersFailed(TopicExchange lmsEventsExchange, Queue booksSagasQueue) {
-        return BindingBuilder.bind(booksSagasQueue).to(lmsEventsExchange)
-                .with(props.getRoutingKeys().getGenreConsolidationReadersFailed());
-    }
-
-    @Bean
-    public Binding bindBooksSagasDlq(DirectExchange lmsDeadLetterExchange, Queue booksSagasDlq) {
-        return BindingBuilder.bind(booksSagasDlq).to(lmsDeadLetterExchange)
-                .with(props.getQueues().getSagas() + ".dlq");
+    public static Queue deadLetterQueue(String name) {
+        return QueueBuilder.durable(name + ".dlq").build();
     }
 }

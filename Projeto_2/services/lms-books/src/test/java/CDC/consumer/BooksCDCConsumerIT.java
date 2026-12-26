@@ -1,71 +1,42 @@
 package CDC.consumer;
 
-
-import au.com.dius.pact.core.model.*;
-
+import au.com.dius.pact.core.model.DefaultPactReader;
+import au.com.dius.pact.core.model.Pact;
 import au.com.dius.pact.core.model.messaging.Message;
-
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-
-import pt.psoft.g1.psoftg1.bookmanagement.api.BookRabbitmqController;
-import pt.psoft.g1.psoftg1.bookmanagement.api.BookViewAMQP;
-import pt.psoft.g1.psoftg1.bookmanagement.services.BookService;
+import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjection;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-
 import java.util.List;
 
-
+import static CDC.consumer.CatalogEventContract.amqpMessage;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mockingDetails;
 
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.NONE
-        ,classes = {BookRabbitmqController.class, BookService.class}
-)
-public class BooksCDCConsumerIT {
+/**
+ * Replays every message of the pact file through the query side's listener, as a broker would deliver it. In the
+ * pact-consumer-tests profile the file comes from the Pact Broker, so this checks the published version of the contract.
+ */
+class BooksCDCConsumerIT {
 
-  @MockBean
-  BookService bookService;
+    private static final File PACT = new File("target/pacts/" + CatalogEventContract.CONSUMER + "-"
+            + CatalogEventContract.PROVIDER + ".json");
 
-  @Autowired
-  BookRabbitmqController listener;
+    @Test
+    void everyMessageOfThePactIsReadByTheQuerySide() {
+        Pact pact = DefaultPactReader.INSTANCE.loadPact(PACT);
+        List<Message> messages = pact.asMessagePact().get().getMessages();
+        assertThat(messages).hasSize(7);
 
-  @Test
-  void testMessageProcessing() throws Exception {
-
-    // Use PactReader to load the Pact file
-    File pactFile = new File("target/pacts/book_created-consumer-book_event-producer.json");
-    PactReader pactReader = DefaultPactReader.INSTANCE;
-
-    Pact pact = pactReader.loadPact(pactFile);
-
-    List<Message> messagesGeneratedByPact = pact.asMessagePact().get().getMessages();
-    for (Message messageGeneratedByPact : messagesGeneratedByPact) {
-      // Convert the Pact message to a String (JSON payload)
-      String jsonReceived = messageGeneratedByPact.contentsAsString();
-
-      // prepare message properties
-      MessageProperties messageProperties = new MessageProperties();
-      messageProperties.setContentType("application/json");
-
-      // Create a Spring AMQP Message with the JSON payload and optional headers
-      org.springframework.amqp.core.Message messageToBeSentByRabbit = new org.springframework.amqp.core.Message(jsonReceived.getBytes(StandardCharsets.UTF_8), messageProperties);
-
-      // Simulate receiving the message in the RabbitMQ listener
-      assertDoesNotThrow(() -> {
-        listener.receiveBookCreatedMsg(messageToBeSentByRabbit);
-      });
-
-      // somehow optional: verify interactions with the mocked service
-      verify(bookService, times(1)).create(any(BookViewAMQP.class));
+        for (Message message : messages) {
+            CatalogProjection projection = CatalogEventContract.projection();
+            assertDoesNotThrow(() -> CatalogEventContract.consumer(projection)
+                    .onCatalogEventMessage(amqpMessage(message.contentsAsString())), message.getDescription());
+            // exactly one change of the read model per event: the event type was recognised and its payload read
+            assertThat(mockingDetails(projection).getInvocations().stream()
+                    .filter(invocation -> invocation.getMethod().getName().startsWith("apply")))
+                    .as(message.getDescription()).hasSize(1);
+        }
     }
-  }
 }

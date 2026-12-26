@@ -25,6 +25,15 @@ public interface BookRepository {
 
     Optional<Book> findByIsbn(@Param("isbn") String isbn);
 
+    /** Same as findByIsbn, holding a write lock until the end of the transaction. */
+    Optional<Book> findByIsbnForUpdate(String isbn);
+
+    /** ISBNs of the books of one genre (RF1, to publish the change of each reclassified book). */
+    List<String> findIsbnsByGenre(Genre genre);
+
+    /** Every book, for a full republication of the catalogue to the read model. */
+    List<Book> findAll();
+
 //    Page<BookCountDTO> findTop5BooksLent(@Param("oneYearAgo") LocalDate oneYearAgo, Pageable pageable);
 
     List<Book> findBooksByAuthorNumber(Long authorNumber);

@@ -1,12 +1,14 @@
 package pt.psoft.g1.psoftg1.bookmanagement.infrastructure.repositories.impl;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -30,7 +32,20 @@ public interface SpringDataBookRepository extends BookRepository, BookRepoCustom
     Optional<Book> findByIsbn(@Param("isbn") String isbn);
 
     @Override
-    @Modifying(flushAutomatically = true)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Book b WHERE b.isbn.isbn = :isbn")
+    Optional<Book> findByIsbnForUpdate(@Param("isbn") String isbn);
+
+    @Override
+    @Query("SELECT b.isbn.isbn FROM Book b WHERE b.genre = :genre")
+    List<String> findIsbnsByGenre(@Param("genre") Genre genre);
+
+    @Override
+    @Query("SELECT b FROM Book b ORDER BY b.isbn.isbn")
+    List<Book> findAll();
+
+    @Override
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE Book b SET b.genre = :target, b.version = b.version + 1 WHERE b.genre = :source")
     int reassignGenre(@Param("source") Genre source, @Param("target") Genre target);
 
