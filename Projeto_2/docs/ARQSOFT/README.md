@@ -11,5 +11,5 @@ Documentação de arquitetura do P2: ASR e cenários de qualidade acordados com 
 | [Catálogo de Domain Events e Esquemas JSON](domain-events-catalog.md) | `ISSUE-04` (`#33`) | Daniel Silva (`1231046`) | 🟡 Proposta base (alinhar nomes de Saga/topologia em `#34`) |
 | [Diagramas C4 Nível 3 e Fluxo de Eventos (PlantUML)](diagrams/) | `ISSUE-04` (`#33`) | Daniel Silva (`1231046`) | 🟡 `c4-l3-lms-readers.puml`, `c4-l3-lms-authnusers.puml`, `event-data-flow.puml` |
 | [Desenho Experimental Delimitado para Avaliação Arquitetural (`experimental-evaluation-design.md`)](experimental-evaluation-design.md) | `ISSUE-18` (`#47`) | Daniel Silva (`1231046`) *(Lead)* | 🟡 `v0.9-pre-freeze` (aguarda `#31`, `#43` e revisão) |
-| [Resumo da `ISSUE-08` (`#37`) — `lms-readers` e Evolução de `lms-authnusers`](issue-08-resumo.md) | `ISSUE-08` (`#37`) | Daniel Silva (`1231046`) | 🟡 ~85% concluído (Fase A validada; aguarda `#34`, `#39`, `#35`) |
+| [Resumo da `ISSUE-08` (`#37`) — `lms-readers` e Evolução de `lms-authnusers`](issue-08-resumo.md) | `ISSUE-08` (`#37`) | Daniel Silva (`1231046`) | 🟡 ~85% concluído (Fase A validada; aguarda `#34`, `#39`, `#35`, `#42`) |
 

@@ -26,15 +26,19 @@ title C4 Nível 3 (Componentes) — Microserviço lms-authnusers (ISSUE-04 · Da
 rectangle "API Gateway / Traefik\n(Strangler Fig · TODO #32)" as GW #EDF2F7
 queue "RabbitMQ Message Broker\n(Filas duráveis + DLQ · TODO #34)" as MQ
 
+rectangle "lms-readers" as READERS #EDF2F7
+
 package "Container: lms-authnusers (Java 21 · Spring Boot 3.2.5)" {
   component "AuthApi\n[REST API]\nPOST /api/public/login & /register\nEmissão de JWT assinado (RSA private key)" as AUTH
   component "UserAdminApi\n[REST API · Role ADMIN]\nCRUD /api/admin/users/**" as ADMIN
+  component "OwnAccountApi\n[REST API · próprio utilizador · TM-06]\nPATCH /api/users/me" as OWN
   component "Spring Boot Actuator\n[Observability]\n/actuator/health, /info, /metrics" as ACT
 
   component "UserService\n[Application Service]\nGestão de contas, disableUser (enabled=false)\ne reativação em compensação RF2" as USVC
 
   component "OutboxWriter\n[Transactional Outbox]\nGrava evento na mesma @Transactional" as OUT_W
   component "OutboxRelay\n[@Scheduled]\nFOR UPDATE SKIP LOCKED + retry limitado" as OUT_R
+  component "OutboxHousekeeping\n[@Scheduled]\nMétricas de backlog + expurgo" as HOUSE
 
   component "UserSagaEventConsumer\n[AMQP Listener · Tolerant Reader]\nIdempotência via processed_events\n(ReaderLoansVerified, ReaderClosureCancelled)" as UCONS
 
@@ -47,6 +51,10 @@ GW ..> ACT : Health / Metrics
 
 AUTH --> USVC
 ADMIN --> USVC
+READERS --> AUTH : Registo de leitor
+READERS --> OWN : Alteração de conta (JWT do utilizador)
+OWN --> USVC
+HOUSE --> DB : Contagens + DELETE antigos
 
 USVC --> DB : JPA / SQL
 USVC --> OUT_W : UserUpdated /\nUserAccountDisabled /\nUserAccountDisableFailed

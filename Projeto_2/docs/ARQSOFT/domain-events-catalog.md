@@ -43,7 +43,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
    - **Permitido em `eventVersion = 1`:** adicionar novos campos opcionais ao `payload`.
    - **Proibido na mesma versão:** remover campos obrigatórios, renomear campos, alterar tipos ou mudar o significado semântico de um campo.
    - Todos os consumidores configuram Jackson com `FAIL_ON_UNKNOWN_PROPERTIES = false`.
-4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após falhas repetidas de processamento `[TODO(#34) — confirmar convenção de nomes de exchanges/queues/DLQs com ISSUE-05]`.
+4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após 5 tentativas falhadas (ou logo à primeira, se a mensagem for inválida) `[TODO(#34) — confirmar convenção de nomes de exchanges/queues/DLQs com ISSUE-05]`.
 
 ---
 
@@ -73,6 +73,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 20 | `BookCopyMarkedLost` / `BookCopyMarkLostFailed` `[TODO(#34)]` | `1` | `lms-books` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
 | 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
 | 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | **Obrigatório (Fase B)** |
+| 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | Recomendado |
 
 ---
 
@@ -99,7 +100,7 @@ Mantêm-se compatíveis com [`BookViewAMQP`](../../services/lms-books/src/main/j
 
 ### 3.2 Eventos de Notificação a Leitores (Migrados de `Projeto_1`)
 
-Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent` e `LendingOverdueEvent` do monólito P1, preservando todos os campos necessários a `LendingNotificationListener` em `lms-readers`:
+Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent` e `LendingOverdueEvent` do monólito P1, preservando todos os campos necessários a `LendingNotificationListener` em `lms-readers`. Os mesmos eventos alimentam a cópia local que responde a `top5`, `top5ByGenre` e `{year}/{seq}/lendings` (`TM-05`), por qualquer ordem de chegada:
 
 #### `LendingCreated` (`lms-lendings` → `lms-readers`)
 
@@ -116,7 +117,32 @@ Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent`
     "readerNumber": "2026/4",
     "bookTitle": "Os Maias",
     "isbn": "9789720706386",
-    "limitDate": "2027-01-06"
+    "genre": "Romance",
+    "startDate": "2026-12-22",
+    "limitDate": "2027-01-06",
+    "finePerDayInCents": 50
+  }
+}
+```
+
+Campos opcionais para as consultas de leitores: sem `genre`, o empréstimo não conta em `top5ByGenre`; sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
+
+#### `LendingRenewed` (`lms-lendings` → `lms-readers`)
+
+Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Routing key* proposta: `lendings.lending.renewed`.
+
+```json
+{
+  "eventId": "6d3a4c45-7654-4e8d-bf20-3456789abcde",
+  "eventType": "LendingRenewed",
+  "eventVersion": 1,
+  "occurredAt": "2026-12-28T10:00:00Z",
+  "producer": "lms-lendings",
+  "correlationId": "6d3a4c45-7654-4e8d-bf20-3456789abcde",
+  "payload": {
+    "lendingNumber": "2026/15",
+    "readerNumber": "2026/4",
+    "limitDate": "2027-01-20"
   }
 }
 ```
@@ -201,11 +227,16 @@ Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notifi
   "correlationId": "22222222-3333-4444-8555-666666666666",
   "payload": {
     "username": "reader4@mail.com",
+    "previousUsername": "reader4@mail.com",
     "fullName": "Ana Maria Silva",
     "enabled": true
   }
 }
 ```
+
+- `previousUsername` *(campo aditivo, `eventVersion = 1`)*: *username* antes da alteração, igual ao atual se não mudou. É a única forma de o consumidor encontrar a sua réplica quando a chave de negócio muda. Quem não o conhece ignora-o (*Tolerant Reader*).
+- `occurredAt` decide a ordem: um evento mais antigo do que o último aplicado é ignorado.
+- **Credenciais nunca aparecem em eventos.** A password só passa por HTTP entre `lms-readers` e `lms-authnusers` (`TM-06`).
 
 ---
 

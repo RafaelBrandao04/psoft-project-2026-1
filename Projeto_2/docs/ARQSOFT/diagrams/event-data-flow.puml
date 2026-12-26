@@ -40,12 +40,12 @@ queue "RabbitMQ\n(Exchanges + Filas Duráveis + DLQ)\n[TODO #34: validar nomes f
 ' --- Publicações (via Outbox) ---
 BOOKS -down-> MQ : BOOK_CREATED / UPDATED / DELETED\nGenreConsolidationRequested / Cancelled (RF1)\nBookCopyMarkedLost / MarkLostFailed (RF3)
 READERS -down-> MQ : ReaderRegistered / Updated\nGenreConsolidationReadersUpdated / Failed (RF1)\nReaderClosureRequested / Cancelled / MembershipClosed (RF2)\nReaderBlocked / BlockFailed (RF3)
-LENDINGS -up-> MQ : LendingCreated / Returned / Overdue (P1)\nReaderLoansVerified / HasActiveLoans (RF2)\nBookCopyLossReported / Cancelled (RF3)
+LENDINGS -up-> MQ : LendingCreated / Renewed / Returned / Overdue (P1)\nReaderLoansVerified / HasActiveLoans (RF2)\nBookCopyLossReported / Cancelled (RF3)
 USERS -up-> MQ : UserUpdated\nUserAccountDisabled / DisableFailed (RF2)
 
 ' --- Subscrições (Idempotentes) ---
 MQ -up-> BOOKS : GenreConsolidationReadersUpdated / Failed (RF1)\nBookCopyLossReported / Cancelled (RF3)
-MQ -up-> READERS : LendingCreated / Returned / Overdue (P1)\nUserUpdated\nGenreConsolidationRequested / Cancelled (RF1)\nReaderLoansVerified / HasActiveLoans (RF2)\nUserAccountDisabled / DisableFailed (RF2)\nBookCopyLossReported / Cancelled (RF3)
+MQ -up-> READERS : LendingCreated / Renewed / Returned / Overdue (P1)\nUserUpdated\nGenreConsolidationRequested / Cancelled (RF1)\nReaderLoansVerified / HasActiveLoans (RF2)\nUserAccountDisabled / DisableFailed (RF2)\nBookCopyLossReported / Cancelled (RF3)
 MQ -down-> LENDINGS : BOOK_CREATED / UPDATED\nReaderRegistered / Updated\nReaderClosureRequested / Cancelled / MembershipClosed (RF2)\nBookCopyMarkedLost / MarkLostFailed (RF3)\nReaderBlocked / BlockFailed (RF3)
 MQ -down-> USERS : ReaderLoansVerified (RF2 · fan-out)\nReaderClosureCancelled (RF2)
 

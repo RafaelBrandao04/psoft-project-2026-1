@@ -27,10 +27,11 @@ No contexto da migração progressiva para **4 microserviços colaborantes** (`l
 
 1. **Novo microserviço `lms-readers` (extraído de `Projeto_1`):**
    - **Responsabilidades:** gestão do perfil do leitor (`ReaderDetails`), interesses por género (participação na Saga **RF1**), ciclo de vida de filiação (`ACTIVE` → `PENDING_CLOSURE` → `CLOSED`, iniciador da Saga **RF2**), estado de bloqueio para novos empréstimos (`BLOCKED`, participação na Saga **RF3**) e **preservação integral dos mecanismos configuráveis de notificação do P1** (`NotificationConfig`, `NotificationSender`, `CompositeNotificationSender` com canais `email`, `sms` e `webhook` selecionáveis em *setup time* via `library.properties` / variáveis de ambiente).
-   - **Isolamento de dados e falhas externas:** possui base de dados PostgreSQL própria (`readers_1`). Para preservar as notificações P1 sem acoplar BDs nem fazer chamadas HTTP síncronas bloqueantes a `lms-authnusers`, `lms-readers` **replica localmente `email` e `fullName`** em `ReaderDetails` (preenchidos no registo e mantidos coerentes por eventos `UserUpdated`) e armazena os géneros de interesse por identificador de negócio (`genreName`), eliminando `@OneToOne Reader` e `@ManyToMany Genre`. Adicionalmente, chamadas à API externa não-crítica (`ApiNinjasService` em `GET /api/readers/{year}/{seq}`) passam a usar *timeout* curto + *graceful fallback* (devolvendo *quote* vazia em vez de propagar HTTP `500`).
+   - **Isolamento de dados e falhas externas:** possui base de dados PostgreSQL própria (`readers_1`). Para preservar as notificações P1 sem acoplar BDs nem fazer chamadas HTTP síncronas bloqueantes a `lms-authnusers`, `lms-readers` **replica localmente `email` e `fullName`** em `ReaderDetails` (preenchidos no registo e mantidos coerentes por eventos `UserUpdated`; a conta de acesso é criada em `lms-authnusers`, ver `TM-06`) e armazena os géneros de interesse por identificador de negócio (`genreName`), eliminando `@OneToOne Reader` e `@ManyToMany Genre`. Adicionalmente, chamadas à API externa não-crítica (`ApiNinjasService` em `GET /api/readers/{year}/{seq}`) passam a usar *timeout* curto + *graceful fallback* (devolvendo *quote* vazia em vez de propagar HTTP `500`).
 2. **Evolução de `lms-authnusers` (fornecido e estendido):**
    - **Responsabilidades:** emissão de tokens JWT assinados com chave privada RSA (`/api/public/login`, `/api/public/register`), gestão administrativa de contas (`/api/admin/users`) e operação de desativação lógica (`enabled = false`) preservando o registo para integridade histórica (**RF2**).
-   - **Vantagem crítica para `ASR-AVAIL`:** a validação dos JWT nos restantes microserviços (`lms-books`, `lms-readers`, `lms-lendings`) é ***stateless*** mediante chave pública RSA (`rsa.public.key`). Assim, uma indisponibilidade temporária de `lms-authnusers` impede novos logins, mas **não interrompe operações de utilizadores já autenticados** nos restantes serviços.
+   - **Vantagem crítica para `ASR-AVAIL`:** a validação dos JWT nos restantes microserviços (`lms-books`, `lms-readers`, `lms-lendings`) é ***stateless*** mediante chave pública RSA (`rsa.public.key`). Assim, uma indisponibilidade temporária de `lms-authnusers` impede novos logins, mas **não interrompe operações de utilizadores já autenticados** nos restantes serviços. A exceção é o registo de leitores e a mudança de *username*, password ou nome, que dependem do dono das contas (`TM-06`).
+   - **Limite conhecido:** a desativação de uma conta (RF2) impede logins novos, mas um JWT já emitido continua válido até expirar (10 h) nos serviços que só validam a assinatura. Reduzir a validade do token ou consultar uma lista de revogação são as alternativas, a decidir com a `ISSUE-09`.
    - **Evoluções arquiteturais:** adição de RabbitMQ + Transactional Outbox + consumidores idempotentes (para participar na Saga RF2 e publicar eventos `UserUpdated` / `UserAccountDisabled`), Spring Boot Actuator (`/actuator/health`, `/actuator/info`, `/actuator/metrics`) e correção da configuração multi-réplica (`application-instance2.properties` atualmente em H2 → PostgreSQL `users_1` via variáveis `SPRING_*`).
 
 ---
@@ -44,7 +45,7 @@ No contexto da migração progressiva para **4 microserviços colaborantes** (`l
 | **QA-AVAIL-01** | `ASR-AVAIL` | Falha de processo / contentor | Uma réplica de `lms-readers` ou `lms-authnusers` termina abruptamente sob tráfego ativo | Instâncias aplicacionais atrás do Traefik | Produção / Staging (≥2 réplicas) | O *load balancer* deteta a falha via *health check* e redireciona tráfego para as réplicas saudáveis; o orquestrador reinicia a réplica | `[PROVISÓRIO #31]` Taxa de erro HTTP durante a janela de falha ≤ 1%; recuperação automática da réplica em ≤ 30 s; sem perda de transações confirmadas |
 | **QA-AVAIL-02** | `ASR-AVAIL` | Falha parcial de dependência / broker | RabbitMQ ou um serviço dependente (`lms-lendings` / `lms-authnusers`) fica indisponível temporariamente durante uma escrita local | Transactional Outbox + Relay + Filas duráveis | Operação normal / falha parcial controlada | As mutações locais são concluídas e os eventos ficam persistidos na tabela `outbox`; ao regressar o broker/serviço, o relay reenvia sem perda e os consumidores processam de forma idempotente | `[PROVISÓRIO #31]` 0 eventos perdidos após retoma da dependência (duração de falha controlada ≤ 60 s); reconciliação eventual em ≤ 15 s após recuperação |
 | **QA-AVAIL-03** | `ASR-AVAIL` | Falha de canal externo de notificação | Um canal externo (ex.: SMTP/Email ou Webhook) falha ou excede *timeout* ao processar um evento de empréstimo | `lms-readers` (`CompositeNotificationSender` + consumidor RabbitMQ) | Operação normal | A falha fica isolada no canal afetado (os restantes canais continuam a enviar) e nunca propaga erro para `lms-lendings` nem bloqueia a criação/devolução do empréstimo | `[PROVISÓRIO #31]` 0% de impacto na latência/sucesso dos pedidos REST de `lms-lendings`; restantes canais entregam normalmente |
-| **QA-COMPAT-01** | `ASR-COMPAT` | Evolução interna de microserviços / migração Strangler Fig | Endpoints de leitores e autenticação são migrados do monólito P1 para microserviços e adicionam-se fluxos distribuídos (RF1–RF3) | APIs REST externas (`/api/readers/**`, `/api/public/**`, `/api/admin/users/**`) | Evolução contínua / coabitação com clientes P1 | Os clientes existentes continuam a operar sem alterações nos contratos existentes; os fluxos assíncronos de Saga são expostos em endpoints dedicados (`202 Accepted`) ou versões explícitas | `[PROVISÓRIO #31]` 100% dos contratos REST existentes de P1 (coleção Postman/testes de regressão) preservados sem *breaking changes* |
+| **QA-COMPAT-01** | `ASR-COMPAT` | Evolução interna de microserviços / migração Strangler Fig | Endpoints de leitores e autenticação são migrados do monólito P1 para microserviços e adicionam-se fluxos distribuídos (RF1–RF3) | APIs REST externas (`/api/readers/**`, `/api/public/**`, `/api/admin/users/**`) | Evolução contínua / coabitação com clientes P1 | Os clientes existentes continuam a operar sem alterações nos contratos existentes; os fluxos assíncronos de Saga são expostos em endpoints dedicados (`202 Accepted`) ou versões explícitas | `[PROVISÓRIO #31]` 100% dos contratos REST existentes de P1 (coleção Postman/testes de regressão) preservados sem *breaking changes*, no ponto de entrada único (Gateway), incluindo os três endpoints de leitores dependentes de empréstimos via cópia local CQRS em `lms-readers` (ver `TM-05`) |
 | **QA-COMPAT-02** | `ASR-COMPAT` | Alteração de esquema num produtor de eventos | Um serviço produtor altera o *payload* JSON de um evento (adição compatível vs. remoção/renomeação *breaking*) | Contratos AMQP entre `lms-books`, `lms-readers`, `lms-lendings` e `lms-authnusers` | Pipeline CI/CD (Pact Broker + `can-i-deploy`) | Alterações aditivas são ignoradas em segurança (*Tolerant Reader*); alterações *breaking* são detetadas automaticamente pela verificação CDC antes do *deploy* | 100% das alterações *breaking* em contratos publicados bloqueiam a promoção na CI (`can-i-deploy` falha) |
 
 ---
@@ -90,9 +91,9 @@ Seguindo a mesma estrutura **ADD 3.0 (Passos 2 a 7)** adotada pela equipa no Pro
 |---|---|
 | **ID / Problema** | **TM-04:** Como isolar falhas entre `lms-readers`, `lms-authnusers`, `lms-books` e `lms-lendings` e garantir que nenhuma mudança de domínio (notificações P1 ou passos de Saga) se perde em caso de queda de réplica ou indisponibilidade temporária do RabbitMQ? |
 | **Drivers** | `ASR-AVAIL` (`QA-AVAIL-01`, `QA-AVAIL-02`, `QA-AVAIL-03`), `ASR-ELAST` (hardware parcimonioso), Regras Obrigatórias das Sagas #6, #7, #8, #9, #10. |
-| **Solução Selecionada (`A4.4`)** | 1. **Database-per-Service:** `lms-readers` com PostgreSQL dedicado (`readers_1`) e replicação local de `email`/`fullName`; `lms-authnusers` com PostgreSQL dedicado (`users_1`), corrigindo `application-instance2.properties` para suportar ≥2 réplicas.<br/>2. **JWT *Stateless*:** manter validação RSA com chave pública local em todos os serviços para que quedas de `lms-authnusers` não derrubem pedidos já autenticados.<br/>3. **Transactional Outbox:** gravar entidade de domínio + registo `outbox_events` na mesma transação `@Transactional`; um *relay* agendado (`@Scheduled` com `SELECT ... FOR UPDATE SKIP LOCKED` para segurança em múltiplas réplicas!) publica no RabbitMQ com *publisher confirms*, limite máximo de tentativas (`maxRetries = 5` com *backoff*) e marcação `FAILED` para escalonamento (sem *retry* infinito).<br/>4. **Consumidores Idempotentes + Filas Duráveis + DLQ:** substituir `AnonymousQueue` por filas duráveis nomeadas por serviço e registar `eventId` na tabela `processed_events` dentro da mesma transação de consumo. |
+| **Solução Selecionada (`A4.4`)** | 1. **Database-per-Service:** `lms-readers` com PostgreSQL dedicado (`readers_1`) e replicação local de `email`/`fullName`; `lms-authnusers` com PostgreSQL dedicado (`users_1`), corrigindo `application-instance2.properties` para suportar ≥2 réplicas.<br/>2. **JWT *Stateless*:** manter validação RSA com chave pública local em todos os serviços para que quedas de `lms-authnusers` não derrubem pedidos já autenticados.<br/>3. **Transactional Outbox:** gravar entidade de domínio + registo `outbox_events` na mesma transação `@Transactional`; um *relay* agendado (`@Scheduled` com `SELECT ... FOR UPDATE SKIP LOCKED` para segurança em múltiplas réplicas!) publica no RabbitMQ com *publisher confirms*, limite de tentativas por mensagem recusada (`maxRetries = 5` com *backoff*) e marcação `FAILED` para escalonamento. Broker inacessível não gasta tentativas: os eventos esperam em `PENDING` (Secção 4.2).<br/>4. **Consumidores Idempotentes + Filas Duráveis + DLQ:** substituir `AnonymousQueue` por filas duráveis nomeadas por serviço e registar `eventId` na tabela `processed_events` dentro da mesma transação de consumo. |
 | **Racional e Motivação** | O uso de `FOR UPDATE SKIP LOCKED` no *polling* da tabela `outbox_events` é essencial porque o sistema corre com **≥2 réplicas concorrentes** (requisito de ARQSOFT e ODSOFT): sem bloqueio otimista/pessimista por linha, duas réplicas do mesmo serviço publicariam constantemente o mesmo evento em duplicado. |
-| **Compromissos e Limites** | • *Latência de propagação:* atraso de até `500 ms–1 s` entre o *commit* e a publicação (aceitável para notificações e Sagas `202 Accepted`, mas inadequado para leituras que exijam consistência imediata).<br/>• *Carga adicional na BD:* o *polling* periódico gera queries leves na BD local; mitiga-se com índice parcial `WHERE status = 'PENDING'` e arquivamento/expurgo de linhas `PUBLISHED`.<br/>• *Ordem estrita não garantida entre agregados diferentes:* em caso de reenvio, eventos podem chegar fora de ordem — consumidores devem validar versão/estado da máquina de estados do agregado. |
+| **Compromissos e Limites** | • *Latência de propagação:* atraso de até `500 ms–1 s` entre o *commit* e a publicação (aceitável para notificações e Sagas `202 Accepted`, mas inadequado para leituras que exijam consistência imediata).<br/>• *Carga adicional na BD:* o *polling* periódico gera queries leves na BD local; mitiga-se com índice sobre `status, next_attempt_at, created_at` e expurgo diário das linhas `PUBLISHED` com mais de 7 dias.<br/>• *Ordem estrita não garantida entre agregados diferentes:* em caso de reenvio, eventos podem chegar fora de ordem — consumidores devem validar versão/estado da máquina de estados do agregado (ex.: `lms-readers` ignora um `UserUpdated` com `occurredAt` anterior ao último aplicado). |
 
 ---
 
@@ -105,7 +106,7 @@ Seguindo a mesma estrutura **ADD 3.0 (Passos 2 a 7)** adotada pela equipa no Pro
 | **Evolução de APIs REST** | **A5.1 — Reescrita *Breaking* dos Endpoints REST de P1 (ex.: alterar `POST /api/readers` para `202` ou alterar estrutura de `ReaderView`)** | • Permite uniformizar todas as respostas sem manter legado. | • **Viola `ASR-COMPAT` (`QA-COMPAT-01`):** quebra clientes existentes do P1 (coleções Postman, clientes HTTP) sem necessidade extrema. | Baixo | **Rejeitada** |
 | **Validação de Contratos Entre Serviços** | **A5.2 — Apenas Testes End-to-End (E2E) com Todos os Serviços Ativos** | • Testa o fluxo completo com infraestrutura real. | • **Lentos, frágeis e acoplados:** obrigam a levantar os 4 microserviços + BDs + broker em cada build, inviabilizando CI independente (`ODSOFT NFR 4`) e não cumprindo `ARQSOFT 2.3` / `ODSOFT 1.4`. | Alto | **Rejeitada** |
 | **Validação de Contratos Entre Serviços** | **A5.3 — Schema Registry Centralizado (Avro/Protobuf) sem Testes Orientados pelo Consumidor** | • Valida estrutura sintática das mensagens em *runtime*. | • Não verifica as expectativas reais de cada consumidor individual nem garante compatibilidade semântica de negócio por consumidor; adiciona mais um componente de infraestrutura. | Alto | **Rejeitada** |
-| **Solução Integrada** | **A5.4 — Política REST *Non-Breaking* (Expand-and-Contract + Novos Endpoints `202 Accepted` para Sagas) + Domain Events Versionados (*Tolerant Reader*) + CDC com Pact Broker** | • **Cumpre `ASR-COMPAT`, `ARQSOFT 2.3` e `ODSOFT 1.4` (60% de C1).**<br/>• Preserva 100% dos contratos REST P1 atrás do API Gateway/Traefik.<br/>• Permite verificar produtores e consumidores de forma independente na CI sem levantar o sistema inteiro.<br/>• Aproveita e corrige o setup Pact já presente em `lms-books`. | • Exige disciplina de equipa na publicação de pacts ligados ao Git SHA e execução do `can-i-deploy`.<br/>• CDC valida formato/contrato das mensagens, mas **não substitui** testes funcionais de lógica de domínio nem testes de integração do fluxo completo da Saga. | Médio | **SELECIONADA** |
+| **Solução Integrada** | **A5.4 — Política REST *Non-Breaking* (Expand-and-Contract + Novos Endpoints `202 Accepted` para Sagas) + Domain Events Versionados (*Tolerant Reader*) + CDC com Pact Broker** | • **Cumpre `ASR-COMPAT`, `ARQSOFT 2.3` e `ODSOFT 1.4` (60% de C1).**<br/>• Preserva os contratos REST P1 atrás do API Gateway/Traefik, incluindo os três endpoints de leitores que dependem de empréstimos (cópia local em `lms-readers`).<br/>• Permite verificar produtores e consumidores de forma independente na CI sem levantar o sistema inteiro.<br/>• Aproveita e corrige o setup Pact já presente em `lms-books`. | • Exige disciplina de equipa na publicação de pacts ligados ao Git SHA e execução do `can-i-deploy`.<br/>• CDC valida formato/contrato das mensagens, mas **não substitui** testes funcionais de lógica de domínio nem testes de integração do fluxo completo da Saga. | Médio | **SELECIONADA** |
 
 ##### B. Technical Memo `TM-05`
 
@@ -113,9 +114,25 @@ Seguindo a mesma estrutura **ADD 3.0 (Passos 2 a 7)** adotada pela equipa no Pro
 |---|---|
 | **ID / Problema** | **TM-05:** Como permitir que `lms-books`, `lms-readers`, `lms-lendings` e `lms-authnusers` evoluam e façam *deploy* de forma independente sem quebrar clientes REST existentes do P1 nem consumidores assíncronos de eventos? |
 | **Drivers** | `ASR-COMPAT` (`QA-COMPAT-01`, `QA-COMPAT-02`), `ARQSOFT 2.3`, `ODSOFT 1.4`, Regra #2 das Sagas (`202 Accepted`). |
-| **Solução Selecionada (`A5.4`)** | 1. **Preservação da API REST externa (P1):** manter inalterados os *paths*, verbos, códigos HTTP e campos JSON existentes de `/api/readers/**`, `/api/public/**` e `/api/admin/users/**`.<br/>2. **Isolamento dos novos fluxos assíncronos (Sagas):** expor RF2 num endpoint dedicado (ex.: `POST /api/readers/{year}/{seq}/closure-requests` devolvendo `202 Accepted` + `Location: /api/readers/closure-requests/{sagaId}`), evitando alterar o contrato síncrono de endpoints existentes.<br/>3. **Política de evolução *Non-Breaking* (Expand-and-Contract):** apenas adições opcionais de campos em respostas REST e *payloads* de eventos; remoções ou alterações de tipo exigem nova `eventVersion` (ou novo *path* `/api/v2/...`) com período de coexistência.<br/>4. **Padrão *Tolerant Reader*:** configurar Jackson em todos os serviços com `FAIL_ON_UNKNOWN_PROPERTIES = false` (corrigindo o risco presente em `BookRabbitmqController.java`).<br/>5. **Contratos CDC (Pact):** cada consumidor define testes Pact Message (eventos AMQP) e/ou HTTP, publica no **Pact Broker** com versão associada ao commit Git, e cada produtor verifica os pacts na sua pipeline independente usando `can-i-deploy` como *gate* de promoção (`ISSUE-12` / `ISSUE-13`). |
+| **Solução Selecionada (`A5.4`)** | 1. **Preservação da API REST externa (P1):** manter inalterados os *paths*, verbos, códigos HTTP e campos JSON existentes de `/api/readers/**`, `/api/public/**` e `/api/admin/users/**`. `GET /api/readers/top5`, `GET /api/readers/top5ByGenre` e `GET /api/readers/{year}/{seq}/lendings` precisam de dados de empréstimos: `lms-readers` responde a partir de uma **cópia local de leitura** (`reader_lendings`, CQRS), alimentada pelos eventos de `lms-lendings`, sem o chamar. Alternativas rejeitadas: **manter no P1** (tem outra BD e não veria os empréstimos novos) e **chamar `lms-lendings` por HTTP** (as leituras falhariam com ele em baixo).<br/>2. **Isolamento dos novos fluxos assíncronos (Sagas):** expor RF2 num endpoint dedicado (ex.: `POST /api/readers/{year}/{seq}/closure-requests` devolvendo `202 Accepted` + `Location: /api/readers/closure-requests/{sagaId}`), evitando alterar o contrato síncrono de endpoints existentes.<br/>3. **Política de evolução *Non-Breaking* (Expand-and-Contract):** apenas adições opcionais de campos em respostas REST e *payloads* de eventos; remoções ou alterações de tipo exigem nova `eventVersion` (ou novo *path* `/api/v2/...`) com período de coexistência.<br/>4. **Padrão *Tolerant Reader*:** configurar Jackson em todos os serviços com `FAIL_ON_UNKNOWN_PROPERTIES = false` (corrigindo o risco presente em `BookRabbitmqController.java`).<br/>5. **Contratos CDC (Pact):** cada consumidor define testes Pact Message (eventos AMQP) e/ou HTTP, publica no **Pact Broker** com versão associada ao commit Git, e cada produtor verifica os pacts na sua pipeline independente usando `can-i-deploy` como *gate* de promoção (`ISSUE-12` / `ISSUE-13`). |
 | **Racional e Motivação** | Responde diretamente à cláusula do enunciado de ARQSOFT (*"The software clients should not be affected by the changes (if any) in the API, except in extreme cases"*) e permite que a equipa valide compatibilidade inter-serviço em segundos dentro de cada pipeline Maven/Jenkins independente. |
-| **Compromissos e Limites** | • *Falsa sensação de segurança se contratos forem pobres:* auto-contratos (`lms-books ↔ lms-books`, como nos ficheiros iniciais fornecidos) não provam interoperabilidade real — na `ISSUE-12` todos os contratos críticos têm de ligar **dois serviços distintos**.<br/>• *Custos de coexistência:* manter duas versões de um evento ou campo durante uma janela *expand-and-contract* aumenta temporariamente o código de mapeamento. |
+| **Compromissos e Limites** | • *Falsa sensação de segurança se contratos forem pobres:* auto-contratos (`lms-books ↔ lms-books`, como nos ficheiros iniciais fornecidos) não provam interoperabilidade real — na `ISSUE-12` todos os contratos críticos têm de ligar **dois serviços distintos**.<br/>• *Custos de coexistência:* manter duas versões de um evento ou campo durante uma janela *expand-and-contract* aumenta temporariamente o código de mapeamento.<br/>• *Cópia local de empréstimos:* as três consultas podem mostrar dados com um pequeno atraso. Só conhecem empréstimos publicados em eventos, por isso `lms-lendings` tem de publicar `LendingCreated` também para os dados iniciais. |
+
+#### Decisão `TM-06` — Criação e Alteração da Conta de Acesso do Leitor (`ASR-COMPAT` / `ASR-AVAIL`)
+
+No P1, `POST /api/readers` cria o leitor e o utilizador com que ele entra, e `PATCH /api/readers` muda também *username*, password e nome. Com as bases de dados separadas, esses dados passam a pertencer a `lms-authnusers`.
+
+| Alternativa | Prós | Contras | Decisão |
+|---|---|---|---|
+| **A6.1 — Evento assíncrono com a password (ou o seu *hash*)** | O registo funciona com `lms-authnusers` em baixo. | A credencial fica guardada na Outbox, no broker e na DLQ. O cliente recebe `201` sem saber se consegue entrar, e um *username* já existente só se descobre depois. | Rejeitada |
+| **A6.2 — O cliente ou o Gateway chama os dois serviços** | `lms-readers` não conhece `lms-authnusers`. | Muda o contrato do P1 ou põe lógica de negócio no Gateway. Uma falha a meio fica por resolver. | Rejeitada |
+| **A6.3 — `lms-readers` chama `lms-authnusers` por HTTP, só nestas duas operações** | Mantém o contrato do P1: resposta imediata, `409` para *username* repetido, `400` para password fraca. A password só passa em memória. | Acoplamento temporal: sem `lms-authnusers` não há registos novos (`503` com `Retry-After`). | **SELECIONADA** |
+
+- **Ordem das operações:** validar tudo localmente → criar a conta → gravar o leitor e o evento `ReaderRegistered` numa transação local curta. Nenhuma ligação à BD fica aberta durante a chamada HTTP (*timeout* de 1 s a ligar e 3 s a responder).
+- **Falha a meio:** se a conta for criada e o leitor não, o cliente repete o pedido. `lms-readers` recebe `409`, confirma que a password abre essa conta e que ela é de um leitor, e conclui o registo. Com outra password, devolve `409`.
+- **Alteração:** `PATCH /api/users/me` em `lms-authnusers`, com o JWT do próprio utilizador. Depois de mudar o *username*, é preciso novo login, como no P1.
+- **Compromisso:** o registo é raro e já dependia do módulo de utilizadores no P1. As leituras e os restantes pedidos continuam a não chamar outros serviços.
+- **Porque não é uma Saga:** só há um participante remoto e o passo remoto é repetível, por isso não há nada a compensar.
 
 ### 3.5 Passos 5, 6 e 7 — Instanciação, Vistas e Plano de Verificação Experimental (C1)
 - **Passos 5 e 6 (Instanciação e Vistas):** os padrões, tabelas, interfaces de eventos e diagramas de componentes encontram-se detalhados nas **Secções 4 e 5** e em [domain-events-catalog.md](domain-events-catalog.md).
@@ -139,7 +156,7 @@ Seguindo a mesma estrutura **ADD 3.0 (Passos 2 a 7)** adotada pela equipa no Pro
 | Microserviço | Base de Dados (PostgreSQL) | Agregados / Tabelas sob Propriedade Exclusiva | Dados Replicados Localmente (Eventual Consistency) |
 |---|---|---|---|
 | `lms-authnusers` | `users_1` *(partilhada por todas as réplicas de `lms-authnusers`; corrigir `application-instance2.properties` de H2 para `users_1`)* | `t_user`, roles/authorities, `outbox_events`, `processed_events` | Nenhum (é a fonte de verdade de credenciais/identidade) |
-| `lms-readers` | `readers_1` *(partilhada por todas as réplicas de `lms-readers`)* | `reader_details`, `reader_interests` (por nome de género), `reader_closure_sagas`, `outbox_events`, `processed_events` | `email` e `fullName` do utilizador (para notificações P1 e `ReaderView` sem *join* com `t_user`); lista de géneros válidos sincronizada via eventos de `lms-books` |
+| `lms-readers` | `readers_1` *(partilhada por todas as réplicas de `lms-readers`)* | `reader_details`, `reader_interests` (por nome de género), `reader_lending_blocks` (um bloqueio por Saga RF3), `reader_lendings` (cópia de leitura), `genre_consolidation_audit` e `reader_lending_genre_audit` (RF1), `reader_number_sequences`, `outbox_events`, `processed_events`; `reader_closure_sagas` *(planeada, `ISSUE-09`)* | `email` e `fullName` do utilizador (para notificações P1 e `ReaderView` sem *join* com `t_user`); empréstimos por leitor, com ISBN, género e datas (para `top5`, `top5ByGenre` e `{year}/{seq}/lendings`); lista de géneros válidos sincronizada via eventos de `lms-books` *(por implementar, depende da `ISSUE-06` `#35`: hoje os interesses não são validados contra o catálogo)* |
 | `lms-books` *(ref. `ISSUE-03`/`06`)* | `books_1` (+ modelo leitura políglota) | Livros, autores, géneros, exemplares/cópias, `outbox_events`, `processed_events` | *(Definido em `ISSUE-03`)* |
 | `lms-lendings` *(ref. `ISSUE-05`/`10`)* | `lendings_1` | Empréstimos, multas, políticas, `outbox_events`, `processed_events` | Projeção local de `readerNumber` + estado (`ACTIVE`/`PENDING_CLOSURE`/`BLOCKED`/`CLOSED`) e estado de exemplares |
 
@@ -148,7 +165,7 @@ Seguindo a mesma estrutura **ADD 3.0 (Passos 2 a 7)** adotada pela equipa no Pro
 - **Justificação e complementaridade:** viabiliza isolamento de falhas (`ASR-AVAIL`), *deployment* independente (`ODSOFT`) e seleção tecnológica autónoma (abre caminho a Polyglot Persistence em `lms-books` — `ISSUE-03`).
 - **Limitações e compromissos assumidos:**
   1. Perde-se integridade referencial por *foreign keys* entre `ReaderDetails`, `User`, `Genre` e `Lending` — substituída por chaves de negócio imutáveis (`readerNumber`, `username`, `isbn`, `genreName`) e validação por Sagas/eventos.
-  2. Endpoints agregadores do P1 (como `GET /api/readers/{year}/{seq}/lendings` ou `GET /api/readers/top5ByGenre`) deixam de poder fazer *join* direto em BD, exigindo projeções CQRS ou composição na camada API-led (`ISSUE-03`/`10`).
+  2. Endpoints agregadores do P1 (como `GET /api/readers/{year}/{seq}/lendings` ou `GET /api/readers/top5ByGenre`) deixam de poder fazer *join* direto em BD. `lms-readers` usa uma projeção CQRS própria (`reader_lendings`, `TM-05`).
   3. Replicação de `email`/`fullName` em `lms-readers` implica manter sincronização via evento `UserUpdated` / atualização coordenada, aceitando uma curta janela de consistência eventual.
 
 ---
@@ -177,8 +194,7 @@ CREATE TABLE outbox_events (
 );
 
 CREATE INDEX idx_outbox_pending
-    ON outbox_events (status, next_attempt_at, created_at)
-    WHERE status = 'PENDING';
+    ON outbox_events (status, next_attempt_at, created_at);
 ```
 
 - **Ciclo de execução do *Outbox Relay*:**
@@ -186,13 +202,17 @@ CREATE INDEX idx_outbox_pending
   2. **Publicação segura em multi-réplica:** um componente `OutboxRelay` (`@Scheduled(fixedDelayString = "${outbox.relay.interval-ms:500}")`) seleciona lotes de eventos `PENDING` prontos (`next_attempt_at <= NOW()`) usando bloqueio por linha (`FOR UPDATE SKIP LOCKED`) para evitar contenda entre réplicas.
   3. **Confirmação e *retry* limitado:** publica no RabbitMQ com *publisher confirms* ativados:
      - **Sucesso:** atualiza `status = 'PUBLISHED'`, `published_at = NOW()`.
-     - **Falha transitória:** incrementa `retry_count` e calcula *backoff* exponencial (`2s, 4s, 8s, 16s, 32s`).
-     - **Limite atingido (`retry_count >= maxRetries`, ex.: `5`):** marca `status = 'FAILED'`, regista `last_error` e emite métrica/alerta (`outbox_events_failed_total` via Micrometer/Actuator) para escalonamento operacional — **nunca faz retry infinito nem devolve o retry ao cliente HTTP**.
-  4. **Compensações (Regra #10 das Sagas):** eventos de compensação passam igualmente pela tabela `outbox_events`; se falharem, são reenviados pelo relay até sucesso ou escalonamento (nunca existe "compensação da compensação").
+     - **Broker inacessível** (sem ligação ou sem confirmação em 5 s): a culpa não é da mensagem, por isso não conta como tentativa. O lote para, os eventos ficam `PENDING` e o relay volta a tentar após 1, 2, 4, 8 e depois sempre 10 s. O escalonamento faz-se pelas métricas `outbox_backlog_pending` e `outbox_backlog_oldest_pending_seconds` e por um erro no log a partir de 60 s.
+     - **Mensagem recusada pelo broker** (NACK): incrementa `retry_count` e espera `2s, 4s, 8s, 16s`.
+     - **Limite atingido (`retry_count >= maxRetries`, `5`):** marca `status = 'FAILED'`, regista `last_error` e emite métrica/alerta (`outbox_events_failed_total` via Micrometer/Actuator) para escalonamento operacional — **nunca faz retry infinito nem devolve o retry ao cliente HTTP**.
+  4. **Reenvio manual de `FAILED`:** corrigida a causa, o operador devolve os eventos à fila com `UPDATE outbox_events SET status = 'PENDING', retry_count = 0, next_attempt_at = now() WHERE status = 'FAILED';`. Os consumidores idempotentes ignoram os que já tinham chegado.
+  5. **Compensações (Regra #10 das Sagas):** eventos de compensação passam igualmente pela tabela `outbox_events`; se falharem, são reenviados pelo relay até sucesso ou escalonamento (nunca existe "compensação da compensação").
 
 - **Limitações e compromissos assumidos:**
   - Garante entrega ***at-least-once*** (não *exactly-once*): se a réplica cair depois de publicar no RabbitMQ e antes de gravar `status = 'PUBLISHED'`, o evento será republicado — o que torna **obrigatório** o par com consumidores idempotentes.
-  - Exige política de expurgo/arquivamento periódico dos registos `PUBLISHED` (ex.: retenção de 7 dias) para não degradar o desempenho da BD.
+  - Exige expurgo periódico: todos os dias às 03:30 são apagados os `PUBLISHED` com mais de 7 dias e os `processed_events` com mais de 30. Os `FAILED` nunca são apagados.
+  - Um evento sem nenhuma fila ligada à sua *routing key* conta como publicado, porque o produtor não conhece os consumidores. Fica visível na métrica `outbox_events_unroutable_total`.
+  - Com o RabbitMQ em baixo, `/actuator/health` geral devolve `503`, mas o serviço continua a aceitar escritas. Os *health checks* do orquestrador e do Gateway devem por isso usar `/actuator/health/readiness` e `/actuator/health/liveness`.
 
 ---
 
@@ -212,6 +232,8 @@ CREATE INDEX idx_outbox_pending
      );
      ```
      - Ao receber uma mensagem, o consumidor tenta inserir `event_id` em `processed_events` **na mesma transação local** em que aplica o efeito de domínio (e grava eventuais eventos de saída em `outbox_events`).
+     - **Passo de Saga recusado por regra de negócio** (ex.: leitor inexistente): a primeira transação é toda desfeita e uma segunda grava `event_id` e o evento de falha. Não podem partilhar a transação, porque a exceção já a condenou a *rollback*.
+     - **Erro técnico:** até 5 tentativas com espera crescente (1 a 8 s) e depois DLQ. Uma mensagem malformada vai logo para a DLQ.
      - Se `event_id` já existir, o consumidor reconhece (`ACK`) a mensagem sem reexecutar efeitos colaterais (evitando enviar uma notificação duplicada ou reverter estado duas vezes).
   4. **Compatibilidade evolutiva (`ASR-COMPAT`):** todos os eventos partilham um envelope canónico versionado (`eventVersion`) e todos os consumidores ignoram propriedades desconhecidas (`@JsonIgnoreProperties(ignoreUnknown = true)` / `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false`).
 - **Catálogo completo e esquemas JSON:** ver documento dedicado [domain-events-catalog.md](domain-events-catalog.md), alinhado diretamente com os futuros testes CDC/Pact da `ISSUE-12`.
@@ -239,30 +261,39 @@ flowchart TB
     subgraph READERS ["Microserviço: lms-readers (Java 21 · Spring Boot 3.2.5)"]
         direction TB
         JWT["JwtResourceServerFilter\n(Validação stateless RSA pubkey)"]
-        API["ReaderController & ClosureSagaController\n(REST P1 compatível + POST 202 RF2)"]
+        API["ReaderController\n(REST P1 compatível)"]
+        SAGA["ClosureSagaController, ReaderClosureSagaService\ne SagaTimeoutScheduler\n(PLANEADO · ISSUE-09 · RF2, 202 Accepted, Regra #6)"]:::planned
         ACT["Spring Boot Actuator\n(/actuator/health, /info, /metrics)"]
-        SVC["ReaderService & ReaderClosureSagaService\n(Regras de domínio + UUIDs no backend)"]
-        TMO["SagaTimeoutScheduler\n(Verifica PENDING expiradas — Regra #6)"]
+        SVC["ReaderService\n(Regras de domínio + UUIDs no backend)"]
+        LSVC["ReaderLendingService\n(cópia de leitura dos empréstimos:\ntop5, top5ByGenre, lendings · TM-05)"]
+        ACC["AuthnUsersAccountClient\n(HTTP, timeout 1 s + 3 s · TM-06)"]
         OUT_W["OutboxWriter\n(Mesma @Transactional)"]
         OUT_R["OutboxRelay\n(@Scheduled + FOR UPDATE SKIP LOCKED\n+ retry limitado / escalonamento)"]
-        CONS["RabbitMQ Event Consumers\n(Idempotentes via processed_events:\nLending*, RF1 Genre, RF2 Loans, RF3 Loss)"]
+        HOUSE["OutboxHousekeeping\n(métricas de backlog + expurgo)"]
+        CONS["RabbitMQ Event Consumers\n(Idempotentes via processed_events:\nLending*, UserUpdated, RF1 Genre, RF3 Loss)"]
         NOTIF["NotificationConfig + CompositeNotificationSender\n(P1 setup-time: Email, SMS, Webhook)"]
-        DB[("PostgreSQL: readers_1\n• reader_details (c/ email & fullName)\n• reader_interests\n• reader_closure_sagas\n• outbox_events\n• processed_events")]
+        DB[("PostgreSQL: readers_1\n• reader_details (c/ email & fullName)\n• reader_interests\n• reader_lending_blocks\n• reader_number_sequences\n• reader_lendings\n• genre_consolidation_audit\n• reader_lending_genre_audit\n• outbox_events\n• processed_events")]
     end
 
     GW -->|HTTPS / JWT| JWT --> API
     GW -.->|Health / Metrics| ACT
     API --> SVC
+    API --> LSVC --> DB
+    CONS -->|Lending*| LSVC
+    SVC -->|RF1| LSVC
     SVC --> DB
     SVC --> OUT_W --> DB
-    TMO --> DB
-    TMO --> OUT_W
+    SVC -->|Registo e PATCH de conta| ACC -->|"/api/public/register\nPATCH /api/users/me"| USERS["lms-authnusers"]
+    JWT -.-> SAGA
+    SAGA -.-> SVC
+    HOUSE --> DB
     OUT_R -->|Poll PENDING| DB
     OUT_R -->|Publish at-least-once| MQ
     MQ -->|Consume durable queues| CONS
     CONS -->|Check/Insert eventId + update| DB
     CONS --> SVC
     CONS -->|LendingCreated/Returned/Overdue| NOTIF --> EXT
+    classDef planned stroke-dasharray: 5 5
 ```
 
 ### 5.2 C4 Nível 3 — Componentes de `lms-authnusers`
@@ -276,19 +307,24 @@ flowchart TB
         direction TB
         AUTH["AuthApi\n(/api/public/login, /register · JWT RSA)"]
         ADMIN["UserAdminApi\n(/api/admin/users/**)"]
+        OWN["OwnAccountApi\n(PATCH /api/users/me · TM-06)"]
         ACT["Spring Boot Actuator\n(/actuator/health, /info, /metrics)"]
         USVC["UserService\n(Gestão de contas + disableUser RF2\npreservando registo histórico)"]
         OUT_W["OutboxWriter\n(Mesma @Transactional)"]
         OUT_R["OutboxRelay\n(@Scheduled + SKIP LOCKED)"]
+        HOUSE["OutboxHousekeeping\n(métricas de backlog + expurgo)"]
         UCONS["UserSagaEventConsumer\n(Idempotente via processed_events:\nRF2 disable & compensation)"]
         DB[("PostgreSQL: users_1\n• t_user (enabled=true/false)\n• outbox_events\n• processed_events")]
     end
 
     GW -->|HTTPS| AUTH --> USVC
     GW -->|HTTPS / ADMIN JWT| ADMIN --> USVC
+    RD["lms-readers"] -->|HTTP / JWT do utilizador| OWN --> USVC
+    RD -->|HTTP / registo| AUTH
     GW -.->|Health / Metrics| ACT
     USVC --> DB
     USVC --> OUT_W --> DB
+    HOUSE --> DB
     OUT_R -->|Poll PENDING| DB
     OUT_R -->|Publish at-least-once| MQ
     MQ -->|Consume durable queue| UCONS
@@ -307,12 +343,12 @@ flowchart LR
     MQ(("RabbitMQ\nExchanges +\nFilas Duráveis +\nDLQ"))
 
     BOOKS -->|"BOOK_CREATED / UPDATED / DELETED\nGenreConsolidationRequested / Cancelled (RF1)\nBookCopyMarkedLost / MarkLostFailed (RF3)"| MQ
-    MQ -->|"LendingCreated / Returned / Overdue (P1)\nUserUpdated\nGenreConsolidationRequested / Cancelled (RF1)\nReaderLoansVerified / HasActiveLoans (RF2)\nUserAccountDisabled / DisableFailed (RF2)\nBookCopyLossReported / Cancelled (RF3)"| READERS
+    MQ -->|"LendingCreated / Renewed / Returned / Overdue (P1)\nUserUpdated\nGenreConsolidationRequested / Cancelled (RF1)\nReaderLoansVerified / HasActiveLoans (RF2)\nUserAccountDisabled / DisableFailed (RF2)\nBookCopyLossReported / Cancelled (RF3)"| READERS
 
     READERS -->|"ReaderRegistered / Updated\nGenreConsolidationReadersUpdated / Failed (RF1)\nReaderClosureRequested / Cancelled / MembershipClosed (RF2)\nReaderBlocked / BlockFailed (RF3)"| MQ
     MQ -->|"BOOK_CREATED / UPDATED\nReaderRegistered / Updated\nReaderClosureRequested / Cancelled / MembershipClosed (RF2)\nBookCopyMarkedLost / MarkLostFailed (RF3)\nReaderBlocked / BlockFailed (RF3)"| LENDINGS
 
-    LENDINGS -->|"LendingCreated / Returned / Overdue (P1)\nReaderLoansVerified / HasActiveLoans (RF2)\nBookCopyLossReported / Cancelled (RF3)"| MQ
+    LENDINGS -->|"LendingCreated / Renewed / Returned / Overdue (P1)\nReaderLoansVerified / HasActiveLoans (RF2)\nBookCopyLossReported / Cancelled (RF3)"| MQ
     MQ -->|"ReaderLoansVerified (RF2 · fan-out)\nReaderClosureCancelled (RF2)"| USERS
 
     USERS -->|"UserUpdated\nUserAccountDisabled / DisableFailed (RF2)"| MQ
@@ -325,10 +361,12 @@ flowchart LR
 
 - [x] Análise concreta de propagação de falhas no monólito P1 vs. microserviços P2 (ancorada em classes reais de `Projeto_1/` e `Projeto_2/`).
 - [x] Delimitação e justificação do âmbito de `lms-readers` (com Notificações P1 preservadas) e `lms-authnusers`.
-- [x] Technical Memos ADD (`TM-04` para `ASR-AVAIL` e `TM-05` para `ASR-COMPAT`) com alternativas reais comparadas, compromissos e limites.
+- [x] Technical Memos ADD (`TM-04` para `ASR-AVAIL`, `TM-05` para `ASR-COMPAT` e `TM-06` para as contas de acesso) com alternativas reais comparadas, compromissos e limites.
 - [x] Documentação e análise crítica de **Database-per-Service**, **Transactional Outbox** e **Domain Events**.
 - [x] Catálogo completo de eventos e esquemas JSON em [domain-events-catalog.md](domain-events-catalog.md).
 - [x] Diagramas C4 Nível 3 (`lms-readers` e `lms-authnusers`) e Fluxo de Dados/Eventos em Mermaid e PlantUML ([`diagrams/`](diagrams/)).
 - [ ] **`TODO(#31)` (`ISSUE-02`, Gonçalo):** atualizar a Secção 2 com os IDs e valores numéricos finais dos cenários `ASR-AVAIL` e `ASR-COMPAT` acordados com o PO.
 - [ ] **`TODO(#34)` (`ISSUE-05`, Gonçalo):** validar/alinhar nomes finais de *exchanges*, *routing keys* e eventos das Sagas (RF1–RF3) no catálogo e nos diagramas.
+- [x] `top5`, `top5ByGenre` e `{year}/{seq}/lendings` servidos por `lms-readers` a partir da cópia local (`TM-05`).
+- [ ] **`ISSUE-10` (Gonçalo):** publicar `LendingCreated` com `genre` e `startDate`, e o evento novo `LendingRenewed` (catálogo, secção 3.2).
 - [ ] **`TODO(#32)` (`ISSUE-03`, Rafael):** confirmar alinhamento de nomes dos contentores e fronteiras do API Gateway / Strangler Fig com o C4 Nível 2.

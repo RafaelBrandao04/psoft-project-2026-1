@@ -25,25 +25,29 @@ title C4 Nível 3 (Componentes) — Microserviço lms-readers (ISSUE-04 · Danie
 
 rectangle "API Gateway / Traefik\n(Strangler Fig · TODO #32)" as GW #EDF2F7
 queue "RabbitMQ Message Broker\n(Filas duráveis + DLQ · TODO #34)" as MQ
+rectangle "lms-authnusers" as USERS #EDF2F7
 cloud "Canais Externos de Notificação\n(SMTP / SMS Gateway / Webhook)" as EXT
 
 package "Container: lms-readers (Java 21 · Spring Boot 3.2.5)" {
   component "JwtResourceServerFilter\n[Spring Security]\nValidação stateless via rsa.public.key" as JWT
   component "ReaderController\n[REST API]\nContratos /api/readers/** (compatível P1)" as API
-  component "ClosureSagaController\n[REST API]\nPOST 202 Accepted + GET status (RF2)" as SAGA_API
+  component "ClosureSagaController\n[REST API · PLANEADO ISSUE-09]\nPOST 202 Accepted + GET status (RF2)" as SAGA_API #line.dashed
   component "Spring Boot Actuator\n[Observability]\n/actuator/health, /info, /metrics" as ACT
 
   component "ReaderService\n[Application Service]\nPerfil, interesses, bloqueio (UUIDs backend)" as RSVC
-  component "ReaderClosureSagaService\n[Saga Choreography]\nEstado PENDING_CLOSURE, fan-in, compensação" as SSVC
-  component "SagaTimeoutScheduler\n[@Scheduled]\nCompensa sagas PENDING expiradas (Regra #6)" as TMO
+  component "ReaderClosureSagaService\n[Saga Choreography · PLANEADO ISSUE-09]\nEstado PENDING_CLOSURE, fan-in, compensação" as SSVC #line.dashed
+  component "SagaTimeoutScheduler\n[@Scheduled · PLANEADO ISSUE-09]\nCompensa sagas PENDING expiradas (Regra #6)" as TMO #line.dashed
+  component "ReaderLendingService\n[Application Service · CQRS TM-05]\nCópia de leitura dos empréstimos\n(top5, top5ByGenre, lendings)" as LSVC
+  component "AuthnUsersAccountClient\n[HTTP client · TM-06]\nCria e altera a conta de acesso" as ACC
 
   component "OutboxWriter\n[Transactional Outbox]\nGrava evento na mesma @Transactional" as OUT_W
   component "OutboxRelay\n[@Scheduled]\nFOR UPDATE SKIP LOCKED + retry limitado" as OUT_R
+  component "OutboxHousekeeping\n[@Scheduled]\nMétricas de backlog + expurgo" as HOUSE
 
   component "RabbitMQ Event Consumers\n[AMQP Listeners · Tolerant Reader]\nIdempotência via processed_events\n(Lending*, RF1, RF2, RF3, UserUpdated)" as CONS
   component "NotificationConfig +\nCompositeNotificationSender\n[P1 Setup-Time Config]\nEmail / SMS / Webhook isolados" as NOTIF
 
-  database "PostgreSQL: readers_1\n(Database-per-Service)\n• reader_details (c/ email, fullName)\n• reader_interests\n• reader_closure_sagas\n• outbox_events\n• processed_events" as DB
+  database "PostgreSQL: readers_1\n(Database-per-Service)\n• reader_details (c/ email, fullName)\n• reader_interests\n• reader_lending_blocks\n• reader_number_sequences\n• reader_lendings\n• genre_consolidation_audit\n• reader_lending_genre_audit\n• reader_closure_sagas (ISSUE-09)\n• outbox_events\n• processed_events" as DB
 }
 
 GW --> JWT : HTTPS + JWT
@@ -55,7 +59,14 @@ API --> RSVC
 SAGA_API --> SSVC
 
 RSVC --> DB : JPA / SQL
+API --> LSVC
+CONS --> LSVC : Lending*
+RSVC --> LSVC : RF1
+LSVC --> DB : JPA / SQL
 RSVC --> OUT_W : Domain events
+RSVC --> ACC : Registo / PATCH de conta
+ACC --> USERS : POST /api/public/register\nPATCH /api/users/me
+HOUSE --> DB : Contagens + DELETE antigos
 SSVC --> DB : JPA / SQL
 SSVC --> OUT_W : Saga events
 TMO --> DB : Query PENDING expired

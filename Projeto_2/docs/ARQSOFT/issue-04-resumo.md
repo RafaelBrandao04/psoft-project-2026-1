@@ -2,7 +2,7 @@
 
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) — `[ARQSOFT] ADD Iteração 2: Disponibilidade, Compatibilidade, Database-per-Service, Outbox e Domain Events`  
 > **Responsável:** Daniel Silva (`1231046`)  
-> **Data de atualização:** `2026-12-22`  
+> **Data de atualização:** `2026-12-26`  
 > **Progresso atual:** **~80% concluído** *(100% da parte autónoma concluída e validada; faltam apenas 3 sincronizações externas com issues dos colegas para fechar a 100%)*
 
 ---
@@ -13,8 +13,8 @@
 
 | Ficheiro | Conteúdo |
 |---|---|
-| [`add-iteracao-2-avail-compat.md`](add-iteracao-2-avail-compat.md) | Documento principal da Iteração 2 de ADD 3.0 (`ASR-AVAIL`, `ASR-COMPAT`, análise P1 vs. P2, Technical Memos `TM-04` e `TM-05`, 3 padrões obrigatórios e diagramas Mermaid). |
-| [`domain-events-catalog.md`](domain-events-catalog.md) | Envelope canónico JSON, regras de entrega/idempotência/*Tolerant Reader*, matriz produtor → evento → consumidor (22 eventos) e **20 esquemas JSON validados** (legado `lms-books`, Notificações P1, replicação e Sagas RF1–RF3) + mapeamento CDC/Pact (`ISSUE-12`). |
+| [`add-iteracao-2-avail-compat.md`](add-iteracao-2-avail-compat.md) | Documento principal da Iteração 2 de ADD 3.0 (`ASR-AVAIL`, `ASR-COMPAT`, análise P1 vs. P2, Technical Memos `TM-04`, `TM-05` e `TM-06`, 3 padrões obrigatórios e diagramas Mermaid). |
+| [`domain-events-catalog.md`](domain-events-catalog.md) | Envelope canónico JSON, regras de entrega/idempotência/*Tolerant Reader*, matriz produtor → evento → consumidor (23 eventos) e **21 esquemas JSON validados** (legado `lms-books`, Notificações P1, replicação e Sagas RF1–RF3) + mapeamento CDC/Pact (`ISSUE-12`). |
 | [`diagrams/c4-l3-lms-readers.puml`](diagrams/c4-l3-lms-readers.puml) | Diagrama PlantUML C4 Nível 3 (Componentes) do novo microserviço `lms-readers`. |
 | [`diagrams/c4-l3-lms-authnusers.puml`](diagrams/c4-l3-lms-authnusers.puml) | Diagrama PlantUML C4 Nível 3 (Componentes) do microserviço evoluído `lms-authnusers`. |
 | [`diagrams/event-data-flow.puml`](diagrams/event-data-flow.puml) | Diagrama PlantUML do fluxo global de dados e eventos entre os 4 microserviços via RabbitMQ. |
@@ -30,15 +30,16 @@
    - Mapeamento explícito das **Táticas SEI** para `ASR-AVAIL` e `ASR-COMPAT`.
    - **Technical Memo `TM-04` (`ASR-AVAIL`):** comparação fundamentada de 4 alternativas (`A4.1` HTTP+2PC, `A4.2` *dual-write* direto, `A4.3` Debezium/CDC vs. **`A4.4` selecionada:** `Database-per-Service` + RabbitMQ durável + Transactional Outbox com `FOR UPDATE SKIP LOCKED` e *retry* limitado + consumidores idempotentes), com compromissos e limites.
    - **Technical Memo `TM-05` (`ASR-COMPAT`):** comparação fundamentada de 4 alternativas (`A5.1` reescrita *breaking*, `A5.2` apenas E2E, `A5.3` Schema Registry isolado vs. **`A5.4` selecionada:** API REST P1 preservada + novos endpoints `202 Accepted` para Sagas + *Expand-and-Contract* + *Tolerant Reader* + CDC Pact Broker), com compromissos e limites.
+   - **Technical Memo `TM-06` (`ASR-COMPAT` / `ASR-AVAIL`):** como criar e alterar a conta de acesso do leitor. Selecionada a chamada HTTP com *timeout* a `lms-authnusers`; compromisso assumido: sem esse serviço não há novos registos (`503`), mas as leituras continuam.
    - **Passo 7 (Plano de Verificação Experimental — `C1`):** rastreabilidade direta das decisões para implementação e provas em `ISSUE-08`, `ISSUE-09`, `ISSUE-12` e `ISSUE-27`.
 3. **Especificação Crítica dos 3 Padrões Obrigatórios (`ARQSOFT 1.3`):**
    - **Database-per-Service:** mapa de propriedade de dados dos 4 serviços, regra de partilha da BD lógica pelas réplicas do mesmo serviço (evitando *split-brain* como o `replicas: 2` de Postgres no Swarm atual) e limitações/compromissos.
-   - **Transactional Outbox:** esquema SQL DDL de `outbox_events`, algoritmo do relay multi-réplica (`FOR UPDATE SKIP LOCKED`, *publisher confirms*, *backoff* exponencial, `maxRetries = 5`, escalonamento em `FAILED`) e cumprimento das regras #7 e #10 das Sagas.
+   - **Transactional Outbox:** esquema SQL DDL de `outbox_events`, algoritmo do relay multi-réplica (`FOR UPDATE SKIP LOCKED`, *publisher confirms*, *backoff* exponencial, `maxRetries = 5` só para recusas do broker, escalonamento em `FAILED`, broker inacessível sem gastar tentativas, expurgo diário) e cumprimento das regras #7 e #10 das Sagas.
    - **Domain Events:** envelope canónico com `UUID` gerado no backend (regra #9), entrega *at-least-once*, esquema SQL DDL de `processed_events` (idempotência — regra #8), política *Tolerant Reader* e catálogo completo com esquemas JSON (incluindo `ReaderMembershipClosed` no fecho da Saga RF2 e compensações das 3 Sagas).
 4. **Modelos Visuais (`ARQSOFT 1.2`):**
    - Diagramas C4 Nível 3 (`lms-readers`, `lms-authnusers`) e Fluxo Global de Dados e Eventos consistentes entre si, disponíveis em **Mermaid** (renderização direta no GitHub) e **PlantUML** (`.puml` versionados sem dependências externas).
 5. **Validação técnica efetuada:**
-   - Todos os **20 blocos JSON** validados sintaticamente (`json.loads`).
+   - Todos os **21 blocos JSON** validados sintaticamente (`json.loads`).
    - Todos os links relativos entre documentação e código verificados (`0` links partidos).
    - Consistência cruzada validada entre matriz de eventos, esquemas JSON, diagrama Mermaid e diagramas PlantUML.
 
@@ -46,7 +47,7 @@
 
 ## 2. Tudo o que falta para concluir a `ISSUE-04` a 100%
 
-A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **3 sincronizações com issues ainda abertas dos colegas** (todas ainda sem PR/commits no repositório a `2026-12-22`):
+A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **3 sincronizações com issues ainda abertas dos colegas** (sem PR/commits no repositório a `2026-12-22`, data da última consulta):
 
 | # | Marcador nos Docs | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|
