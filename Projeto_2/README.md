@@ -7,8 +7,9 @@ Ponto de partida: os dois microserviços fornecidos pelos docentes (ver C1 em [`
 | Pasta | Conteúdo |
 |---|---|
 | [`docs/enunciado/`](docs/enunciado/) | Enunciados ARQSOFT/ODSOFT, C1, C2 e critérios de avaliação |
-| [`docs/ARQSOFT/`](docs/ARQSOFT/) | ADD, ASR, cenários de qualidade com o PO, vistas, decisões e avaliação |
-| [`docs/ODSOFT/`](docs/ODSOFT/) | Protocolo de medição, pipelines, campanhas e análise operacional |
+| [`docs/ARQSOFT/`](docs/ARQSOFT/arqsoft-documentation.md) | Índice mestre de ARQSOFT: system-as-is, drivers, iterações ADD, padrões, RF, vistas e avaliação |
+| [`docs/ODSOFT/`](docs/ODSOFT/odsoft-documentation.md) | Índice mestre de ODSOFT: critérios 1–4, pipelines, protocolo de medição, campanhas |
+| [`docs/PSOFT/`](docs/PSOFT/) | Planeamento do grupo e resumos de trabalho por issue |
 | [`services/lms-authnusers/`](services/lms-authnusers/) | Microserviço de autenticação/utilizadores (`LMSUsers`) |
 | [`services/lms-books/`](services/lms-books/) | Microserviço de livros (`LMSBooks`), inclui testes CDC (Pact) |
 | [`services/lms-readers/`](services/lms-readers/) | Microserviço de leitores (`LMSReaders`), Outbox e Notificações P1 |

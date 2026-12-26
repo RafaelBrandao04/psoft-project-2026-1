@@ -1,0 +1,70 @@
+@startuml c4-l2-containers
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+skinparam package {
+  BorderColor #1F4E79
+  BackgroundColor #F5F9FC
+}
+skinparam component {
+  BorderColor #2B6CB0
+  BackgroundColor #EBF4FF
+}
+skinparam database {
+  BorderColor #2F855A
+  BackgroundColor #F0FFF4
+}
+skinparam queue {
+  BorderColor #B7791F
+  BackgroundColor #FFFFF0
+}
+
+title C4 Nível 2 (Contentores) — LMS (ISSUE-03 · Rafael Brandão)
+
+actor "Clientes P1 e novos\n(Bibliotecário, Leitor)" as CLI
+component "Traefik\nExperience API · Strangler Fig\n(encaminhamento por path e método)" as GW
+
+package "LMS" {
+  component "lms-books-command\n[Spring Boot, perfil command]\nescritas de catálogo · RF1 · fontes P1" as BC
+  component "lms-books-query\n[Spring Boot, perfil query]\nGET de catálogo · estatísticas" as BQ
+  component "lms-readers\nleitores · interesses · notificações P1 · RF2" as RD
+  component "lms-lendings\nempréstimos · políticas P1 · RF3" as LN
+  component "lms-authnusers\ncontas · JWT" as US
+  component "lms-monolith (Projeto_1)\nrotas ainda não migradas" as MONO #F7F7F7
+
+  queue "RabbitMQ\nexchange lms.events\nfilas duráveis + DLQ" as MQ
+
+  database "PostgreSQL\nbooks_cmd" as DBC
+  database "MongoDB\nbooks_query" as DBQ
+  database "PostgreSQL\nreaders_1" as DBR
+  database "PostgreSQL\nlendings_1" as DBL
+  database "PostgreSQL\nusers_1" as DBU
+  database "BD do monólito" as DBM
+}
+
+CLI --> GW : HTTPS + JWT
+GW --> BC : POST/PUT/PATCH/DELETE\n/api/books, /authors, /genres
+GW --> BQ : GET /api/books, /authors, /genres
+GW --> RD : /api/readers/~*~*
+GW --> LN : /api/lendings/~*~*
+GW --> US : /api/public/~*~*, /api/admin/users/~*~*,\n/api/users/me
+GW ..> MONO : regra por omissão\n(prioridade mínima)
+
+BC --> DBC
+BQ --> DBQ
+RD --> DBR
+LN --> DBL
+US --> DBU
+MONO --> DBM
+
+BC --> MQ : Outbox: eventos de catálogo, RF1
+MQ --> BQ : eventos de catálogo, Lending*
+RD <--> MQ : RF1, RF2, RF3, notificações
+LN <--> MQ : Lending*, RF2, RF3
+US <--> MQ : RF2, UserUpdated
+MQ --> BC : respostas RF1, RF3
+RD --> US : registo e conta (HTTP, TM-06)
+
+@enduml

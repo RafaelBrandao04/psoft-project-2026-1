@@ -366,10 +366,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 1.1, 1.2, 1.3` (`ASR-PERF`, `ASR-API-LED`)
 - **Dependências:** `ISSUE-02`
 - **Tarefas:**
-  - [ ] Analisar gargalos do monólito P1 e justificar o âmbito da migração progressiva para os microserviços.
-  - [ ] Redigir technical memos ADD para `ASR-PERF` e `ASR-API-LED` com alternativas reais, prós/contras, trade-offs e decisões.
-  - [ ] Documentar e justificar os padrões **Strangler Fig**, **CQRS** e **Polyglot Persistence** (ex.: PostgreSQL write + MongoDB/Redis read).
-  - [ ] Criar diagramas C4 (Contexto, Contentores e Vista de Deployment multi-instância) e esquema da estratégia SOA API-led (System / Process / Experience APIs).
+  - [x] Analisar gargalos do monólito P1 e justificar o âmbito da migração progressiva para os microserviços.
+  - [x] Redigir technical memos ADD para `ASR-PERF` e `ASR-API-LED` com alternativas reais, prós/contras, trade-offs e decisões.
+  - [x] Documentar e justificar os padrões **Strangler Fig**, **CQRS** e **Polyglot Persistence** (ex.: PostgreSQL write + MongoDB/Redis read).
+  - [x] Criar diagramas C4 (Contexto, Contentores e Vista de Deployment multi-instância) e esquema da estratégia SOA API-led (System / Process / Experience APIs).
 - **Critérios de Aceitação (Nível 5):** Rastreabilidade completa de `ASR-PERF`/`ASR-API-LED` até às decisões e diagramas; análise crítica das limitações e compromissos de CQRS, Polyglot Persistence e API-led.
 
 #### `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) `[ARQSOFT]` — ADD Iteração 2: Disponibilidade, Compatibilidade, Database-per-Service, Outbox e Domain Events
@@ -415,12 +415,12 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2`
 - **Dependências:** `ISSUE-05`, `ISSUE-06`, `ISSUE-08`
 - **Tarefas:**
-  - [ ] Implementar endpoint único (para bibliotecário) que consolida um género redundante noutro género existente.
-  - [ ] Coreografar a **Saga** entre `lms-books` (reclassificação de livros e desativação/remoção do género redundante) e `lms-readers` (atualização consistente dos interesses dos leitores).
-  - [ ] Desenhar os diagramas UML (sequência/estados) da Saga do RF1, com caminho feliz e compensação.
-  - [ ] Cumprir as regras obrigatórias das Sagas (Fase 1, ponto 5): resposta `202 Accepted`, estado `PENDING` até à confirmação, compensação por timeout e consumidores idempotentes.
-  - [ ] Implementar passos de compensação (rollback lógico) caso `lms-readers` falhe ou o género alvo seja inválido.
-  - [ ] Escrever testes automatizados (unitários + integração da Saga, incluindo caminho de falha e compensação).
+  - [x] Implementar endpoint único (para bibliotecário) que consolida um género redundante noutro género existente.
+  - [x] Coreografar a **Saga** entre `lms-books` (reclassificação de livros e desativação/remoção do género redundante) e `lms-readers` (atualização consistente dos interesses dos leitores).
+  - [x] Desenhar os diagramas UML (sequência/estados) da Saga do RF1, com caminho feliz e compensação.
+  - [x] Cumprir as regras obrigatórias das Sagas (Fase 1, ponto 5): resposta `202 Accepted`, estado `PENDING` até à confirmação, compensação por timeout e consumidores idempotentes.
+  - [x] Implementar passos de compensação (rollback lógico) caso `lms-readers` falhe ou o género alvo seja inválido.
+  - [x] Escrever testes automatizados (unitários + integração da Saga, incluindo caminho de falha e compensação).
 - **Critérios de Aceitação (Nível 5):** Demonstração fim-a-fim do pedido único com consistência entre catálogo e interesses dos leitores, inclusive sob falha simulada com compensação verificada.
 
 #### `ISSUE-08` ([#37](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/37)) `[ARQSOFT]` — Novo Microserviço `lms-readers` (DB-per-Service, Outbox, Notificações P1) e Evolução de `lms-authnusers`
@@ -497,7 +497,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Dependências:** `ISSUE-01`
 - **Tarefas:**
   - [x] Criar o modelo de pipeline comum (lógica Groovy reutilizável em `Projeto_2/ci/`) e um `Jenkinsfile` por serviço em `Projeto_2/services/<serviço>/`, com **Included Regions** para que cada alteração só dispare o pipeline do seu serviço. Começar pelos dois serviços fornecidos e acrescentar `lms-readers` e `lms-lendings` quando existirem.
-  - [ ] Manter o build num único `./mvnw -B clean verify` por serviço, com análise estática (regras versionadas), testes unitários (≥2 classes) e mutação (PITest em classes de domínio) configurados no `pom.xml`, como no P1; registar **casos de sucesso e de falha induzida** que bloqueiam o pipeline, com análise de falsos positivos e mutantes sobreviventes.
+  - [x] Manter o build num único `./mvnw -B clean verify` por serviço, com análise estática (regras versionadas), testes unitários (≥2 classes) e mutação (PITest em classes de domínio) configurados no `pom.xml`, como no P1; registar **casos de sucesso e de falha induzida** que bloqueiam o pipeline, com análise de falsos positivos e mutantes sobreviventes.
   - [ ] Integrar no pipeline a publicação dos pacts e a verificação do fornecedor (`can-i-deploy`) definidas na `ISSUE-12`.
   - [x] Automatizar o build de imagem Docker versionada (versão + commit SHA, sem `:latest`) e a publicação no Container Registry com credenciais protegidas no Jenkins; demonstrar o `pull` da mesma imagem no destino.
 - **Critérios de Aceitação (Nível 5):** Um pipeline por serviço, disparado só por alterações desse serviço; relatórios ligados ao commit; imagem com tag/digest rastreável no registry; casos de falha controlada documentados.

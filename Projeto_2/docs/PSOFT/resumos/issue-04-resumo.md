@@ -13,12 +13,12 @@
 
 | Ficheiro | Conteúdo |
 |---|---|
-| [`add-iteracao-2-avail-compat.md`](add-iteracao-2-avail-compat.md) | Documento principal da Iteração 2 de ADD 3.0 (`ASR-AVAIL`, `ASR-COMPAT`, análise P1 vs. P2, Technical Memos `TM-04`, `TM-05` e `TM-06`, 3 padrões obrigatórios e diagramas Mermaid). |
-| [`domain-events-catalog.md`](domain-events-catalog.md) | Envelope canónico JSON, regras de entrega/idempotência/*Tolerant Reader*, matriz produtor → evento → consumidor (23 eventos) e **21 esquemas JSON validados** (legado `lms-books`, Notificações P1, replicação e Sagas RF1–RF3) + mapeamento CDC/Pact (`ISSUE-12`). |
-| [`diagrams/c4-l3-lms-readers.puml`](diagrams/c4-l3-lms-readers.puml) | Diagrama PlantUML C4 Nível 3 (Componentes) do novo microserviço `lms-readers`. |
-| [`diagrams/c4-l3-lms-authnusers.puml`](diagrams/c4-l3-lms-authnusers.puml) | Diagrama PlantUML C4 Nível 3 (Componentes) do microserviço evoluído `lms-authnusers`. |
-| [`diagrams/event-data-flow.puml`](diagrams/event-data-flow.puml) | Diagrama PlantUML do fluxo global de dados e eventos entre os 4 microserviços via RabbitMQ. |
-| [`README.md`](README.md) | Índice navegável inicial da documentação em `Projeto_2/docs/ARQSOFT/`. |
+| [`add-iteracao-2-avail-compat.md`](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) | Documento principal da Iteração 2 de ADD 3.0 (`ASR-AVAIL`, `ASR-COMPAT`, análise P1 vs. P2, Technical Memos `TM-04`, `TM-05` e `TM-06`, 3 padrões obrigatórios e diagramas Mermaid). |
+| [`domain-events-catalog.md`](../../ARQSOFT/system-to-be/domain-events-catalog.md) | Envelope canónico JSON, regras de entrega/idempotência/*Tolerant Reader*, matriz produtor → evento → consumidor (23 eventos) e **21 esquemas JSON validados** (legado `lms-books`, Notificações P1, replicação e Sagas RF1–RF3) + mapeamento CDC/Pact (`ISSUE-12`). |
+| [`diagramas/c4-l3-lms-readers.puml`](../../ARQSOFT/system-to-be/diagramas/c4-l3-lms-readers.puml) | Diagrama PlantUML C4 Nível 3 (Componentes) do novo microserviço `lms-readers`. |
+| [`diagramas/c4-l3-lms-authnusers.puml`](../../ARQSOFT/system-to-be/diagramas/c4-l3-lms-authnusers.puml) | Diagrama PlantUML C4 Nível 3 (Componentes) do microserviço evoluído `lms-authnusers`. |
+| [`diagramas/event-data-flow.puml`](../../ARQSOFT/system-to-be/diagramas/event-data-flow.puml) | Diagrama PlantUML do fluxo global de dados e eventos entre os 4 microserviços via RabbitMQ. |
+| [`README.md`](../../ARQSOFT/arqsoft-documentation.md) | Índice navegável inicial da documentação em `Projeto_2/docs/ARQSOFT/`. |
 
 ### Detalhe das entregas concluídas (por critério da Grelha P2)
 
@@ -52,14 +52,14 @@ A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **
 | # | Marcador nos Docs | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|
 | 1 | `TODO(#31)` | **`ISSUE-02` (`#31`)** — PO & Cenários *(dependência formal)* | **Gonçalo** *(Lead)* | Substituir os valores `[PROVISÓRIO]` dos cenários `QA-AVAIL-01..03` e `QA-COMPAT-01..02` na Secção 2 de `add-iteracao-2-avail-compat.md` pelos IDs e métricas oficiais acordados com o PO / equipa. | `C2` e o critério `1.2` de ARQSOFT exigem rastreabilidade das decisões ADD aos cenários de qualidade oficiais fechados na `ISSUE-02`. |
-| 2 | `TODO(#34)` | **`ISSUE-05` (`#34`)** — RabbitMQ & Padrão Saga | **Gonçalo** | Confirmar/alinhar os nomes finais de *exchanges*, *routing keys*, filas duráveis, DLQs e convenção de nomes dos eventos de pedido, confirmação e cancelamento das Sagas (RF1–RF3) em `domain-events-catalog.md`, `add-iteracao-2-avail-compat.md` e `diagrams/event-data-flow.puml`. | A `ISSUE-05` fixa a topologia RabbitMQ e o padrão comum das Sagas; fechar a `ISSUE-04` sem este alinhamento arrisca contradições entre documentação ADD e os contratos Pact (`ISSUE-12`). |
+| 2 | `TODO(#34)` | **`ISSUE-05` (`#34`)** — RabbitMQ & Padrão Saga | **Gonçalo** | Confirmar/alinhar os nomes finais de *exchanges*, *routing keys*, filas duráveis, DLQs e convenção de nomes dos eventos de pedido, confirmação e cancelamento das Sagas (RF1–RF3) em `domain-events-catalog.md`, `add-iteracao-2-avail-compat.md` e `diagramas/event-data-flow.puml`. | A `ISSUE-05` fixa a topologia RabbitMQ e o padrão comum das Sagas; fechar a `ISSUE-04` sem este alinhamento arrisca contradições entre documentação ADD e os contratos Pact (`ISSUE-12`). |
 | 3 | `TODO(#32)` | **`ISSUE-03` (`#32`)** — ADD Iteração 1 / C4 N2 | **Rafael** | Confirmar que os nomes de contentores, camada API-led e rotas externas (`API Gateway / Traefik (Strangler Fig)`) nos diagramas C4 Nível 3 coincidem exatamente com o C4 Nível 2 da `ISSUE-03`. | Garantir coerência visual e terminológica total entre as vistas C4 Nível 2 e Nível 3 para a consolidação em `ISSUE-29`. |
 
 ---
 
 ## 3. Como fechar os últimos ~20% assim que `#31`, `#32` e `#34` avançarem
 
-1. Atualizar a tabela da Secção 2 em [`add-iteracao-2-avail-compat.md`](add-iteracao-2-avail-compat.md) com os cenários definitivos da `ISSUE-02` e remover os marcadores `TODO(#31)`.
-2. Alinhar *exchanges*, *routing keys* e nomes finais de eventos com a `ISSUE-05` em [`domain-events-catalog.md`](domain-events-catalog.md), [`add-iteracao-2-avail-compat.md`](add-iteracao-2-avail-compat.md) e [`diagrams/event-data-flow.puml`](diagrams/event-data-flow.puml), removendo `TODO(#34)`.
+1. Atualizar a tabela da Secção 2 em [`add-iteracao-2-avail-compat.md`](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) com os cenários definitivos da `ISSUE-02` e remover os marcadores `TODO(#31)`.
+2. Alinhar *exchanges*, *routing keys* e nomes finais de eventos com a `ISSUE-05` em [`domain-events-catalog.md`](../../ARQSOFT/system-to-be/domain-events-catalog.md), [`add-iteracao-2-avail-compat.md`](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) e [`diagramas/event-data-flow.puml`](../../ARQSOFT/system-to-be/diagramas/event-data-flow.puml), removendo `TODO(#34)`.
 3. Confirmar os nomes de contentores/gateway com a `ISSUE-03`, removendo `TODO(#32)`.
 4. Marcar o estado dos documentos como `✅ Concluído (100%)` e fechar a issue `#33`.

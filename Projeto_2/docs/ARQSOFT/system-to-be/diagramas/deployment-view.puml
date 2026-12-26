@@ -1,0 +1,52 @@
+@startuml deployment-view
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam node {
+  BorderColor #1F4E79
+  BackgroundColor #F5F9FC
+}
+skinparam database {
+  BorderColor #2F855A
+  BackgroundColor #F0FFF4
+}
+
+title Vista de Deployment (Produção) — LMS (ISSUE-03 · Rafael Brandão)
+
+node "Docker Swarm (servidor remoto)" as HOST {
+  node "traefik ×1\n(manager, portas 80/443)" as TR
+  node "rede overlay lms_network (interna)" as NET {
+    node "lms-books-command ×2" as BC
+    node "lms-books-query ×2..N" as BQ
+    node "lms-readers ×2" as RD
+    node "lms-lendings ×2" as LN
+    node "lms-authnusers ×2" as US
+    database "rabbitmq ×1" as MQ
+    database "postgres ×1 por serviço\n(volume persistente)" as PG
+    database "mongodb ×1\n(volume persistente)" as MG
+    database "volume partilhado\nfotografias (B5)" as VOL
+  }
+}
+
+TR --> BC
+TR --> BQ
+TR --> RD
+TR --> LN
+TR --> US
+BC --> PG
+BC --> MQ
+BC --- VOL
+BQ --> MG
+BQ --> MQ
+RD --> PG
+LN --> PG
+US --> PG
+
+note bottom of NET
+  As réplicas de um serviço partilham a BD desse serviço (B6).
+  Nenhuma BD é exposta fora da rede interna.
+  O número de réplicas query varia com a procura (Iteração 3).
+end note
+
+@enduml

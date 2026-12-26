@@ -2,19 +2,19 @@
 
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
-> **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf), [`C2 Architecturally Significant Requirements.pdf`](../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf), Grelha P2 ARQSOFT (`2.4` — *Performance/load testing & avaliação experimental*), e Passo 7 da [`ADD Iteração 2`](add-iteracao-2-avail-compat.md) (`ISSUE-04`)  
+> **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf), Grelha P2 ARQSOFT (`2.4` — *Performance/load testing & avaliação experimental*), e Passo 7 da [`ADD Iteração 2`](../system-to-be/ADD/add-iteracao-2-avail-compat.md) (`ISSUE-04`)  
 > **Versão:** `v0.9-pre-freeze` (`2026-12-22`)  
-> **Estado:** 🟡 **Parte A concluída (~75%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../ODSOFT/measurement-protocol.md); aguarda sincronização de `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`) e revisão de Rafael e Gonçalo.
+> **Estado:** 🟡 **Parte A concluída (~75%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md); aguarda sincronização de `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`) e revisão de Rafael e Gonçalo.
 
 ---
 
 ## 1. Âmbito e Fronteira de Avaliação em ARQSOFT (`C1`)
 
-De acordo com [`C1`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf), enquanto **ODSOFT** avalia operação contínua e campanhas sistemáticas repetíveis, **ARQSOFT** exige **experiências delimitadas e representativas** suficientes para sustentar (ou rever criticamente) cada alegação arquitetural produzida nas iterações ADD (`ISSUE-03`, `ISSUE-04`, `ISSUE-05`):
+De acordo com [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf), enquanto **ODSOFT** avalia operação contínua e campanhas sistemáticas repetíveis, **ARQSOFT** exige **experiências delimitadas e representativas** suficientes para sustentar (ou rever criticamente) cada alegação arquitetural produzida nas iterações ADD (`ISSUE-03`, `ISSUE-04`, `ISSUE-05`):
 
 - **Foco arquitetural:** comparar **baseline (monólito `Projeto_1`) vs. solução evoluída (microserviços `Projeto_2`, 1 instância vs. múltiplas instâncias)** e relacionar os resultados medidos com decisões concretas (CQRS, Polyglot Persistence, Database-per-Service, Transactional Outbox, Messaging, API-led/Strangler Fig e escalabilidade horizontal).
 - **Fronteira de avaliação (`C1`):** uma regressão medida ou um ganho inferior a 25% é **totalmente admissível** desde que o desenho experimental seja justo, os dados sejam rastreáveis e as causas arquiteturais (ex.: *overhead* de rede, serialização, *polling* de Outbox, contenção na BD ou *gateway*) sejam rigorosamente explicadas e usadas para revisitar as decisões ADD em `ISSUE-29`.
-- **Reutilização controlada entre cadeiras (`C1`):** o grupo reutiliza o protocolo metodológico, os coletores leves em [`Projeto_2/campaigns/common/`](../../campaigns/common/) e os dados brutos compatíveis de ODSOFT, identificando explicitamente **versões, commits e autoria** (Secção 4).
+- **Reutilização controlada entre cadeiras (`C1`):** o grupo reutiliza o protocolo metodológico, os coletores leves em [`Projeto_2/campaigns/common/`](../../../campaigns/common/) e os dados brutos compatíveis de ODSOFT, identificando explicitamente **versões, commits e autoria** (Secção 4).
 
 ---
 
@@ -36,21 +36,21 @@ De acordo com [`C1`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf),
 
 Para que a comparação em **`ARQSOFT 2.4`** seja defensável na avaliação individual, todas as execuções de `EXP-PERF-01` cumprem obrigatoriamente:
 
-1. **Equivalência funcional de endpoints e *dataset*:** utilizar o mesmo conjunto base de **10 livros de *bootstrap*** (`9789720706386` … `9789896375225`), os mesmos perfis autenticados (`maria@gmail.com` / `manuel@gmail.com`) e o mesmo *mix* de operações definido em [`measurement-protocol.md` §4.2](../ODSOFT/measurement-protocol.md#42-dataset-e-operações-representativas-experimental).
+1. **Equivalência funcional de endpoints e *dataset*:** utilizar o mesmo conjunto base de **10 livros de *bootstrap*** (`9789720706386` … `9789896375225`), os mesmos perfis autenticados (`maria@gmail.com` / `manuel@gmail.com`) e o mesmo *mix* de operações definido em [`measurement-protocol.md` §4.2](../../ODSOFT/measurement/measurement-protocol.md#42-dataset-e-operações-representativas-experimental).
 2. **Equivalência de base de dados (ou declaração explícita de diferença):** o monólito `Projeto_1` usa H2 por defeito em dev; se correr em H2 *in-memory* vs. PostgreSQL em `Projeto_2`, essa diferença de I/O tem de ser **declarada explicitamente como ameaça à validade e fator explicativo** na interpretação arquitetural (ou mitigada configurando ambos com persistência equivalente quando viável).
-3. **Mesmo hardware, *warm-up* (`30 s`), janela (`120 s`) e repetições (`n = 3`):** registados automaticamente em `run-meta.json` via [`collect-meta.sh`](../../campaigns/common/collect-meta.sh) e agregados via [`summarize-run.py`](../../campaigns/common/summarize-run.py), que compara as medianas do *baseline* e da solução alterada (`--baseline` / `--candidate`).
+3. **Mesmo hardware, *warm-up* (`30 s`), janela (`120 s`) e repetições (`n = 3`):** registados automaticamente em `run-meta.json` via [`collect-meta.sh`](../../../campaigns/common/collect-meta.sh) e agregados via [`summarize-run.py`](../../../campaigns/common/summarize-run.py), que compara as medianas do *baseline* e da solução alterada (`--baseline` / `--candidate`).
 4. **Separação explícita entre 1 instância e múltiplas instâncias em P2:** medir primeiro `P2 (1 instância)` para isolar o *overhead* puro de distribuição/microserviços face a `P1`, e depois `P2 (≥2 instâncias)` para isolar o efeito da escalabilidade horizontal.
 
 ---
 
 ## 4. Registo de Reutilização ODSOFT → ARQSOFT (`C1`)
 
-Em cumprimento explícito de [`C1`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*"identifying versions and authorship"*), qualquer artefacto partilhado entre ODSOFT e ARQSOFT é rastreado na tabela abaixo (a preencher com os commits/tags finais em `ISSUE-29`):
+Em cumprimento explícito de [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*"identifying versions and authorship"*), qualquer artefacto partilhado entre ODSOFT e ARQSOFT é rastreado na tabela abaixo (a preencher com os commits/tags finais em `ISSUE-29`):
 
 | Artefacto Reutilizado | Origem | Autor / Lead | Versão / Commit | Utilização em ARQSOFT |
 |---|---|---|---|---|
-| [`Projeto_2/docs/ODSOFT/measurement-protocol.md`](../ODSOFT/measurement-protocol.md) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.9-pre-freeze` *(atualizar para `v1.0-frozen` + SHA)* | Base metodológica de métricas, *warm-up*, repetições e ameaças à validade |
-| [`Projeto_2/campaigns/common/`](../../campaigns/common/) (`collect-meta.sh`, `collect-metrics.sh`, `mark-event.sh`, `k6-helpers.js`, `summarize-run.py`) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.9-pre-freeze` *(atualizar SHA)* | Recolha uniforme de metadados, métricas `k6`, CPU/RAM/réplicas e sumarização |
+| [`Projeto_2/docs/ODSOFT/measurement/measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.9-pre-freeze` *(atualizar para `v1.0-frozen` + SHA)* | Base metodológica de métricas, *warm-up*, repetições e ameaças à validade |
+| [`Projeto_2/campaigns/common/`](../../../campaigns/common/) (`collect-meta.sh`, `collect-metrics.sh`, `mark-event.sh`, `k6-helpers.js`, `summarize-run.py`) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.9-pre-freeze` *(atualizar SHA)* | Recolha uniforme de metadados, métricas `k6`, CPU/RAM/réplicas e sumarização |
 | Resultados brutos `Projeto_2/campaigns/load/results/` | `ISSUE-25` (`#54`) `[AMBOS]` | Daniel Silva (`1231046`) | *A preencher após execução* | Evidência de `EXP-PERF-01` (`ARQSOFT 2.4`) |
 | Resultados brutos `Projeto_2/campaigns/elasticity/results/` | `ISSUE-26` (`#55`) `[AMBOS]` | Gonçalo Neto (`1260529`) | *A preencher após execução* | Evidência de `EXP-ELAST-01` (`ARQSOFT 2.4`) |
 | Resultados brutos `Projeto_2/campaigns/availability/results/` | `ISSUE-27` (`#56`) `[AMBOS]` | Rafael Brandão (`1220879`) | *A preencher após execução* | Evidência de `EXP-AVAIL-01..02` (`ARQSOFT 2.4`) |

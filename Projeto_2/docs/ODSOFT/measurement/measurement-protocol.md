@@ -1,8 +1,8 @@
 # Protocolo de Medição Repetível e Instrumentação de Observabilidade — Projeto 2 (ODSOFT)
 
-> **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ODSOFT *(reutilizado parcialmente em ARQSOFT via [`experimental-evaluation-design.md`](../ARQSOFT/experimental-evaluation-design.md))*  
+> **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ODSOFT *(reutilizado parcialmente em ARQSOFT via [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md))*  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
-> **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
+> **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
 > **Versão do protocolo:** `v0.9-pre-freeze` (`2026-12-26`)  
 > **Estado:** 🟡 **Parte A concluída (~75%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts locais concluídos; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** da execução de qualquer campanha.
 
@@ -10,7 +10,7 @@
 
 ## 1. Propósito, Regra de Congelamento (`C1`) e Mapa de Campanhas
 
-Em conformidade com [`C1`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf), ODSOFT exige que um **protocolo de medição completo e repetível seja definido, justificado e versionado antes da execução das campanhas**. Este documento estabelece as regras comuns para que qualquer membro do grupo consiga reexecutar os ensaios de forma determinística e obter resultados comparáveis entre versões de código, configurações de *deployment* (ex.: 2 vs. 4 réplicas) e arquiteturas (monólito `Projeto_1` vs. microserviços `Projeto_2`).
+Em conformidade com [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf), ODSOFT exige que um **protocolo de medição completo e repetível seja definido, justificado e versionado antes da execução das campanhas**. Este documento estabelece as regras comuns para que qualquer membro do grupo consiga reexecutar os ensaios de forma determinística e obter resultados comparáveis entre versões de código, configurações de *deployment* (ex.: 2 vs. 4 réplicas) e arquiteturas (monólito `Projeto_1` vs. microserviços `Projeto_2`).
 
 ### 1.1 Distinção obrigatória (`C2`)
 
@@ -79,8 +79,8 @@ A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` a
 
 | Serviço / Sistema | Actuator no `pom.xml` | Micrometer Prometheus | `/actuator/health` aberto em `SecurityConfig` | Nota operacional |
 |---|---|---|---|---|
-| **`lms-books`** (`Projeto_2/services/lms-books`) | ✅ Presente (`pom.xml:213`) | ✅ Presente (`pom.xml:208`) | ✅ `/actuator/health/**` e `/actuator/info` (`SecurityConfig.java:96`) | [`application.properties`](../../services/lms-books/src/main/resources/application.properties) ainda não declara `management.endpoints.web.exposure.include=health,info,metrics,prometheus` nem `management.endpoint.health.probes.enabled=true` (liveness/readiness). `/actuator/prometheus` requer autorização ou abertura controlada em rede interna. |
-| **`lms-authnusers`** (`Projeto_2/services/lms-authnusers`) | ✅ Presente (`pom.xml:151`) | ✅ Presente (`pom.xml:155`) | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` (`SecurityConfig.java:115`) | Adicionado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* ativos em [`application.properties`](../../services/lms-authnusers/src/main/resources/application.properties). O *health probe* usa `/actuator/health/readiness`; a telemetria de recursos continua a usar `docker stats`. |
+| **`lms-books`** (`Projeto_2/services/lms-books`) | ✅ Presente (`pom.xml:213`) | ✅ Presente (`pom.xml:208`) | ✅ `/actuator/health/**` e `/actuator/info` (`SecurityConfig.java:96`) | [`application.properties`](../../../services/lms-books/src/main/resources/application.properties) ainda não declara `management.endpoints.web.exposure.include=health,info,metrics,prometheus` nem `management.endpoint.health.probes.enabled=true` (liveness/readiness). `/actuator/prometheus` requer autorização ou abertura controlada em rede interna. |
+| **`lms-authnusers`** (`Projeto_2/services/lms-authnusers`) | ✅ Presente (`pom.xml:151`) | ✅ Presente (`pom.xml:155`) | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` (`SecurityConfig.java:115`) | Adicionado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* ativos em [`application.properties`](../../../services/lms-authnusers/src/main/resources/application.properties). O *health probe* usa `/actuator/health/readiness`; a telemetria de recursos continua a usar `docker stats`. |
 | **`lms-readers`** (`Projeto_2/services/lms-readers`) | ✅ Presente | ✅ Presente | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` | Criado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* e métricas da Outbox. |
 | **Monólito P1** (`Projeto_1`) | ✅ Presente (`pom.xml:54`) | ❌ Ausente | A confirmar na execução local | Telemetria de recursos recolhida via `docker stats` (ou `ps`/processo local) e latência/débito via k6 para comparação justa com P2. |
 
@@ -106,7 +106,7 @@ A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` a
 
 ### 4.2 Dataset e operações representativas (`[EXPERIMENTAL]`)
 
-Tanto o monólito [`Projeto_1`](../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/bootstrapping/Bootstrapper.java) como [`lms-books`](../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bootstrapping/Bootstrapper.java) inicializam com o perfil `bootstrap` exatamente o **mesmo conjunto base de 10 livros (ISBNs fixos)** e os mesmos utilizadores de teste (`maria@gmail.com` como `LIBRARIAN` e `manuel@gmail.com` como `READER` em `lms-authnusers` / `Projeto_1`), o que garante **equivalência justa de dados entre P1 e P2**.
+Tanto o monólito [`Projeto_1`](../../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/bootstrapping/Bootstrapper.java) como [`lms-books`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bootstrapping/Bootstrapper.java) inicializam com o perfil `bootstrap` exatamente o **mesmo conjunto base de 10 livros (ISBNs fixos)** e os mesmos utilizadores de teste (`maria@gmail.com` como `LIBRARIAN` e `manuel@gmail.com` como `READER` em `lms-authnusers` / `Projeto_1`), o que garante **equivalência justa de dados entre P1 e P2**.
 
 **Mix de operações padrão para campanhas de carga (`C-LOAD-*`, `C-SCALE`, `C-ELAST`)** *(ajustável se o PO alterar rácio leitura/escrita em `#31`)*:
 
@@ -125,7 +125,7 @@ Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permiti
 
 1. **Pré-condição e higiene de segredos:** confirmar que todos os serviços alvo respondem saudáveis e gravar metadados (`collect-meta.sh`). **Regra de segurança (`ODSOFT 2.1`):** os coletores (`collect-meta.sh`, `collect-metrics.sh`) **nunca** gravam variáveis de ambiente, credenciais nem tokens JWT em `run-meta.json` ou `container-metrics.csv`.
 2. **Fase de *Warm-up* (estritamente excluída de `k6-summary.json`):** mínimo **`30 s`** a carga moderada (ex.: 20–30% da carga alvo) para aquecer JIT, *connection pools* HikariCP e caches. **Regra técnica de exclusão no `k6`:** executar o *warm-up* como **pré-comando `k6 run` separado** (sem `--summary-export`), imediatamente antes do `k6 run` de medição — evitando que os pedidos de *warm-up* contaminem os percentis de `http_req_duration` em `k6-summary.json`.
-3. **Configuração obrigatória do `k6` (`k6-helpers.js`):** todos os scripts `k6` devem importar [`campaigns/common/k6-helpers.js`](../../campaigns/common/k6-helpers.js), ativando:
+3. **Configuração obrigatória do `k6` (`k6-helpers.js`):** todos os scripts `k6` devem importar [`campaigns/common/k6-helpers.js`](../../../campaigns/common/k6-helpers.js), ativando:
    - `summaryTrendStats: SUMMARY_TREND_STATS` (ou `--summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)"`), pois por omissão o `k6` **não exporta `p(99)`**;
    - `measurementOptions(cenários, thresholds)`, que marca os pedidos dos cenários com `phase:measure`. O `summarize-run.py` usa só esses pedidos: sem isto, o login do `setup()` entrava na contagem e na latência máxima;
    - `--out csv=<pasta>/k6-timeseries.csv` em `C-AVAIL`, `C-ELAST`, `C-ROLLOUT-REL` e `C-REL-TEAM`, para a disponibilidade por segundo, o `TTD` e o `TTR`;
@@ -190,14 +190,14 @@ Projeto_2/campaigns/
 
 ### 6.1 Esquema mínimo dos ficheiros gerados por cada execução
 
-1. **`run-meta.json`** *(gerado por [`collect-meta.sh`](../../campaigns/common/collect-meta.sh))*:
+1. **`run-meta.json`** *(gerado por [`collect-meta.sh`](../../../campaigns/common/collect-meta.sh))*:
    - `run_id`, `campaign`, `scenario`, `environment`, `repetition`, `timestamp_utc`, `git` (`commit`, `branch`, `dirty`), `orchestrator` (`compose` | `swarm` | `host`), `host` (`os`, `cpu_cores`, `ram_mb`), `tools` (`k6_version`, `python_version`), `targets` (serviços, tags, `image_id`, `repo_digests` SHA256 e réplicas), `protocol_version`, `author`.
-2. **`container-metrics.csv`** *(gerado por [`collect-metrics.sh`](../../campaigns/common/collect-metrics.sh))*:
+2. **`container-metrics.csv`** *(gerado por [`collect-metrics.sh`](../../../campaigns/common/collect-metrics.sh))*:
    - Colunas fixas: `timestamp_utc,elapsed_s,source,service_or_container,replicas_running,replicas_desired,cpu_pct,mem_used_mib,mem_limit_mib,mem_pct,net_rx_mb,net_tx_mb,probe_url,probe_http_code,probe_latency_ms`.
 3. **`k6-summary.json`** *(exportado via `k6 run --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" --summary-export=...`)*:
-   - Contém `http_reqs`, `http_req_duration` (`med`, `p(90)`, `p(95)`, `p(99)`, `avg`, `max`), `http_req_failed`, `checks`, `vus_max` e os contadores discriminados `http_status_2xx`, `http_status_4xx`, `http_status_5xx` e `http_status_transport` emitidos por [`k6-helpers.js`](../../campaigns/common/k6-helpers.js).
+   - Contém `http_reqs`, `http_req_duration` (`med`, `p(90)`, `p(95)`, `p(99)`, `avg`, `max`), `http_req_failed`, `checks`, `vus_max` e os contadores discriminados `http_status_2xx`, `http_status_4xx`, `http_status_5xx` e `http_status_transport` emitidos por [`k6-helpers.js`](../../../campaigns/common/k6-helpers.js).
 4. **`k6-timeseries.csv`** *(`k6 run --out csv=...`)*, **`events.csv`** *(`timestamp_utc,event,detail`)* e **`app-metrics.csv`** *(`timestamp_utc,elapsed_s,service,metric,value`)*.
-5. **`summary.md` e `summary.json`** *(gerados por [`summarize-run.py`](../../campaigns/common/summarize-run.py))*:
+5. **`summary.md` e `summary.json`** *(gerados por [`summarize-run.py`](../../../campaigns/common/summarize-run.py))*:
    - Tabela consolidada ligando metadados do commit/imagem às métricas de carga, disponibilidade (base `5xx+transport`), discriminação de códigos HTTP, `TTD`/`TTR`, pedidos que o k6 não conseguiu lançar e consumo de recursos (pronta para citar na documentação ODSOFT e ARQSOFT).
 
 ---
@@ -214,7 +214,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 | **Validade de Medição (*Coordinated Omission*)** | Em carga em malha fechada (VUs bloqueados à espera de resposta), um abrandamento do servidor reduz artificialmente a taxa de chegada de novos pedidos. | Latências de cauda (`p99`) ficam subestimadas durante falhas ou saturação. | Nas campanhas de taxa fixa (`C-LOAD-*`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`), usar executores de **taxa de chegada aberta** no k6 (`constant-arrival-rate` / `ramping-arrival-rate`), com `maxVUs` suficiente: o `summary.md` avisa se o k6 deixou pedidos por lançar. |
 | **Validade Interna (Estado da BD e Cache / JIT)** | Primeira execução com JVM fria ou crescimento acumulado da BD entre ensaios altera tempos de resposta. | Resultados não comparáveis entre a repetição 1 e a repetição 3. | *Warm-up* obrigatório de `30 s` corrido como pré-comando separado (excluído de `k6-summary.json`), `n = 3` repetições com mediana + IQR, e *dataset*/*bootstrap* controlado entre configurações. |
 | **Validade Externa (Representatividade)** | *Dataset* de 10 livros e carga sintética de laboratório não reproduzem tráfego de produção real com milhares de registos e padrões sazonais complexos. | Resultados provam tendências comparativas relativas (P1 vs. P2, 2 vs. 4 réplicas), não capacidade absoluta de produção. | Declarar explicitamente o escopo da carga e interpretar os resultados como **comparação controlada sob condições documentadas**. |
-| **Validade Operacional (`ISSUE-01` Swarm `postgres`)** | Atualmente [`infra/lms-books/docker-compose-swarm.yml`](../../infra/lms-books/docker-compose-swarm.yml) tem `postgres` com `replicas: 2` (2 BDs independentes atrás do mesmo nome). | Leituras inconsistentes/erros intermitentes em Swarm antes de `ISSUE-14` corrigir para 1 instância lógica de BD por serviço. | Pré-requisito de execução em Swarm: só executar campanhas oficiais sobre os stacks corrigidos da `ISSUE-14` (`TODO(#43)`). |
+| **Validade Operacional (`ISSUE-01` Swarm `postgres`)** | Atualmente [`infra/lms-books/docker-compose-swarm.yml`](../../../infra/lms-books/docker-compose-swarm.yml) tem `postgres` com `replicas: 2` (2 BDs independentes atrás do mesmo nome). | Leituras inconsistentes/erros intermitentes em Swarm antes de `ISSUE-14` corrigir para 1 instância lógica de BD por serviço. | Pré-requisito de execução em Swarm: só executar campanhas oficiais sobre os stacks corrigidos da `ISSUE-14` (`TODO(#43)`). |
 
 ---
 

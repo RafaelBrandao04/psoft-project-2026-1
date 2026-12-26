@@ -6,7 +6,7 @@ Issue [#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42). 
 
 | Ficheiro | Papel |
 |---|---|
-| [`ci/service-pipeline.groovy`](../../ci/service-pipeline.groovy) | Passos partilhados (carregado com `load`, como o `jenkins-deploy.groovy` do P1). Funciona em agentes Windows (`bat`) e Linux (`sh`). |
+| [`ci/service-pipeline.groovy`](../../../ci/service-pipeline.groovy) | Passos partilhados (carregado com `load`, como o `jenkins-deploy.groovy` do P1). Funciona em agentes Windows (`bat`) e Linux (`sh`). |
 | `services/<serviço>/Jenkinsfile` | Pipeline de cada serviço: só define `SERVICE` e `SERVICE_DIR` e chama o groovy partilhado. |
 | `services/<serviço>/pom.xml` | Toda a configuração de testes, cobertura, mutação e análise estática. |
 | `services/<serviço>/spotbugs-exclude.xml` | Regras versionadas do SpotBugs (exclusões justificadas). |
@@ -31,24 +31,66 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 
 | Verificação | Condição | Valor atual (26/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 54, authnusers 17, readers 26 + 20 |
-| Mutação (PIT, classes de domínio) | *mutation score* ≥ limiar: books 45 %, authnusers 30 %, readers 50 % | books 49 %, authnusers 34 %, readers 80 % |
-| Análise estática (SpotBugs, esforço máximo) | 0 ocorrências de prioridade Medium ou High fora das exclusões | 0 nos três |
+| Testes unitários e de integração | 0 falhas | books 80 (+1 desativado, o caso de falha controlada), authnusers 17, readers 26 + 20 |
+| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 30 %, readers 50 % | books 68 %, authnusers 34 %, readers 80 % |
+| Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos três |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 
-Os limiares de mutação ficam uns pontos abaixo do valor atual de cada serviço: impedem que a suite piore sem bloquear o trabalho em curso. Sobem à medida que se acrescentam testes de domínio.
+Os limiares de mutação ficam abaixo do valor atual de cada serviço: impedem que a suite piore sem bloquear o trabalho em curso, e sobem quando a suite melhora (o do `lms-books` passou de 45 % para 60 % depois da análise abaixo).
 
-**Verificação falhada (real):** na primeira execução com o SpotBugs a bloquear, o `lms-books` falhou com 8 ocorrências e o `lms-authnusers` com 7 (ex.: `DM_DEFAULT_ENCODING`, `DCN_NULLPOINTER`, `DLS_DEAD_LOCAL_STORE`, `SE_BAD_FIELD`). Foram corrigidas no código em vez de excluídas; a lista está em [system-fixes](system-fixes/system-fixes.md).
+**Verificação falhada (real):** na primeira execução com o SpotBugs a bloquear, o `lms-books` falhou com 8 ocorrências e o `lms-authnusers` com 7 (ex.: `DM_DEFAULT_ENCODING`, `DCN_NULLPOINTER`, `DLS_DEAD_LOCAL_STORE`, `SE_BAD_FIELD`). Foram corrigidas no código em vez de excluídas; a lista está em [system-fixes](../system-fixes/system-fixes.md).
 
-### Como induzir uma falha (para a demonstração)
+### Casos de falha controlada
 
-| Falha | Como | Resultado esperado |
+Cada job tem o parâmetro `MAVEN_ARGS` (**Build with Parameters**), que só aceita *flags* `-Dchave=valor` e é acrescentado ao `mvnw -B clean verify`. Os limiares estão no `pom.xml` como propriedades, por isso um `-D` torna um *gate* mais exigente sem alterar código. Um build com `MAVEN_ARGS` nunca publica a imagem.
+
+| Gate | `MAVEN_ARGS` | Resultado (local, 26/12, `lms-books`) |
 |---|---|---|
-| Teste unitário | trocar uma asserção num teste de `model` | `BUILD FAILURE` no surefire; nenhuma imagem |
-| Mutação | apagar testes de `model` até o *score* ficar abaixo do limiar | `Mutation score of X is below threshold of Y` |
-| Análise estática | `new InputStreamReader(stream)` sem *charset* | SpotBugs `DM_DEFAULT_ENCODING`, `failed with 1 bugs` |
-| Registo | credencial `ghcr-credentials` com token inválido | `docker login` falha, sem push; o segredo aparece mascarado |
+| Testes unitários (1.2) | `-Dci.controlled-failure=unit-test` | `Tests run: 81, Failures: 1` em [`CiControlledFailureTest`](../../../services/lms-books/src/test/java/pt/psoft/g1/psoftg1/CiControlledFailureTest.java), que afirma o contrário de uma regra do domínio (ISBN com dígito de controlo errado); `BUILD FAILURE` no surefire |
+| Mutação (1.3) | `-Dpit.mutation.threshold=90` | `Mutation score of 68 is below threshold of 90`; `BUILD FAILURE` |
+| Análise estática (1.1) | `-Dspotbugs.threshold=Low` | `failed with 11 bugs`; `BUILD FAILURE` |
+| Registo (2.2) | — (credencial `ghcr-credentials` com token inválido) | `docker login` falha, sem push; o token aparece mascarado |
+
+Em todos os casos as etapas *Container Image* e *Publish Image* não correm. Evidência no Jenkins: builds de cada job com estes parâmetros (números a acrescentar aqui depois de executados).
+
+### Análise: SpotBugs abaixo de Medium
+
+As 11 ocorrências que aparecem com `-Dspotbugs.threshold=Low` no `lms-books` são verdadeiras mas de impacto baixo, e todas em código fornecido:
+
+| Ocorrência | Local | Classificação |
+|---|---|---|
+| `REC_CATCH_EXCEPTION` (3) | `BookRabbitmqController`, `BookEventsRabbitmqPublisherImpl` | Real: `catch (Exception)` que engole erros na sincronização antiga entre réplicas. Fica obsoleta com a Outbox e o CQRS (`#35`). |
+| `URF_UNREAD_FIELD`, `UPM_UNCALLED_PRIVATE_METHOD` (4) | `Bootstrapper`, `GenreRepoCustomImpl`, `FileStorageService` | Real: código morto que ficou das estatísticas comentadas. Sem efeito em execução. |
+| `NP_LOAD_OF_KNOWN_NULL_VALUE` (2) | `BookServiceImpl.create/update(BookViewAMQP)` | Intencional: passa `null` explícito (sem fotografia) no caminho AMQP. |
+| `PZLA_PREFER_ZERO_LENGTH_ARRAYS` (1) | `FileStorageService.getFile` | Escolha de desenho: os chamadores testam `null`. |
+| `SE_NO_SERIALVERSIONID` (1) | `Isbn` | Falso positivo na prática: é um `@Embeddable` JPA, nunca serializado com Java *serialization*. |
+
+O *gate* fica em Medium porque é aí que estão os defeitos que justificam parar o pipeline; os de prioridade Low ficam no relatório arquivado. As exclusões do [`spotbugs-exclude.xml`](../../../services/lms-books/spotbugs-exclude.xml) são três padrões de falso positivo comuns aos serviços: `EI_EXPOSE_REP*` (entidades JPA e injeção de dependências), `CT_CONSTRUCTOR_THROW` (objetos de valor que validam no construtor) e o código gerado (`*MapperImpl`, *builders*).
+
+### Análise: mutantes sobreviventes
+
+| Serviço | Mutantes | Mortos | Sobreviventes | Sem cobertura | *Score* |
+|---|---:|---:|---:|---:|---:|
+| `lms-books` (antes) | 183 | 104 | 14 | 65 | 57 % |
+| `lms-books` (depois) | 184 | 125 | 1 | 58 | 68 % |
+| `lms-authnusers` | 74 | 25 | 9 | 40 | 34 % |
+| `lms-readers` | 161 | 128 | 7 | 26 | 80 % |
+
+**`lms-books`.** Os 14 sobreviventes vinham de casos que os testes não exercitavam:
+- o único ISBN-10 válido terminava em 0, o que escondia os mutantes aritméticos e de ciclo;
+- nenhum teste usava um comprimento exatamente no limite (título, descrição, biografia, género);
+- ninguém verificava o estado de um `Book` depois de construído.
+
+[`CatalogueValueBoundariesTest`](../../../services/lms-books/src/test/java/pt/psoft/g1/psoftg1/bookmanagement/model/CatalogueValueBoundariesTest.java) cobre esses casos e matou 13 deles. Pelo caminho encontrou um defeito real: `Book.getDescription()` lançava `NullPointerException` para livros sem descrição, o que dava `500` no `GET`. Está corrigido e registado em [system-fixes](../system-fixes/system-fixes.md).
+
+O que sobra é um **mutante equivalente**: em `GenreConsolidation.truncate`, trocar `length() <= 500` por `< 500` só muda o caso de exatamente 500 caracteres, em que `substring(0, 500)` devolve o mesmo texto. Nenhum teste o pode matar.
+
+**`lms-authnusers` e `lms-readers`** (serviços do Daniel; recomendações, sem alterações):
+- `User`/`Reader`: remover `setPassword`, `Password.validate`, `addAuthority` ou `setName` no construtor não é detetado. Falta verificar o estado do utilizador criado.
+- `Role.hashCode`/`getAuthority`: código gerado pelo Lombok que nenhum teste usa. Com `lombok.addLombokGeneratedAnnotation = true` num `lombok.config`, o PIT e o JaCoCo ignoram-no.
+- `ReaderDetails.consolidateInterestGenre` sempre `true`: nenhum teste confirma que um leitor sem o género de origem não conta como atualizado. Este mutante tornaria errado o `updatedReadersCount` da RF1.
+- `BirthDate` (idade mínima de 12 anos): falta o caso de exatamente 12 anos.
 
 ## Registo de contentores
 

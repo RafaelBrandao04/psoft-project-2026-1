@@ -1,0 +1,86 @@
+# ARQSOFT — Documentação Arquitetural do Projeto 2 (*Software Architecture Document*)
+
+## 1. Enquadramento
+
+### 1.1 Contexto e objetivo
+No P1 o LMS ganhou fontes bibliográficas, notificações e políticas de empréstimo configuráveis, que continuam a valer. A organização prevê agora picos de procura ocasionais e quer que algumas capacidades escalem e evoluam de forma independente. Objetivo do P2 ([enunciado](../enunciado/ARQSOFT%202026-2027%20Project%202%20for%20Students.pdf)): *reengenharia do LMS para melhorar disponibilidade, desempenho, escalabilidade e elasticidade, preservando a funcionalidade e a configurabilidade existentes.*
+
+### 1.2 Requisitos
+- **Não funcionais**, ligados aos ASR do [`C2`](../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf):
+  - melhorar a disponibilidade (`ASR-AVAIL`);
+  - +25% de desempenho acima de `Y` pedidos/período (`ASR-PERF`);
+  - uso parcimonioso de *hardware*, com picos raros (`ASR-ELAST`);
+  - clientes não afetados por mudanças na API (`ASR-COMPAT`);
+  - estratégia SOA de API-led connectivity (`ASR-API-LED`).
+- **Funcionais:**
+  - RF1, consolidar um género;
+  - RF2, fechar a filiação de um leitor;
+  - RF3, perda de um exemplar.
+- Detalhe e prioridades: [architectural-drivers.md](system-to-be/architectural-drivers.md).
+
+### 1.3 Responsabilidades de ARQSOFT ([`C1`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf))
+- Identificar e priorizar os drivers e elicitar os cenários de qualidade com o PO.
+- Desenhar, justificar, implementar e avaliar as decisões com ADD, incluindo o *deployment*.
+- Testes de contrato orientados pelo consumidor e verificação dos fornecedores.
+- Uma experiência delimitada por cada decisão avaliada, com baseline e solução alterada, e a interpretação arquitetural dos resultados (revendo o ADD).
+- *"A rationale without implementation evidence is insufficient."*
+
+## 2. Mapa da documentação
+
+```text
+Projeto_2/docs/
+├── enunciado/                          Enunciados, C1, C2 e grelhas (ARQSOFT e ODSOFT)
+├── ARQSOFT/
+│   ├── arqsoft-documentation.md        ÍNDICE MESTRE (este documento)
+│   ├── system-as-is/
+│   │   └── system-as-is.md             Avaliação da arquitetura atual: gargalos, propagação de falhas, deployment
+│   ├── system-to-be/
+│   │   ├── architectural-drivers.md    RF1–RF3, ASR, cenários, restrições, prioridades
+│   │   ├── architectural-patterns.md   Os 8 padrões: onde são decididos e onde estão no código
+│   │   ├── ADD/
+│   │   │   ├── add-iteracao-1-perf-apiled.md    Iteração 1: ASR-PERF, ASR-API-LED; Strangler Fig, CQRS, Polyglot (Rafael)
+│   │   │   └── add-iteracao-2-avail-compat.md   Iteração 2: ASR-AVAIL, ASR-COMPAT; DB-per-Service, Outbox, Events (Daniel)
+│   │   ├── domain-events-catalog.md    Eventos, esquemas JSON, routing keys
+│   │   ├── functional-requirements/
+│   │   │   └── rf1-consolidacao-genero.md       RF1: Saga, decisões, testes e execução real (Rafael)
+│   │   └── diagramas/                  C4 N1, N2, N3, deployment, fluxo de eventos, sequência/estados das Sagas
+│   └── evaluation/
+│       └── experimental-evaluation-design.md   Experiências delimitadas por decisão (baseline vs. alterada)
+├── ODSOFT/                             Ver odsoft-documentation.md
+└── PSOFT/                              Planeamento do grupo e resumos de trabalho por issue
+```
+
+## 3. Síntese por critério da grelha
+
+| Critério (peso) | Documentos | Responsáveis | Estado |
+|---|---|---|---|
+| **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1 | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
+| **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [diagramas](system-to-be/diagramas/) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
+| **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
+| **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS/Polyglot/Strangler por implementar; `lms-lendings` por criar |
+| **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟡 RF2 · 🔴 RF3 |
+| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md), secção 4 | Todos (`#41`, coord. Daniel) | 🔴 Por fazer |
+| **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🔴 Desenho feito, experiências por correr |
+
+## 4. Matriz de rastreabilidade
+
+| Driver | Decisão (ADD) | Padrões | Vistas | Implementação | Evidência | Estado |
+|---|---|---|---|---|---|---|
+| `ASR-PERF` | `TM-01` CQRS no catálogo, `TM-02` MongoDB (Iteração 1) | CQRS, Polyglot Persistence | C4 N2, *deployment* | `lms-books` *command*/*query* (`#35`) | `EXP-PERF-01` (`#54`) | 🔴 |
+| `ASR-API-LED` | `TM-03` camadas API-led e Strangler Fig (Iteração 1) | Strangler Fig | C4 N2, rotas do *gateway*, camadas API-led | Traefik (`#35`, `#43`); Process APIs com `202` | Coleção P1 contra o *gateway* | 🟡 Process API do RF1 feita; rotas por fazer |
+| `ASR-AVAIL` | `TM-04` DB-per-Service + Outbox + idempotência (Iteração 2) | DB-per-Service, Outbox, Domain Events | C4 N3, fluxo de eventos | `shared/outbox` e consumidores nos 3 serviços | `EXP-AVAIL-01..02` (`#56`); testes de Outbox e da Saga RF1 | 🟡 Implementado; experiências por correr |
+| `ASR-COMPAT` | `TM-05` REST *non-breaking* + Tolerant Reader + CDC, `TM-06` contas (Iteração 2) | Domain Events | Fluxo de eventos | Envelope versionado; contratos (`#41`) | `EXP-COMPAT-01`; `can-i-deploy` | 🟡 |
+| `ASR-ELAST` | Iteração 3 (`#34`) | Messaging | — | Réplicas *stateless*, scripts de escala | `EXP-ELAST-01` (`#55`) | 🔴 |
+| RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | Sequência e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
+| RF2 | Saga coreografada (`#38`) | Saga | — | Participantes em `lms-readers`/`lms-authnusers` | — | 🟡 |
+| RF3 | Saga coreografada (`#40`) | Saga | — | `lms-lendings` (`#39`) | — | 🔴 |
+
+## 5. Pendentes
+
+- `#31`: cenários acordados com o PO, a substituir os valores `[PROVISÓRIO #31]`.
+- `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
+- `#35`: CQRS, MongoDB e rotas Strangler Fig no `lms-books`.
+- `#38`, `#39`, `#40`: RF2, `lms-lendings` e RF3.
+- `#41`: contratos CDC entre serviços distintos e caso de incompatibilidade.
+- `#54`–`#56`: experiências de carga, elasticidade e disponibilidade.
+- `#58`: revisão crítica das decisões ADD com os resultados.

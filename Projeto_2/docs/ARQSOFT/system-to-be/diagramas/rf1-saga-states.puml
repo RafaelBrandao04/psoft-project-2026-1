@@ -1,0 +1,23 @@
+@startuml rf1-saga-states
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+title RF1 — Estados da Saga em lms-books (GenreConsolidation) · ISSUE-07
+
+[*] --> PENDING : POST aceite (202)
+PENDING --> COMPLETED : ReadersUpdated /\nreclassifica livros, apaga género
+PENDING --> FAILED : ReadersFailed
+PENDING --> CANCELLED : prazo excedido /\npublica Cancelled
+CANCELLED --> CANCELLED : ReadersUpdated tardio /\nreenvia Cancelled
+COMPLETED --> [*]
+FAILED --> [*]
+CANCELLED --> [*]
+
+note right of PENDING
+  Catálogo inalterado:
+  nada é visível nas consultas
+end note
+
+@enduml

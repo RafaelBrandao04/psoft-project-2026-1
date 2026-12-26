@@ -1,7 +1,7 @@
 # Catálogo de Domain Events — LMS Microserviços (Projeto 2)
 
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Autor:** Daniel Silva (`1231046`)  
-> **Documento pai:** [add-iteracao-2-avail-compat.md](add-iteracao-2-avail-compat.md)  
+> **Documento pai:** [add-iteracao-2-avail-compat.md](ADD/add-iteracao-2-avail-compat.md)  
 > **Alinhamento direto:** `ISSUE-05` (`#34` Topologia RabbitMQ & Sagas — Gonçalo) · `ISSUE-08` (`#37` `lms-readers`/`lms-authnusers`) · `ISSUE-12` (`#41` Contratos CDC / Pact)  
 > **Estado:** 🟡 **Proposta base pronta para implementação e alinhamento** — nomes de *exchanges*, *routing keys* e eventos de Saga marcados com `TODO(#34)` para confirmação final com o Gonçalo.
 
@@ -74,6 +74,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
 | 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | **Obrigatório (Fase B)** |
 | 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | Recomendado |
+| 24 | `GenreConsolidated` | `1` | `lms-books` | futuro lado *query* do `lms-books` (`TM-01`) | **Saga RF1** (facto final: livros reclassificados) | Recomendado (quando houver consumidor) |
 
 ---
 
@@ -81,7 +82,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 
 ### 3.1 Eventos Existentes de Catálogo (`lms-books` — Compatibilidade Preservada)
 
-Mantêm-se compatíveis com [`BookViewAMQP`](../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/api/BookViewAMQP.java) e [`BookEvents`](../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/shared/model/BookEvents.java) (`BOOK_CREATED`, `BOOK_UPDATED`, `BOOK_DELETED`) para não quebrar contratos fornecidos:
+Mantêm-se compatíveis com [`BookViewAMQP`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/api/BookViewAMQP.java) e [`BookEvents`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/shared/model/BookEvents.java) (`BOOK_CREATED`, `BOOK_UPDATED`, `BOOK_DELETED`) para não quebrar contratos fornecidos:
 
 ```json
 {
@@ -407,6 +408,10 @@ Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notifi
   }
 }
 ```
+
+4. **`GenreConsolidated`** (`lms-books`, *routing key* `books.genre.consolidated`): publicado quando a Saga termina em `COMPLETED`, com `sagaId`, `sourceGenre`, `targetGenre`, `booksReclassified` e `readersUpdated`. Serve a futura projeção do lado *query* (`TM-01`).
+
+> **Implementação (`ISSUE-07`):** `lms-books` publica `Requested`, `Cancelled` e `GenreConsolidated` pela Outbox e consome `ReadersUpdated`/`ReadersFailed` na fila durável `lms.books.sagas.queue` (DLQ `lms.books.sagas.queue.dlq`). Os motivos de cancelamento usados são `SAGA_TIMEOUT`, `LATE_CONFIRMATION_AFTER_SAGA_TIMEOUT` e `TARGET_GENRE_NOT_FOUND`. Detalhe em [rf1-consolidacao-genero.md](functional-requirements/rf1-consolidacao-genero.md).
 
 #### C. Saga RF3 — Perda de Exemplar em Empréstimo Ativo (Gonçalo — `ISSUE-11`, handler em `lms-readers`)
 

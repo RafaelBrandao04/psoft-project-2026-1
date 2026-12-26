@@ -8,7 +8,7 @@ Correções feitas ao `lms-books` e ao `lms-authnusers` dos docentes, fora do â
 | 2 | Os `Dockerfile` usam `openjdk:21-jdk-slim`, que já não existe no Docker Hub. | `eclipse-temurin:21.0.5_11-jre-alpine` (build: `maven:3.9.9-eclipse-temurin-21-alpine`). |
 | 3 | O `Dockerfile` do `lms-books` copia `LMSBooks-0.0.1-SNAPSHOT.jar`, mas o `pom.xml` está na versão `2.0.2`. | `COPY target/LMSBooks-*.jar`; o mesmo padrão no `lms-authnusers`. |
 | 4 | O `lmsbooks_1` corre com o perfil `instance1`, que aponta a BD e o RabbitMQ para `0.0.0.0` e a porta para 8088: só funciona fora do Docker. | No compose, `SPRING_DATASOURCE_URL`, `SPRING_RABBITMQ_HOST` e `SERVER_PORT` sobrepõem-se ao perfil. |
-| 5 | As BDs `books_1`, `books_2` e `users_1` tinham de ser criadas à mão com `psql`. | [`infra/postgres-init/`](../../infra/postgres-init/) cria-as na inicialização do Postgres. |
+| 5 | As BDs `books_1`, `books_2` e `users_1` tinham de ser criadas à mão com `psql`. | [`infra/postgres-init/`](../../../infra/postgres-init/) cria-as na inicialização do Postgres. |
 | 6 | Imagens com `:latest` ou tags flutuantes (`postgres`, `rabbitmq:3-management`, `pact-broker`, `lmsbooks`, `lmsusers`). | Versões fixas; as imagens dos serviços seguem a versão do `pom.xml`. |
 | 7 | `infra/traefik.yml` com flags repetidas e uma entrada de porta inválida (`- mode: host`). | Removidas. |
 | 8 | `build.context: ..` nos compose de `infra/lms-*`, que deixou de apontar para o código depois da reorganização do repositório. | `../../services/<serviço>`. |
@@ -35,3 +35,12 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | Builds em paralelo partilhavam o login no GHCR: com um `config.json` vazio o Docker guarda as credenciais no `wincred` da conta LocalSystem, e o `logout` de um job apagava as do outro (`pull` *unauthorized* no `lms-books`, *push* `denied` no `lms-authnusers`). | A configuração Docker de cada build já traz `auths` para o registo, por isso o login fica só no `config.json` do workspace, que é apagado no fim. |
 | `lms-books/pom.xml` declarava o `spring-boot-maven-plugin` duas vezes (aviso do Maven em cada build). | Uma só declaração, com o `repackage` em ZIP e o `build-info`. |
 | A cobertura não encontrava o código dos `*MapperImpl` gerados pelo MapStruct (`[-ERROR-]` no log). | `recordCoverage` também procura em `target/generated-sources/annotations`, com caminho relativo ao `dir()` do serviço (a 1.ª versão juntava `SERVICE_DIR` duas vezes). |
+| `Book.getDescription()` lançava `NullPointerException` em livros sem descrição (opcional no construtor), o que dava `500` no `GET`. Encontrado pelos testes escritos a partir dos mutantes sobreviventes. | Devolve `null` quando não há descrição. |
+
+## RF1 no `lms-books` ([#36](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/36))
+
+| Problema | Correção |
+|---|---|
+| `BookRabbitmqController` era `@Service` e também criado pelo `RabbitmqClientConfig`: em produção havia dois *listeners* iguais; nos testes (perfil `test`) o contexto completo não arrancava, porque as filas a que se refere só existem fora desse perfil. | Deixou de ser `@Service`; só o `RabbitmqClientConfig` o cria. Os testes CDC continuam a registá-lo explicitamente. |
+| As duas réplicas locais do `lms-books` usavam BD diferentes (`books_1`, `books_2`): a resposta de uma Saga podia chegar à réplica que não a conhecia. | Ambas usam `books_1`; a segunda arranca sem `bootstrap` e só depois do *health check* da primeira. |
+| O script de *init* do PostgreSQL só corre com um volume novo: volumes antigos não tinham `readers_1`. | Script idempotente (cria só as BD em falta), aplicado pelo `dev-up.sh` em cada arranque. |

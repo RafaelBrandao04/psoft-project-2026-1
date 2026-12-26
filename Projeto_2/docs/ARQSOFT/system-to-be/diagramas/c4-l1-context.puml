@@ -1,0 +1,31 @@
+@startuml c4-l1-context
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam rectangle {
+  BorderColor #2B6CB0
+  BackgroundColor #EBF4FF
+}
+skinparam actor {
+  BorderColor #1F4E79
+}
+
+title C4 Nível 1 (Contexto) — LMS (ISSUE-03 · Rafael Brandão)
+
+actor "Bibliotecário" as LIB
+actor "Leitor" as RDR
+
+rectangle "LMS — Library Management System\n(microserviços + monólito P1 em coexistência)" as LMS #DCEBFA
+
+rectangle "Fontes bibliográficas externas\n(Google Books, Open Library, CrossRef)" as BIB #F7F7F7
+rectangle "Canais de notificação\n(SMTP, SMS, Webhook)" as NOT #F7F7F7
+rectangle "API Ninjas\n(eventos históricos)" as NIN #F7F7F7
+
+LIB --> LMS : Gere catálogo, leitores e empréstimos;\nRF1–RF3 (HTTPS/JSON)
+RDR --> LMS : Consulta o catálogo e os seus\nempréstimos (HTTPS/JSON)
+LMS --> BIB : Enriquece livros (HTTPS)
+LMS --> NOT : Notifica leitores
+LMS --> NIN : Citações (HTTPS)
+
+@enduml

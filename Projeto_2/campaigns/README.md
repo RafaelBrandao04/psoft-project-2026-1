@@ -1,6 +1,6 @@
 # campaigns/
 
-Campanhas automatizadas e repetíveis (carga, falha controlada, update/rollback, elasticidade e exposição progressiva), com scripts, configuração e resultados brutos e resumidos, regidas pelo [Protocolo de Medição Repetível](../docs/ODSOFT/measurement-protocol.md) (`ISSUE-18` / `#47`).
+Campanhas automatizadas e repetíveis (carga, falha controlada, update/rollback, elasticidade e exposição progressiva), com scripts, configuração e resultados brutos e resumidos, regidas pelo [Protocolo de Medição Repetível](../docs/ODSOFT/measurement/measurement-protocol.md) (`ISSUE-18` / `#47`).
 
 ## Estrutura
 

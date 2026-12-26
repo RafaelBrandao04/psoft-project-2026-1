@@ -1,0 +1,319 @@
+# ADD Iteração 1 — Desempenho (`ASR-PERF`), API-led Connectivity (`ASR-API-LED`) e Decomposição (Strangler Fig, CQRS, Polyglot Persistence)
+
+> **Issue:** `ISSUE-03` ([#32](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/32)) · **Cadeira:** ARQSOFT (Projeto 2)  
+> **Autor:** Rafael Brandão (`1220879`)  
+> **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Strangler Fig**, **CQRS**, **Polyglot Persistence**)  
+> **Estado:** 🟡 Desenho fechado. Os valores dos cenários marcados `[PROVISÓRIO #31]` aguardam a `ISSUE-02`; a concretização em código está na `ISSUE-06` (`#35`) e a verificação experimental na `ISSUE-25` (`#54`).
+
+Esta iteração é a primeira das três do P2: decompõe o sistema e fixa a fronteira externa. A [Iteração 2](add-iteracao-2-avail-compat.md) (Daniel) trata disponibilidade e compatibilidade; a Iteração 3 (`ISSUE-05`, Gonçalo) trata elasticidade, messaging e o padrão comum das Sagas.
+
+---
+
+## 1. Diagnóstico do Monólito e Âmbito da Migração (`ARQSOFT 1.1`)
+
+### 1.1 Gargalos de desempenho e escalabilidade observados
+
+| # | Problema | Evidência no repositório | Impacto em `ASR-PERF` / `ASR-ELAST` |
+|---|---|---|---|
+| **B1** | Um só processo e uma só BD para todos os domínios | [`Projeto_1/.../application.properties`](../../../../../Projeto_1/src/main/resources/application.properties) define um único `spring.datasource.url`; livros, leitores, empréstimos e utilizadores partilham o mesmo *pool* de ligações e o mesmo *pool* de *threads* HTTP. | Um pico de consultas ao catálogo disputa ligações e CPU com as escritas de empréstimos. Para aguentar o catálogo é preciso replicar a aplicação inteira, incluindo partes que não estão sob carga. |
+| **B2** | Estatísticas calculadas a cada pedido sobre tabelas transacionais | [`BookController.java:228`](../../../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/api/BookController.java) (`GET /api/books/top5`) e [`GenreController.java:28-51`](../../../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/genremanagement/api/GenreController.java) (`top5`, `avgLendingsPerGenre`, `lendingsPerMonthLastTwelveMonths`) agregam empréstimos com *joins* no momento do pedido. | O custo cresce com o histórico de empréstimos e repete-se em cada pedido, mesmo que o resultado só mude quando há novos empréstimos. |
+| **B3** | Pesquisa por `LIKE` com *wildcard* inicial | [`SpringDataBookRepository.java:46-59`](../../../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/infrastructure/repositories/impl/SpringDataBookRepository.java): `LIKE %:genre%`, `LIKE %:title%` e uma *native query* por nome de autor com *join* a `BOOK_AUTHORS`. | Um índice B-tree não serve `LIKE '%x%'`: cada pesquisa percorre a tabela e faz *joins* livro–autor–género. É a operação que mais pesa no *mix* de carga (25% `POST /api/books/search`). |
+| **B4** | Chamadas externas síncronas no caminho de escrita | [`BookServiceImpl.java:51`](../../../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/services/BookServiceImpl.java) enriquece o livro nas fontes bibliográficas configuradas (Google Books, Open Library, CrossRef) com `bibliographic.timeout-ms=3000` por fonte. | No pior caso, um `POST` prende uma *thread* durante 3 s × número de fontes. Como as leituras correm na mesma JVM, um pico de escritas lentas reduz as *threads* disponíveis para leituras. |
+| **B5** | Estado local na instância (fotografias em disco) | [`FileStorageService.java:61`](../../../../../Projeto_1/src/main/java/pt/psoft/g1/psoftg1/shared/services/FileStorageService.java) grava em `file.upload-dir`, uma pasta local. | As instâncias não são intercambiáveis: uma fotografia carregada numa réplica não existe nas outras. Impede a escalabilidade horizontal sem armazenamento partilhado. |
+| **B6** | `lms-books` fornecido: uma BD por instância, sincronizadas por filas temporárias | [`application-instance1.properties`](../../../../services/lms-books/src/main/resources/application-instance1.properties) (`books_1`) e `instance2` (`books_2`); [`RabbitmqClientConfig.java`](../../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/RabbitmqClientConfig.java) usa `AnonymousQueue`. | Cada réplica tem a sua cópia completa e aplica as escritas das outras por eventos que se perdem se a réplica estiver em baixo (filas *auto-delete*). As cópias divergem e não há uma fonte de verdade; acrescentar uma réplica obriga a uma BD nova vazia. |
+
+**Perfil de carga:** o *mix* do [protocolo de medição](../../../ODSOFT/measurement/measurement-protocol.md) (`ISSUE-18`) tem **90% de leituras sobre o catálogo** (50% `GET /api/books/{isbn}`, 25% pesquisa, 15% autores) e 10% de autenticação ou escrita. O gargalo dominante em pico é portanto a leitura do catálogo (B1, B2, B3), não a escrita.
+
+### 1.2 Capacidades de negócio e microserviços
+
+| Capacidade de negócio | Origem no P1 | Microserviço no P2 | Responsável | Funcionalidade P1 preservada |
+|---|---|---|---|---|
+| Catálogo (livros, autores, géneros) e inventário de exemplares | `bookmanagement`, `authormanagement`, `genremanagement` | `lms-books` (lados *command* e *query*, `TM-01`) | Rafael (`#35`) | Fontes bibliográficas configuráveis em *setup time* |
+| Leitores, interesses e notificações | `readermanagement` | `lms-readers` | Daniel (`#37`) | Notificações email/SMS/webhook configuráveis |
+| Contas e autenticação | `usermanagement`, `auth` | `lms-authnusers` | Daniel (`#37`) | — |
+| Empréstimos, políticas e multas | `lendingmanagement` | `lms-lendings` | Gonçalo (`#39`) | Políticas de empréstimo configuráveis |
+
+Os três RF do P2 atravessam estas fronteiras: RF1 (catálogo + interesses), RF2 (leitores + empréstimos + contas) e RF3 (empréstimos + inventário + leitores). Ficam todos como processos coreografados (Sagas), com o pedido único a entrar pelo serviço dono do agregado que inicia o processo (`TM-03`).
+
+### 1.3 Âmbito e ordem da migração progressiva
+
+A migração é feita por contexto delimitado, desviando rotas no *gateway* (Strangler Fig, `TM-03`). A ordem segue o impacto em `ASR-PERF` e o acoplamento de cada contexto:
+
+1. **Catálogo (`lms-books`)** — é onde está a carga (90% do *mix*) e já existe um serviço base fornecido. É o primeiro a ganhar CQRS.
+2. **Leitores e contas (`lms-readers`, `lms-authnusers`)** — dependências diretas dos RF1 e RF2; a autenticação JWT *stateless* deixa os outros serviços validar tokens sem chamar `lms-authnusers`.
+3. **Empréstimos (`lms-lendings`)** — o contexto mais acoplado (lê catálogo, leitores e políticas). Migra por último porque precisa dos eventos dos outros três já estáveis.
+
+**Fora do âmbito:** não se replicam todos os *endpoints* do P1 em todos os serviços. O que ainda não migrou continua a ser servido pelo monólito através da rota por omissão do *gateway* (Secção 5.3), como a grelha pede: *"progressive migration approach, not full feature replication"*.
+
+---
+
+## 2. Drivers e Cenários de Qualidade (`ASR-PERF` e `ASR-API-LED`)
+
+> **[TODO(#31) — `ISSUE-02`]:** os valores marcados `[PROVISÓRIO #31]` são pressupostos do grupo, alinhados com o [protocolo de medição](../../../ODSOFT/measurement/measurement-protocol.md) (`Y = 40 req/s`, ensaio de pico a 60 req/s). Substituir pelos valores acordados com o PO quando a `ISSUE-02` fechar.
+
+| ID | ASR (`C2`) | Fonte | Estímulo | Artefacto | Ambiente | Resposta | Medida |
+|---|---|---|---|---|---|---|---|
+| **QA-PERF-01** | `ASR-PERF` | Leitores e bibliotecários | Pico de pedidos acima de `Y` com o *mix* padrão (90% leituras) | Catálogo (`lms-books`) | Produção, ≥2 réplicas, mesmo *hardware* que o *baseline* | Os pedidos são servidos sem erros | `[PROVISÓRIO #31]` Débito ≥ 1,25× o do P1 **ou** p95 ≤ 0,75× o do P1, no mesmo *hardware*; erros < 1% |
+| **QA-PERF-02** | `ASR-PERF` | Bibliotecário | Escritas no catálogo (`POST`/`PATCH /api/books`) durante um pico de leitura | `lms-books` *command* | Pico de leitura em curso | As escritas não são atrasadas pelas leituras | `[PROVISÓRIO #31]` p95 das escritas ≤ 300 ms com o pico de leitura ativo |
+| **QA-PERF-03** | `ASR-PERF` | Bibliotecário | Alteração confirmada no catálogo | Modelo de leitura (`TM-01`) | Carga nominal / pico | A alteração fica visível nas consultas | `[PROVISÓRIO #31]` Atraso de propagação p95 ≤ 1 s (nominal) e ≤ 5 s (pico) |
+| **QA-API-01** | `ASR-API-LED` | Equipa de desenvolvimento | Uma capacidade muda de serviço (ex.: empréstimos saem do monólito para `lms-lendings`) | *Gateway* (camada *Experience*) | Evolução / coexistência | Os clientes continuam a usar os mesmos *paths* | 0 alterações nos clientes; só muda a configuração de rotas |
+| **QA-API-02** | `ASR-API-LED` | Bibliotecário | Processo de negócio que envolve vários serviços (RF1–RF3) | Camada *Process* | Operação normal | O processo inicia-se com um único pedido | 1 pedido por processo, com `202 Accepted` e `Location` para o estado |
+| **QA-API-03** | `ASR-API-LED` | Equipa de desenvolvimento | Alteração de uma regra de negócio | *Gateway* | Evolução | O *gateway* não é alterado nem reimplantado | 0 regras de negócio na configuração do *gateway* (verificável por inspeção) |
+
+---
+
+## 3. Processo ADD 3.0 — Iteração 1 (`ARQSOFT 1.2`)
+
+### 3.1 Passo 2 — Objetivo e drivers
+- **Objetivo:** decompor o monólito em serviços que escalem de forma independente onde está a carga (catálogo), fixar o ponto de entrada único dos clientes e a forma de migrar progressivamente sem os afetar.
+- **Drivers:** `ASR-PERF` (`QA-PERF-01..03`), `ASR-API-LED` (`QA-API-01..03`), `ASR-COMPAT` (clientes P1 não afetados; detalhado na Iteração 2), `ASR-ELAST` (escalar só o necessário; detalhado na Iteração 3) e as capacidades P1 a preservar (Secção 1.2).
+
+### 3.2 Passo 3 — Elementos a refinar
+O sistema inteiro (monólito P1 + serviços fornecidos), a fronteira externa (`/api/**`) e, em detalhe, o serviço de catálogo `lms-books`.
+
+### 3.3 Passo 4 — Táticas e conceitos de desenho
+
+| Driver | Categoria SEI | Tática | Concretização |
+|---|---|---|---|
+| `ASR-PERF` | *Manage Resources* | **Maintain Multiple Copies of Data** | Modelo de leitura desnormalizado (CQRS, `TM-01`) numa BD própria (`TM-02`). |
+| `ASR-PERF` | *Manage Resources* | **Maintain Multiple Copies of Computations** / **Introduce Concurrency** | Réplicas *stateless* de cada lado do `lms-books` atrás do Traefik; o lado *query* escala sem o *command*. |
+| `ASR-PERF` | *Control Resource Demand* | **Increase Resource Efficiency** | Um documento por livro com autores e género embutidos: uma consulta por chave, sem *joins* (B3). Estatísticas mantidas incrementalmente a partir de eventos em vez de agregadas a cada pedido (B2). |
+| `ASR-PERF` | *Control Resource Demand* | **Bound Execution Times** | *Timeout* por fonte bibliográfica (mantido do P1) e chamadas externas só no lado *command* (B4 deixa de afetar leituras). |
+| `ASR-PERF` / `ASR-ELAST` | *Manage Resources* | **Schedule Resources** | Escalar *command* e *query* separadamente, de acordo com a procura de cada um. |
+| `ASR-API-LED` | *Reduce Coupling* | **Use an Intermediary** | Traefik como camada *Experience*: único ponto de entrada, encaminhamento por *path* e método. |
+| `ASR-API-LED` | *Reduce Coupling* | **Encapsulate** / **Restrict Dependencies** | Cada serviço expõe a sua API de sistema e esconde a BD; os clientes só conhecem o *gateway*. |
+| `ASR-API-LED` / `ASR-COMPAT` | *Defer Binding* | **Runtime Registration** | Rotas declaradas por *labels* e configuração dinâmica do Traefik: mudar o destino de um *path* não exige *rebuild* de nenhum serviço (Strangler Fig). |
+
+### 3.4 Alternativas e Technical Memos
+
+#### Decisão `TM-01` — Separação de leituras e escritas no catálogo (`ASR-PERF`)
+
+| Alternativa | Prós | Contras e riscos | Custo | Decisão |
+|---|---|---|---|---|
+| **A1.1 — Replicar o monólito atrás de um *load balancer*** | Nenhuma alteração de código. | Mantém B1 (a BD partilhada passa a ser o gargalo), B5 impede réplicas intercambiáveis e escala-se tudo para aliviar só o catálogo (contra `ASR-ELAST`). | Baixo | Rejeitada |
+| **A1.2 — `lms-books` com N réplicas sobre uma única BD PostgreSQL** | Simples; consistência forte. | Leituras e escritas continuam na mesma BD com *joins* livro–autor–género. Mais réplicas da aplicação não escalam a BD. | Baixo | Parcial: é o lado *command* |
+| **A1.3 — *Cache* (*cache-aside*) à frente do `lms-books`** | Muito rápido para consultas repetidas por ISBN. | Invalidação entre réplicas; *cache* vazia no início de cada pico; a pesquisa paginada com filtros (25% do *mix*) quase não beneficia. | Médio | Rejeitada (melhoria futura possível sobre o lado *query*) |
+| **A1.4 — Réplicas de leitura PostgreSQL (*streaming replication*)** | Mesmo modelo; pouca alteração de código. | O modelo continua normalizado (os *joins* ficam); exige configurar replicação; o atraso de replicação existe na mesma, sem o ganho da desnormalização. | Médio | Rejeitada |
+| **A1.5 — CQRS: lados *command* e *query* separados, com modelo de leitura desnormalizado alimentado por eventos** | Escala leituras e escritas de forma independente; o modelo de leitura tem a forma das respostas (sem *joins*); as estatísticas passam a ser mantidas por eventos. | Consistência eventual; dois modelos para manter; projeção a reconstruir se mudar de forma; mais infraestrutura. | Médio-Alto | **SELECIONADA** |
+
+| Campo | Especificação |
+|---|---|
+| **ID / Problema** | **TM-01:** Como servir picos de leitura do catálogo acima de `Y` sem degradar as escritas nem escalar o sistema inteiro? |
+| **Drivers** | `QA-PERF-01`, `QA-PERF-02`, `QA-PERF-03`, `ASR-ELAST`; gargalos B1–B4 e B6. |
+| **Solução (`A1.5`)** | 1. **Um código, dois papéis de *deployment*:** o mesmo artefacto `lms-books` arranca com o perfil Spring `command` ou `query`. Uma imagem, um pipeline (`ISSUE-13`), dois serviços no *deployment* (`lms-books-command`, `lms-books-query`).<br/>2. **Lado *command*:** `POST`/`PUT`/`PATCH`/`DELETE` de livros, autores e géneros, o enriquecimento nas fontes bibliográficas (B4 fica só aqui) e o início do RF1 (`POST /api/genres/consolidations`). Modelo normalizado em PostgreSQL (`books_cmd`), partilhado por todas as réplicas *command* (resolve B6). Publica eventos de catálogo pela Transactional Outbox (Iteração 2, `TM-04`).<br/>3. **Lado *query*:** todos os `GET` de livros, autores e géneros. Modelo desnormalizado em MongoDB (`TM-02`), atualizado por um consumidor de eventos de catálogo numa fila durável partilhada pelas réplicas *query* (cada evento é aplicado uma vez). As estatísticas dependentes de empréstimos (`top5`, médias por género) são contadores mantidos a partir de `LendingCreated`/`LendingReturned` de `lms-lendings`, em vez de *joins* a cada pedido (B2).<br/>4. **Idempotência e ordem:** cada documento guarda a versão do agregado; um evento só é aplicado se a versão for superior à guardada (*upsert* condicional), o que cobre entregas repetidas e fora de ordem.<br/>5. **Ler o que se escreveu:** a resposta `201` do lado *command* devolve a vista completa e o `ETag`, para o cliente não depender de ler logo a seguir no lado *query*. |
+| **Racional** | 90% do *mix* é leitura do catálogo. Separar os lados permite pôr réplicas onde está a procura e libertá-las depois, e tira as leituras da BD transacional. |
+| **Compromissos e limites** | • **Consistência eventual:** entre o *commit* e a projeção há um atraso (outbox ≤ 1 s + consumo), medido em `QA-PERF-03`. Um `GET` logo após um `POST` pode ainda não ver a alteração.<br/>• **Dois modelos:** cada alteração de forma de uma vista exige alterar a projeção e reconstruí-la (repetindo os eventos ou com uma carga inicial a partir do lado *command*).<br/>• **Estatísticas dependem de outro serviço:** sem eventos de `lms-lendings`, os contadores ficam desatualizados (mas as consultas não falham).<br/>• **Mais infraestrutura:** um MongoDB e mais um serviço no *deployment*; o ganho tem de ser demonstrado em `EXP-PERF-01`, incluindo o caso em que não compensa. |
+
+#### Decisão `TM-02` — Tecnologia do modelo de leitura (Polyglot Persistence)
+
+| Alternativa | Prós | Contras e riscos | Custo | Decisão |
+|---|---|---|---|---|
+| **A2.1 — PostgreSQL (BD ou esquema separado, tabelas desnormalizadas / JSONB)** | Uma só tecnologia para operar; JSONB permite documentos. | Pesquisa por texto e evolução da forma dos documentos menos naturais; não acrescenta nada que justifique um segundo PostgreSQL em vez do A1.4. | Baixo | Rejeitada |
+| **A2.2 — Redis** | Leitura em memória, a mais rápida por chave. | Pesquisas por título, género e autor exigem índices secundários mantidos à mão (ou módulos extra); o catálogo inteiro em memória custa RAM (`ASR-ELAST`); persistência mais frágil. | Médio | Rejeitada como modelo principal (possível *cache*) |
+| **A2.3 — Elasticsearch / OpenSearch** | A melhor pesquisa de texto. | JVM pesada (≥1–2 GB de RAM só para o motor), contra o uso parcimonioso de *hardware*; operação complexa. | Alto | Rejeitada |
+| **A2.4 — MongoDB** | O documento tem a forma da resposta (livro com autores e género embutidos); consulta por chave sem *joins*; índices compostos e de texto para a pesquisa; acrescentar campos a uma vista não exige migração de esquema. | Mais uma tecnologia para operar (cópias de segurança, monitorização); sem transações com a BD do lado *command*; o esquema passa a viver no código. | Médio | **SELECIONADA** |
+
+| Campo | Especificação |
+|---|---|
+| **ID / Problema** | **TM-02:** Que tecnologia guarda o modelo de leitura do catálogo, sabendo que as consultas dominantes são por chave (ISBN, número de autor) e por filtros de texto (título, género, nome de autor)? |
+| **Solução (`A2.4`)** | MongoDB com versão fixa (sem `:latest`), uma BD `books_query` com as coleções `book_views` (ISBN, título, descrição, género, autores `{número, nome}`, fotografia, versão) e `author_views` (número, nome, biografia, livros), e uma coleção de estatísticas por livro e género. Índices: único em `isbn`; compostos em `genre`, `title`, `authors.name`. |
+| **Racional** | É a única alternativa que dá, ao mesmo tempo, consultas sem *joins* com a forma das respostas, pesquisa por campos com índices e evolução de esquema sem migrações, com um consumo de memória compatível com `ASR-ELAST`. |
+| **Compromissos e limites** | • A equipa passa a operar duas tecnologias de BD.<br/>• Não há integridade referencial no modelo de leitura: um autor renomeado exige atualizar todos os documentos de livros onde aparece (feito pelo consumidor do evento de autor).<br/>• Em *deployment* local corre uma instância; a alta disponibilidade (*replica set*) fica como evolução e é discutida na Iteração 2. |
+
+#### Decisão `TM-03` — API-led Connectivity e migração por Strangler Fig (`ASR-API-LED`, `ASR-COMPAT`)
+
+| Alternativa | Prós | Contras e riscos | Custo | Decisão |
+|---|---|---|---|---|
+| **A3.1 — Reescrita total (*big bang*)** | Sem período de coexistência. | Risco máximo: tudo muda de uma vez; nenhum valor entregue até ao fim; regressões difíceis de isolar. | Muito alto | Rejeitada |
+| **A3.2 — API-led com três camadas físicas (serviço *Experience*/BFF, serviços *Process* orquestradores, APIs de sistema)** | Forma canónica do API-led; reutilização explícita dos processos. | Mais dois saltos de rede por pedido (latência, contra `ASR-PERF`); os orquestradores centralizam a lógica das Sagas (o critério do docente favorece coreografia); mais serviços a correr (`ASR-ELAST`). | Alto | Rejeitada |
+| **A3.3 — *Gateway* com lógica (composição de respostas, regras de negócio em filtros)** | Um só sítio para compor dados de vários serviços. | Intermediário com lógica de negócio (*smart pipe*): cada mudança de regra obriga a reimplantar o *gateway*, que passa a ser um ponto de acoplamento (viola `QA-API-03`). | Médio | Rejeitada |
+| **A3.4 — Camadas API-led lógicas: Traefik como *Experience* (só encaminhamento), *Process* nos serviços donos do processo (Sagas coreografadas), APIs de sistema por serviço; Strangler Fig por rotas no Traefik com o monólito como destino por omissão** | Um só salto extra (o *gateway*); clientes P1 inalterados; migração rota a rota; o *gateway* não tem lógica. | A lógica de cada processo fica repartida pelos serviços que participam (mais difícil de ver de ponta a ponta); sem composição no *gateway*, quem precisa de dados de vários serviços faz vários pedidos. | Médio | **SELECIONADA** |
+
+| Campo | Especificação |
+|---|---|
+| **ID / Problema** | **TM-03:** Como cumprir a estratégia SOA de API-led connectivity e migrar progressivamente sem afetar os clientes e sem acrescentar saltos que penalizem `ASR-PERF`? |
+| **Drivers** | `QA-API-01..03`, `QA-COMPAT-01` (Iteração 2), `ASR-PERF`. |
+| **Solução (`A3.4`)** | 1. **Experience API:** o Traefik é o único ponto de entrada (`/api/**`). Encaminha por *path* e método, faz balanceamento e *health checks*, e mais nada. Os *paths* e contratos do P1 mantêm-se.<br/>2. **Process APIs:** cada processo que atravessa serviços tem um *endpoint* próprio no serviço dono do agregado que o inicia: RF1 `POST /api/genres/consolidations` (`lms-books-command`), RF2 `POST /api/readers/{year}/{seq}/closure-requests` (`lms-readers`), RF3 no `lms-lendings`. Respondem `202 Accepted` com `Location` para o recurso de estado e seguem por coreografia (eventos), sem orquestrador central.<br/>3. **System APIs:** os recursos de cada serviço sobre os seus próprios dados (`/api/books`, `/api/authors`, `/api/genres`, `/api/readers`, `/api/users`, `/api/lendings`) e os eventos de domínio que publica.<br/>4. **Strangler Fig:** cada contexto migrado ganha regras de rota com prioridade alta; o monólito P1 fica como destino da regra por omissão (prioridade mínima) até à última migração. Migrar é mudar rotas, não clientes (Secção 5.3). |
+| **Racional** | Mantém a separação de responsabilidades do API-led (experiência / processo / sistema) sem pagar os saltos e o acoplamento de camadas físicas. O mesmo *gateway* serve de fachada do Strangler Fig, por isso a migração e o API-led partilham o mesmo mecanismo. |
+| **Compromissos e limites** | • **Duas fontes de verdade durante a coexistência:** quando um contexto migra, o monólito guarda uma cópia que deixa de ser atualizada. As funcionalidades que ficam no monólito e leem esse contexto (ex.: empréstimos antes do `lms-lendings` a lerem o catálogo) veem dados antigos. Mitiga-se migrando os dados no corte e desviando juntas as rotas que leem e escrevem o mesmo contexto.<br/>• **Granularidade das rotas:** um *prefix* nem sempre coincide com um contexto (`/api/books/top5` depende de empréstimos). Resolve-se com regras por *path* exato e com a projeção do lado *query* (`TM-01`).<br/>• **Custo da coexistência:** o monólito continua a correr enquanto houver rotas por migrar.<br/>• **Ponto único de entrada:** o Traefik passa a ser crítico; corre replicado em produção (Iteração 2). |
+
+### 3.5 Passos 5 e 6 — Instanciação e vistas
+As vistas estão na Secção 5. Os ficheiros PlantUML versionados estão em [`diagramas/`](../diagramas/) (`c4-l1-context.puml`, `c4-l2-containers.puml`, `deployment-view.puml`).
+
+### 3.6 Passo 7 — Estado das decisões e verificação
+
+| Decisão | Concretização em código | Verificação planeada | Estado |
+|---|---|---|---|
+| CQRS no catálogo (`TM-01`) | `ISSUE-06` (`#35`): perfis `command`/`query`, projeção por eventos | `EXP-PERF-01` (`#54`): P1 vs. P2 com 1 e ≥2 réplicas *query*; atraso de propagação (`QA-PERF-03`) | Endereçada arquiteturalmente |
+| MongoDB no lado *query* (`TM-02`) | `ISSUE-06` (`#35`) | Idem; consultas por ISBN e pesquisa medidas separadamente | Endereçada arquiteturalmente |
+| *Process API* com `202` (`TM-03`) | RF1 `ISSUE-07` (`#36`), RF2 `#38`, RF3 `#40` | Testes de integração das Sagas (caminho feliz, falha, *timeout*) | RF1 implementado e verificado ([rf1-consolidacao-genero.md](../functional-requirements/rf1-consolidacao-genero.md)); RF2 e RF3 em curso |
+| Strangler Fig no Traefik (`TM-03`) | `ISSUE-06` (`#35`) + ambientes da `ISSUE-14` (`#43`) | Coleção P1 executada contra o *gateway* sem alterações (`QA-API-01`, `QA-COMPAT-01`) | Endereçada arquiteturalmente |
+| Fotografias fora da instância (B5) | `ISSUE-06` (`#35`): volume partilhado pelas réplicas *command* | Carregar numa réplica e ler noutra | Endereçada; ver limite abaixo |
+
+**Limite assumido para B5:** um volume Docker partilhado resolve o caso de um só *host*. Com vários *hosts* (Swarm multi-nó) é preciso armazenamento de objetos (ex.: MinIO/S3), que fica como evolução documentada.
+
+**Cenários que passam para as iterações seguintes:** disponibilidade do *gateway* e do MongoDB, e compatibilidade de eventos de catálogo (Iteração 2); regras de *scaling* do lado *query* a partir dos resultados de `EXP-PERF-01` (Iteração 3).
+
+---
+
+## 4. Análise Crítica dos Padrões (`ARQSOFT 1.3`)
+
+### 4.1 Strangler Fig
+- **Aplicação:** o Traefik intercepta todos os pedidos; as rotas de contextos migrados apontam para os microserviços e a regra por omissão aponta para o monólito. Retirar o monólito é apagar a última regra.
+- **Complementaridade:** é o mesmo componente que a camada *Experience* do API-led, e o que garante `QA-COMPAT-01` (os *paths* não mudam quando o destino muda).
+- **Limites:** dados duplicados entre monólito e serviços durante a coexistência; custo de manter o monólito a correr; rotas que não coincidem com fronteiras de contexto (ver `TM-03`).
+
+### 4.2 CQRS
+- **Aplicação:** só no catálogo, onde a assimetria leitura/escrita o justifica (90/10). Nos restantes serviços o custo de dois modelos não compensa (exceção: a cópia local de empréstimos em `lms-readers`, decidida em `TM-05`).
+- **Complementaridade:** a projeção é alimentada pela Transactional Outbox e por Domain Events (Iteração 2), por isso não há *dual-write* entre os dois lados. Combina com Polyglot Persistence, porque cada lado usa a BD que melhor serve o seu padrão de acesso.
+- **Limites:** consistência eventual visível ao cliente; mais código e mais um serviço no *deployment*; reconstrução da projeção quando a vista muda; o ganho depende de o lado *query* ser de facto o gargalo, o que `EXP-PERF-01` tem de confirmar.
+
+### 4.3 Polyglot Persistence
+- **Aplicação:** PostgreSQL para escritas transacionais (todos os serviços) e MongoDB para o modelo de leitura do catálogo (`TM-02`).
+- **Complementaridade:** só é possível porque cada serviço tem a sua BD (Database-per-Service, Iteração 2) e porque o CQRS separa o modelo de leitura do de escrita.
+- **Limites:** mais tecnologias para operar e monitorizar; sem transações entre as duas BD (a consistência vem dos eventos); competências da equipa repartidas.
+
+---
+
+## 5. Vistas Arquiteturais (`ARQSOFT 1.2`)
+
+### 5.1 C4 Nível 1 — Contexto
+
+```mermaid
+flowchart TB
+    LIB(["Bibliotecário"])
+    RDR(["Leitor"])
+    LMS["LMS — Library Management System<br/>(microserviços + monólito P1 em coexistência)"]
+    BIB["Fontes bibliográficas externas<br/>(Google Books, Open Library, CrossRef)"]
+    NOT["Canais de notificação<br/>(SMTP, SMS, Webhook)"]
+    NIN["API Ninjas<br/>(eventos históricos)"]
+
+    LIB -->|"Gere catálogo, leitores, empréstimos;<br/>RF1–RF3 (HTTPS/JSON)"| LMS
+    RDR -->|"Consulta catálogo e os seus empréstimos<br/>(HTTPS/JSON)"| LMS
+    LMS -->|"Enriquece livros (HTTPS)"| BIB
+    LMS -->|"Notifica leitores"| NOT
+    LMS -->|"Citações (HTTPS)"| NIN
+```
+
+### 5.2 C4 Nível 2 — Contentores
+
+```mermaid
+flowchart TB
+    CLI(["Clientes P1 e novos<br/>(Bibliotecário, Leitor)"])
+    GW["Traefik<br/>Experience API · Strangler Fig<br/>(encaminhamento por path e método)"]
+
+    subgraph SYS ["LMS"]
+        direction TB
+        BC["lms-books-command<br/>Spring Boot (perfil command)<br/>escritas de catálogo · RF1 · fontes P1"]
+        BQ["lms-books-query<br/>Spring Boot (perfil query)<br/>GET catálogo · estatísticas"]
+        RD["lms-readers<br/>leitores · interesses · notificações P1 · RF2"]
+        LN["lms-lendings<br/>empréstimos · políticas P1 · RF3"]
+        US["lms-authnusers<br/>contas · JWT"]
+        MONO["lms-monolith (Projeto_1)<br/>rotas ainda não migradas"]
+        MQ[("RabbitMQ<br/>exchange lms.events<br/>filas duráveis + DLQ")]
+        DBC[("PostgreSQL<br/>books_cmd")]
+        DBQ[("MongoDB<br/>books_query")]
+        DBR[("PostgreSQL<br/>readers_1")]
+        DBL[("PostgreSQL<br/>lendings_1")]
+        DBU[("PostgreSQL<br/>users_1")]
+        DBM[("BD do monólito")]
+    end
+
+    CLI -->|HTTPS + JWT| GW
+    GW -->|"POST/PUT/PATCH/DELETE<br/>/api/books, /authors, /genres"| BC
+    GW -->|"GET /api/books, /authors, /genres"| BQ
+    GW -->|/api/readers/**| RD
+    GW -->|/api/lendings/**| LN
+    GW -->|"/api/public/**, /api/admin/users/**,<br/>/api/users/me"| US
+    GW -.->|"regra por omissão<br/>(prioridade mínima)"| MONO
+
+    BC --> DBC
+    BQ --> DBQ
+    RD --> DBR
+    LN --> DBL
+    US --> DBU
+    MONO --> DBM
+
+    BC -->|"Outbox → eventos de catálogo, RF1"| MQ
+    MQ -->|"eventos de catálogo, Lending*"| BQ
+    RD <-->|"RF1, RF2, RF3, notificações"| MQ
+    LN <-->|"Lending*, RF2, RF3"| MQ
+    US <-->|"RF2, UserUpdated"| MQ
+    MQ -->|"respostas RF1, RF3"| BC
+    RD -->|"registo e conta (HTTP, TM-06)"| US
+```
+
+### 5.3 Rotas do *gateway* (Experience API e Strangler Fig)
+
+| Regra (P1 inalterado) | Destino | Camada API-led | Estado |
+|---|---|---|---|
+| `GET /api/books/**`, `/api/authors/**`, `/api/genres/**` | `lms-books-query` | System | Planeado (`#35`); até lá, `lms-books` |
+| `POST`/`PUT`/`PATCH`/`DELETE` nos mesmos *paths* | `lms-books-command` | System | Planeado (`#35`); até lá, `lms-books` |
+| `POST /api/genres/consolidations`, `GET /api/genres/consolidations/{id}` | `lms-books-command` | Process (RF1) | `#36` |
+| `/api/readers/**` | `lms-readers` | System + Process (RF2) | Migrado (`#37`) |
+| `/api/public/**`, `/api/admin/users/**`, `/api/users/me` | `lms-authnusers` | System | Migrado (`#37`) |
+| `/api/lendings/**` | `lms-lendings` | System + Process (RF3) | Por migrar (`#39`); até lá, monólito |
+| `/api/**` (prioridade mínima) | `lms-monolith` | — | Coexistência; removida no fim |
+
+### 5.4 Camadas API-led
+
+```mermaid
+flowchart TB
+    subgraph EXP ["Experience — Traefik (sem lógica de negócio)"]
+        R1["Rotas P1 inalteradas"]
+    end
+    subgraph PRC ["Process — um pedido por processo, 202 + Location"]
+        P1["RF1 Consolidar género<br/>(lms-books-command)"]
+        P2["RF2 Fechar filiação<br/>(lms-readers)"]
+        P3["RF3 Perda de exemplar<br/>(lms-lendings)"]
+    end
+    subgraph SYSA ["System — recursos de cada serviço sobre os seus dados"]
+        S1["/api/books · /authors · /genres"]
+        S2["/api/readers"]
+        S3["/api/lendings"]
+        S4["/api/users · /public"]
+    end
+    R1 --> P1 & P2 & P3
+    R1 --> S1 & S2 & S3 & S4
+    P1 -.->|"eventos (coreografia)"| S2
+    P2 -.->|eventos| S3 & S4
+    P3 -.->|eventos| S1 & S2
+```
+
+### 5.5 Vista de *deployment* (Produção)
+
+```mermaid
+flowchart TB
+    subgraph HOST ["Docker Swarm (servidor remoto)"]
+        direction TB
+        TR["traefik ×1 (manager)"]
+        subgraph NET ["rede overlay lms_network (interna)"]
+            BCx["lms-books-command ×2"]
+            BQx["lms-books-query ×2..N"]
+            RDx["lms-readers ×2"]
+            LNx["lms-lendings ×2"]
+            USx["lms-authnusers ×2"]
+            MQx[("rabbitmq ×1")]
+            PG[("postgres ×1 por serviço<br/>(volume persistente)")]
+            MG[("mongodb ×1<br/>(volume persistente)")]
+            VOL[("volume partilhado<br/>fotografias (B5)")]
+        end
+    end
+    TR --> BCx & BQx & RDx & LNx & USx
+    BCx --- VOL
+```
+
+As réplicas de um mesmo serviço partilham a BD desse serviço (resolve B6); nenhuma BD é exposta fora da rede interna. O número de réplicas `query` é o que varia com a procura (Iteração 3).
+
+---
+
+## 6. Checklist de fecho da `ISSUE-03` (`#32`)
+
+- [x] Gargalos do monólito e do `lms-books` fornecido, com evidência no código (Secção 1.1).
+- [x] Capacidades de negócio por serviço e âmbito/ordem da migração progressiva (Secções 1.2 e 1.3).
+- [x] Cenários `ASR-PERF` e `ASR-API-LED` (provisórios) e táticas (Secções 2 e 3.3).
+- [x] Technical memos `TM-01`, `TM-02` e `TM-03` com alternativas, decisão e compromissos.
+- [x] Análise crítica de Strangler Fig, CQRS e Polyglot Persistence (Secção 4).
+- [x] C4 Nível 1 e 2, rotas do *gateway*, camadas API-led e vista de *deployment* (Secção 5 e [`diagramas/`](../diagramas/)).
+- [ ] `TODO(#31)`: substituir os valores provisórios dos cenários pelos acordados na `ISSUE-02`.
+- [ ] Atualizar a coluna "Estado" da Secção 3.6 quando a `ISSUE-06` e a `EXP-PERF-01` tiverem resultados.

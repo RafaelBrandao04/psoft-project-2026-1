@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Daniel Silva (`1231046`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Database-per-Service**, **Transactional Outbox**, **Domain Events**)  
-> **Estado:** 🟡 **Parte A concluída (~80%)** — aguardam-se apenas os pontos de sincronização assinalados com `TODO(#31)` (`ISSUE-02`), `TODO(#34)` (`ISSUE-05`) e `TODO(#32)` (`ISSUE-03`) para fecho a 100%.
+> **Estado:** 🟡 **Parte A concluída (~80%)** — aguardam-se apenas os pontos de sincronização assinalados com `TODO(#31)` (`ISSUE-02`), e `TODO(#34)` (`ISSUE-05`) para fecho a 100%.
 
 ---
 
@@ -135,7 +135,7 @@ No P1, `POST /api/readers` cria o leitor e o utilizador com que ele entra, e `PA
 - **Porque não é uma Saga:** só há um participante remoto e o passo remoto é repetível, por isso não há nada a compensar.
 
 ### 3.5 Passos 5, 6 e 7 — Instanciação, Vistas e Plano de Verificação Experimental (C1)
-- **Passos 5 e 6 (Instanciação e Vistas):** os padrões, tabelas, interfaces de eventos e diagramas de componentes encontram-se detalhados nas **Secções 4 e 5** e em [domain-events-catalog.md](domain-events-catalog.md).
+- **Passos 5 e 6 (Instanciação e Vistas):** os padrões, tabelas, interfaces de eventos e diagramas de componentes encontram-se detalhados nas **Secções 4 e 5** e em [domain-events-catalog.md](../domain-events-catalog.md).
 - **Passo 7 (Análise do estado atual e rastreabilidade para verificação futura):** cada decisão desta iteração tem verificação planeada e evidência representativa atribuída (cumprindo `C1` — *uma justificação sem evidência de implementação/avaliação é insuficiente*):
 
 | Decisão / Padrão | Concretização em Código | Evidência de Verificação Planeada |
@@ -172,7 +172,7 @@ No P1, `POST /api/readers` cria o leitor e o utilizador com que ele entra, e `PA
 
 ### 4.2 Padrão 2 — Transactional Outbox
 
-- **Problema resolvido:** elimina o *dual-write* observado em [`BookEventsRabbitmqPublisherImpl`](../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/infrastructure/publishers/impl/BookEventsRabbitmqPublisherImpl.java) e garante a **Regra #7 das Sagas** (*"Outbox em todos os passos: alteração e evento na mesma transação local; o relay reenvia com limite de tentativas e escalonamento, sem retry infinito"*).
+- **Problema resolvido:** elimina o *dual-write* observado em [`BookEventsRabbitmqPublisherImpl`](../../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/infrastructure/publishers/impl/BookEventsRabbitmqPublisherImpl.java) e garante a **Regra #7 das Sagas** (*"Outbox em todos os passos: alteração e evento na mesma transação local; o relay reenvia com limite de tentativas e escalonamento, sem retry infinito"*).
 - **Esquema canónico da tabela `outbox_events` (em `lms-readers` e `lms-authnusers`):**
 
 ```sql
@@ -236,25 +236,25 @@ CREATE INDEX idx_outbox_pending
      - **Erro técnico:** até 5 tentativas com espera crescente (1 a 8 s) e depois DLQ. Uma mensagem malformada vai logo para a DLQ.
      - Se `event_id` já existir, o consumidor reconhece (`ACK`) a mensagem sem reexecutar efeitos colaterais (evitando enviar uma notificação duplicada ou reverter estado duas vezes).
   4. **Compatibilidade evolutiva (`ASR-COMPAT`):** todos os eventos partilham um envelope canónico versionado (`eventVersion`) e todos os consumidores ignoram propriedades desconhecidas (`@JsonIgnoreProperties(ignoreUnknown = true)` / `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false`).
-- **Catálogo completo e esquemas JSON:** ver documento dedicado [domain-events-catalog.md](domain-events-catalog.md), alinhado diretamente com os futuros testes CDC/Pact da `ISSUE-12`.
+- **Catálogo completo e esquemas JSON:** ver documento dedicado [domain-events-catalog.md](../domain-events-catalog.md), alinhado diretamente com os futuros testes CDC/Pact da `ISSUE-12`.
 
 ---
 
 ## 5. Modelos Visuais — C4 Nível 3 (Componentes) e Fluxo de Eventos (`ARQSOFT 1.2`)
 
-> **[TODO(#32) — Alinhamento com `ISSUE-03` (Rafael):]** Confirmar nomes exatos de contentores e rotas externas do API Gateway / Strangler Fig assim que o C4 Nível 2 for publicado na `ISSUE-03`.  
+> **Alinhado com a [ADD Iteração 1](add-iteracao-1-perf-apiled.md) (`#32`):** nomes dos contentores (C4 Nível 2) e rotas do *gateway* / Strangler Fig nas Secções 5.2 e 5.3 dessa iteração.  
 > **[TODO(#34) — Alinhamento com `ISSUE-05` (Gonçalo):]** Confirmar nomes finais de *exchanges*, *queues* e eventos das Sagas no diagrama de fluxo.
 
-Os ficheiros PlantUML versionados estão em [`diagrams/`](diagrams/):
-- [`diagrams/c4-l3-lms-readers.puml`](diagrams/c4-l3-lms-readers.puml)
-- [`diagrams/c4-l3-lms-authnusers.puml`](diagrams/c4-l3-lms-authnusers.puml)
-- [`diagrams/event-data-flow.puml`](diagrams/event-data-flow.puml)
+Os ficheiros PlantUML versionados estão em [`diagramas/`](../diagramas/):
+- [`diagramas/c4-l3-lms-readers.puml`](../diagramas/c4-l3-lms-readers.puml)
+- [`diagramas/c4-l3-lms-authnusers.puml`](../diagramas/c4-l3-lms-authnusers.puml)
+- [`diagramas/event-data-flow.puml`](../diagramas/event-data-flow.puml)
 
 ### 5.1 C4 Nível 3 — Componentes de `lms-readers`
 
 ```mermaid
 flowchart TB
-    GW["API Gateway / Traefik\n(Strangler Fig · TODO #32)"]
+    GW["Traefik\n(Experience API · Strangler Fig)"]
     MQ["RabbitMQ Message Broker\n(Filas duráveis + DLQ · TODO #34)"]
     EXT["Canais Externos\n(SMTP / SMS / Webhook)"]
 
@@ -300,7 +300,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    GW["API Gateway / Traefik\n(TODO #32)"]
+    GW["Traefik\n(Experience API)"]
     MQ["RabbitMQ Message Broker\n(Filas duráveis + DLQ · TODO #34)"]
 
     subgraph USERS ["Microserviço: lms-authnusers (Java 21 · Spring Boot 3.2.5)"]
@@ -363,10 +363,10 @@ flowchart LR
 - [x] Delimitação e justificação do âmbito de `lms-readers` (com Notificações P1 preservadas) e `lms-authnusers`.
 - [x] Technical Memos ADD (`TM-04` para `ASR-AVAIL`, `TM-05` para `ASR-COMPAT` e `TM-06` para as contas de acesso) com alternativas reais comparadas, compromissos e limites.
 - [x] Documentação e análise crítica de **Database-per-Service**, **Transactional Outbox** e **Domain Events**.
-- [x] Catálogo completo de eventos e esquemas JSON em [domain-events-catalog.md](domain-events-catalog.md).
-- [x] Diagramas C4 Nível 3 (`lms-readers` e `lms-authnusers`) e Fluxo de Dados/Eventos em Mermaid e PlantUML ([`diagrams/`](diagrams/)).
+- [x] Catálogo completo de eventos e esquemas JSON em [domain-events-catalog.md](../domain-events-catalog.md).
+- [x] Diagramas C4 Nível 3 (`lms-readers` e `lms-authnusers`) e Fluxo de Dados/Eventos em Mermaid e PlantUML ([`diagramas/`](../diagramas/)).
 - [ ] **`TODO(#31)` (`ISSUE-02`, Gonçalo):** atualizar a Secção 2 com os IDs e valores numéricos finais dos cenários `ASR-AVAIL` e `ASR-COMPAT` acordados com o PO.
 - [ ] **`TODO(#34)` (`ISSUE-05`, Gonçalo):** validar/alinhar nomes finais de *exchanges*, *routing keys* e eventos das Sagas (RF1–RF3) no catálogo e nos diagramas.
 - [x] `top5`, `top5ByGenre` e `{year}/{seq}/lendings` servidos por `lms-readers` a partir da cópia local (`TM-05`).
 - [ ] **`ISSUE-10` (Gonçalo):** publicar `LendingCreated` com `genre` e `startDate`, e o evento novo `LendingRenewed` (catálogo, secção 3.2).
-- [ ] **`TODO(#32)` (`ISSUE-03`, Rafael):** confirmar alinhamento de nomes dos contentores e fronteiras do API Gateway / Strangler Fig com o C4 Nível 2.
+- [x] **`ISSUE-03` (`#32`, Rafael):** nomes dos contentores e fronteiras do *gateway* / Strangler Fig alinhados com o C4 Nível 2 da [ADD Iteração 1](add-iteracao-1-perf-apiled.md).
