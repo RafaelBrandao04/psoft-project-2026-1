@@ -14,9 +14,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 @EnableConfigurationProperties
 @RequiredArgsConstructor
 public class ApiNinjasConfig {
-    private final String VERSION = "v1/";
+    private static final String VERSION = "v1/";
 
-    private final String HEADER = "X-API-KEY";
+    private static final String HEADER = "X-API-KEY";
 
     @Value("${my.ninjas-key}")
     private String key;

@@ -178,12 +178,10 @@ public class BookServiceImpl implements BookService {
     @Override
     public Book removeBookPhoto(String isbn, long desiredVersion) {
         Book book = this.findByIsbn(isbn);
-        String photoFile;
-        try {
-            photoFile = book.getPhoto().getPhotoFile();
-        } catch (NullPointerException e) {
+        if (book.getPhoto() == null) {
             throw new NotFoundException("Book did not have a photo assigned to it.");
         }
+        String photoFile = book.getPhoto().getPhotoFile();
 
         book.removePhoto(desiredVersion);
 

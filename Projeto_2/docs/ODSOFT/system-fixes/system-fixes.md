@@ -12,3 +12,18 @@ Correções feitas ao `lms-books` e ao `lms-authnusers` dos docentes, fora do â
 | 6 | Imagens com `:latest` ou tags flutuantes (`postgres`, `rabbitmq:3-management`, `pact-broker`, `lmsbooks`, `lmsusers`). | Versões fixas; as imagens dos serviços seguem a versão do `pom.xml`. |
 | 7 | `infra/traefik.yml` com flags repetidas e uma entrada de porta inválida (`- mode: host`). | Removidas. |
 | 8 | `build.context: ..` nos compose de `infra/lms-*`, que deixou de apontar para o código depois da reorganização do repositório. | `../../services/<serviço>`. |
+
+## Ocorrências do SpotBugs corrigidas ([#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42))
+
+Apareceram na primeira execução com a análise estática a bloquear o pipeline (ver [ci-pipelines](../ci-pipelines.md)).
+
+| Serviço | Ocorrência | Correção |
+|---|---|---|
+| books, authnusers | `DM_DEFAULT_ENCODING` em `ForbiddenNameServiceImpl` | `InputStreamReader` com `StandardCharsets.UTF_8`. |
+| books, authnusers | `SS_SHOULD_BE_STATIC` em `ApiNinjasConfig` (`VERSION`, `HEADER`) | `static final`. |
+| books | `URF_UNREAD_FIELD` `count` em `BookEventsRabbitmqPublisherImpl` | Campo removido. |
+| books | `DCN_NULLPOINTER` em `BookServiceImpl.removeBookPhoto` | Verificação de `null` em vez de apanhar `NullPointerException`. |
+| books | `DLS_DEAD_LOCAL_STORE` em `Bootstrapper.createLendings` | Método removido (nunca era chamado; os empréstimos não são deste serviço). |
+| books | `DLS_DEAD_LOCAL_STORE` e `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` em `FileStorageService.getRequestPhoto` | Sem variável morta; sem nome de ficheiro, a extensão vem do *content type*. |
+| authnusers | `URF_UNREAD_FIELD`, `SS_SHOULD_BE_STATIC` em `Password` e `DLS_DEAD_LOCAL_STORE` em `User.setPassword` | `Password.validate(...)` estático: valida sem guardar a password em claro. |
+| authnusers | `SE_BAD_FIELD` (`User` é `Serializable`, `Name` não) | `Name implements Serializable`. |

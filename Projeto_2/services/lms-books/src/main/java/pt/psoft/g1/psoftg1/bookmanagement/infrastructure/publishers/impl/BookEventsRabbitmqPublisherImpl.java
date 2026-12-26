@@ -24,8 +24,6 @@ public class BookEventsRabbitmqPublisherImpl implements BookEventsPublisher {
     @Autowired
     private final BookViewAMQPMapper bookViewAMQPMapper;
 
-    private int count = 0;
-
     @Override
     public BookViewAMQP sendBookCreated(Book book) {
         return sendBookEvent(book, 1L, BookEvents.BOOK_CREATED);

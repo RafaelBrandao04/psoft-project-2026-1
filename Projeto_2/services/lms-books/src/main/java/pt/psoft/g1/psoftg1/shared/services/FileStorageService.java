@@ -38,7 +38,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.exceptions.FileStorageException;
-import pt.psoft.g1.psoftg1.shared.api.UploadFileResponse;
 import pt.psoft.g1.psoftg1.shared.model.FileUtils;
 
 /**
@@ -113,7 +112,6 @@ public class FileStorageService {
     // Returns the string of the fileName of the file (UUID.FILE_FORMAT) stored in the uploads folder | null for error
     // or no photo
     public String getRequestPhoto(MultipartFile file) {
-        UploadFileResponse up = null;
         if (file != null) {
             if (file.getSize() > photoMaxSize) {
                 throw new ValidationException("Attached photo can't be bigger than " + photoMaxSize + " bytes");
@@ -142,7 +140,7 @@ public class FileStorageService {
             String photoUUID = UUID.randomUUID().toString();
 
             try {
-                up = FileUtils.doUploadFile(this, photoUUID, file);
+                FileUtils.doUploadFile(this, photoUUID, file);
             } catch (Exception e) {
                 return null;
                 // throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -150,7 +148,9 @@ public class FileStorageService {
 
             // String fileFormat = validImageFormats[formatIndex].split("/")[1];
             String originalFileName = file.getOriginalFilename();
-            String fileFormat = originalFileName.substring(originalFileName.lastIndexOf('.') + 1);
+            String fileFormat = (originalFileName != null && originalFileName.contains("."))
+                    ? originalFileName.substring(originalFileName.lastIndexOf('.') + 1)
+                    : validImageFormats[formatIndex].split("/")[1];
             return photoUUID + "." + fileFormat;
         }
 
