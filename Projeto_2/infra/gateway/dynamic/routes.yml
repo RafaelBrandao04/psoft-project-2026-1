@@ -1,0 +1,51 @@
+# Routes of the services that are not discovered through labels. Priority decides overlaps: the most specific route
+# wins, and the monolith only gets what no service took (Strangler Fig, ADD TM-03).
+http:
+  routers:
+    # Statistics computed from lendings stay in the monolith until lms-lendings publishes its events
+    monolith-statistics:
+      rule: >-
+        Path(`/api/books/top5`) || Path(`/api/books/suggestions`) || PathRegexp(`^/api/books/[^/]+/avgDuration$`)
+        || Path(`/api/authors/top5`)
+      priority: 400
+      service: monolith
+    readers:
+      rule: PathPrefix(`/api/readers`)
+      priority: 100
+      service: readers
+    authnusers:
+      rule: PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/users/me`)
+      priority: 100
+      service: authnusers
+    monolith:
+      rule: PathPrefix(`/`)
+      priority: 1
+      service: monolith
+
+  # The container names have "_", which is not valid in a Host header (Tomcat answers 400): the health checks send
+  # "localhost". The proxied requests keep the client's Host (passHostHeader).
+  services:
+    monolith:
+      loadBalancer:
+        servers:
+          - url: http://monolith_in_lms_network:8080
+        healthCheck:
+          path: /actuator/health
+          interval: 10s
+          hostname: localhost
+    readers:
+      loadBalancer:
+        servers:
+          - url: http://readers_in_lms_network:8080
+        healthCheck:
+          path: /actuator/health
+          interval: 10s
+          hostname: localhost
+    authnusers:
+      loadBalancer:
+        servers:
+          - url: http://users_in_lms_network:8080
+        healthCheck:
+          path: /actuator/health
+          interval: 10s
+          hostname: localhost

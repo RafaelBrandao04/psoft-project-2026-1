@@ -1,5 +1,8 @@
-
+# lms-books with CQRS (ADD TM-01, TM-02): two command replicas on PostgreSQL (books_1) and two query replicas on
+# MongoDB. The gateway (infra/gateway) finds them through the labels: writes to books-command, reads to books-query.
 services:
+    # Command side. Both replicas share books_1 and the uploaded photos; the first creates the schema and the
+    # start-up data (bootstrap), the second waits for it.
     lmsbooks_1:
         image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
         container_name: books1_in_lms_network
@@ -8,48 +11,108 @@ services:
             dockerfile: Dockerfile
         ports:
             - "8087:8080"
-        environment:
-            SPRING_PROFILES_ACTIVE: instance1,bootstrap
-            # O perfil instance1 serve para correr fora do Docker (0.0.0.0, porta 8088).
-            # Dentro do contentor estes valores sobrepõem-se aos do perfil.
+        environment: &command-env
+            SPRING_PROFILES_ACTIVE: command,instance1,bootstrap
+            # The instanceN profiles are for running outside Docker; these values take precedence in the container.
             SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_in_lms_network:5432/books_1
             SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
             SERVER_PORT: "8080"
-        healthcheck:
+            FILE_UPLOAD_DIR: /uploads
+            GOOGLE_BOOKS_API_KEY: ${GOOGLE_BOOKS_API_KEY:-}
+        healthcheck: &health
             test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
             interval: 5s
             timeout: 3s
             retries: 30
             start_period: 20s
+        labels: &command-labels
+            traefik.enable: "true"
+            traefik.http.services.books-command.loadbalancer.server.port: "8080"
+            traefik.http.services.books-command.loadbalancer.healthcheck.path: /actuator/health/readiness
+            traefik.http.services.books-command.loadbalancer.healthcheck.interval: 5s
+            # Writes of the catalogue and copies
+            traefik.http.routers.books-command.rule: >-
+                (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`))
+                && !Method(`GET`) && !Method(`HEAD`)
+            traefik.http.routers.books-command.priority: "100"
+            traefik.http.routers.books-command.service: books-command
+            # Reads that only the command side answers: RF1 Saga state, external sources, photos (files)
+            traefik.http.routers.books-command-reads.rule: >-
+                PathPrefix(`/api/genres/consolidations`) || PathPrefix(`/api/books/external`)
+                || PathRegexp(`^/api/(books|authors)/[^/]+/photo$`)
+            traefik.http.routers.books-command-reads.priority: "300"
+            traefik.http.routers.books-command-reads.service: books-command
         networks:
             - lms_network
         volumes:
-            - "uploaded_files_volume_1:/tmp"
+            - "books_uploads:/uploads"
 
-    # Segunda réplica do mesmo serviço: partilha a BD books_1 (ADD Iteração 1, B6). Sem o perfil bootstrap e só
-    # depois de a primeira estar pronta, para não criarem o esquema e os dados de arranque ao mesmo tempo.
     lmsbooks_2:
         image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
         container_name: books2_in_lms_network
         ports:
             - "8088:8080"
         environment:
-            SPRING_PROFILES_ACTIVE: instance2
-            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_in_lms_network:5432/books_1
-            SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
-            SERVER_PORT: "8080"
+            <<: *command-env
+            SPRING_PROFILES_ACTIVE: command,instance2
+        healthcheck: *health
+        labels: *command-labels
         depends_on:
             lmsbooks_1:
                 condition: service_healthy
         networks:
             - lms_network
         volumes:
-            - "uploaded_files_volume_2:/tmp"
+            - "books_uploads:/uploads"
+
+    # Query side: same image, "query" profile. Replicas share one durable queue (competing consumers) and the read
+    # model; no host port, they are reached through the gateway.
+    lmsbooks_query:
+        image: lmsbooks:${LMSBOOKS_TAG:-2.0.2}
+        deploy:
+            replicas: ${LMSBOOKS_QUERY_REPLICAS:-2}
+        environment:
+            SPRING_PROFILES_ACTIVE: query
+            SPRING_DATA_MONGODB_URI: mongodb://mongo_books_in_lms_network:27017/books_query
+            SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
+            SERVER_PORT: "8080"
+        healthcheck: *health
+        labels:
+            traefik.enable: "true"
+            traefik.http.services.books-query.loadbalancer.server.port: "8080"
+            traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
+            traefik.http.services.books-query.loadbalancer.healthcheck.interval: 5s
+            traefik.http.routers.books-query.rule: >-
+                (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)) && (Method(`GET`) || Method(`HEAD`))
+            traefik.http.routers.books-query.priority: "100"
+            traefik.http.routers.books-query.service: books-query
+            traefik.http.routers.books-search.rule: Path(`/api/books/search`) && Method(`POST`)
+            traefik.http.routers.books-search.priority: "300"
+            traefik.http.routers.books-search.service: books-query
+        depends_on:
+            mongo_books:
+                condition: service_healthy
+            lmsbooks_1:
+                condition: service_healthy
+        networks:
+            - lms_network
+
+    # Read model of lms-books (Database-per-Service, Polyglot Persistence): internal network only. No named volume:
+    # the read model is rebuilt from the events (an empty one asks the command side for a snapshot).
+    mongo_books:
+        image: mongo:7.0.14
+        container_name: mongo_books_in_lms_network
+        healthcheck:
+            test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+        networks:
+            - lms_network
 
 networks:
     lms_network:
         external: true
 
 volumes:
-    uploaded_files_volume_1:
-    uploaded_files_volume_2:
+    books_uploads:

@@ -1,0 +1,32 @@
+# The P1 monolith behind the gateway (Strangler Fig): it answers what no service owns yet (lendings, statistics,
+# notifications). Built from Projeto_1 without changing it; in-memory H2 with the P1 start-up data.
+services:
+    monolith:
+        image: lmsmonolith:${LMSMONOLITH_TAG:-0.0.1-SNAPSHOT}
+        container_name: monolith_in_lms_network
+        build:
+            context: ../../../Projeto_1
+            dockerfile_inline: |
+                FROM eclipse-temurin:21.0.5_11-jre-alpine
+                WORKDIR /app
+                COPY target/psoft-g1-0.0.1-SNAPSHOT.jar app.jar
+                EXPOSE 8080
+                ENTRYPOINT ["java", "-jar", "app.jar"]
+        environment:
+            SPRING_PROFILES_ACTIVE: bootstrap
+            PORT: "8080"
+            # Keys of the external services stay empty here; P1 works without them (sources/notifications off)
+            GOOGLE_BOOKS_API_KEY: ""
+            NINJAS_API_KEY: ""
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+            interval: 5s
+            timeout: 3s
+            retries: 40
+            start_period: 30s
+        networks:
+            - lms_network
+
+networks:
+    lms_network:
+        external: true

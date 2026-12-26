@@ -1,0 +1,36 @@
+# Single entry point of the LMS (API-led, ADD TM-03; Strangler Fig). Routes to the services that already own an
+# API and sends everything else to the P1 monolith. lms-books is found through its container labels (replicas
+# included); the monolith, lms-readers and lms-authnusers through dynamic/routes.yml.
+services:
+    gateway:
+        image: traefik:v3.6.2
+        container_name: gateway_in_lms_network
+        command:
+            - --entrypoints.web.address=:80
+            - --providers.docker=true
+            - --providers.docker.exposedbydefault=false
+            - --providers.docker.network=lms_network
+            - --providers.file.directory=/etc/traefik/dynamic
+            - --providers.file.watch=true
+            - --api.dashboard=true
+            - --api.insecure=true
+            - --ping=true
+            - --accesslog=true
+        ports:
+            # 8080 is Jenkins on the development machines
+            - "${GATEWAY_PORT:-8000}:80"
+            - "${GATEWAY_DASHBOARD_PORT:-8090}:8080"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - ./dynamic:/etc/traefik/dynamic:ro
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        networks:
+            - lms_network
+
+networks:
+    lms_network:
+        external: true
