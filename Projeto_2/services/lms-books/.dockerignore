@@ -1,0 +1,5 @@
+# Contexto de build da imagem: o Dockerfile só precisa do JAR; o DockerfileWithPackaging do pom.xml e do src/
+target/*
+!target/*.jar
+Docs/
+*.pdf

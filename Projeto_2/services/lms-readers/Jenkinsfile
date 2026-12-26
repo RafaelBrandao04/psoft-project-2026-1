@@ -1,0 +1,80 @@
+// Projeto_2/services/lms-readers/Jenkinsfile
+// CI pipeline for lms-readers: one `mvnw -B clean verify` (unit tests, PIT on domain classes,
+// integration tests, SpotBugs gate), versioned image <pom version>-<commit> and push to the registry.
+//
+// Jenkins job (Pipeline script from SCM):
+//   Script Path      Projeto_2/services/lms-readers/Jenkinsfile
+//   Included Regions Projeto_2/services/lms-readers/.*  and  Projeto_2/ci/.*
+// Shared steps live in Projeto_2/ci/service-pipeline.groovy.
+
+def ci
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+        timeout(time: 40, unit: 'MINUTES')
+        // CD jobs (#44) copy image/image.properties from this job
+        copyArtifactPermission('*')
+    }
+
+    environment {
+        SERVICE = 'lms-readers'
+        SERVICE_DIR = 'Projeto_2/services/lms-readers'
+        JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8 -Djava.awt.headless=true'
+    }
+
+    stages {
+        stage('Prepare') {
+            steps {
+                script {
+                    ci = load 'Projeto_2/ci/service-pipeline.groovy'
+                    ci.detectChanges()
+                }
+            }
+        }
+
+        stage('Build, Test & Analyse') {
+            when { expression { env.SERVICE_CHANGED == 'true' } }
+            steps {
+                script { ci.mavenVerify() }
+            }
+            post {
+                always {
+                    script { ci.publishReports() }
+                }
+            }
+        }
+
+        stage('Container Image') {
+            when { expression { env.SERVICE_CHANGED == 'true' } }
+            steps {
+                script { ci.buildImage() }
+            }
+        }
+
+        stage('Publish Image') {
+            when {
+                allOf {
+                    expression { env.SERVICE_CHANGED == 'true' }
+                    expression { ci.isMainBranch() }
+                }
+            }
+            steps {
+                script { ci.publishImage() }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (ci) {
+                    ci.summary()
+                }
+            }
+        }
+    }
+}
