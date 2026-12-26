@@ -20,6 +20,12 @@ pipeline {
         copyArtifactPermission('*')
     }
 
+    parameters {
+        string(name: 'MAVEN_ARGS', defaultValue: '', trim: true,
+               description: 'Controlled failure cases only: extra -Dkey=value flags for mvnw verify '
+                          + '(e.g. -Dpit.mutation.threshold=90). A build with flags never publishes the image.')
+    }
+
     environment {
         SERVICE = 'lms-authnusers'
         SERVICE_DIR = 'Projeto_2/services/lms-authnusers'
@@ -60,6 +66,7 @@ pipeline {
                 allOf {
                     expression { env.SERVICE_CHANGED == 'true' }
                     expression { ci.isMainBranch() }
+                    expression { !ci.isExperimentBuild() }
                 }
             }
             steps {

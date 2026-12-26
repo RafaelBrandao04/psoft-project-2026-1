@@ -66,7 +66,8 @@ public class Book extends EntityWithPhoto {
     }
 
     public String getDescription() {
-        return this.description.toString();
+        // A book may be created without a description (it is optional in the constructor)
+        return this.description == null ? null : this.description.toString();
     }
 
     public Book(String isbn, String title, String description, Genre genre, List<Author> authors, String photoURI) {

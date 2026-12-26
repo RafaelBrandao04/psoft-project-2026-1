@@ -89,9 +89,34 @@ def isMainBranch() {
 // ---------------------------------------------------------------------------------------------
 
 def mavenVerify() {
-    dir(env.SERVICE_DIR) {
-        run("${mvnw()} -B clean verify")
+    def extra = extraMavenArgs()
+    if (extra) {
+        echo ">>> Controlled-failure run, MAVEN_ARGS:${extra} (this build never publishes an image)"
     }
+    dir(env.SERVICE_DIR) {
+        run("${mvnw()} -B clean verify${extra}")
+    }
+}
+
+// Optional job parameter MAVEN_ARGS: extra -Dkey=value flags to tighten a gate and show it blocking the pipeline
+// (e.g. -Dpit.mutation.threshold=90, -Dspotbugs.threshold=Low). Anything else is refused, so the parameter cannot
+// inject commands into sh/bat.
+def extraMavenArgs() {
+    def raw = (params.MAVEN_ARGS ?: '').trim()
+    if (!raw) {
+        return ''
+    }
+    def flags = raw.split(/\s+/) as List
+    def refused = flags.findAll { !(it ==~ /-D[A-Za-z0-9_.\-]+=[A-Za-z0-9_.,:\-]*/) }
+    if (refused) {
+        error("MAVEN_ARGS only accepts -Dkey=value flags; refused: ${refused.join(' ')}")
+    }
+    return ' ' + flags.join(' ')
+}
+
+// A build with MAVEN_ARGS is an experiment: its gates were changed, so its image is never published.
+def isExperimentBuild() {
+    return ((params.MAVEN_ARGS ?: '').trim()) as boolean
 }
 
 def publishReports() {

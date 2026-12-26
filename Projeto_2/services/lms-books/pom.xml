@@ -38,6 +38,9 @@
         <!-- CI quality gates (#42): everything runs in `mvnw -B clean verify`; -Punit-only skips them locally -->
         <skip.mutation.tests>false</skip.mutation.tests>
         <skip.spotbugs>false</skip.spotbugs>
+        <!-- Gate values as properties, so a controlled failure can tighten them with -D (#42) -->
+        <pit.mutation.threshold>60</pit.mutation.threshold>
+        <spotbugs.threshold>Medium</spotbugs.threshold>
         <release.commit>local</release.commit>
 	</properties>
 
@@ -565,7 +568,7 @@
                 </dependencies>
                 <configuration>
                     <skip>${skip.mutation.tests}</skip>
-                    <mutationThreshold>45</mutationThreshold>
+                    <mutationThreshold>${pit.mutation.threshold}</mutationThreshold>
                     <targetClasses>
                         <param>pt.psoft.g1.psoftg1.bookmanagement.model.*</param>
                         <param>pt.psoft.g1.psoftg1.authormanagement.model.*</param>
@@ -602,7 +605,7 @@
                 <configuration>
                     <skip>${skip.spotbugs}</skip>
                     <effort>Max</effort>
-                    <threshold>Medium</threshold>
+                    <threshold>${spotbugs.threshold}</threshold>
                     <xmlOutput>true</xmlOutput>
                     <htmlOutput>true</htmlOutput>
                     <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
