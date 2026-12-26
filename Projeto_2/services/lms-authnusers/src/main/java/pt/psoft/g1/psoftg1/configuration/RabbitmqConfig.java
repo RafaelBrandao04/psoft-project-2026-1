@@ -7,8 +7,13 @@ import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
+import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
+import org.springframework.boot.autoconfigure.amqp.RabbitRetryTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.retry.policy.SimpleRetryPolicy;
+
+import java.util.Map;
 
 /**
  * Durable RabbitMQ queues + DLQ for lms-authnusers (TM-04 / ISSUE-04 & ISSUE-08).
@@ -19,6 +24,21 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitmqConfig {
 
     private final RabbitmqProperties props;
+
+    /**
+     * Retrying cannot fix a malformed event, so it goes straight to the DLQ instead of holding the queue.
+     * Every other error keeps the configured attempts and backoff.
+     */
+    @Bean
+    public RabbitRetryTemplateCustomizer listenerRetryCustomizer(RabbitProperties rabbitProperties) {
+        int maxAttempts = rabbitProperties.getListener().getSimple().getRetry().getMaxAttempts();
+        return (target, retryTemplate) -> {
+            if (target == RabbitRetryTemplateCustomizer.Target.LISTENER) {
+                retryTemplate.setRetryPolicy(new SimpleRetryPolicy(maxAttempts,
+                        Map.of(IllegalArgumentException.class, false), true, true));
+            }
+        };
+    }
 
     @Bean
     public TopicExchange lmsEventsExchange() {

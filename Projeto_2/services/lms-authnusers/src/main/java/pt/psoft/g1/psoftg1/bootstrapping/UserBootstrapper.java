@@ -39,10 +39,15 @@ public class UserBootstrapper implements CommandLineRunner {
     }
 
     private void createReaders() {
-        // Reader1 - Manuel
-        if (userRepository.findByUsername("manuel@gmail.com").isEmpty()) {
-            final Reader manuel = Reader.newReader("manuel@gmail.com", "Manuelino123!", "Manuel Sarapinto das Coives");
-            userRepository.save(manuel);
+        // Same accounts as the reader profiles seeded by lms-readers
+        createReader("manuel@gmail.com", "Manuelino123!", "Manuel Sarapinto das Coives");
+        createReader("joao@gmail.com", "Joaoratao!123", "João Ratao");
+        createReader("pedro@gmail.com", "Pedrodascenas!123", "Pedro Das Cenas");
+    }
+
+    private void createReader(final String username, final String password, final String name) {
+        if (userRepository.findByUsername(username).isEmpty()) {
+            userRepository.save(Reader.newReader(username, password, name));
         }
     }
 

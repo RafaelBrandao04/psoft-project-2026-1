@@ -14,7 +14,10 @@ services:
         environment:
             SPRING_PROFILES_ACTIVE: instance1,bootstrap
         networks:
-            - lms_network
+            lms_network:
+                # Nome usado pelo lms-readers: os clientes HTTP do Java recusam nomes com "_"
+                aliases:
+                    - lms-authnusers
 
 #    postgres_in_lms_network:   # if the database is not a common service, this would be necessary
 #        container_name: postgres_in_lms_network

@@ -26,7 +26,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +47,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.springframework.util.StringUtils.hasText;
+
 /**
  * Based on https://github.com/Yoh0xFF/java-spring-security-example
  *
@@ -60,8 +61,6 @@ public class UserService implements UserDetailsService {
     private final EditUserMapper userEditMapper;
 
     private final ForbiddenNameRepository forbiddenNameRepository;
-
-    private final PasswordEncoder passwordEncoder;
 
     private final OutboxWriter outboxWriter;
 
@@ -81,12 +80,7 @@ public class UserService implements UserDetailsService {
             throw new ConflictException("Username already exists!");
         }
 
-        Iterable<String> words = List.of(request.getName().split("\\s+"));
-        for (String word : words) {
-            if (!forbiddenNameRepository.findByForbiddenNameIsContained(word).isEmpty()) {
-                throw new IllegalArgumentException("Name contains a forbidden word");
-            }
-        }
+        requireAllowedName(request.getName());
 
         User user;
         switch (request.getRole()) {
@@ -103,20 +97,56 @@ public class UserService implements UserDetailsService {
         }
         }
 
-        // final User user = userEditMapper.create(request);
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        // user.addAuthority(new Role(request.getRole()));
-
+        // the password was already validated and encoded by newReader/newLibrarian: encoding it again breaks the login
         return userRepo.save(user);
+    }
+
+    private void requireAllowedName(final String name) {
+        for (String word : name.split("\\s+")) {
+            if (!forbiddenNameRepository.findByForbiddenNameIsContained(word).isEmpty()) {
+                throw new IllegalArgumentException("Name contains a forbidden word");
+            }
+        }
     }
 
     @Transactional
     public User update(final Long id, final EditUserRequest request) {
         final User user = userRepo.getById(id);
+        final String previousUsername = user.getUsername();
         userEditMapper.update(request, user);
 
         User saved = userRepo.save(user);
-        enqueueUserUpdatedEvent(saved);
+        enqueueUserUpdatedEvent(saved, previousUsername);
+        return saved;
+    }
+
+    /**
+     * Self-service change of the own account, used by lms-readers for PATCH /api/readers. Disabled accounts are refused
+     * even while their JWT is still valid.
+     */
+    @Transactional
+    public User updateOwnAccount(final Long id, final UpdateOwnAccountRequest request) {
+        final User user = userRepo.findById(id).filter(User::isEnabled)
+                .orElseThrow(() -> new AccessDeniedException("The account is not active"));
+        final String previousUsername = user.getUsername();
+
+        if (hasText(request.getUsername()) && !request.getUsername().trim().equals(previousUsername)) {
+            final String newUsername = request.getUsername().trim();
+            if (userRepo.findByUsername(newUsername).isPresent()) {
+                throw new ConflictException("Username already exists!");
+            }
+            user.setUsername(newUsername);
+        }
+        if (hasText(request.getName())) {
+            requireAllowedName(request.getName().trim());
+            user.setName(request.getName().trim());
+        }
+        if (hasText(request.getPassword())) {
+            user.setPassword(request.getPassword());
+        }
+
+        final User saved = userRepo.save(user);
+        enqueueUserUpdatedEvent(saved, previousUsername);
         return saved;
     }
 
@@ -165,8 +195,14 @@ public class UserService implements UserDetailsService {
     }
 
     private void enqueueUserUpdatedEvent(User user) {
+        enqueueUserUpdatedEvent(user, user.getUsername());
+    }
+
+    /** previousUsername lets consumers find their replica when the username, their business key, changes. */
+    private void enqueueUserUpdatedEvent(User user, String previousUsername) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("username", user.getUsername());
+        payload.put("previousUsername", previousUsername);
         payload.put("fullName", user.getName() != null ? user.getName().toString() : null);
         payload.put("enabled", user.isEnabled());
 
