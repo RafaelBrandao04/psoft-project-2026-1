@@ -1,0 +1,63 @@
+@startuml VP_N2_CreateBook_CQRS
+title Process View (Level 2) - Create Book with CQRS and replicas (lms-books)
+
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":APIGateway" as GW
+participant "booksC[w] : BooksCmd" as CW
+participant "booksC[x] : BooksCmd" as CX
+participant "MB : MessageBroker" as MB
+participant "booksQ[j] : BooksQuery" as QJ
+participant "booksQ[k] : BooksQuery" as QK
+participant "lendings[m] : Lendings" as LM
+
+note over CW, CX
+  NB: replicas of the same service share that
+  service's database (Database-per-Service).
+  Event subscriptions are not represented.
+end note
+
+Client -> GW : 1: PUT /api/books/{isbn} {title, genre, authors, ...}
+activate GW
+GW -> CW : 1.1: PUT /api/books/{isbn} (round-robin)
+activate CW
+CW -> CW : 1.1.1: save(Book) + outbox «event» BOOK_CREATED\n(same local transaction)
+CW --> GW : 1.1.2: 201 Created (full view, ETag)
+deactivate CW
+GW --> Client : 1.2: 201 Created
+deactivate GW
+
+CX -> CX : 2: outbox relay (any replica, SKIP LOCKED)
+activate CX
+CX -> MB : 2.1: publish {BOOK_CREATED, isbn, title, genre, authors, version}
+deactivate CX
+activate MB
+MB -> QJ : 2.1.1: notify {BOOK_CREATED, ...}\n(one replica of the competing consumers)
+activate QJ
+QJ -> QJ : 2.1.1.1: upsert BookView if version is newer
+deactivate QJ
+MB -> LM : 2.1.2: notify {BOOK_CREATED, ...}
+activate LM
+LM -> LM : 2.1.2.1: save book reference
+deactivate LM
+deactivate MB
+
+note right of QK
+  Δt of inconsistency: from 1.1.1 (commit)
+  to 2.1.1.1 (view saved) a GET may still
+  return 404 or the previous version
+  (measured by QA-PERF-03)
+end note
+
+Client -> GW : 3: GET /api/books/{isbn}
+activate GW
+GW -> QK : 3.1: GET /api/books/{isbn} (round-robin)
+activate QK
+QK -> QK : 3.1.1: findBookView(isbn) (shared read model)
+QK --> GW : 3.1.2: 200 OK
+deactivate QK
+GW --> Client : 3.2: 200 OK
+deactivate GW
+
+@enduml

@@ -1,0 +1,139 @@
+# ARQSOFT — Vistas Arquiteturais do System-to-be
+
+As vistas seguem o modelo das aulas: as vistas 4+1 cruzadas com os níveis C4 (*Business-Architectural-Implementation Views × Granularity*), em UML e só onde o diagrama responde a um requisito (*"there are no mandatory diagrams, but only relevant or irrelevant"*, em *Something about Software Architecture Visual Modeling*). As decisões que as vistas instanciam estão nas iterações ADD ([Iteração 1](ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](ADD/add-iteracao-2-avail-compat.md)).
+
+## 0. Que diagramas e porquê
+
+O critério 1.2 pede diagramas C4/UML da decomposição em serviços, dos eventos, dos fluxos de dados, das dependências e das alternativas de desenho; o 1.3 pede a adoção de Strangler Fig, eventos, *broker*, CQRS, BD por serviço, Polyglot, Outbox e Saga; o 2.4, várias instâncias. Cada diagrama responde a uma destas perguntas e segue o exemplo das aulas indicado.
+
+| Diagrama | Pergunta a que responde | Requisito | Exemplo das aulas seguido |
+|---|---|---|---|
+| VL-N1, VL-N2 | Que subsistemas de negócio existem e como colaboram | 1.2 decomposição | *Views × Granularity* (coluna *Business Logic View*) |
+| VA_N1, VA_N2 | Que serviços, BD e interfaces; quem publica e quem consome eventos | 1.2 serviços, eventos, dependências; 1.3 *broker*, CQRS, BD por serviço, Strangler Fig | *Views × Granularity* (coluna *Architecture Logic View*); *static view* de *Something about Microservices* (p. 100: `Publish API`/`Notify API` no *broker*, Q/C separados) |
+| VI_N1, VI_N2 e Manifestação N2 | Que artefactos e tecnologias concretizam cada elemento | 1.3 Polyglot; ODSOFT 1.5 | *Views × Granularity* (coluna *Implementation View* e setas `<<manifest>>`) |
+| VF_N2 | Onde corre cada contentor, quantas réplicas, que rede | 2.4 instâncias; `ASR-ELAST`, `ASR-AVAIL` | Diagrama de instalação UML (vista física só a N2, onde há nós) |
+| VP_N2 CreateBook (CQRS) | Como uma escrita chega às réplicas de leitura e quanto dura a inconsistência | 1.2 fluxos de dados; 1.3 CQRS, Outbox; 2.4 | *dynamic view* de *Something about Microservices* (p. 101: réplicas `[w]`, numeração 1.1.1, Δt de inconsistência) |
+| VP_N1–N3 RF1 e estados | Como decorre a Saga, o que acontece em falha e em *timeout* | 1.3 Saga, Outbox; RF1 | Sagas coreografadas de *Something about Microservices* (p. 110–123: `202 Accepted`, `PENDING → CONFIRMED`, compensação a laranja); Outbox p. 89 |
+| ALT_TM01, ALT_TM03 | O que se comparou antes de decidir, com prós e contras | 1.2 alternativas | Passo 4 do *ADD Case Study LMS* (alternativas e avaliação) |
+
+Não há vista física a N1 (um só nó lógico não diz nada) nem diagramas de casos de uso: os três RF já estão descritos no enunciado e o N1 da Vista de Processos mostra a interação com o sistema.
+
+Os diagramas de componentes e de instalação têm o ficheiro editável em `drawio/` (abre no Visual Paradigm Online com *Open From Device*). Os de sequência e de estados estão em PlantUML (`Vista Processos/puml/`).
+
+---
+
+## 1. Vista Lógica (VL)
+
+### 1.1 Nível 1 — Sistema Global (VL-N1)
+
+O `LMS` disponibiliza a `API` da biblioteca e continua a requerer as interfaces externas do P1: as fontes bibliográficas (`Google Books`, `Open Library`, `CrossRef`), a `Ninja API` e os canais de notificação (`Email`, `SMS`, `Webhook`). A reengenharia não muda o contrato com o exterior (`ASR-COMPAT`).
+
+![VL-N1.png](Vista%20Lógica/VL-N1.png)
+
+### 1.2 Nível 2 — Subsistemas Lógicos (VL-N2)
+
+- **Subsistemas:** `Catalogue` (livros, autores, géneros), `Lending`, `User` e `Reader`, um por contexto delimitado. Cada um é dono dos seus dados (`Data API`).
+- **`Experience API`:** ponto de entrada único, que encaminha cada pedido para o subsistema dono do recurso (camada Experience do API-led, `TM-03`).
+- **`Event Channel`:** os subsistemas colaboram por eventos de domínio (`Events API`), sem acesso aos dados uns dos outros.
+- **`User API`:** a única dependência síncrona entre subsistemas, de `Reader` para `User`, no registo e na alteração da conta (`TM-06`).
+
+![VL-N2.png](Vista%20Lógica/VL-N2.png)
+
+---
+
+## 2. Vista Arquitetural (VA)
+
+### 2.1 Nível 1 — Sistema Global
+
+![VA_N1.png](Vista%20Arquitetural/VA_N1.png)
+
+### 2.2 Nível 2 — Contentores
+
+![VA_N2.png](Vista%20Arquitetural/VA_N2.png)
+
+| Elemento | Responsabilidade | Decisão |
+|---|---|---|
+| `API Gateway` | Experience API: encaminha por *path* e método, sem lógica de negócio | `TM-03` |
+| `Legacy Monolith` (tracejado) | Recebe as rotas ainda não migradas (regra de prioridade mínima); sai quando a última rota migrar. As integrações externas do monólito não estão representadas | Strangler Fig (`TM-03`) |
+| `Books Command Service` / `Books Query Service` | Escritas e leituras do catálogo, com modelos e réplicas separados | CQRS (`TM-01`) |
+| `Books Read DB` | Modelo de leitura em documentos, alimentado pelos eventos do catálogo | Polyglot Persistence (`TM-02`) |
+| `Lendings`, `Users`, `Readers Service` | Um serviço por contexto delimitado | Decomposição (Iteração 1, secção 1.2) |
+| `... DB` | Uma base de dados por serviço, partilhada só pelas réplicas desse serviço | Database-per-Service (`TM-04`) |
+| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome; o monólito não participa | `TM-04`, `TM-05` |
+| `Users API` entre `Readers` e `Users` | Chamada síncrona no registo e na alteração da conta | `TM-06` |
+
+---
+
+## 3. Vista de Implementação (VI)
+
+### 3.1 Nível 1 — Sistema Global
+
+![VI_N1.png](Vista%20Implementação/VI_N1.png)
+
+### 3.2 Nível 2 — Artefactos e Tecnologias
+
+Os serviços são Spring Boot 3.2.5 em Java 21, cada um com o seu projeto Maven, pipeline e imagem Docker. O `lms-books` é um único artefacto executado com o perfil `command` ou `query`. As interfaces da VA passam a ter o protocolo concreto: `HTTP/REST`, `JDBC`, *driver* MongoDB e `AMQP 0-9-1`.
+
+![VI_N2.png](Vista%20Implementação/VI_N2.png)
+
+---
+
+## 4. Mapeamento entre Vistas (*Manifestation*)
+
+### 4.1 Nível 2 (VA N2 ↔ VI N2)
+
+![VA_to_VI_N2.png](Manifestação/VA_to_VI_N2.png)
+
+- A imagem `lms-books` manifesta os dois serviços do catálogo: o CQRS separa modelos e réplicas sem duplicar código, e o perfil escolhe o lado.
+- O PostgreSQL 16 manifesta quatro bases de dados distintas, uma por serviço: a mesma tecnologia não implica dados partilhados.
+- O monólito e a sua BD H2 embutida são um único artefacto, o do P1.
+
+---
+
+## 5. Vista Física (VF)
+
+### 5.1 Nível 2
+
+- **Docker Swarm num servidor remoto**, com uma rede *overlay* interna: só o Traefik publica portas (80/443) e nenhuma base de dados é acessível de fora.
+- **Réplicas:** dois contentores por serviço; o `lms-books-query` é o que varia com a procura (`ASR-ELAST`).
+- **Estado:** um PostgreSQL por serviço, o MongoDB do modelo de leitura e o RabbitMQ, todos com volume persistente. As fotografias ficam num volume partilhado pelas réplicas do `lms-books` (B5).
+- **Exterior:** fontes bibliográficas a partir do `lms-books-command`; Ninja e notificações a partir do `lms-readers`.
+
+![VF_N2.png](Vista%20Fisica/VF_N2.png)
+
+---
+
+## 6. Vista de Processos (VP)
+
+### 6.1 CreateBook com CQRS e réplicas (Nível 2)
+
+Uma escrita é atendida por uma réplica qualquer do `BooksCmd` (1.1), que grava o livro e o evento no Outbox na mesma transação (1.1.1) e responde `201`. O *relay* de qualquer réplica publica o evento (2); cada fila durável tem consumidores concorrentes, por isso só uma réplica do `BooksQuery` o trata (2.1.1). Até lá, uma leitura pode não ver o livro: é o Δt de inconsistência medido pelo `QA-PERF-03`.
+
+![VP_N2_CreateBook_CQRS.png](Vista%20Processos/png/VP_N2_CreateBook_CQRS.png)
+
+### 6.2 RF1 — Consolidar Género
+
+Saga coreografada entre `lms-books` e `lms-readers`; regras e decisões em [RF1](functional-requirements/rf1-consolidacao-genero.md).
+
+- **Nível 1:**
+  ![VP_N1_ConsolidateGenre.png](Vista%20Processos/png/VP_N1_ConsolidateGenre.png)
+- **Nível 2:**
+  ![VP_N2_ConsolidateGenre.png](Vista%20Processos/png/VP_N2_ConsolidateGenre.png)
+- **Nível 3:**
+  ![VP_N3_ConsolidateGenre.png](Vista%20Processos/png/VP_N3_ConsolidateGenre.png)
+- **Estados da Saga:**
+  ![VP_ConsolidateGenre_States.png](Vista%20Processos/png/VP_ConsolidateGenre_States.png)
+
+---
+
+## 7. Alternativas de desenho
+
+Os diagramas comparam, para os dois *technical memos* com maior impacto na estrutura, a alternativa rejeitada mais forte com a selecionada. A avaliação completa de cada alternativa está nos *memos* da [Iteração 1](ADD/add-iteracao-1-perf-apiled.md#34-alternativas-e-technical-memos).
+
+### 7.1 `TM-01` — Escalar as leituras do catálogo
+
+![ALT_TM01_CQRS.png](Alternativas/ALT_TM01_CQRS.png)
+
+### 7.2 `TM-03` — Restrição API-led
+
+![ALT_TM03_APILED.png](Alternativas/ALT_TM03_APILED.png)

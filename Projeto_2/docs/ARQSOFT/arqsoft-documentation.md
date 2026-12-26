@@ -33,17 +33,22 @@ Projeto_2/docs/
 ├── ARQSOFT/
 │   ├── arqsoft-documentation.md        ÍNDICE MESTRE (este documento)
 │   ├── system-as-is/
-│   │   └── system-as-is.md             Avaliação da arquitetura atual: gargalos, propagação de falhas, deployment
+│   │   ├── system-as-is.md             Avaliação da arquitetura atual: gargalos, propagação de falhas, deployment
+│   │   └── Vista Arquitetural/         VA N2 do ponto de partida (PNG + drawio/)
 │   ├── system-to-be/
 │   │   ├── architectural-drivers.md    RF1–RF3, ASR, cenários, restrições, prioridades
 │   │   ├── architectural-patterns.md   Os 8 padrões: onde são decididos e onde estão no código
+│   │   ├── architectural-views.md      Vistas 4+1 × níveis C4: que diagramas e porquê (modelo das aulas)
+│   │   ├── Vista Lógica/ · Vista Arquitetural/ · Vista Implementação/ · Vista Fisica/ · Manifestação/ · Alternativas/
+│   │   │                               PNG; fonte editável em drawio/ (abre no VP Online ou no draw.io)
+│   │   ├── Vista Processos/            png/ + puml/ (Sagas por nível e estados; escrita com CQRS e réplicas)
 │   │   ├── ADD/
 │   │   │   ├── add-iteracao-1-perf-apiled.md    Iteração 1: ASR-PERF, ASR-API-LED; Strangler Fig, CQRS, Polyglot (Rafael)
 │   │   │   └── add-iteracao-2-avail-compat.md   Iteração 2: ASR-AVAIL, ASR-COMPAT; DB-per-Service, Outbox, Events (Daniel)
 │   │   ├── domain-events-catalog.md    Eventos, esquemas JSON, routing keys
 │   │   ├── functional-requirements/
 │   │   │   └── rf1-consolidacao-genero.md       RF1: Saga, decisões, testes e execução real (Rafael)
-│   │   └── diagramas/                  C4 N1, N2, N3, deployment, fluxo de eventos, sequência/estados das Sagas
+│   │   └── diagramas/                  C4 N3 de lms-readers e lms-authnusers e fluxo de eventos (Daniel, Iteração 2)
 │   └── evaluation/
 │       └── experimental-evaluation-design.md   Experiências delimitadas por decisão (baseline vs. alterada)
 ├── ODSOFT/                             Ver odsoft-documentation.md
@@ -55,7 +60,7 @@ Projeto_2/docs/
 | Critério (peso) | Documentos | Responsáveis | Estado |
 |---|---|---|---|
 | **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1 | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
-| **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [diagramas](system-to-be/diagramas/) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
+| **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS/Polyglot/Strangler por implementar; `lms-lendings` por criar |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟡 RF2 · 🔴 RF3 |
@@ -66,20 +71,31 @@ Projeto_2/docs/
 
 | Driver | Decisão (ADD) | Padrões | Vistas | Implementação | Evidência | Estado |
 |---|---|---|---|---|---|---|
-| `ASR-PERF` | `TM-01` CQRS no catálogo, `TM-02` MongoDB (Iteração 1) | CQRS, Polyglot Persistence | C4 N2, *deployment* | `lms-books` *command*/*query* (`#35`) | `EXP-PERF-01` (`#54`) | 🔴 |
-| `ASR-API-LED` | `TM-03` camadas API-led e Strangler Fig (Iteração 1) | Strangler Fig | C4 N2, rotas do *gateway*, camadas API-led | Traefik (`#35`, `#43`); Process APIs com `202` | Coleção P1 contra o *gateway* | 🟡 Process API do RF1 feita; rotas por fazer |
+| `ASR-PERF` | `TM-01` CQRS no catálogo, `TM-02` MongoDB (Iteração 1) | CQRS, Polyglot Persistence | VA/VI N2, VF N2, VP N2 CreateBook, ALT_TM01 | `lms-books` *command*/*query* (`#35`) | `EXP-PERF-01` (`#54`) | 🔴 |
+| `ASR-API-LED` | `TM-03` camadas API-led e Strangler Fig (Iteração 1) | Strangler Fig | VL/VA N2, rotas do *gateway*, camadas API-led, ALT_TM03 | Traefik (`#35`, `#43`); Process APIs com `202` | Coleção P1 contra o *gateway* | 🟡 Process API do RF1 feita; rotas por fazer |
 | `ASR-AVAIL` | `TM-04` DB-per-Service + Outbox + idempotência (Iteração 2) | DB-per-Service, Outbox, Domain Events | C4 N3, fluxo de eventos | `shared/outbox` e consumidores nos 3 serviços | `EXP-AVAIL-01..02` (`#56`); testes de Outbox e da Saga RF1 | 🟡 Implementado; experiências por correr |
 | `ASR-COMPAT` | `TM-05` REST *non-breaking* + Tolerant Reader + CDC, `TM-06` contas (Iteração 2) | Domain Events | Fluxo de eventos | Envelope versionado; contratos (`#41`) | `EXP-COMPAT-01`; `can-i-deploy` | 🟡 |
 | `ASR-ELAST` | Iteração 3 (`#34`) | Messaging | — | Réplicas *stateless*, scripts de escala | `EXP-ELAST-01` (`#55`) | 🔴 |
-| RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | Sequência e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
+| RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | VP N1–N3 e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
 | RF2 | Saga coreografada (`#38`) | Saga | — | Participantes em `lms-readers`/`lms-authnusers` | — | 🟡 |
 | RF3 | Saga coreografada (`#40`) | Saga | — | `lms-lendings` (`#39`) | — | 🔴 |
 
-## 5. Pendentes
+## 5. Síntese entre iterações
+
+Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decidiu e o que passa para a seguinte.
+
+| Iteração | Decisão | Avaliação / transita |
+|---|---|---|
+| 1 — `ASR-PERF`, `ASR-API-LED` | `TM-01` CQRS no `lms-books`; `TM-02` MongoDB no lado *query*; `TM-03` camadas API-led lógicas com Strangler Fig no Traefik | Endereçadas arquiteturalmente; ganho por verificar em `EXP-PERF-01`. Transitam: disponibilidade do *gateway* e do MongoDB e compatibilidade dos eventos de catálogo (Iteração 2); regras de escala do lado *query* (Iteração 3) |
+| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1; CDC por fazer (`#41`). Transita: escala e elasticidade (Iteração 3) |
+| 3 — `ASR-ELAST` | Por fazer (`#34`) | — |
+
+## 6. Pendentes
 
 - `#31`: cenários acordados com o PO, a substituir os valores `[PROVISÓRIO #31]`.
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
-- `#35`: CQRS, MongoDB e rotas Strangler Fig no `lms-books`.
+- `#35`: CQRS, MongoDB e rotas Strangler Fig no `lms-books`; vistas N3/N4 do `lms-books` e Manifestação N3/N4.
+- `#33`: passar os C4 N3 de `lms-readers`/`lms-authnusers` e o fluxo de eventos (`diagramas/`) para a notação das vistas (componentes UML com `Publish API`/`Notify API` no *broker*) e os `TM-04`..`TM-06` para o formato de *technical memo* das aulas.
 - `#38`, `#39`, `#40`: RF2, `lms-lendings` e RF3.
 - `#41`: contratos CDC entre serviços distintos e caso de incompatibilidade.
 - `#54`–`#56`: experiências de carga, elasticidade e disponibilidade.

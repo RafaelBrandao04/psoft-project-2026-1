@@ -41,7 +41,16 @@ Detalhe e evidência: [ADD Iteração 2, secção 1.1](../system-to-be/ADD/add-i
 | D4 | Eventos sem versão e consumidores estritos (P4) | `new ObjectMapper()` em `BookRabbitmqController` | Um produtor que acrescente um campo parte os consumidores: os deploys têm de ser coordenados. |
 | D5 | Serviços fornecidos sem pipeline, com imagens inexistentes ou `:latest` e BD criadas à mão | [ODSOFT `system-fixes`](../../ODSOFT/system-fixes/system-fixes.md) | Nenhum serviço podia ser construído e implantado de forma repetível. |
 
-## 4. Do system-as-is para o system-to-be
+## 4. Vista Arquitetural do ponto de partida (N2)
+
+![VA_N2.png](Vista%20Arquitetural/VA_N2.png)
+
+- **Quatro pontos de entrada, sem *gateway*:** o cliente tem de conhecer o monólito, cada instância do `lms-books` e o `lms-authnusers`.
+- **`lms-books` fornecido:** duas instâncias, cada uma com a sua BD, que se tentam manter iguais através de filas *auto-delete* (B6, P4, D3).
+- **`lms-authnusers` fornecido:** isolado, sem mensageria nem Outbox (P5).
+- **Monólito:** o interior é o do P1, descrito nas vistas do P1: [módulos (VA N3)](../../../../Projeto_1/docs/ARQSOFT/system-to-be/Vista%20Arquitetural/VA_N3.png), [camadas (VA N4)](../../../../Projeto_1/docs/ARQSOFT/system-to-be/Vista%20Arquitetural/VA_N4.png) e [vista física (VF N2)](../../../../Projeto_1/docs/ARQSOFT/system-to-be/Vista%20Fisica/VF_N2.png).
+
+## 5. Do system-as-is para o system-to-be
 
 | Grupo de problemas | ASR (`C2`) | Tratado em |
 |---|---|---|

@@ -1,0 +1,25 @@
+@startuml VP_N1_ConsolidateGenre
+title Process View (Level 1) - Consolidate Genre (RF1)
+
+autonumber
+skinparam shadowing false
+
+actor "Librarian" as Librarian
+participant ":LMS" as LMS
+
+Librarian -> LMS : POST /api/genres/consolidations\n{sourceGenre, targetGenre}
+activate LMS
+LMS --> Librarian : 202 Accepted {sagaId}\nLocation: /api/genres/consolidations/{sagaId}
+deactivate LMS
+
+note over LMS
+  The consolidation stays PENDING (catalogue unchanged)
+  until every service involved confirms.
+end note
+
+Librarian -> LMS : GET /api/genres/consolidations/{sagaId}
+activate LMS
+LMS --> Librarian : 200 OK {status: PENDING | COMPLETED | FAILED | CANCELLED}
+deactivate LMS
+
+@enduml

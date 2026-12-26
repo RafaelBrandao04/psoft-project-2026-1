@@ -1,0 +1,20 @@
+@startuml VP_ConsolidateGenre_States
+title Process View - Consolidate Genre (RF1) - GenreConsolidation states (lms-books)
+
+skinparam shadowing false
+
+[*] --> PENDING : POST accepted (202)
+PENDING --> COMPLETED : GenreConsolidationReadersUpdated /\nreassign books, delete source genre
+PENDING --> FAILED : GenreConsolidationReadersFailed
+PENDING --> CANCELLED : deadline passed /\npublish GenreConsolidationCancelled
+CANCELLED --> CANCELLED : late ReadersUpdated /\npublish GenreConsolidationCancelled again
+COMPLETED --> [*]
+FAILED --> [*]
+CANCELLED --> [*]
+
+note right of PENDING
+  catalogue unchanged:
+  nothing visible to queries
+end note
+
+@enduml

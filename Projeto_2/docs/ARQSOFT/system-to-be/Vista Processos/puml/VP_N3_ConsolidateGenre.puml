@@ -1,0 +1,92 @@
+@startuml VP_N3_ConsolidateGenre
+title Process View (Level 3) - Consolidate Genre (RF1) - lms-books command side
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":GenreConsolidationController" as Controller
+participant ":GenreConsolidationService" as Service
+participant ":GenreRepository" as GenreRepo
+participant ":GenreConsolidationRepository" as SagaRepo
+participant ":OutboxWriter" as Writer
+participant ":OutboxEventRepository" as OutboxRepo
+participant ":OutboxRelay" as Relay
+participant ":MessageBroker" as Broker
+participant ":GenreConsolidationEventsConsumer" as Consumer
+participant ":IdempotentEventProcessor" as Idem
+participant ":BookRepository" as BookRepo
+participant ":GenreConsolidationTimeoutScheduler" as Timeout
+
+== Request: one local transaction ==
+Client -> Controller : POST /api/genres/consolidations {sourceGenre, targetGenre}
+activate Controller
+Controller -> Service : start(request)
+activate Service
+Service -> GenreRepo : findByStringForUpdate(first), findByStringForUpdate(second)
+note right of GenreRepo : alphabetical order\n(no deadlocks)
+Service -> SagaRepo : existsPendingInvolving(source, target)
+SagaRepo --> Service : false (otherwise 409 Conflict)
+Service -> SagaRepo : save(GenreConsolidation(PENDING))
+Service -> Writer : enqueue(«event» GenreConsolidationRequested)
+Writer -> OutboxRepo : save(OutboxEvent(PENDING))
+Service --> Controller : consolidation (PENDING)
+deactivate Service
+Controller --> Client : 202 Accepted (Location, Retry-After)
+deactivate Controller
+
+== Publication: Transactional Outbox ==
+Relay -> OutboxRepo : findReadyForPublishLocked(now, batchSize)\n(FOR UPDATE SKIP LOCKED: replicas never take the same row)
+activate Relay
+OutboxRepo --> Relay : events
+Relay -> Broker : send(«event» GenreConsolidationRequested) with publisher confirm
+alt ACK received
+    Broker --> Relay : ACK
+    Relay -> OutboxRepo : save(event.markPublished())
+else no ACK / timeout
+    Relay -> OutboxRepo : save(event.recordFailure()) : retry later (backoff)
+    note right of Relay : possible duplicate publication:\nconsumers are idempotent
+end
+deactivate Relay
+
+== Reply from lms-readers ==
+Broker -> Consumer : onSagaEventMessage(message)
+activate Consumer
+Consumer -> Idem : process(envelope, consumer, action)
+activate Idem
+Idem -> Idem : insert ProcessedEvent(eventId)\n(duplicate: skip)
+alt GenreConsolidationReadersUpdated
+    Idem -> Service : onReadersUpdated(sagaId, updatedReadersCount)
+    activate Service
+    Service -> SagaRepo : findBySagaId(sagaId)
+    alt consolidation PENDING
+        Service -> BookRepo : reassignGenre(source, target)
+        Service -> GenreRepo : delete(source)
+        Service -> Service : consolidation.complete() (PENDING → COMPLETED)
+        Service -> Writer : enqueue(«event» GenreConsolidated)
+    else consolidation CANCELLED (late confirmation)
+        Service -> Writer : enqueue(<color:#D35400>«event» GenreConsolidationCancelled</color>)
+    end
+    deactivate Service
+else GenreConsolidationReadersFailed
+    Idem -> Service : onReadersFailed(sagaId, reason)
+    activate Service
+    Service -> Service : consolidation.fail() (PENDING → FAILED)
+    deactivate Service
+end
+deactivate Idem
+deactivate Consumer
+
+== Timeout: the waiting service compensates ==
+Timeout -> Service : cancelOverdue(now)
+activate Timeout
+activate Service
+Service -> SagaRepo : findOverdueLocked(now, batchSize) (SKIP LOCKED)
+loop each overdue consolidation
+    Service -> Service : consolidation.cancel() (PENDING → CANCELLED)
+    Service -> Writer : enqueue(<color:#D35400>«event» GenreConsolidationCancelled</color>)
+end
+deactivate Service
+deactivate Timeout
+
+@enduml

@@ -1,0 +1,79 @@
+@startuml VP_N2_ConsolidateGenre
+title Process View (Level 2) - Consolidate Genre (RF1) - choreographed Saga
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":BooksCmd" as Books
+participant ":MessageBroker" as Broker
+participant ":Readers" as Readers
+participant ":BooksQuery" as Query
+
+ref over Books, Broker, Readers, Query : Event subscriptions (durable queues, one per service)
+
+Client -> Books : POST /api/genres/consolidations\n{sourceGenre, targetGenre}
+activate Books
+Books -> Books : create GenreConsolidation(PENDING)\n+ outbox «event» GenreConsolidationRequested\n(same local transaction)
+Books --> Client : 202 Accepted {sagaId}\nLocation: /api/genres/consolidations/{sagaId}
+deactivate Books
+
+note over Books, Broker
+  Outbox relay publishes after the commit
+  (at-least-once; consumers are idempotent)
+end note
+Books -> Broker : «event» GenreConsolidationRequested\n{sagaId, sourceGenre, targetGenre}
+Broker -> Readers : «event» GenreConsolidationRequested\n{sagaId, sourceGenre, targetGenre}
+activate Readers
+Readers -> Readers : attempt to move reader interests\n(sourceGenre → targetGenre)
+
+alt Readers step succeeds
+    Readers -> Broker : «event» GenreConsolidationReadersUpdated\n{sagaId, updatedReadersCount}
+    deactivate Readers
+    Broker -> Books : «event» GenreConsolidationReadersUpdated\n{sagaId, updatedReadersCount}
+    activate Books
+    opt GenreConsolidation is PENDING
+        Books -> Books : reassign books, delete sourceGenre\nfinalize GenreConsolidation(PENDING → COMPLETED)
+        Books -> Broker : «event» GenreConsolidated\n{sagaId, sourceGenre, targetGenre, booksReclassified}
+    end
+    deactivate Books
+    Broker -> Query : «event» GenreConsolidated\n{sagaId, sourceGenre, targetGenre}
+    activate Query
+    Query -> Query : update book views (genre)
+    deactivate Query
+else Readers step fails
+    activate Readers
+    Readers -> Broker : <color:#D35400>«event» GenreConsolidationReadersFailed</color>\n<color:#D35400>{sagaId, reason}</color>
+    deactivate Readers
+    Broker -> Books : <color:#D35400>«event» GenreConsolidationReadersFailed</color>\n<color:#D35400>{sagaId, reason}</color>
+    activate Books
+    opt GenreConsolidation is PENDING
+        Books -> Books : GenreConsolidation(PENDING → FAILED)\n(catalogue unchanged: nothing to compensate)
+    end
+    deactivate Books
+else no reply before the deadline (Readers unavailable)
+    activate Books
+    Books -> Books : timeout: GenreConsolidation(PENDING → CANCELLED)
+    Books -> Broker : <color:#D35400>«event» GenreConsolidationCancelled</color>\n<color:#D35400>{sagaId, reason}</color>
+    deactivate Books
+    Broker -> Readers : <color:#D35400>«event» GenreConsolidationCancelled</color>\n<color:#D35400>{sagaId, reason}</color>
+    activate Readers
+    opt interests were moved by this saga
+        Readers -> Readers : compensate: move interests back
+    end
+    deactivate Readers
+end
+
+Client -> Books : GET /api/genres/consolidations/{sagaId}
+activate Books
+Books --> Client : 200 OK {status}
+deactivate Books
+
+legend right
+  **Sequential chaining (choreography)**
+  BooksCmd → Readers → BooksCmd → BooksQuery
+  No orchestrator: each service reacts to events
+  and decides about the entities it owns.
+endlegend
+
+@enduml

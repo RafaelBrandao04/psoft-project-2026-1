@@ -46,62 +46,18 @@ Código: [`GenreConsolidationController`](../../../../services/lms-books/src/mai
 | 9. IDs no backend | `sagaId` é um UUID gerado antes de gravar e viaja como `correlationId` em todos os eventos. |
 | 10. Sem compensação de compensações | O cancelamento passa pelo Outbox até ser publicado. Se chegar uma confirmação depois do cancelamento, `lms-books` volta a enviar o cancelamento (a reversão em `lms-readers` é idempotente). |
 
-## 4. Diagramas
+## 4. Vista de Processos
 
-PlantUML versionado: [`diagramas/rf1-saga-sequence.puml`](../diagramas/rf1-saga-sequence.puml) e [`diagramas/rf1-saga-states.puml`](../diagramas/rf1-saga-states.puml).
+Diagramas de sequência por nível e de estados, no estilo das Sagas coreografadas das aulas (*Something about Microservices*, p. 110–123; Outbox no N3 como na p. 89). Fontes PlantUML em [`Vista Processos/puml/`](../Vista%20Processos/puml/).
 
-### 4.1 Sequência (caminho feliz, falha e *timeout*)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor L as Bibliotecário
-    participant B as lms-books (command)
-    participant MQ as RabbitMQ (lms.events)
-    participant R as lms-readers
-
-    L->>B: POST /api/genres/consolidations {source, target}
-    B->>B: TX: lock dos géneros, Saga PENDING, outbox Requested
-    B-->>L: 202 Accepted + Location
-    B->>MQ: GenreConsolidationRequested (relay)
-    MQ->>R: GenreConsolidationRequested
-    alt interesses atualizados
-        R->>R: TX: move interesses, auditoria, outbox Updated
-        R->>MQ: GenreConsolidationReadersUpdated
-        MQ->>B: ReadersUpdated
-        B->>B: TX: reclassifica livros, apaga género, COMPLETED, outbox Consolidated
-    else passo recusado
-        R->>R: TX desfeita; TX nova: outbox Failed
-        R->>MQ: GenreConsolidationReadersFailed
-        MQ->>B: ReadersFailed
-        B->>B: TX: FAILED (nada a compensar)
-    else sem resposta até ao prazo
-        B->>B: scheduler: CANCELLED, outbox Cancelled
-        B->>MQ: GenreConsolidationCancelled
-        MQ->>R: Cancelled
-        R->>R: reverte só o que a auditoria da Saga regista
-        opt confirmação tardia
-            MQ->>B: ReadersUpdated (Saga já CANCELLED)
-            B->>MQ: GenreConsolidationCancelled (de novo)
-        end
-    end
-    L->>B: GET /api/genres/consolidations/{sagaId}
-    B-->>L: estado final
-```
-
-### 4.2 Estados da Saga em `lms-books`
-
-```mermaid
-stateDiagram-v2
-    [*] --> PENDING: POST aceite (202)
-    PENDING --> COMPLETED: ReadersUpdated
-    PENDING --> FAILED: ReadersFailed
-    PENDING --> CANCELLED: prazo excedido
-    CANCELLED --> CANCELLED: ReadersUpdated tardio / reenvia Cancelled
-    COMPLETED --> [*]
-    FAILED --> [*]
-    CANCELLED --> [*]
-```
+- **Nível 1** (sistema): o pedido devolve `202` e a Saga continua em segundo plano.
+  ![VP_N1_ConsolidateGenre.png](../Vista%20Processos/png/VP_N1_ConsolidateGenre.png)
+- **Nível 2** (contentores): caminho feliz, passo recusado em `lms-readers`, *timeout* e confirmação tardia.
+  ![VP_N2_ConsolidateGenre.png](../Vista%20Processos/png/VP_N2_ConsolidateGenre.png)
+- **Nível 3** (classes de `lms-books`):
+  ![VP_N3_ConsolidateGenre.png](../Vista%20Processos/png/VP_N3_ConsolidateGenre.png)
+- **Estados da Saga** em `lms-books`:
+  ![VP_ConsolidateGenre_States.png](../Vista%20Processos/png/VP_ConsolidateGenre_States.png)
 
 ## 5. Decisões
 
