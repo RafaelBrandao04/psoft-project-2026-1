@@ -402,12 +402,13 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-PERF`, `ASR-API-LED`, `ASR-COMPAT`)
 - **Dependências:** `ISSUE-01`, `ISSUE-03`, `ISSUE-04`
 - **Tarefas:**
-  - [ ] Implementar separação **CQRS** em `lms-books` (write model em PostgreSQL + read model/projeção em tecnologia distinta — ex.: MongoDB ou Redis — concretizando **Polyglot Persistence**).
-  - [ ] Implementar **Transactional Outbox** e publicação de eventos de domínio no RabbitMQ (criação/atualização de livro, género, exemplar perdido).
-  - [ ] Portar/preservar a configurabilidade das **fontes bibliográficas do P1** (Google Books e Open Library configuráveis em setup time).
-  - [ ] Adicionar gestão do estado de exemplar/cópia de livro (disponível / emprestado / perdido) necessária ao RF3.
-  - [ ] Configurar roteamento **Strangler Fig** e camada **API-led** (Traefik / Gateway) preservando compatibilidade com clientes existentes.
-  - [ ] Expor Spring Actuator (`/actuator/health`, `/actuator/info`, métricas).
+  - [x] Implementar separação **CQRS** em `lms-books` (write model em PostgreSQL + read model/projeção em tecnologia distinta — ex.: MongoDB ou Redis — concretizando **Polyglot Persistence**).
+  - [x] Implementar **Transactional Outbox** e publicação de eventos de domínio no RabbitMQ (criação/atualização de livro, género, exemplar perdido).
+  - [x] Portar/preservar a configurabilidade das **fontes bibliográficas do P1** (Google Books e Open Library configuráveis em setup time).
+  - [x] Adicionar gestão do estado de exemplar/cópia de livro (disponível / emprestado / perdido) necessária ao RF3.
+  - [x] Configurar roteamento **Strangler Fig** e camada **API-led** (Traefik / Gateway) preservando compatibilidade com clientes existentes.
+  - [x] Expor Spring Actuator (`/actuator/health`, `/actuator/info`, métricas).
+  - [x] Vistas N3 do `lms-books` (Arquitetural, Implementação, Manifestação) e Vista de Processos do CreateBook com CQRS ao nível dos componentes.
 - **Critérios de Aceitação (Nível 5):** Código fiel às decisões ADD; CQRS, Polyglot Persistence, Outbox e Strangler Fig demonstráveis em execução com análise crítica de limitações.
 
 #### `ISSUE-07` ([#36](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/36)) `[ARQSOFT]` — Implementação do RF1 (Student A): Consolidação de Género Redundante via Saga

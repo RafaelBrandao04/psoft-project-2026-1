@@ -172,7 +172,7 @@ No P1, `POST /api/readers` cria o leitor e o utilizador com que ele entra, e `PA
 
 ### 4.2 Padrão 2 — Transactional Outbox
 
-- **Problema resolvido:** elimina o *dual-write* observado em [`BookEventsRabbitmqPublisherImpl`](../../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/infrastructure/publishers/impl/BookEventsRabbitmqPublisherImpl.java) e garante a **Regra #7 das Sagas** (*"Outbox em todos os passos: alteração e evento na mesma transação local; o relay reenvia com limite de tentativas e escalonamento, sem retry infinito"*).
+- **Problema resolvido:** elimina o *dual-write* observado em [`BookEventsRabbitmqPublisherImpl`](https://github.com/RafaelBrandao04/psoft-project-2026-1/blob/8bc10ea233cba915b7173599851ba8fc77b114d5/Projeto_2/services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/infrastructure/publishers/impl/BookEventsRabbitmqPublisherImpl.java) (removido na `#35`) e garante a **Regra #7 das Sagas** (*"Outbox em todos os passos: alteração e evento na mesma transação local; o relay reenvia com limite de tentativas e escalonamento, sem retry infinito"*).
 - **Esquema canónico da tabela `outbox_events` (em `lms-readers` e `lms-authnusers`):**
 
 ```sql

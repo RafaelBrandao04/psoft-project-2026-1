@@ -28,7 +28,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | Campo | Tipo | Obrigatório | Regra |
 |---|---|---|---|
 | `eventId` | `UUID` (string) | Sim | Gerado no backend antes do *commit* local; chave primária de idempotência em `processed_events` nos consumidores. |
-| `eventType` | `string` | Sim | Nome lógico imutável do evento (PascalCase para novos eventos; mantém `BOOK_CREATED`/`BOOK_UPDATED`/`BOOK_DELETED` no legado de `lms-books` para compatibilidade). |
+| `eventType` | `string` | Sim | Nome lógico imutável do evento (PascalCase para novos eventos; mantém `BOOK_CREATED`/`BOOK_UPDATED` do `lms-books` fornecido para compatibilidade). |
 | `eventVersion` | `int` | Sim | Versão inteira do esquema (`1`, `2`, ...). Só incrementa em alterações incompatíveis (*breaking*). |
 | `occurredAt` | `ISO-8601 UTC` | Sim | Instante de criação do evento no produtor. |
 | `producer` | `string` | Sim | Nome lógico do microserviço emissor (`lms-books`, `lms-readers`, `lms-lendings`, `lms-authnusers`). |
@@ -38,7 +38,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 ### 1.2 Regras de Entrega, Idempotência e Evolução (`ASR-AVAIL` & `ASR-COMPAT`)
 
 1. **Entrega *at-least-once* via Transactional Outbox:** um evento só sai após *commit* ACID na BD local e pode ser entregue mais do que uma vez em cenários de falha/reenvio.
-2. **Consumidores idempotentes obrigatórios:** todo o consumidor valida e grava `eventId` em `processed_events` dentro da mesma transação local que altera o seu estado (ou regista efeitos colaterais idempotentes no caso de notificações).
+2. **Consumidores idempotentes obrigatórios:** todo o consumidor valida e grava `eventId` em `processed_events` dentro da mesma transação local que altera o seu estado (ou regista efeitos colaterais idempotentes no caso de notificações). Exceção: o lado *query* do `lms-books` não guarda `eventId`; cada evento do catálogo traz o estado completo e a `version` do agregado, e só é aplicado se for mais recente do que o que o modelo de leitura tem (*upsert* condicional), o que também tolera eventos fora de ordem entre réplicas (§3.1).
 3. **Política de evolução *Non-Breaking* (*Tolerant Reader*):**
    - **Permitido em `eventVersion = 1`:** adicionar novos campos opcionais ao `payload`.
    - **Proibido na mesma versão:** remover campos obrigatórios, renomear campos, alterar tipos ou mudar o significado semântico de um campo.
@@ -51,11 +51,14 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 
 | # | Evento | Versão | Produtor | Consumidores | Tipo / Fluxo | Contrato Pact (`ISSUE-12`) |
 |---:|---|---:|---|---|---|---|
-| 1 | `BOOK_CREATED` | legado | `lms-books` | `lms-books` (réplicas), `lms-lendings` | Replicação catálogo (fornecido) | Existente (reparar + estender a `lms-lendings`) |
-| 2 | `BOOK_UPDATED` | legado | `lms-books` | `lms-books` (réplicas), `lms-lendings` | Replicação catálogo (fornecido) | Adicionar em `BooksCDCConsumerIT` |
-| 3 | `BOOK_DELETED` | legado | `lms-books` | `lms-books` (réplicas), `lms-lendings` | Replicação catálogo (fornecido) | Opcional / estender |
-| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
-| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
+| 1 | `BOOK_CREATED` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` | **CQRS** — projeção do catálogo (`TM-01`) | ✅ `lms-books-query` ↔ `lms-books-catalog-events` |
+| 2 | `BOOK_UPDATED` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` | **CQRS** — alteração, foto removida, livros reclassificados pela RF1, *snapshot* | ✅ idem |
+| 3 | ~~`BOOK_DELETED`~~ | — | — | — | Removido: o código fornecido enviava-o ao remover a foto; o catálogo não apaga livros | — |
+| 3a | `AuthorCreated` / `AuthorUpdated` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | **CQRS** — autores e nomes dos autores nos livros | ✅ idem |
+| 3b | `BookCopyAdded` / `BookCopyStatusChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` *(se precisar)* | **CQRS** — exemplares e estado (`AVAILABLE`/`LENT`/`LOST`) | ✅ idem |
+| 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução de um modelo de leitura vazio (republica o catálogo) | — (interno ao serviço) |
+| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | **Obrigatório (Fase B)** |
+| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | **Obrigatório (Fase B)** |
 | 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
 | 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings` | Replicação projeção leitor | **Obrigatório (Fase B)** |
 | 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings` | Atualização projeção leitor | Recomendado |
@@ -70,32 +73,43 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 17 | `ReaderMembershipClosed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (confirmação final `PENDING_CLOSURE` → `CLOSED`) | **Obrigatório (Fase B)** |
 | 18 | `ReaderClosureCancelled` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings`, `lms-authnusers` *(só quem alterou estado compensa)* | **Saga RF2** (compensação / timeout) | **Obrigatório (Fase B)** |
 | 19 | `BookCopyLossReported` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(fan-out paralelo!)* | **Saga RF3** (pedido) | **Obrigatório (Fase B)** |
-| 20 | `BookCopyMarkedLost` / `BookCopyMarkLostFailed` `[TODO(#34)]` | `1` | `lms-books` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
+| 20 | `BookCopyMarkedLost` / `BookCopyMarkLostFailed` | `1` | `lms-books` | `lms-lendings`; `BookCopyMarkedLost` também o lado *query* do `lms-books` | **Saga RF3** (confirmação / falha) — implementado no `lms-books` | **Obrigatório (Fase B)** |
 | 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
 | 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | **Obrigatório (Fase B)** |
 | 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | Recomendado |
-| 24 | `GenreConsolidated` | `1` | `lms-books` | futuro lado *query* do `lms-books` (`TM-01`) | **Saga RF1** (facto final: livros reclassificados) | Recomendado (quando houver consumidor) |
+| 24 | `GenreConsolidated` | `1` | `lms-books` | — (o lado *query* recebe um `BOOK_UPDATED` por livro reclassificado) | **Saga RF1** (facto final: livros reclassificados) | Recomendado (quando houver consumidor) |
 
 ---
 
 ## 3. Esquemas JSON Detalhados por Domínio
 
-### 3.1 Eventos Existentes de Catálogo (`lms-books` — Compatibilidade Preservada)
+### 3.1 Eventos do Catálogo (`lms-books` *command* → *query*, CQRS `TM-01`)
 
-Mantêm-se compatíveis com [`BookViewAMQP`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/bookmanagement/api/BookViewAMQP.java) e [`BookEvents`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/shared/model/BookEvents.java) (`BOOK_CREATED`, `BOOK_UPDATED`, `BOOK_DELETED`) para não quebrar contratos fornecidos:
+Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). O *payload* leva o **estado completo** depois da alteração e a `version` do agregado no lado *command*: o lado *query* aplica um evento só se for mais recente do que o documento que tem, por isso tolera repetições e chegadas fora de ordem entre as réplicas, sem `processed_events`. O *payload* de livro é um superconjunto do `BookViewAMQP` fornecido (`isbn, title, description, genre, authorIds, version`).
+
+| Evento | *Routing key* | *Payload* |
+|---|---|---|
+| `BOOK_CREATED` / `BOOK_UPDATED` | `books.book.created` / `books.book.updated` | livro |
+| `AuthorCreated` / `AuthorUpdated` | `books.author.created` / `books.author.updated` | autor |
+| `BookCopyAdded` / `BookCopyStatusChanged` | `books.bookcopy.added` / `books.bookcopy.status.changed` | exemplar |
+| `CatalogSnapshotRequested` | `books.catalog.snapshot.requested` | `{"reason": "EMPTY_READ_MODEL"}` |
 
 ```json
-{
-  "isbn": "9789720706386",
-  "title": "Os Maias",
-  "description": "Romance realista de Eça de Queirós",
-  "authorIds": [1],
-  "genre": "Romance",
-  "version": 1
-}
+{ "isbn": "9789720706386", "title": "Os Maias", "description": "Romance realista de Eça de Queirós",
+  "genre": "Romance", "authorIds": [1], "authors": [{ "authorNumber": 1, "name": "Eça de Queirós" }],
+  "photo": null, "version": 3 }
+```
+```json
+{ "authorNumber": 1, "name": "Eça de Queirós", "bio": "Escritor português", "photo": null, "version": 2 }
+```
+```json
+{ "sagaId": null, "isbn": "9789720706386", "copyId": "COPY-9789720706386-01", "status": "LENT",
+  "version": 1, "reason": "LENT", "lendingNumber": "2026/15", "markedLost": null, "errorReason": null }
 ```
 
-> **Evolução recomendada (`ISSUE-06` / `ISSUE-12`):** adicionar `eventId` no *header* AMQP (`messageId`) ou campo opcional no payload, garantindo *Tolerant Reader* nos consumidores.
+- `reason` do exemplar: `LENT`, `RETURNED`, `LOSS_CANCELLED` ou `SNAPSHOT`; `copyId` gerado no *backend* (`COPY-<isbn>-<nn>`).
+- Filas: `lms.books.query.catalog.queue` (lado *query*, partilhada pelas réplicas: *competing consumers*) e `lms.books.command.catalog.queue` (pedidos de *snapshot*), cada uma com DLQ.
+- Uma réplica *query* que arranca com o modelo de leitura vazio envia `CatalogSnapshotRequested`; o lado *command* republica o catálogo como `*Updated`/`BookCopyStatusChanged` (também em `POST /api/admin/catalog/republish`).
 
 ---
 
@@ -126,7 +140,7 @@ Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent`
 }
 ```
 
-Campos opcionais para as consultas de leitores: sem `genre`, o empréstimo não conta em `top5ByGenre`; sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
+Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda (*Tolerant Reader*). Campos opcionais para as consultas de leitores: sem `genre`, o empréstimo não conta em `top5ByGenre`; sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
 
 #### `LendingRenewed` (`lms-lendings` → `lms-readers`)
 
@@ -447,11 +461,17 @@ Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notifi
     "sagaId": "9999cccc-8888-4777-8666-555544443333",
     "isbn": "9789720706386",
     "copyId": "COPY-9789720706386-01",
+    "status": "LOST",
+    "version": 2,
+    "reason": "LOSS_REPORTED",
+    "lendingNumber": "2026/15",
     "markedLost": true,
     "errorReason": null
   }
 }
 ```
+
+No `lms-books` (`BookInventoryEventsConsumer`, fila `lms.books.inventory.queue`): o mesmo `sagaId` repetido volta a responder `BookCopyMarkedLost` sem nova alteração; `BookCopyMarkLostFailed` (`markedLost: false`, sem `status`) leva `errorReason` = `COPY_NOT_FOUND`, `COPY_ALREADY_LOST` (perdido por outra Saga) ou `COPY_LENT_IN_ANOTHER_LENDING`, e nesse caso nada mudou, logo não há o que compensar. `BookCopyLossCancelled` só reverte se o exemplar foi perdido por essa Saga (volta ao estado anterior e publica `BookCopyStatusChanged` com `reason: LOSS_CANCELLED`).
 
 3. **`ReaderBlocked` / `ReaderBlockFailed`** (`lms-readers` → `lms-lendings`):
 ```json
@@ -498,4 +518,5 @@ Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notifi
 Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes **Pact Message (Asynchronous CDC)**:
 1. **Lado Consumidor (ex.: `lms-readers`):** define a interação esperada (campos mínimos consumidos com *matchers* Pact — *Tolerant Reader*), gera o ficheiro `.json` e publica no **Pact Broker** com versão ligada ao Git SHA.
 2. **Lado Produtor (ex.: `lms-lendings`, `lms-authnusers`, `lms-books`):** executa a verificação do fornecedor na sua pipeline CI independente sem levantar os restantes microserviços e valida `can-i-deploy`.
-3. **Caso de incompatibilidade demonstrável (`ARQSOFT 2.3` e `ODSOFT 1.4`):** remover ou renomear um campo obrigatório (ex.: `readerNumber` em `LendingCreated` ou `username` em `UserAccountDisabled`) tem de falhar a verificação no produtor e bloquear a promoção na CI.
+3. **Já implementado — catálogo do `lms-books`:** consumidor `lms-books-query`, fornecedor `lms-books-catalog-events`, 7 mensagens (`BooksCDCDefinitionTest` gera o *pact*; `BooksCDCConsumerIT` reproduz cada mensagem no *listener* do lado *query*; `BooksProducerCDCIT` verifica-as contra o código real que as produz, `CatalogEventPublisher` + `OutboxWriter`; `BooksProducerFromPactBrokerCDCIT` faz o mesmo com o Pact Broker, perfil `pact-producer-tests`).
+4. **Caso de incompatibilidade demonstrável (`ARQSOFT 2.3` e `ODSOFT 1.4`):** remover ou renomear um campo obrigatório (ex.: `readerNumber` em `LendingCreated` ou `username` em `UserAccountDisabled`) tem de falhar a verificação no produtor e bloquear a promoção na CI.

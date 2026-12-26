@@ -44,3 +44,14 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | `BookRabbitmqController` era `@Service` e também criado pelo `RabbitmqClientConfig`: em produção havia dois *listeners* iguais; nos testes (perfil `test`) o contexto completo não arrancava, porque as filas a que se refere só existem fora desse perfil. | Deixou de ser `@Service`; só o `RabbitmqClientConfig` o cria. Os testes CDC continuam a registá-lo explicitamente. |
 | As duas réplicas locais do `lms-books` usavam BD diferentes (`books_1`, `books_2`): a resposta de uma Saga podia chegar à réplica que não a conhecia. | Ambas usam `books_1`; a segunda arranca sem `bootstrap` e só depois do *health check* da primeira. |
 | O script de *init* do PostgreSQL só corre com um volume novo: volumes antigos não tinham `readers_1`. | Script idempotente (cria só as BD em falta), aplicado pelo `dev-up.sh` em cada arranque. |
+
+## CQRS, exemplares e *gateway* no `lms-books` ([#35](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/35))
+
+| Problema | Correção |
+|---|---|
+| O `pom.xml` do `lms-books` tinha `skipITs=true`: o `failsafe` nunca corria, incluindo os testes CDC `*IT`. | `skipITs=false`; o IT que precisa do Pact Broker fica de fora do `verify` (corre no perfil `pact-producer-tests`). |
+| Os eventos de livro eram publicados diretamente no RabbitMQ depois do `save` (*dual-write*), sem versão nem estado dos autores, e a remoção da fotografia publicava `BOOK_DELETED`. | Eventos de catálogo pela Outbox, na mesma transação, com o estado completo e a versão do agregado; a remoção da fotografia é um `BOOK_UPDATED`. |
+| O `photo` do `AuthorView` era o `toString()` da entidade `Photo`. | O lado *query* devolve o URL da fotografia. |
+| Cada réplica guardava as fotografias no seu próprio disco: uma fotografia carregada numa réplica não existia na outra. | Volume `books_uploads` partilhado pelas réplicas *command* (`FILE_UPLOAD_DIR=/uploads`). |
+| O Traefik `v3.1.0` não lê o Docker 29 (o *provider* Docker falha com "Error response from daemon"). | `traefik:v3.6.2`. |
+| Os nomes dos contentores têm `_`, que o Tomcat recusa no cabeçalho `Host` (`400`): os *health checks* do *file provider* davam os serviços como em baixo. | Os *health checks* enviam `hostname: localhost`; os pedidos encaminhados mantêm o `Host` do cliente. |

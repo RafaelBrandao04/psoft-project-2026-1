@@ -24,11 +24,25 @@ Novos microserviços (ex.: lendings) devem ser criados em `services/<nome>/`, ca
 Requer Docker e JDK 21 (`JAVA_HOME`). A partir de `Projeto_2/`:
 
 ```bash
-./infra/dev-up.sh        # Postgres + RabbitMQ, lms-books (8087, 8088), lms-authnusers (8084) e lms-readers (8085)
+./infra/dev-up.sh        # compila o monólito do P1 e sobe tudo atrás do gateway
 ./infra/dev-up.sh down   # pára e remove os contentores (os volumes ficam)
 ```
 
-As BDs `books_1`, `books_2`, `users_1` e `readers_1` são criadas por [`infra/postgres-init/`](infra/postgres-init/) na primeira vez que o volume do Postgres é inicializado (quem já inicializou o volume antes da adição de `readers_1` deve recriar o volume `lms-base_postgres_volume` ou criar a BD manualmente). RabbitMQ: <http://localhost:15672> (guest/guest).
+| O quê | Onde |
+|---|---|
+| **Gateway** (única entrada, rotas Strangler Fig/API-led) | <http://localhost:8000> |
+| Dashboard do Traefik (rotas e estado de cada réplica) | <http://localhost:8090> |
+| `lms-books` *command* (2 réplicas, PostgreSQL `books_1`) | 8087, 8088 |
+| `lms-books` *query* (`LMSBOOKS_QUERY_REPLICAS`, 2 por omissão, MongoDB) | só pelo *gateway* |
+| `lms-authnusers`, `lms-readers` | 8084, 8085 |
+| Monólito do P1 (destino por omissão) | só pelo *gateway* |
+| RabbitMQ | <http://localhost:15672> (guest/guest) |
+
+As rotas estão nas etiquetas de [`infra/lms-books/docker-compose.yml`](infra/lms-books/docker-compose.yml) e em [`infra/gateway/dynamic/routes.yml`](infra/gateway/dynamic/routes.yml); a tabela com as prioridades está na [ADD Iteração 1](docs/ARQSOFT/system-to-be/ADD/add-iteracao-1-perf-apiled.md), secção 5.3. Em Windows o Traefik não deteta alterações ao `routes.yml` (montagem de ficheiros do Docker Desktop): depois de o editar, `docker restart gateway_in_lms_network`.
+
+As BDs dos serviços são criadas por [`infra/postgres-init/`](infra/postgres-init/), que o `dev-up.sh` volta a aplicar em cada arranque (idempotente). O modelo de leitura do catálogo não tem volume: cada réplica *query* que arranca com ele vazio pede um *snapshot* ao lado *command*.
+
+As fontes bibliográficas externas (Google Books, Open Library, CrossRef) precisam de saída HTTPS. Numa rede que interceta TLS falham com `PKIX path building failed` e o `GET /api/books/external/{isbn}` responde `404`; o resto do catálogo funciona. A chave do Google Books é opcional (`GOOGLE_BOOKS_API_KEY`).
 
 Para as notificações do `lms-readers` saírem de facto (email, SMS, webhook), copiar [`infra/lms-readers/.env.example`](infra/lms-readers/.env.example) para `infra/lms-readers/.env` e preencher. Sem isso, cada canal só escreve no log.
 
@@ -36,5 +50,5 @@ O registo de leitores (`POST /api/readers`) cria a conta de acesso no `lms-authn
 
 ## Notas
 
-- `infra/traefik.yml` monta `./rollout/dynamic`: correr o `docker compose`/`docker stack` a partir de `infra/`.
+- `infra/traefik.yml` (Swarm, scripts de rollout) monta `./rollout/dynamic`: correr o `docker stack` a partir de `infra/`. O *gateway* do ambiente local é o de `infra/gateway/`.
 - As imagens têm versões fixas (nada de `:latest`); as dos serviços seguem a versão do `pom.xml` e podem ser trocadas com `LMSBOOKS_TAG` / `LMSUSERS_TAG` / `LMSREADERS_TAG`.

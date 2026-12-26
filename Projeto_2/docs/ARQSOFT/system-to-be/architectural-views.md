@@ -12,11 +12,13 @@ O critério 1.2 pede diagramas C4/UML da decomposição em serviços, dos evento
 | VA_N1, VA_N2 | Que serviços, BD e interfaces; quem publica e quem consome eventos | 1.2 serviços, eventos, dependências; 1.3 *broker*, CQRS, BD por serviço, Strangler Fig | *Views × Granularity* (coluna *Architecture Logic View*); *static view* de *Something about Microservices* (p. 100: `Publish API`/`Notify API` no *broker*, Q/C separados) |
 | VI_N1, VI_N2 e Manifestação N2 | Que artefactos e tecnologias concretizam cada elemento | 1.3 Polyglot; ODSOFT 1.5 | *Views × Granularity* (coluna *Implementation View* e setas `<<manifest>>`) |
 | VF_N2 | Onde corre cada contentor, quantas réplicas, que rede | 2.4 instâncias; `ASR-ELAST`, `ASR-AVAIL` | Diagrama de instalação UML (vista física só a N2, onde há nós) |
+| VA_N3, VI_N3 e Manifestação N3 do `lms-books` (*command* e *query*) | Como cada lado do CQRS está organizado por dentro e que componente concretiza cada camada | 2.1 implementação fiel às decisões; 1.3 CQRS, Outbox | *Views × Granularity* (linha *C4 Level 3*: camadas da Clean Architecture na *Architecture Logic View*, componentes concretos na *Implementation View*, setas `<<manifest>>`) |
 | VP_N2 CreateBook (CQRS) | Como uma escrita chega às réplicas de leitura e quanto dura a inconsistência | 1.2 fluxos de dados; 1.3 CQRS, Outbox; 2.4 | *dynamic view* de *Something about Microservices* (p. 101: réplicas `[w]`, numeração 1.1.1, Δt de inconsistência) |
+| VP_N3 CreateBook (CQRS) | Que componentes participam na escrita, na publicação e na projeção, e onde estão a transação e a regra de versões | 1.3 CQRS, Outbox; 2.1 | Mesmo diagrama de sequência das Sagas das aulas, ao nível dos componentes (como o VP_N3 da RF1) |
 | VP_N1–N3 RF1 e estados | Como decorre a Saga, o que acontece em falha e em *timeout* | 1.3 Saga, Outbox; RF1 | Sagas coreografadas de *Something about Microservices* (p. 110–123: `202 Accepted`, `PENDING → CONFIRMED`, compensação a laranja); Outbox p. 89 |
 | ALT_TM01, ALT_TM03 | O que se comparou antes de decidir, com prós e contras | 1.2 alternativas | Passo 4 do *ADD Case Study LMS* (alternativas e avaliação) |
 
-Não há vista física a N1 (um só nó lógico não diz nada) nem diagramas de casos de uso: os três RF já estão descritos no enunciado e o N1 da Vista de Processos mostra a interação com o sistema.
+Não há vista física a N1 (um só nó lógico não diz nada) nem diagramas de casos de uso: os três RF já estão descritos no enunciado e o N1 da Vista de Processos mostra a interação com o sistema. A N3 só existe para o `lms-books`, que é onde o CQRS muda a estrutura interna; os outros serviços seguem a mesma Clean Architecture do lado *command*. Não há N4 (código): o exemplo das aulas para na N3 e as classes de cada componente estão na tabela da secção 3.3.
 
 Os diagramas de componentes e de instalação têm o ficheiro editável em `drawio/` (abre no Visual Paradigm Online com *Open From Device*). Os de sequência e de estados estão em PlantUML (`Vista Processos/puml/`).
 
@@ -62,6 +64,14 @@ O `LMS` disponibiliza a `API` da biblioteca e continua a requerer as interfaces 
 | `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome; o monólito não participa | `TM-04`, `TM-05` |
 | `Users API` entre `Readers` e `Users` | Chamada síncrona no registo e na alteração da conta | `TM-06` |
 
+### 2.3 Nível 3 — `lms-books` (Clean Architecture por lado do CQRS)
+
+O lado *command* tem as quatro camadas da Clean Architecture. O lado *query* não tem *Enterprise Business Rules*: o modelo de leitura já tem a forma das respostas, por isso não há regras de domínio a proteger, só a regra de versões da projeção (`TM-01`, `TM-02`). As interfaces externas são as da VA_N2, todas na camada exterior.
+
+![VA_N3_BooksCommand.png](Vista%20Arquitetural/VA_N3_BooksCommand.png)
+
+![VA_N3_BooksQuery.png](Vista%20Arquitetural/VA_N3_BooksQuery.png)
+
 ---
 
 ## 3. Vista de Implementação (VI)
@@ -76,6 +86,35 @@ Os serviços são Spring Boot 3.2.5 em Java 21, cada um com o seu projeto Maven,
 
 ![VI_N2.png](Vista%20Implementação/VI_N2.png)
 
+### 3.3 Nível 3 — Componentes do `lms-books`
+
+![VI_N3_BooksCommand.png](Vista%20Implementação/VI_N3_BooksCommand.png)
+
+![VI_N3_BooksQuery.png](Vista%20Implementação/VI_N3_BooksQuery.png)
+
+| Componente | Lado | Classes (`pt.psoft.g1.psoftg1`) |
+|---|---|---|
+| Controllers | *command* | `BookController`, `AuthorController`, `BookCopyController`, `GenreConsolidationController`, `CatalogSnapshotController` |
+| Event Consumers | *command* | `GenreConsolidationEventsConsumer` (RF1), `BookInventoryEventsConsumer` (RF3 e empréstimos), `CatalogSnapshotRequestConsumer` |
+| Outbox | *command* | `shared.outbox`: `OutboxWriter`, `OutboxRelay`, `IdempotentEventProcessor`, `OutboxHousekeeping` |
+| Gateways | *command* | `CompositeBookInfoProvider`, `GoogleBooksAdapter`, `OpenLibraryAdapter`, `CrossRefAdapter` (realizam `BookInfoProvider`) |
+| Repositories | *command* | `SpringData*Repository` de livros, autores, géneros, exemplares, consolidações e Outbox (realizam as interfaces de `*.repositories`) |
+| File Storage | *command* | `FileStorageService` (volume partilhado `/uploads`) |
+| Services | *command* | `BookServiceImpl`, `AuthorServiceImpl`, `BookCopyService`, `GenreConsolidationService`, `CatalogEventPublisher`, `CatalogSnapshotService` |
+| Domain | *command* | `Book`, `Author`, `Genre`, `BookCopy`, `GenreConsolidation` |
+| Query Controllers | *query* | `BookQueryController`, `AuthorQueryController`, `CatalogViewMapper` |
+| Projection Consumer | *query* | `CatalogProjectionConsumer` |
+| Read Model Bootstrap | *query* | `ReadModelBootstrap` (pede o *snapshot* se o modelo estiver vazio) |
+| Read Model | *query* | `BookDocument`, `AuthorDocument`, `CopyDocument`, `ReadModelIndexes` |
+| Query Services | *query* | `CatalogQueryService` |
+| Projection Rules | *query* | `CatalogProjection` (*upsert* só se a versão do evento for superior) |
+
+Duas notas sobre as dependências:
+- **Serviços e Outbox:** os serviços usam o `OutboxWriter` diretamente, sem interface, porque tem de escrever na mesma transação JPA que o agregado. É o único sítio onde a camada de aplicação depende de um adaptador; trocar a tecnologia do Outbox obrigaria a mexer nos serviços.
+- **Lado *query*:** os serviços acedem ao modelo de leitura pelo `MongoTemplate`, sem repositório intermédio. O modelo só existe para servir estas consultas, por isso uma abstração a mais não traria nada.
+
+O papel (*command* ou *query*) é escolhido no arranque pelo [`CatalogRoleFilter`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/CatalogRoleFilter.java): cada réplica só carrega os componentes da sua vista.
+
 ---
 
 ## 4. Mapeamento entre Vistas (*Manifestation*)
@@ -87,6 +126,12 @@ Os serviços são Spring Boot 3.2.5 em Java 21, cada um com o seu projeto Maven,
 - A imagem `lms-books` manifesta os dois serviços do catálogo: o CQRS separa modelos e réplicas sem duplicar código, e o perfil escolhe o lado.
 - O PostgreSQL 16 manifesta quatro bases de dados distintas, uma por serviço: a mesma tecnologia não implica dados partilhados.
 - O monólito e a sua BD H2 embutida são um único artefacto, o do P1.
+
+### 4.2 Nível 3 (VA N3 ↔ VI N3)
+
+![VA_to_VI_N3_BooksCommand.png](Manifestação/VA_to_VI_N3_BooksCommand.png)
+
+![VA_to_VI_N3_BooksQuery.png](Manifestação/VA_to_VI_N3_BooksQuery.png)
 
 ---
 
@@ -110,6 +155,10 @@ Os serviços são Spring Boot 3.2.5 em Java 21, cada um com o seu projeto Maven,
 Uma escrita é atendida por uma réplica qualquer do `BooksCmd` (1.1), que grava o livro e o evento no Outbox na mesma transação (1.1.1) e responde `201`. O *relay* de qualquer réplica publica o evento (2); cada fila durável tem consumidores concorrentes, por isso só uma réplica do `BooksQuery` o trata (2.1.1). Até lá, uma leitura pode não ver o livro: é o Δt de inconsistência medido pelo `QA-PERF-03`.
 
 ![VP_N2_CreateBook_CQRS.png](Vista%20Processos/png/VP_N2_CreateBook_CQRS.png)
+
+**Nível 3:** os mesmos passos dentro do `lms-books`. O livro e o evento ficam na mesma transação (passos 10–12); o enriquecimento nas fontes bibliográficas só corre quando faltam campos; a projeção aplica o evento só se a versão for superior à guardada, o que torna inofensivas as entregas repetidas e fora de ordem do *broker*.
+
+![VP_N3_CreateBook_CQRS.png](Vista%20Processos/png/VP_N3_CreateBook_CQRS.png)
 
 ### 6.2 RF1 — Consolidar Género
 

@@ -1,0 +1,93 @@
+@startuml VP_N3_CreateBook_CQRS
+title Process View (Level 3) - Create Book with CQRS (lms-books command and query)
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+box "lms-books (command)" #F5F5F5
+participant ":BookController" as Controller
+participant ":FileStorageService" as Files
+participant ":BookService" as Service
+participant ":BookInfoProvider" as Provider
+participant ":BookRepository" as BookRepo
+participant ":CatalogEventPublisher" as Publisher
+participant ":OutboxWriter" as Writer
+participant ":OutboxRelay" as Relay
+end box
+participant ":MessageBroker" as Broker
+box "lms-books (query)" #F5F5F5
+participant ":CatalogProjectionConsumer" as Consumer
+participant ":CatalogProjection" as Projection
+participant ":BookQueryController" as QController
+participant ":CatalogQueryService" as QService
+end box
+
+== Write: one local transaction (command side) ==
+Client -> Controller : PUT /api/books/{isbn} {title, genre, authors, photo?}
+activate Controller
+Controller -> Files : getRequestPhoto(photo)
+Files --> Controller : fileName (stored in the shared volume) or null
+Controller -> Service : create(request, isbn)
+activate Service
+Service -> BookRepo : findByIsbn(isbn)
+BookRepo --> Service : empty (otherwise ConflictException)
+opt title, description, genre or authors missing
+    Service -> Provider : findBookByIsbn(isbn)
+    note right of Provider
+      CompositeBookInfoProvider: sources in the
+      configured order (bibliographic.providers);
+      only fills the missing fields
+    end note
+    Provider --> Service : BookDetailsDTO (optional)
+end
+Service -> Service : resolve authors and genre\n(NotFoundException if the genre does not exist)
+Service -> BookRepo : save(Book) (version 0)
+Service -> Publisher : bookCreated(book)
+Publisher -> Writer : enqueue(«event» BOOK_CREATED {isbn, title, genre, authors, photo, version})
+note right of Writer : same transaction as the save\n(Propagation.MANDATORY): no dual-write
+Service --> Controller : book
+deactivate Service
+Controller --> Client : 201 Created (Location, ETag "0", full BookView)
+deactivate Controller
+
+== Publication: Transactional Outbox (any command replica) ==
+Relay -> Relay : relayPendingEvents()\n(FOR UPDATE SKIP LOCKED)
+activate Relay
+Relay -> Broker : send(«event» BOOK_CREATED) to lms.events, key books.book.created\nwith publisher confirm
+Broker --> Relay : ACK
+Relay -> Relay : markPublished()
+deactivate Relay
+
+== Projection (one query replica: competing consumers on lms.books.query.catalog.queue) ==
+Broker -> Consumer : onCatalogEventMessage(message)
+activate Consumer
+Consumer -> Projection : applyBook(payload)
+activate Projection
+Projection -> Projection : resolveAuthors(payload)\n(names from author_views)
+Projection -> Projection : upsertIfNewer(isbn, version)
+alt no document, or stored version < event version
+    Projection -> Projection : upsert book_views (applied)
+else same or newer version stored (DuplicateKeyException)
+    Projection -> Projection : ignore: repeated or stale event
+end
+Projection --> Consumer : applied / ignored
+deactivate Projection
+Consumer --> Broker : ACK
+deactivate Consumer
+
+note over Client, QService
+  Δt of inconsistency (QA-PERF-03): between the commit of the write (before the 201)
+  and the upsert of the view, a GET on the query side answers 404 (or the
+  previous version, after an update). The 201 response already carries the full view and the ETag.
+end note
+
+== Read (any query replica) ==
+Client -> QController : GET /api/books/{isbn}
+activate QController
+QController -> QService : findBook(isbn)
+QService --> QController : BookDocument (NotFoundException if not projected yet)
+QController --> Client : 200 OK (ETag = version, same value as the command side)
+deactivate QController
+
+@enduml
