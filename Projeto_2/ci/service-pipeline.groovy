@@ -110,7 +110,10 @@ def recordSafely(String id, String name, String parser, String pattern) {
         return
     }
     try {
-        recordCoverage(id: id, name: name, tools: [[parser: parser, pattern: pattern]])
+        // Generated MapStruct mappers (*MapperImpl) live under generated-sources, not src/main/java.
+        recordCoverage(id: id, name: name, tools: [[parser: parser, pattern: pattern]],
+            sourceDirectories: [[path: env.SERVICE_DIR + '/src/main/java'],
+                                [path: env.SERVICE_DIR + '/target/generated-sources/annotations']])
     } catch (Throwable t) {
         echo "Notice: '${name}' could not be recorded: ${t.message}"
     }
@@ -141,10 +144,15 @@ def projectVersion() {
 
 // Runs the body with an isolated Docker client config inside the workspace, so registry
 // credentials never land in the Jenkins service profile and are wiped after every build.
+// The "auths" entry matters: with no auth entry the CLI switches to the platform credential
+// helper (wincred on Windows), one store shared by every job of the service account, so the
+// logout of one build erased the login of another running in parallel.
 def withDockerConfig(Closure body) {
     def cfgDir = '.docker-ci'
+    def registry = env.REGISTRY ?: 'ghcr.io'
     def pluginsDir = env.DOCKER_CLI_PLUGINS_DIR ?: ''
-    def json = pluginsDir ? "{ \"cliPluginsExtraDirs\": [\"${pluginsDir.replace('\\', '\\\\')}\"] }\n" : '{}\n'
+    def plugins = pluginsDir ? ", \"cliPluginsExtraDirs\": [\"${pluginsDir.replace('\\', '\\\\')}\"]" : ''
+    def json = "{ \"auths\": { \"${registry}\": {} }${plugins} }\n"
     writeFile file: "${cfgDir}/config.json", text: json, encoding: 'UTF-8'
     def sep = isUnix() ? '/' : '\\'
     try {

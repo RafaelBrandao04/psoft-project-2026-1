@@ -4,4 +4,4 @@ Código Jenkins (Groovy) partilhado entre os pipelines dos microserviços, ao es
 Cada serviço mantém o seu próprio `Jenkinsfile` em `services/<serviço>/` e só deve ser disparado por alterações na sua pasta (Included Regions).
 
 - [`service-pipeline.groovy`](service-pipeline.groovy): build (`mvnw -B clean verify`), relatórios, imagem versionada e publicação no registo.
-- Configuração dos jobs e condições de progressão: [docs/ODSOFT/ci-pipelines.md](../docs/ODSOFT/ci-pipelines.md).
+- Configuração dos jobs e condições de progressão: [docs/ODSOFT/pipelines/ci-pipelines.md](../docs/ODSOFT/pipelines/ci-pipelines.md).

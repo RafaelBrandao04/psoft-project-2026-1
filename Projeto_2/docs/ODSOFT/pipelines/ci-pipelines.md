@@ -55,7 +55,7 @@ Os limiares de mutação ficam uns pontos abaixo do valor atual de cada serviço
 GitHub Container Registry: `ghcr.io/rafaelbrandao04/<serviço>`. Escolhido por estar junto do repositório (a etiqueta `source` liga o pacote ao repo) e por ser acessível a partir do servidor Docker remoto, o que um registo local não seria.
 
 - As credenciais estão no Jenkins (`ghcr-credentials`, *Username with password*, store System) e entram só via `withCredentials`, com o token mascarado no log.
-- O login usa `--password-stdin` e uma configuração Docker temporária dentro do workspace (`DOCKER_CONFIG`), apagada no fim de cada build: o token não fica guardado no perfil do serviço Jenkins.
+- O login usa `--password-stdin` e uma configuração Docker temporária dentro do workspace (`DOCKER_CONFIG`), apagada no fim de cada build: o token não fica guardado no perfil do serviço Jenkins. Essa configuração já traz uma entrada `auths` para o registo; sem ela o Docker no Windows guarda o login no Gestor de Credenciais (`wincred`), que é um só para todos os jobs do serviço, e o `logout` de um build apagava o login de outro a correr em paralelo (foi o que falhou na 1.ª execução: `pull` *unauthorized* no `lms-books` e *push* `denied` no `lms-authnusers`).
 - Nenhuma imagem usa `:latest`; a mesma tag aponta sempre para o mesmo commit.
 
 ## Configuração no Jenkins

@@ -439,6 +439,18 @@
 					<mainClass>pt.psoft.g1.psoftg1.LMSBooks</mainClass>
 					<layout>ZIP</layout>
 				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>build-info</goal>
+						</goals>
+						<configuration>
+							<additionalProperties>
+								<git.commit>${release.commit}</git.commit>
+							</additionalProperties>
+						</configuration>
+					</execution>
+				</executions>
 
 			</plugin>
 
@@ -626,23 +638,6 @@
                     <!-- Version of the "consumer" (CDC repo) -->
                     <projectVersion>${project.version}</projectVersion>
                 </configuration>
-            </plugin>
-
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>build-info</goal>
-                        </goals>
-                        <configuration>
-                            <additionalProperties>
-                                <git.commit>${release.commit}</git.commit>
-                            </additionalProperties>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
 
 		</plugins>

@@ -15,7 +15,7 @@ Correções feitas ao `lms-books` e ao `lms-authnusers` dos docentes, fora do â
 
 ## Ocorrências do SpotBugs corrigidas ([#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42))
 
-Apareceram na primeira execução com a análise estática a bloquear o pipeline (ver [ci-pipelines](../ci-pipelines.md)).
+Apareceram na primeira execução com a análise estática a bloquear o pipeline (ver [ci-pipelines](../pipelines/ci-pipelines.md)).
 
 | Serviço | Ocorrência | Correção |
 |---|---|---|
@@ -27,3 +27,11 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | books | `DLS_DEAD_LOCAL_STORE` e `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` em `FileStorageService.getRequestPhoto` | Sem variável morta; sem nome de ficheiro, a extensão vem do *content type*. |
 | authnusers | `URF_UNREAD_FIELD`, `SS_SHOULD_BE_STATIC` em `Password` e `DLS_DEAD_LOCAL_STORE` em `User.setPassword` | `Password.validate(...)` estático: valida sem guardar a password em claro. |
 | authnusers | `SE_BAD_FIELD` (`User` é `Serializable`, `Name` não) | `Name implements Serializable`. |
+
+## Primeira execução dos pipelines de CI ([#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42))
+
+| Problema | Correção |
+|---|---|
+| Builds em paralelo partilhavam o login no GHCR: com um `config.json` vazio o Docker guarda as credenciais no `wincred` da conta LocalSystem, e o `logout` de um job apagava as do outro (`pull` *unauthorized* no `lms-books`, *push* `denied` no `lms-authnusers`). | A configuração Docker de cada build já traz `auths` para o registo, por isso o login fica só no `config.json` do workspace, que é apagado no fim. |
+| `lms-books/pom.xml` declarava o `spring-boot-maven-plugin` duas vezes (aviso do Maven em cada build). | Uma só declaração, com o `repackage` em ZIP e o `build-info`. |
+| A cobertura não encontrava o código dos `*MapperImpl` gerados pelo MapStruct (`[-ERROR-]` no log). | `recordCoverage` também procura em `target/generated-sources/annotations`. |
