@@ -31,12 +31,14 @@ import org.apache.coyote.BadRequestException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -59,6 +61,9 @@ import lombok.NoArgsConstructor;
  */
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    /** Same as the read model check interval: by then a recovered store is already in use. */
+    static final String DATA_STORE_RETRY_AFTER_SECONDS = "10";
 
     private final Logger logger = LogManager.getLogger();
 
@@ -120,6 +125,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ApiCallError<>("Not found", List.of(ex.getMessage())));
+    }
+
+    /**
+     * The data store of this replica (MongoDB on the query side, PostgreSQL on the command side) cannot
+     * be reached. It is a temporary condition, not a server bug: 503 with Retry-After tells the client
+     * (and the gateway) to try again, instead of a 500 with a stack trace in the log for every request.
+     */
+    @ExceptionHandler({ DataAccessResourceFailureException.class, CannotCreateTransactionException.class })
+    public ResponseEntity<ApiCallError<String>> handleDataStoreUnavailable(final HttpServletRequest request,
+            final RuntimeException ex) {
+        logger.error("Data store unavailable {}: {}", request.getRequestURI(), ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, DATA_STORE_RETRY_AFTER_SECONDS)
+                .body(new ApiCallError<>("Service Unavailable",
+                        List.of("The data store is temporarily unavailable, try again later")));
     }
 
     @ExceptionHandler(ValidationException.class)

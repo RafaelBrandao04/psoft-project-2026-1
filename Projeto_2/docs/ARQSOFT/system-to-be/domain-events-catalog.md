@@ -56,7 +56,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 3 | ~~`BOOK_DELETED`~~ | — | — | — | Removido: o código fornecido enviava-o ao remover a foto; o catálogo não apaga livros | — |
 | 3a | `AuthorCreated` / `AuthorUpdated` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | **CQRS** — autores e nomes dos autores nos livros | ✅ idem |
 | 3b | `BookCopyAdded` / `BookCopyStatusChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` *(se precisar)* | **CQRS** — exemplares e estado (`AVAILABLE`/`LENT`/`LOST`) | ✅ idem |
-| 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução de um modelo de leitura vazio (republica o catálogo) | — (interno ao serviço) |
+| 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução do modelo de leitura quando está vazio ou depois de uma falha do MongoDB (republica o catálogo) | — (interno ao serviço) |
 | 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | **Obrigatório (Fase B)** |
 | 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | **Obrigatório (Fase B)** |
 | 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
@@ -92,7 +92,7 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 | `BOOK_CREATED` / `BOOK_UPDATED` | `books.book.created` / `books.book.updated` | livro |
 | `AuthorCreated` / `AuthorUpdated` | `books.author.created` / `books.author.updated` | autor |
 | `BookCopyAdded` / `BookCopyStatusChanged` | `books.bookcopy.added` / `books.bookcopy.status.changed` | exemplar |
-| `CatalogSnapshotRequested` | `books.catalog.snapshot.requested` | `{"reason": "EMPTY_READ_MODEL"}` |
+| `CatalogSnapshotRequested` | `books.catalog.snapshot.requested` | `{"reason": "EMPTY_READ_MODEL" \| "READ_MODEL_RECOVERED"}` |
 
 ```json
 { "isbn": "9789720706386", "title": "Os Maias", "description": "Romance realista de Eça de Queirós",
@@ -109,7 +109,7 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 
 - `reason` do exemplar: `LENT`, `RETURNED`, `LOSS_CANCELLED` ou `SNAPSHOT`; `copyId` gerado no *backend* (`COPY-<isbn>-<nn>`).
 - Filas: `lms.books.query.catalog.queue` (lado *query*, partilhada pelas réplicas: *competing consumers*) e `lms.books.command.catalog.queue` (pedidos de *snapshot*), cada uma com DLQ.
-- Uma réplica *query* que arranca com o modelo de leitura vazio envia `CatalogSnapshotRequested`; o lado *command* republica o catálogo como `*Updated`/`BookCopyStatusChanged` (também em `POST /api/admin/catalog/republish`).
+- Cada réplica *query* verifica o modelo de leitura no arranque e de 10 em 10 s (`lms.read-model.check-interval`) e envia `CatalogSnapshotRequested` quando o encontra vazio (`EMPTY_READ_MODEL`, no máximo uma vez por minuto) ou na primeira verificação bem-sucedida depois de uma falha de acesso ao MongoDB (`READ_MODEL_RECOVERED`: eventos dessa janela podem ter ido para a DLQ). O lado *command* republica o catálogo como `*Updated`/`BookCopyStatusChanged` (também em `POST /api/admin/catalog/republish`) e junta os pedidos que chegam até 30 s depois do último *snapshot* (`lms.catalog.snapshot.min-interval`), porque várias réplicas pedem ao mesmo tempo depois da mesma falha.
 
 ---
 

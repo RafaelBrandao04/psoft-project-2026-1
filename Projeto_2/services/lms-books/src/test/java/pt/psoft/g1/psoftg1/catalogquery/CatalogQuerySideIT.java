@@ -13,6 +13,7 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.index.IndexInfo;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
@@ -59,7 +60,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * service. The events are delivered by calling the consumer, as the listener would (no RabbitMQ needed).
  */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest
+// the periodic read model check is called by the tests, not by the scheduler
+@SpringBootTest(properties = "lms.read-model.check-interval=PT1H")
 @AutoConfigureMockMvc
 @ActiveProfiles("query")
 class CatalogQuerySideIT {
@@ -113,6 +115,21 @@ class CatalogQuerySideIT {
         apply("AuthorCreated", author(1L, "Ana Pereira", 0L));
         readModelBootstrap.requestSnapshotIfEmpty();
         verifyNoMoreInteractions(rabbitTemplate);
+    }
+
+    @Test
+    void afterAReadModelFailureTheIndexesAreCreatedAgainAndASnapshotIsRequested() {
+        apply("BOOK_CREATED", book("9789720049576", "Maias", "Romance", 0L));
+        assertThat(indexNames(BookDocument.class)).containsExactly("_id_");
+
+        readModelBootstrap.markFailure();
+        readModelBootstrap.checkReadModel();
+
+        ArgumentCaptor<Message> request = ArgumentCaptor.forClass(Message.class);
+        verify(rabbitTemplate).send(eq("lms.events"), eq("books.catalog.snapshot.requested"), request.capture());
+        assertThat(new String(request.getValue().getBody(), StandardCharsets.UTF_8))
+                .contains("\"reason\":\"READ_MODEL_RECOVERED\"");
+        assertThat(indexNames(BookDocument.class)).contains("title_1", "genre_1", "authors.name_1");
     }
 
     @Test
@@ -244,6 +261,10 @@ class CatalogQuerySideIT {
     private org.springframework.test.web.servlet.ResultActions search(String body) throws Exception {
         return mockMvc.perform(post("/api/books/search").with(reader()).contentType(MediaType.APPLICATION_JSON)
                 .content(body));
+    }
+
+    private List<String> indexNames(Class<?> type) {
+        return mongo.indexOps(type).getIndexInfo().stream().map(IndexInfo::getName).toList();
     }
 
     private boolean apply(String type, Object payload) {

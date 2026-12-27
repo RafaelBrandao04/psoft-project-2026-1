@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookCopyEventPayload;
@@ -31,10 +32,20 @@ public class CatalogProjectionConsumer {
     private final DomainEventParser eventParser;
     private final ObjectMapper objectMapper;
     private final CatalogProjection projection;
+    private final ReadModelBootstrap readModelBootstrap;
 
+    /**
+     * A MongoDB that cannot be reached fails the message, which is retried and then goes to the DLQ; the failure is
+     * reported so the read model is rebuilt with a snapshot once MongoDB is back.
+     */
     @RabbitListener(queues = "${lms.rabbitmq.queues.catalog-projection:lms.books.query.catalog.queue}")
     public void onCatalogEventMessage(Message message) {
-        handle(eventParser.parse(new String(message.getBody(), StandardCharsets.UTF_8)));
+        try {
+            handle(eventParser.parse(new String(message.getBody(), StandardCharsets.UTF_8)));
+        } catch (DataAccessResourceFailureException ex) {
+            readModelBootstrap.markFailure();
+            throw ex;
+        }
     }
 
     /** Returns whether the read model changed. */

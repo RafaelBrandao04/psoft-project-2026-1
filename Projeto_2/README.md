@@ -40,7 +40,7 @@ Requer Docker e JDK 21 (`JAVA_HOME`). A partir de `Projeto_2/`:
 
 As rotas estão nas etiquetas de [`infra/lms-books/docker-compose.yml`](infra/lms-books/docker-compose.yml) e em [`infra/gateway/dynamic/routes.yml`](infra/gateway/dynamic/routes.yml); a tabela com as prioridades está na [ADD Iteração 1](docs/ARQSOFT/system-to-be/ADD/add-iteracao-1-perf-apiled.md), secção 5.3. Em Windows o Traefik não deteta alterações ao `routes.yml` (montagem de ficheiros do Docker Desktop): depois de o editar, `docker restart gateway_in_lms_network`.
 
-As BDs dos serviços são criadas por [`infra/postgres-init/`](infra/postgres-init/), que o `dev-up.sh` volta a aplicar em cada arranque (idempotente). O modelo de leitura do catálogo não tem volume: cada réplica *query* que arranca com ele vazio pede um *snapshot* ao lado *command*.
+As BDs dos serviços são criadas por [`infra/postgres-init/`](infra/postgres-init/), que o `dev-up.sh` volta a aplicar em cada arranque (idempotente). O modelo de leitura do catálogo não tem volume: cada réplica *query* verifica-o de 10 em 10 s e pede um *snapshot* ao lado *command* quando está vazio ou depois de uma falha do MongoDB.
 
 As fontes bibliográficas externas (Google Books, Open Library, CrossRef) precisam de saída HTTPS. Numa rede que interceta TLS falham com `PKIX path building failed` e o `GET /api/books/external/{isbn}` responde `404`; o resto do catálogo funciona. A chave do Google Books é opcional (`GOOGLE_BOOKS_API_KEY`).
 

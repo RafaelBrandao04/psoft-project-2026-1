@@ -10,6 +10,7 @@ import org.springframework.amqp.core.MessageProperties;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjection;
 import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumer;
+import pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrap;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser;
 
 import java.nio.charset.StandardCharsets;
@@ -85,7 +86,8 @@ final class CatalogEventContract {
         when(projection.applyBook(any())).thenReturn(true);
         when(projection.applyAuthor(any())).thenReturn(true);
         when(projection.applyCopy(any())).thenReturn(true);
-        return new CatalogProjectionConsumer(new DomainEventParser(objectMapper), objectMapper, projection);
+        return new CatalogProjectionConsumer(new DomainEventParser(objectMapper), objectMapper, projection,
+                mock(ReadModelBootstrap.class));
     }
 
     static CatalogProjection projection() {
