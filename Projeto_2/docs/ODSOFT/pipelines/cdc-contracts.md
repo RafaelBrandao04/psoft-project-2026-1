@@ -62,7 +62,7 @@ Além dos 5 contratos já verificados no Broker (total de **13 interações veri
 
 ### 4.1 Ambiente e Comandos de Reprodução
 
-A partir de `Projeto_2/` (commit base `3dd2b435fb20d7df435aad59e9a7eab54ae96142`, *branch* `main`):
+A partir de `Projeto_2/`, *branch* `main`. Versões publicadas e verificadas no Broker: `lms-readers` e `lms-authnusers` em `c95c8b360b737dbe626df89a408839d1b76dd145` (commit que contém estes contratos); `lms-books` e `lms-books-query` em `3dd2b435fb20d7df435aad59e9a7eab54ae96142` (sem alterações desde então). Em cada comando, `$SHA` é a versão do respetivo serviço:
 
 ```bash
 # 1. Subir Pact Broker local e criar ambientes (development, staging, production)
