@@ -62,7 +62,7 @@ O `LMS` disponibiliza a `API` da biblioteca e continua a requerer as interfaces 
 | `Books Read DB` | Modelo de leitura em documentos, alimentado pelos eventos do catálogo | Polyglot Persistence (`TM-02`) |
 | `Lendings`, `Users`, `Readers Service` | Um serviço por contexto delimitado | Decomposição (Iteração 1, secção 1.2) |
 | `... DB` | Uma base de dados por serviço, partilhada só pelas réplicas desse serviço | Database-per-Service (`TM-04`) |
-| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome eventos de domínio (exceção técnica: publica `CatalogSnapshotRequested` ao arrancar com o modelo vazio, detalhado em `VA_N2_EventFlow`); o monólito não participa | `TM-04`, `TM-05` |
+| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome eventos de domínio (exceção técnica: publica `CatalogSnapshotRequested` quando encontra o modelo vazio ou depois de uma falha do MongoDB, detalhado em `VA_N2_EventFlow`); o monólito não participa | `TM-04`, `TM-05` |
 | `Users API` entre `Readers` e `Users` | Chamada síncrona no registo e na alteração da conta | `TM-06` |
 
 ### 2.3 Nível 3 — `lms-books` (Clean Architecture por lado do CQRS)

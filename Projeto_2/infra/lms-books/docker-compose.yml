@@ -73,7 +73,8 @@ services:
             replicas: ${LMSBOOKS_QUERY_REPLICAS:-2}
         environment:
             SPRING_PROFILES_ACTIVE: query
-            SPRING_DATA_MONGODB_URI: mongodb://mongo_books_in_lms_network:27017/books_query
+            # Same timeout as application-query.properties (this URI replaces the whole default)
+            SPRING_DATA_MONGODB_URI: mongodb://mongo_books_in_lms_network:27017/books_query?serverSelectionTimeoutMS=3000
             SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
             SERVER_PORT: "8080"
         healthcheck: *health

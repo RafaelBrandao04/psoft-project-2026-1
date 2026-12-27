@@ -32,8 +32,8 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 
 | Verificação | Condição | Valor atual (27/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 80 (+1 desativado, o caso de falha controlada), authnusers 21, readers 28 + 20 |
-| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 % | books 68 %, authnusers 86 %, readers 83 % |
+| Testes unitários e de integração | 0 falhas | books 167 + 20 (+1 desativado, o caso de falha controlada), authnusers 21, readers 28 + 20 |
+| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 % | books 73 %, authnusers 86 %, readers 83 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos três |
 | Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | books: 7 eventos de catálogo + 1 pedido de *snapshot* |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
@@ -76,6 +76,7 @@ O *gate* fica em Medium porque é aí que estão os defeitos que justificam para
 |---|---:|---:|---:|---:|---:|
 | `lms-books` (antes) | 183 | 104 | 14 | 65 | 57 % |
 | `lms-books` (depois) | 184 | 125 | 1 | 58 | 68 % |
+| `lms-books` (com o CQRS da `#35`, 27/12) | 221 | 161 | 1 | 59 | 73 % |
 | `lms-authnusers` (antes) | 74 | 25 | 9 | 40 | 34 % |
 | `lms-authnusers` (só com `lombok.config`) | 44 | 20 | 4 | 20 | 45 % |
 | `lms-authnusers` (depois, 27/12) | 44 | 38 | 0 | 6 | 86 % |
