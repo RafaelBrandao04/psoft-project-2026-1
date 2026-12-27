@@ -12,13 +12,14 @@ O critério 1.2 pede diagramas C4/UML da decomposição em serviços, dos evento
 | VA_N1, VA_N2 | Que serviços, BD e interfaces; quem publica e quem consome eventos | 1.2 serviços, eventos, dependências; 1.3 *broker*, CQRS, BD por serviço, Strangler Fig | *Views × Granularity* (coluna *Architecture Logic View*); *static view* de *Something about Microservices* (p. 100: `Publish API`/`Notify API` no *broker*, Q/C separados) |
 | VI_N1, VI_N2 e Manifestação N2 | Que artefactos e tecnologias concretizam cada elemento | 1.3 Polyglot; ODSOFT 1.5 | *Views × Granularity* (coluna *Implementation View* e setas `<<manifest>>`) |
 | VF_N2 | Onde corre cada contentor, quantas réplicas, que rede | 2.4 instâncias; `ASR-ELAST`, `ASR-AVAIL` | Diagrama de instalação UML (vista física só a N2, onde há nós) |
-| VA_N3, VI_N3 e Manifestação N3 do `lms-books` (*command* e *query*) | Como cada lado do CQRS está organizado por dentro e que componente concretiza cada camada | 2.1 implementação fiel às decisões; 1.3 CQRS, Outbox | *Views × Granularity* (linha *C4 Level 3*: camadas da Clean Architecture na *Architecture Logic View*, componentes concretos na *Implementation View*, setas `<<manifest>>`) |
+| VA_N3, VI_N3 e Manifestação N3 de `lms-books` (*command*/*query*), `lms-readers` e `lms-authnusers` | Como cada serviço está organizado por dentro e que componente concretiza cada camada | 2.1 implementação fiel às decisões; 1.3 CQRS, Outbox, DB-per-Service | *Views × Granularity* (linha *C4 Level 3*: camadas da Clean Architecture na *Architecture Logic View*, componentes concretos na *Implementation View*, setas `<<manifest>>`) |
+| VA_N2_EventFlow | Que eventos cada serviço publica e consome através do *broker* | 1.2 eventos e dependências; 1.3 Domain Events, Outbox, Messaging | *Static view* de *Something about Microservices* (p. 100: `Publish API`/`Notify API` no *broker*) |
 | VP_N2 CreateBook (CQRS) | Como uma escrita chega às réplicas de leitura e quanto dura a inconsistência | 1.2 fluxos de dados; 1.3 CQRS, Outbox; 2.4 | *dynamic view* de *Something about Microservices* (p. 101: réplicas `[w]`, numeração 1.1.1, Δt de inconsistência) |
 | VP_N3 CreateBook (CQRS) | Que componentes participam na escrita, na publicação e na projeção, e onde estão a transação e a regra de versões | 1.3 CQRS, Outbox; 2.1 | Mesmo diagrama de sequência das Sagas das aulas, ao nível dos componentes (como o VP_N3 da RF1) |
 | VP_N1–N3 RF1 e estados | Como decorre a Saga, o que acontece em falha e em *timeout* | 1.3 Saga, Outbox; RF1 | Sagas coreografadas de *Something about Microservices* (p. 110–123: `202 Accepted`, `PENDING → CONFIRMED`, compensação a laranja); Outbox p. 89 |
-| ALT_TM01, ALT_TM03 | O que se comparou antes de decidir, com prós e contras | 1.2 alternativas | Passo 4 do *ADD Case Study LMS* (alternativas e avaliação) |
+| ALT_TM01, ALT_TM03, ALT_TM04 | O que se comparou antes de decidir, com prós e contras | 1.2 alternativas | Passo 4 do *ADD Case Study LMS* (alternativas e avaliação) |
 
-Não há vista física a N1 (um só nó lógico não diz nada) nem diagramas de casos de uso: os três RF já estão descritos no enunciado e o N1 da Vista de Processos mostra a interação com o sistema. A N3 só existe para o `lms-books`, que é onde o CQRS muda a estrutura interna; os outros serviços seguem a mesma Clean Architecture do lado *command*. Não há N4 (código): o exemplo das aulas para na N3 e as classes de cada componente estão na tabela da secção 3.3.
+Não há vista física a N1 (um só nó lógico não diz nada) nem diagramas de casos de uso: os três RF já estão descritos no enunciado e o N1 da Vista de Processos mostra a interação com o sistema. As vistas N3 cobrem os serviços já implementados (`lms-books` *command*/*query*, `lms-readers` e `lms-authnusers`). Não há N4 (código): o exemplo das aulas para na N3 e as classes de cada componente estão nas tabelas da secção 3.3 e da [ADD Iteração 2](ADD/add-iteracao-2-avail-compat.md#5-modelos-visuais--vistas-nível-3-lms-readers-lms-authnusers-e-fluxo-de-eventos-arqsoft-12).
 
 Os diagramas de componentes e de instalação têm o ficheiro editável em `drawio/` (abre no Visual Paradigm Online com *Open From Device*). Os de sequência e de estados estão em PlantUML (`Vista Processos/puml/`).
 
@@ -61,7 +62,7 @@ O `LMS` disponibiliza a `API` da biblioteca e continua a requerer as interfaces 
 | `Books Read DB` | Modelo de leitura em documentos, alimentado pelos eventos do catálogo | Polyglot Persistence (`TM-02`) |
 | `Lendings`, `Users`, `Readers Service` | Um serviço por contexto delimitado | Decomposição (Iteração 1, secção 1.2) |
 | `... DB` | Uma base de dados por serviço, partilhada só pelas réplicas desse serviço | Database-per-Service (`TM-04`) |
-| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome; o monólito não participa | `TM-04`, `TM-05` |
+| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome eventos de domínio (exceção técnica: publica `CatalogSnapshotRequested` ao arrancar com o modelo vazio, detalhado em `VA_N2_EventFlow`); o monólito não participa | `TM-04`, `TM-05` |
 | `Users API` entre `Readers` e `Users` | Chamada síncrona no registo e na alteração da conta | `TM-06` |
 
 ### 2.3 Nível 3 — `lms-books` (Clean Architecture por lado do CQRS)
@@ -71,6 +72,16 @@ O lado *command* tem as quatro camadas da Clean Architecture. O lado *query* nã
 ![VA_N3_BooksCommand.png](Vista%20Arquitetural/VA_N3_BooksCommand.png)
 
 ![VA_N3_BooksQuery.png](Vista%20Arquitetural/VA_N3_BooksQuery.png)
+
+### 2.4 Nível 3 — `lms-readers` e `lms-authnusers` e Fluxo de Eventos (Iteração 2)
+
+`lms-readers` e `lms-authnusers` seguem a mesma estrutura em 4 camadas da Clean Architecture (`TM-04`..`TM-06`). O fluxo de eventos mostra a comunicação assíncrona entre todos os serviços através das interfaces `Publish API` e `Notify API` do *broker*. O tracejado e o `(*)` marcam o que está planeado e ainda não existe no código (`lms-lendings`, `#39`, e o iniciador da RF2 em `lms-readers`, `#38`):
+
+![VA_N3_Readers.png](Vista%20Arquitetural/VA_N3_Readers.png)
+
+![VA_N3_Users.png](Vista%20Arquitetural/VA_N3_Users.png)
+
+![VA_N2_EventFlow.png](Vista%20Arquitetural/VA_N2_EventFlow.png)
 
 ---
 
@@ -115,6 +126,14 @@ Duas notas sobre as dependências:
 
 O papel (*command* ou *query*) é escolhido no arranque pelo [`CatalogRoleFilter`](../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/CatalogRoleFilter.java): cada réplica só carrega os componentes da sua vista.
 
+### 3.4 Nível 3 — Componentes de `lms-readers` e `lms-authnusers` (Iteração 2)
+
+Mapeamento de classes em [ADD Iteração 2](ADD/add-iteracao-2-avail-compat.md#5-modelos-visuais--vistas-nível-3-lms-readers-lms-authnusers-e-fluxo-de-eventos-arqsoft-12).
+
+![VI_N3_Readers.png](Vista%20Implementação/VI_N3_Readers.png)
+
+![VI_N3_Users.png](Vista%20Implementação/VI_N3_Users.png)
+
 ---
 
 ## 4. Mapeamento entre Vistas (*Manifestation*)
@@ -132,6 +151,10 @@ O papel (*command* ou *query*) é escolhido no arranque pelo [`CatalogRoleFilter
 ![VA_to_VI_N3_BooksCommand.png](Manifestação/VA_to_VI_N3_BooksCommand.png)
 
 ![VA_to_VI_N3_BooksQuery.png](Manifestação/VA_to_VI_N3_BooksQuery.png)
+
+![VA_to_VI_N3_Readers.png](Manifestação/VA_to_VI_N3_Readers.png)
+
+![VA_to_VI_N3_Users.png](Manifestação/VA_to_VI_N3_Users.png)
 
 ---
 
@@ -177,7 +200,7 @@ Saga coreografada entre `lms-books` e `lms-readers`; regras e decisões em [RF1]
 
 ## 7. Alternativas de desenho
 
-Os diagramas comparam, para os dois *technical memos* com maior impacto na estrutura, a alternativa rejeitada mais forte com a selecionada. A avaliação completa de cada alternativa está nos *memos* da [Iteração 1](ADD/add-iteracao-1-perf-apiled.md#34-alternativas-e-technical-memos).
+Os diagramas comparam, para os *technical memos* com maior impacto na estrutura, a alternativa rejeitada mais forte com a selecionada. A avaliação completa de cada alternativa está nos *memos* da [Iteração 1](ADD/add-iteracao-1-perf-apiled.md#34-alternativas-e-technical-memos) e da [Iteração 2](ADD/add-iteracao-2-avail-compat.md#34-alternativas-de-desenho-e-technical-memos-tm-04-tm-05-e-tm-06).
 
 ### 7.1 `TM-01` — Escalar as leituras do catálogo
 
@@ -186,3 +209,7 @@ Os diagramas comparam, para os dois *technical memos* com maior impacto na estru
 ### 7.2 `TM-03` — Restrição API-led
 
 ![ALT_TM03_APILED.png](Alternativas/ALT_TM03_APILED.png)
+
+### 7.3 `TM-04` — Isolamento de dados e publicação fiável de eventos (Iteração 2)
+
+![ALT_TM04_Outbox.png](Alternativas/ALT_TM04_Outbox.png)
