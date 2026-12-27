@@ -377,10 +377,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 1.1, 1.2, 1.3` (`ASR-AVAIL`, `ASR-COMPAT`)
 - **Dependências:** `ISSUE-02`
 - **Tarefas:**
-  - [ ] Analisar propagação de falhas no monólito P1 vs. microserviços, táticas de redundância, isolamento e recuperação.
-  - [ ] Redigir technical memos ADD para `ASR-AVAIL` e `ASR-COMPAT` (incluindo evolução independente de APIs, versionamento e política de *non-breaking changes* para clientes).
-  - [ ] Documentar e justificar os padrões **Database-per-Service**, **Transactional Outbox** e **Domain Events** (catálogo de eventos, esquemas JSON e semântica de entrega/idempotência).
-  - [ ] Criar diagramas C4 de Componentes e fluxos de dados/eventos entre microserviços.
+  - [x] Analisar propagação de falhas no monólito P1 vs. microserviços, táticas de redundância, isolamento e recuperação.
+  - [x] Redigir technical memos ADD para `ASR-AVAIL` e `ASR-COMPAT` (incluindo evolução independente de APIs, versionamento e política de *non-breaking changes* para clientes).
+  - [x] Documentar e justificar os padrões **Database-per-Service**, **Transactional Outbox** e **Domain Events** (catálogo de eventos, esquemas JSON e semântica de entrega/idempotência).
+  - [x] Criar diagramas C4 de Componentes e fluxos de dados/eventos entre microserviços.
 - **Critérios de Aceitação (Nível 5):** Decisões fundamentadas com alternativas comparadas (ex.: 2PC vs. Outbox; CDC vs. testes E2E); catálogo de eventos claro e alinhado com os contratos Pact.
 
 #### `ISSUE-05` ([#34](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/34)) `[ARQSOFT]` — ADD Iteração 3: Elasticidade, Messaging (RabbitMQ) e Padrão Saga para Processos Distribuídos
@@ -429,11 +429,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-AVAIL`, `ASR-COMPAT`)
 - **Dependências:** `ISSUE-01`, `ISSUE-04`
 - **Tarefas:**
-  - [ ] Criar projeto Maven independente `Projeto_2/services/lms-readers/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, PostgreSQL dedicado — **Database-per-Service**).
-  - [ ] Implementar **Transactional Outbox**, consumo de eventos de género/empréstimo e publicação de eventos de leitor no RabbitMQ.
-  - [ ] Portar/preservar os **mecanismos configuráveis de notificação de leitores do P1** (Email, SMS, Webhook — selecionáveis em setup time).
-  - [ ] Suportar interesses por género (RF1), encerramento de filiação (RF2) e estado de bloqueio para novos empréstimos (RF3).
-  - [ ] Evoluir `Projeto_2/services/lms-authnusers/` com Outbox/eventos, operação de desativação de conta preservando histórico (RF2) e Actuator.
+  - [x] Criar projeto Maven independente `Projeto_2/services/lms-readers/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, PostgreSQL dedicado — **Database-per-Service**).
+  - [x] Implementar **Transactional Outbox**, consumo de eventos de género/empréstimo e publicação de eventos de leitor no RabbitMQ.
+  - [x] Portar/preservar os **mecanismos configuráveis de notificação de leitores do P1** (Email, SMS, Webhook — selecionáveis em setup time).
+  - [x] Suportar interesses por género (RF1), encerramento de filiação (RF2) e estado de bloqueio para novos empréstimos (RF3).
+  - [x] Evoluir `Projeto_2/services/lms-authnusers/` com Outbox/eventos, operação de desativação de conta preservando histórico (RF2) e Actuator.
 - **Critérios de Aceitação (Nível 5):** `lms-readers` e `lms-authnusers` autónomos, sem partilha de BD, com Outbox funcional, notificações P1 preservadas e endpoints de saúde ativos.
 
 #### `ISSUE-09` ([#38](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/38)) `[ARQSOFT]` — Implementação do RF2 (Student B*): Encerramento de Filiação de Leitor e Desativação de Conta via Saga
@@ -551,9 +551,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `C1` (Measurement Protocol), `ODSOFT 3.4, 3.5, 4.1`, `ARQSOFT 2.4`
 - **Dependências:** `ISSUE-02`, `ISSUE-14`
 - **Tarefas:**
-  - [ ] Redigir o **Protocolo de Medição Repetível** em `Projeto_2/docs/ODSOFT/` **antes** de executar campanhas: perguntas de avaliação, métricas (latência p50/p95/p99, throughput, erros, disponibilidade, CPU/RAM, n.º réplicas, tempos de scaling/recuperação), ferramentas (k6/JMeter + Docker stats/Prometheus), datasets, warm-up, n.º de repetições, critérios de aceitação e limitações/ameaças à validade.
-  - [ ] Configurar scripts/stack leve de recolha automatizada de métricas de contentores e pedidos (exportando CSV/JSON brutos para `Projeto_2/campaigns/`).
-  - [ ] Definir a secção de desenho experimental limitado reutilizada em `Projeto_2/docs/ARQSOFT/` (alinhada com C1).
+  - [x] Redigir o **Protocolo de Medição Repetível** em `Projeto_2/docs/ODSOFT/` **antes** de executar campanhas: perguntas de avaliação, métricas (latência p50/p95/p99, throughput, erros, disponibilidade, CPU/RAM, n.º réplicas, tempos de scaling/recuperação), ferramentas (k6/JMeter + Docker stats/Prometheus), datasets, warm-up, n.º de repetições, critérios de aceitação e limitações/ameaças à validade.
+  - [x] Configurar scripts/stack leve de recolha automatizada de métricas de contentores e pedidos (exportando CSV/JSON brutos para `Projeto_2/campaigns/`).
+  - [x] Definir a secção de desenho experimental limitado reutilizada em `Projeto_2/docs/ARQSOFT/` (alinhada com C1).
 - **Critérios de Aceitação (Nível 5):** Protocolo completo, versionado e datado antes das campanhas, garantindo que qualquer membro consegue reexecutar as medições com resultados comparáveis.
 
 ---

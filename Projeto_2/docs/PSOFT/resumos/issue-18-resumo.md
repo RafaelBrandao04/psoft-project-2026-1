@@ -2,7 +2,7 @@
 
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) — `[AMBOS] Protocolo de Medição Repetível e Instrumentação de Observabilidade para Campanhas`  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
-> **Data de atualização:** `2026-12-26`  
+> **Data de atualização:** `2026-12-27`  
 > **Progresso atual:** **~75% concluído** *(100% da Parte A autónoma concluída, revista e validada; faltam sincronizações com `ISSUE-02`, `ISSUE-14`, `ISSUE-16` e revisão/congelamento em PR pelos colegas para fechar a 100%)*
 
 ---
@@ -14,7 +14,7 @@
 | Ficheiro | Conteúdo |
 |---|---|
 | [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | Protocolo de Medição Repetível de ODSOFT (`v0.9-pre-freeze`): distinção `C2` (`[NEGÓCIO]`/`[EXPERIMENTAL]`/`[OPERACIONAL]`), mapa completo das campanhas dos 3 elementos (`C-LOAD-*`, `C-SCALE`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`, `C-REL-TEAM`), variáveis, catálogo de métricas `M1–M9`, justificação de ferramentas (`k6` + coletores leves), diagnóstico atual de Actuator/Micrometer nos serviços, *dataset* comum P1/P2 (10 ISBNs de *bootstrap*), procedimento (*warm-up* em pré-execução separada, exportação obrigatória de `p(99)`, duração, `n = 3` repetições, *cool-down*), critérios de aceitação provisórios, higiene de segredos, estrutura de `campaigns/` e ameaças à validade (incluindo âmbito por nó em Swarm). |
-| [`../ARQSOFT/experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md) | Desenho experimental delimitado de ARQSOFT (`C1`, `2.4`): matriz `EXP-PERF-01`, `EXP-AVAIL-01..02`, `EXP-ELAST-01` e `EXP-COMPAT-01`, regras de comparação justa P1 vs. P2 (1 instância vs. múltiplas instâncias), tabela de rastreabilidade de reutilização ODSOFT → ARQSOFT (versão/commit/autoria) e ligação à revisão crítica de ADD (`ISSUE-29`). |
+| [`../ARQSOFT/experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md) | Desenho experimental delimitado de ARQSOFT (`C1`, `2.4`): matriz `EXP-PERF-01`, `EXP-AVAIL-01..03`, `EXP-ELAST-01` e `EXP-COMPAT-01`, regras de comparação justa P1 vs. P2 (1 instância vs. múltiplas instâncias), tabela de rastreabilidade de reutilização ODSOFT → ARQSOFT (versão/commit/autoria) e ligação à revisão crítica de ADD (`ISSUE-29`). |
 | [`../../campaigns/common/collect-meta.sh`](../../../campaigns/common/collect-meta.sh) | Coletor portável (Linux / macOS / Windows Git Bash) que gera `run-meta.json` com `run_id`, commit/branch Git, especificações CPU/RAM do host (incluindo `GlobalMemoryStatusEx` em Windows), versões de ferramentas (`k6`, Python), orquestrador (`compose`/`swarm`/`host`) e imagens/digests SHA256 (`RepoDigests`)/réplicas — sem nunca exportar segredos ou variáveis de ambiente. |
 | [`../../campaigns/common/collect-metrics.sh`](../../../campaigns/common/collect-metrics.sh) | Coletor leve e portável de séries temporais (`docker stats` normalizado para `MiB`/`MB` + `docker service ls` em Swarm + *probes* HTTP `/actuator/health` parametrizáveis) que exporta `container-metrics.csv`. Recolhe também métricas Prometheus (`--prometheus`), termina de forma limpa com `--stop-file` e conta as amostras perdidas; se o Docker não responder, falha com erro visível. |
 | [`../../campaigns/common/mark-event.sh`](../../../campaigns/common/mark-event.sh) | Regista o instante em que a falha é provocada, para calcular o tempo de deteção (TTD) e de recuperação (TTR). |
