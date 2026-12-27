@@ -20,17 +20,17 @@ import pt.psoft.g1.psoftg1.shared.events.BookEventPayload;
 import java.util.List;
 
 import static CDC.consumer.CatalogEventContract.CONSUMER;
-import static CDC.consumer.CatalogEventContract.METADATA;
 import static CDC.consumer.CatalogEventContract.PROVIDER;
 import static CDC.consumer.CatalogEventContract.amqpMessage;
 import static CDC.consumer.CatalogEventContract.envelope;
+import static CDC.consumer.MessageContracts.metadata;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 
 /**
  * Consumer-driven contract of the query side of lms-books with the catalogue events of the command side. The two
  * roles are deployed and scaled separately (TM-01), so the contract is what lets one change without the other.
- * Running this test writes target/pacts/lms-books-query-lms-books-catalog-events.json, which
+ * Running this test writes target/pacts/lms-books-query-lms-books.json, which
  * {@code BooksProducerCDCIT} verifies against the code that produces the events.
  */
 @ExtendWith(PactConsumerTestExt.class)
@@ -42,44 +42,44 @@ class BooksCDCDefinitionTest {
 
     @Pact(consumer = CONSUMER)
     V4Pact bookCreated(MessagePactBuilder builder) {
-        return builder.expectsToReceive("a BOOK_CREATED event").withMetadata(METADATA)
+        return builder.expectsToReceive("a BOOK_CREATED event").withMetadata(metadata("books.book.created"))
                 .withContent(envelope("BOOK_CREATED", CatalogEventContract::book)).toPact();
     }
 
     @Pact(consumer = CONSUMER)
     V4Pact bookUpdated(MessagePactBuilder builder) {
-        return builder.expectsToReceive("a BOOK_UPDATED event").withMetadata(METADATA)
+        return builder.expectsToReceive("a BOOK_UPDATED event").withMetadata(metadata("books.book.updated"))
                 .withContent(envelope("BOOK_UPDATED", CatalogEventContract::book)).toPact();
     }
 
     @Pact(consumer = CONSUMER)
     V4Pact authorCreated(MessagePactBuilder builder) {
-        return builder.expectsToReceive("an AuthorCreated event").withMetadata(METADATA)
+        return builder.expectsToReceive("an AuthorCreated event").withMetadata(metadata("books.author.created"))
                 .withContent(envelope("AuthorCreated", CatalogEventContract::author)).toPact();
     }
 
     @Pact(consumer = CONSUMER)
     V4Pact authorUpdated(MessagePactBuilder builder) {
-        return builder.expectsToReceive("an AuthorUpdated event").withMetadata(METADATA)
+        return builder.expectsToReceive("an AuthorUpdated event").withMetadata(metadata("books.author.updated"))
                 .withContent(envelope("AuthorUpdated", CatalogEventContract::author)).toPact();
     }
 
     @Pact(consumer = CONSUMER)
     V4Pact copyAdded(MessagePactBuilder builder) {
-        return builder.expectsToReceive("a BookCopyAdded event").withMetadata(METADATA)
+        return builder.expectsToReceive("a BookCopyAdded event").withMetadata(metadata("books.bookcopy.added"))
                 .withContent(envelope("BookCopyAdded", p -> CatalogEventContract.copy(p, "AVAILABLE"))).toPact();
     }
 
     @Pact(consumer = CONSUMER)
     V4Pact copyStatusChanged(MessagePactBuilder builder) {
-        return builder.expectsToReceive("a BookCopyStatusChanged event").withMetadata(METADATA)
+        return builder.expectsToReceive("a BookCopyStatusChanged event").withMetadata(metadata("books.bookcopy.status.changed"))
                 .withContent(envelope("BookCopyStatusChanged", p -> CatalogEventContract.copy(p, "LENT")))
                 .toPact();
     }
 
     @Pact(consumer = CONSUMER)
     V4Pact copyMarkedLost(MessagePactBuilder builder) {
-        return builder.expectsToReceive("a BookCopyMarkedLost event").withMetadata(METADATA)
+        return builder.expectsToReceive("a BookCopyMarkedLost event").withMetadata(metadata("books.bookcopy.marked.lost"))
                 .withContent(envelope("BookCopyMarkedLost", p -> CatalogEventContract.copy(p, "LOST"))).toPact();
     }
 

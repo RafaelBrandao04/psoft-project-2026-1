@@ -4,17 +4,12 @@ import au.com.dius.pact.consumer.dsl.DslPart;
 import au.com.dius.pact.consumer.dsl.PactDslJsonBody;
 import au.com.dius.pact.consumer.dsl.PactDslJsonRootValue;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjection;
 import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumer;
 import pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrap;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -28,9 +23,8 @@ import static org.mockito.Mockito.when;
  */
 final class CatalogEventContract {
 
-    static final String CONSUMER = "lms-books-query";
-    static final String PROVIDER = "lms-books-catalog-events";
-    static final Map<String, Object> METADATA = Map.of("contentType", "application/json");
+    static final String CONSUMER = MessageContracts.LMS_BOOKS_QUERY;
+    static final String PROVIDER = MessageContracts.LMS_BOOKS;
 
     private static final String ISO_INSTANT = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$";
 
@@ -80,9 +74,7 @@ final class CatalogEventContract {
 
     /** The real consumer of the query side over a mocked read model: what is checked is reading the message. */
     static CatalogProjectionConsumer consumer(CatalogProjection projection) {
-        // as Spring Boot configures it (dates in ISO-8601); CatalogEventsOutboxIntegrationTest checks the real one
-        ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json()
-                .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).build();
+        ObjectMapper objectMapper = MessageContracts.objectMapper();
         when(projection.applyBook(any())).thenReturn(true);
         when(projection.applyAuthor(any())).thenReturn(true);
         when(projection.applyCopy(any())).thenReturn(true);
@@ -95,8 +87,6 @@ final class CatalogEventContract {
     }
 
     static Message amqpMessage(String json) {
-        MessageProperties properties = new MessageProperties();
-        properties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
-        return new Message(json.getBytes(StandardCharsets.UTF_8), properties);
+        return MessageContracts.amqpMessage(json);
     }
 }

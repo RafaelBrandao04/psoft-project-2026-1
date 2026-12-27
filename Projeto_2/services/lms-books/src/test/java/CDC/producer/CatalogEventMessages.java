@@ -1,11 +1,7 @@
 package CDC.producer;
 
 import au.com.dius.pact.provider.MessageAndMetadata;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import jakarta.persistence.EntityManager;
-import org.mockito.ArgumentCaptor;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.test.util.ReflectionTestUtils;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
@@ -13,25 +9,16 @@ import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopy;
 import pt.psoft.g1.psoftg1.shared.events.CatalogEventPublisher;
-import pt.psoft.g1.psoftg1.shared.outbox.OutboxEvent;
-import pt.psoft.g1.psoftg1.shared.outbox.OutboxEventRepository;
-import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
- * Produces the catalogue messages exactly as the command side sends them: the real {@link CatalogEventPublisher} and
- * {@link OutboxWriter} write the outbox row, and the message is that row's body with the content type set by the
- * relay. The contract is therefore checked against the code that builds the events, not against a copy of it.
+ * Produces the catalogue messages exactly as the command side sends them: the real {@link CatalogEventPublisher}
+ * writes the outbox row and {@link OutboxCapture} turns it into the message the relay sends.
  */
 final class CatalogEventMessages {
 
@@ -72,21 +59,11 @@ final class CatalogEventMessages {
     }
 
     private static MessageAndMetadata publish(Consumer<CatalogEventPublisher> action) {
-        // as Spring Boot configures it (dates in ISO-8601); CatalogEventsOutboxIntegrationTest checks the real one
-        ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json()
-                .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).build();
-        OutboxEventRepository repository = mock(OutboxEventRepository.class);
-        when(repository.save(any(OutboxEvent.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        CatalogEventPublisher publisher = new CatalogEventPublisher(new OutboxWriter(repository, objectMapper),
-                new RabbitmqProperties());
-        ReflectionTestUtils.setField(publisher, "entityManager", mock(EntityManager.class));
-
-        action.accept(publisher);
-
-        ArgumentCaptor<OutboxEvent> saved = ArgumentCaptor.forClass(OutboxEvent.class);
-        verify(repository).save(saved.capture());
-        return new MessageAndMetadata(saved.getValue().getPayload().getBytes(StandardCharsets.UTF_8),
-                Map.of("contentType", "application/json"));
+        return OutboxCapture.single(writer -> {
+            CatalogEventPublisher publisher = new CatalogEventPublisher(writer, new RabbitmqProperties());
+            ReflectionTestUtils.setField(publisher, "entityManager", mock(EntityManager.class));
+            action.accept(publisher);
+        });
     }
 
     private static Author author() {

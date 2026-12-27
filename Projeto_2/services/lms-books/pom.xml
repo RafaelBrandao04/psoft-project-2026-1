@@ -528,7 +528,7 @@
                 <configuration>
                     <skipTests>${skipIT}</skipTests>
                     <excludes>
-                        <!-- needs a Pact Broker: run with -Ppact-producer-tests -->
+                        <!-- need a Pact Broker: run by the Contracts stage of ci/service-pipeline.groovy -->
                         <exclude>**/*FromPactBrokerCDCIT.java</exclude>
                     </excludes>
                 </configuration>
