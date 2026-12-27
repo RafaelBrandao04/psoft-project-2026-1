@@ -38,7 +38,7 @@ http:
         servers:
           - url: http://readers_in_lms_network:8080
         healthCheck:
-          path: /actuator/health
+          path: /actuator/health/readiness
           interval: 10s
           hostname: localhost
     authnusers:
@@ -46,6 +46,6 @@ http:
         servers:
           - url: http://users_in_lms_network:8080
         healthCheck:
-          path: /actuator/health
+          path: /actuator/health/readiness
           interval: 10s
           hostname: localhost

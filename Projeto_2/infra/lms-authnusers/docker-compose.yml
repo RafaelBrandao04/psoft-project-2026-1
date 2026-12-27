@@ -13,6 +13,12 @@ services:
 #                condition: service_healthy
         environment:
             SPRING_PROFILES_ACTIVE: instance1,bootstrap
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+            interval: 5s
+            timeout: 3s
+            retries: 30
+            start_period: 20s
         networks:
             lms_network:
                 # Nome usado pelo lms-readers: os clientes HTTP do Java recusam nomes com "_"

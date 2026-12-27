@@ -71,6 +71,12 @@ class ReaderDetailsTest {
         assertTrue(reader.hasInterest("Sci-Fi"));
         assertFalse(reader.hasInterest("Ficção Científica"));
 
+        // Returns false and leaves interests untouched when source genre is absent or equal to target
+        ReaderDetails unaffectedReader = newSampleReader(List.of("Romance", "História"));
+        assertFalse(unaffectedReader.consolidateInterestGenre("Sci-Fi", "Ficção Científica"));
+        assertEquals(List.of("Romance", "História"), unaffectedReader.getInterestList());
+        assertFalse(unaffectedReader.consolidateInterestGenre("Romance", "Romance"));
+
         // Deduplicates when target genre was already present
         ReaderDetails readerWithBoth = newSampleReader(List.of("Sci-Fi", "Ficção Científica"));
         assertTrue(readerWithBoth.consolidateInterestGenre("Sci-Fi", "Ficção Científica"));
@@ -79,6 +85,28 @@ class ReaderDetailsTest {
         readerWithBoth.revertInterestGenre("Sci-Fi", "Ficção Científica", true);
         assertTrue(readerWithBoth.hasInterest("Sci-Fi"));
         assertTrue(readerWithBoth.hasInterest("Ficção Científica"));
+    }
+
+    @Test
+    void revertInterestGenreKeepsOtherInterestsAndDoesNotDuplicateSource() {
+        ReaderDetails reader = newSampleReader(List.of("Romance", "Sci-Fi"));
+        assertTrue(reader.consolidateInterestGenre("Sci-Fi", "Ficção Científica"));
+        reader.revertInterestGenre("Sci-Fi", "Ficção Científica", false);
+        assertEquals(List.of("Romance", "Sci-Fi"), reader.getInterestList());
+
+        // A repeated compensation changes nothing
+        reader.revertInterestGenre("Sci-Fi", "Ficção Científica", false);
+        assertEquals(List.of("Romance", "Sci-Fi"), reader.getInterestList());
+    }
+
+    @Test
+    void birthDateAcceptsExactMinimumAgeAndRejectsOneDayYounger() {
+        LocalDate exactTwelveYears = LocalDate.now().minusYears(12);
+        BirthDate exactBoundary = new BirthDate(exactTwelveYears.toString(), 12);
+        assertEquals(exactTwelveYears, exactBoundary.getBirthDate());
+
+        LocalDate oneDayTooYoung = exactTwelveYears.plusDays(1);
+        assertThrows(AccessDeniedException.class, () -> new BirthDate(oneDayTooYoung.toString(), 12));
     }
 
     @Test

@@ -29,15 +29,15 @@ O `image.properties` (serviço, imagem, tag, digest, commit, build) é o que os 
 
 O pipeline pára na primeira condição que falhe; nada é publicado.
 
-| Verificação | Condição | Valor atual (26/12) |
+| Verificação | Condição | Valor atual (27/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 80 (+1 desativado, o caso de falha controlada), authnusers 17, readers 26 + 20 |
-| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 30 %, readers 50 % | books 68 %, authnusers 34 %, readers 80 % |
+| Testes unitários e de integração | 0 falhas | books 80 (+1 desativado, o caso de falha controlada), authnusers 21, readers 28 + 20 |
+| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 % | books 68 %, authnusers 86 %, readers 83 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos três |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 
-Os limiares de mutação ficam abaixo do valor atual de cada serviço: impedem que a suite piore sem bloquear o trabalho em curso, e sobem quando a suite melhora (o do `lms-books` passou de 45 % para 60 % depois da análise abaixo).
+Os limiares de mutação ficam abaixo do valor atual de cada serviço: impedem que a suite piore sem bloquear o trabalho em curso, e sobem quando a suite melhora (`lms-books` passou de 45 % para 60 %, `lms-authnusers` de 30 % para 75 % e `lms-readers` de 50 % para 70 % depois da análise abaixo).
 
 **Verificação falhada (real):** na primeira execução com o SpotBugs a bloquear, o `lms-books` falhou com 8 ocorrências e o `lms-authnusers` com 7 (ex.: `DM_DEFAULT_ENCODING`, `DCN_NULLPOINTER`, `DLS_DEAD_LOCAL_STORE`, `SE_BAD_FIELD`). Foram corrigidas no código em vez de excluídas; a lista está em [system-fixes](../system-fixes/system-fixes.md).
 
@@ -74,8 +74,11 @@ O *gate* fica em Medium porque é aí que estão os defeitos que justificam para
 |---|---:|---:|---:|---:|---:|
 | `lms-books` (antes) | 183 | 104 | 14 | 65 | 57 % |
 | `lms-books` (depois) | 184 | 125 | 1 | 58 | 68 % |
-| `lms-authnusers` | 74 | 25 | 9 | 40 | 34 % |
-| `lms-readers` | 161 | 128 | 7 | 26 | 80 % |
+| `lms-authnusers` (antes) | 74 | 25 | 9 | 40 | 34 % |
+| `lms-authnusers` (só com `lombok.config`) | 44 | 20 | 4 | 20 | 45 % |
+| `lms-authnusers` (depois, 27/12) | 44 | 38 | 0 | 6 | 86 % |
+| `lms-readers` (antes) | 161 | 128 | 7 | 26 | 80 % |
+| `lms-readers` (depois, 27/12) | 161 | 133 | 4 | 24 | 83 % |
 
 **`lms-books`.** Os 14 sobreviventes vinham de casos que os testes não exercitavam:
 - o único ISBN-10 válido terminava em 0, o que escondia os mutantes aritméticos e de ciclo;
@@ -86,11 +89,9 @@ O *gate* fica em Medium porque é aí que estão os defeitos que justificam para
 
 O que sobra é um **mutante equivalente**: em `GenreConsolidation.truncate`, trocar `length() <= 500` por `< 500` só muda o caso de exatamente 500 caracteres, em que `substring(0, 500)` devolve o mesmo texto. Nenhum teste o pode matar.
 
-**`lms-authnusers` e `lms-readers`** (serviços do Daniel; recomendações, sem alterações):
-- `User`/`Reader`: remover `setPassword`, `Password.validate`, `addAuthority` ou `setName` no construtor não é detetado. Falta verificar o estado do utilizador criado.
-- `Role.hashCode`/`getAuthority`: código gerado pelo Lombok que nenhum teste usa. Com `lombok.addLombokGeneratedAnnotation = true` num `lombok.config`, o PIT e o JaCoCo ignoram-no.
-- `ReaderDetails.consolidateInterestGenre` sempre `true`: nenhum teste confirma que um leitor sem o género de origem não conta como atualizado. Este mutante tornaria errado o `updatedReadersCount` da RF1.
-- `BirthDate` (idade mínima de 12 anos): falta o caso de exatamente 12 anos.
+**`lms-authnusers` e `lms-readers`** (serviços do Daniel — atualizados em 27/12 na `#37`):
+- `lms-authnusers`: adicionado [`UserModelTest`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/usermanagement/model/UserModelTest.java) (estado de `User`/`Reader`/`Librarian`, `Password.validate` e `Role`) e [`lombok.config`](../../../services/lms-authnusers/lombok.config) (`lombok.addLombokGeneratedAnnotation = true`), eliminando todos os 9 mutantes sobreviventes (**0 sobreviventes**, 86 % de *mutation score*, 100 % *test strength*). Os 34 % e os 86 % não têm a mesma base: o `lombok.config` retira 30 mutantes de código gerado (74 → 44) e, sozinho, leva o *score* a 45 %; a subida de 45 % para 86 % vem dos testes.
+- `lms-readers`: adicionados testes em [`ReaderDetailsTest`](../../../services/lms-readers/src/test/java/pt/psoft/g1/psoftg1/readermanagement/model/ReaderDetailsTest.java) para `consolidateInterestGenre` devolver `false` quando o leitor não tem o género de origem para o limite exato de 12 anos em `BirthDate` e para a compensação da RF1 (`revertInterestGenre` mantém os outros interesses e não duplica o género de origem) (83 %, 97 % *test strength*).
 
 ## Registo de contentores
 

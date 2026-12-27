@@ -28,7 +28,7 @@
 		<skip.mutation.tests>false</skip.mutation.tests>
 		<skip.spotbugs>false</skip.spotbugs>
 		<!-- Gate values as properties, so a controlled failure can tighten them with -D (#42) -->
-		<pit.mutation.threshold>30</pit.mutation.threshold>
+		<pit.mutation.threshold>75</pit.mutation.threshold>
 		<spotbugs.threshold>Medium</spotbugs.threshold>
 		<release.commit>local</release.commit>
 	</properties>

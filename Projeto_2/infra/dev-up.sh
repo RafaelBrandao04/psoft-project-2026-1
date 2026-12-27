@@ -37,8 +37,8 @@ done
 (cd "$MONOLITH" && ./mvnw -B -q package -DskipTests -Dskip.unit.tests=true -Dskip.mutation.tests=true)
 
 docker compose "${BOOKS[@]}" up -d --build --wait
-docker compose "${USERS[@]}" up -d --build
-docker compose "${READERS[@]}" up -d --build
+docker compose "${USERS[@]}" up -d --build --wait
+docker compose "${READERS[@]}" up -d --build --wait
 docker compose "${MONO[@]}" up -d --build
 docker compose "${GATEWAY[@]}" up -d --wait
 
