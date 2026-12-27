@@ -1,6 +1,7 @@
 // Projeto_2/services/lms-books/Jenkinsfile
 // CI pipeline for lms-books: one `mvnw -B clean verify` (unit tests, PIT on domain classes,
-// integration tests, SpotBugs gate), versioned image <pom version>-<commit> and push to the registry.
+// integration tests, SpotBugs gate), contracts in the Pact Broker, versioned image <pom version>-<commit>
+// and push to the registry.
 //
 // Jenkins job (Pipeline script from SCM):
 //   Script Path      Projeto_2/services/lms-books/Jenkinsfile
@@ -29,6 +30,8 @@ pipeline {
     environment {
         SERVICE = 'lms-books'
         SERVICE_DIR = 'Projeto_2/services/lms-books'
+        // the command side and the query side: two pacticipants in the broker, one image (ADD TM-01)
+        PACTICIPANTS = 'lms-books,lms-books-query'
         JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8 -Djava.awt.headless=true'
     }
 
@@ -51,6 +54,20 @@ pipeline {
                 always {
                     script { ci.publishReports() }
                 }
+            }
+        }
+
+        // Consumer pacts to the Pact Broker and provider verification against its consumers' pacts:
+        // a broken contract stops the build before an image exists (#41/#42)
+        stage('Contracts') {
+            when {
+                allOf {
+                    expression { env.SERVICE_CHANGED == 'true' }
+                    expression { !ci.isExperimentBuild() }
+                }
+            }
+            steps {
+                script { ci.contracts() }
             }
         }
 

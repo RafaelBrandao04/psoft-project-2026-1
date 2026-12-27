@@ -1,6 +1,6 @@
 # Pipelines de CI dos microserviços
 
-Issue [#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42). Critérios ODSOFT 1.1, 1.2, 1.3, 1.5 e 2.2.
+Issue [#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42) (e a parte de CI da [#41](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/41)). Critérios ODSOFT 1.1, 1.2, 1.3, 1.4, 1.5 e 2.2.
 
 ## Estrutura
 
@@ -20,6 +20,7 @@ Um job por serviço: `lms-books-ci`, `lms-authnusers-ci` e `lms-readers-ci`. Cad
 |---|---|---|
 | Prepare | Carrega o groovy, deteta alterações, regista o commit. | Log com o SHA e os ficheiros alterados. |
 | Build, Test & Analyse | Um só `mvnw -B clean verify`: testes unitários + JaCoCo, PIT nas classes de domínio, empacotamento, testes de integração, SpotBugs. | *Test Result* (JUnit), *Coverage* (JaCoCo e PIT), artefactos `target/site/jacoco`, `target/pit-reports`, `target/spotbugs*.xml`. |
+| Contracts | Publica no Pact Broker os *pacts* que o serviço escreveu como consumidor e verifica-o como fornecedor contra os *pacts* dos seus consumidores, publicando o resultado. Ver [Contratos](#contratos-pact-broker). | Log do `pact-broker publish` e da verificação (`Verifying a pact between …`), resultados no Broker. |
 | Container Image | `docker build` com tag `<versão do pom>-<commit curto>` e etiquetas OCI (`revision`, `version`, `source`). Confirma que a etiqueta `revision` é o commit e que a imagem arranca o Java e tem o JAR. | Log do build, ID da imagem, descrição do build com a tag. |
 | Publish Image (só `main`) | Login no registo, `push`, leitura do digest, remoção da cópia local e `pull` por digest; o ID tem de ser igual ao da imagem construída. | Log do push e do pull, `image/image.properties` (arquivado com *fingerprint*). |
 
@@ -34,6 +35,7 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 | Testes unitários e de integração | 0 falhas | books 80 (+1 desativado, o caso de falha controlada), authnusers 21, readers 28 + 20 |
 | Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 % | books 68 %, authnusers 86 %, readers 83 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos três |
+| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | books: 7 eventos de catálogo + 1 pedido de *snapshot* |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 
@@ -93,6 +95,31 @@ O que sobra é um **mutante equivalente**: em `GenreConsolidation.truncate`, tro
 - `lms-authnusers`: adicionado [`UserModelTest`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/usermanagement/model/UserModelTest.java) (estado de `User`/`Reader`/`Librarian`, `Password.validate` e `Role`) e [`lombok.config`](../../../services/lms-authnusers/lombok.config) (`lombok.addLombokGeneratedAnnotation = true`), eliminando todos os 9 mutantes sobreviventes (**0 sobreviventes**, 86 % de *mutation score*, 100 % *test strength*). Os 34 % e os 86 % não têm a mesma base: o `lombok.config` retira 30 mutantes de código gerado (74 → 44) e, sozinho, leva o *score* a 45 %; a subida de 45 % para 86 % vem dos testes.
 - `lms-readers`: adicionados testes em [`ReaderDetailsTest`](../../../services/lms-readers/src/test/java/pt/psoft/g1/psoftg1/readermanagement/model/ReaderDetailsTest.java) para `consolidateInterestGenre` devolver `false` quando o leitor não tem o género de origem para o limite exato de 12 anos em `BirthDate` e para a compensação da RF1 (`revertInterestGenre` mantém os outros interesses e não duplica o género de origem) (83 %, 97 % *test strength*).
 
+## Contratos (Pact Broker)
+
+Os contratos de cada serviço e as convenções estão no [catálogo de eventos, secção 4](../../ARQSOFT/system-to-be/domain-events-catalog.md#4-alinhamento-com-os-contratos-cdc--pact-issue-12). Aqui fica o que o *pipeline* faz com eles.
+
+| Passo | Como | Porquê |
+|---|---|---|
+| *Pacts* do próprio *build* | No `verify`: os testes `*CDCDefinitionTest` escrevem `target/pacts` e os `*CDCIT` verificam-nos contra o código real. | Um contrato partido entre os dois papéis do `lms-books` (*command*/*query*) falha logo aqui, sem Broker. |
+| Publicação | `pact-broker publish` (imagem `pactfoundation/pact-cli:1.5.0.5`), versão = SHA do *commit*, *branch* do *build*, link para o *build*. | Os fornecedores verificam a versão exata que vai ser instalada. |
+| Verificação do fornecedor | `mvnw failsafe:integration-test` só dos `*FromPactBrokerCDCIT`, com `pact.provider.version` = SHA e `pact.verifier.publishResults=true`. Seletores: `mainBranch` + `deployedOrReleased`. *Pending pacts* ativos. | Uma alteração que parte um contrato já verificado pára o *build* antes da imagem. Uma expectativa nova de um consumidor não pára o fornecedor: fica pendente e é o `can-i-deploy` do consumidor que o bloqueia. |
+| `can-i-deploy` / `record-deployment` | `ci.canIDeploy(env)` e `ci.recordDeployment(env)`, para todos os `PACTICIPANTS` do serviço (no `lms-books`: `lms-books` e `lms-books-query`). | Antes e depois de cada *deploy* nos *pipelines* da [#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44). |
+
+As credenciais do Broker entram só por `withCredentials` (`PACT_BROKER_USERNAME`/`PACT_BROKER_PASSWORD`). O contentor do CLI e o verificador do Pact leem-nas do ambiente, por isso nunca aparecem numa linha de comando. Um serviço sem *pacts* e sem `*FromPactBrokerCDCIT` salta a etapa sem precisar do Broker.
+
+**Ensaio local (27/12), com o Broker de `infra/PactDockerCompose.yml`:**
+1. Publicação dos 4 *pacts* do `lms-books`.
+2. Verificação dos dois fornecedores, com resultados publicados (8 interações).
+3. `can-i-deploy` do par `lms-books` + `lms-books-query` para `development`:
+   - **recusado** sem `--ignore`: *"no version of lms-readers / lms-lendings is currently recorded as deployed"*;
+   - **aceite** com `--ignore lms-readers --ignore lms-lendings`.
+4. Depois do `record-deployment` dos dois, o `can-i-deploy` só do `lms-books-query` foi **aceite**.
+
+Na verificação contra os *pacts* do próprio *build*, mudar a *routing key* de `BOOK_CREATED` no *pact* fez falhar a verificação: `"routingKey" … (FAILED)`.
+
+**Enquanto o `lms-readers` e o `lms-lendings` não verificarem os *pacts* do `lms-books` num ambiente**, o `can-i-deploy` do `lms-books` recusa, o que está certo: um consumidor não vai para um ambiente onde o fornecedor não confirmou o contrato. Para o primeiro *deploy* usa-se `PACT_CAN_I_DEPLOY_IGNORE=lms-readers,lms-lendings`, e cada nome sai da lista quando esse serviço passar a verificar.
+
 ## Registo de contentores
 
 GitHub Container Registry: `ghcr.io/rafaelbrandao04/<serviço>`. Escolhido por estar junto do repositório (a etiqueta `source` liga o pacote ao repo) e por ser acessível a partir do servidor Docker remoto, o que um registo local não seria.
@@ -121,7 +148,8 @@ GitHub Container Registry: `ghcr.io/rafaelbrandao04/<serviço>`. Escolhido por e
    | `lms-readers-ci` | `Projeto_2/services/lms-readers/Jenkinsfile` | `Projeto_2/services/lms-readers/.*` e `Projeto_2/ci/.*` |
 
    Com *GitHub hook trigger for GITScm polling* ativo, como o `lms-dev` do P1.
-4. Na primeira publicação o GitHub cria o pacote como privado: em **GitHub → Packages → <serviço> → Package settings** mudar para público, ou fazer `docker login ghcr.io` no destino antes do `pull`.
+4. **Pact Broker:** sobe com `docker compose -p pact-broker -f infra/PactDockerCompose.yml up -d --wait` (a partir de `Projeto_2/`) e os ambientes criam-se com `./infra/pact/create-environments.sh`, que pode correr várias vezes. Depois, em **Credentials → System → Global → Add**: *Username with password*, ID `pact-broker-credentials`, com o utilizador e a *password* do Broker. Se o Broker não estiver em `http://localhost:9292`, define-se `PACT_BROKER_URL` nas variáveis globais.
+5. Na primeira publicação o GitHub cria o pacote como privado: em **GitHub → Packages → <serviço> → Package settings** mudar para público, ou fazer `docker login ghcr.io` no destino antes do `pull`.
 
 ## Build local
 

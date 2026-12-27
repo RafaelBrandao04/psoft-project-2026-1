@@ -11,6 +11,11 @@
 //   REGISTRY_CREDENTIALS_ID  Username/password credential ID    (default: ghcr-credentials)
 //   DOCKER_HOST              Docker engine endpoint, if not the default named pipe / socket
 //   DOCKER_CLI_PLUGINS_DIR   folder with docker-buildx (needed when Docker Desktop is a per-user install)
+//   PACT_BROKER_URL             Pact Broker as seen from the Jenkins host  (default: http://localhost:9292)
+//   PACT_BROKER_CREDENTIALS_ID  Username/password credential ID            (default: pact-broker-credentials)
+//   PACT_CAN_I_DEPLOY_IGNORE    providers can-i-deploy skips while they are deployed nowhere (comma list)
+//
+// Optional in the Jenkinsfile: PACTICIPANTS, the broker names built by this service (default: SERVICE).
 
 // ---------------------------------------------------------------------------------------------
 // Cross-platform helpers (the local Jenkins runs on Windows, the VMs on Linux)
@@ -142,6 +147,140 @@ def recordSafely(String id, String name, String parser, String pattern) {
                                 [path: 'target/generated-sources/annotations']])
     } catch (Throwable t) {
         echo "Notice: '${name}' could not be recorded: ${t.message}"
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Stage: Contracts (consumer-driven contracts in the Pact Broker)
+// 1. Publishes the pacts this service wrote as a consumer (target/pacts), versioned by commit and branch.
+// 2. Verifies this service as a provider against the pacts its consumers published (main branch and
+//    every version deployed or released) and records the result in the broker. A broken contract fails
+//    here, before an image exists. Pending pacts (a consumer expectation never verified yet) are
+//    reported but do not fail the provider: can-i-deploy blocks that consumer instead.
+// can-i-deploy and record-deployment (below) are for the deployment pipelines.
+// ---------------------------------------------------------------------------------------------
+
+def pactCliImage() {
+    return 'pactfoundation/pact-cli:1.5.0.5'
+}
+
+def pactBrokerUrl() {
+    return env.PACT_BROKER_URL ?: 'http://localhost:9292'
+}
+
+// The CLI runs in a container, where localhost is the container itself: a broker on the Jenkins host
+// is reached through host.docker.internal, mapped to the host gateway on Docker Desktop and on Linux.
+def pactBrokerUrlForContainer() {
+    return pactBrokerUrl().replaceFirst(/:\/\/(localhost|127\.0\.0\.1)(?=[:\/]|$)/, '://host.docker.internal')
+}
+
+def branchName() {
+    return (env.BRANCH_NAME ?: env.GIT_BRANCH ?: 'main').replaceFirst(/^origin\//, '')
+}
+
+// The broker names of this service's deployable parts, all built from the same commit
+// (lms-books: the command side and the query side). Defaults to the service name.
+def pacticipants() {
+    return (env.PACTICIPANTS ?: env.SERVICE).split(',').collect { it.trim() }.findAll { it }
+}
+
+// PACT_BROKER_USERNAME / PACT_BROKER_PASSWORD exist only inside the body; the CLI container and
+// the Pact JUnit verifier read them from the environment, never from a command line.
+def withPactBroker(Closure body) {
+    def credentialsId = env.PACT_BROKER_CREDENTIALS_ID ?: 'pact-broker-credentials'
+    withCredentials([usernamePassword(credentialsId: credentialsId,
+            usernameVariable: 'PACT_BROKER_USERNAME', passwordVariable: 'PACT_BROKER_PASSWORD')]) {
+        withEnv(["PACT_BROKER_URL=${pactBrokerUrl()}"]) {
+            body()
+        }
+    }
+}
+
+def pactCli(String args, String pactDir = null) {
+    def volume = pactDir ? "-v \"${pactDir}:/pacts\" " : ''
+    withDockerConfig {
+        run("docker run --rm --add-host=host.docker.internal:host-gateway " +
+            "-e PACT_BROKER_BASE_URL=${pactBrokerUrlForContainer()} -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD " +
+            "${volume}${pactCliImage()} pact-broker ${args}")
+    }
+}
+
+// Names of the files under <folder> (recursively) that end with <suffix>; no plugin needed.
+def listFiles(String folder, String suffix) {
+    if (!fileExists(folder)) {
+        return []
+    }
+    def out = isUnix() ? sh(returnStdout: true, script: "find \"${folder}\" -name '*${suffix}' 2>/dev/null || true")
+                       : bat(returnStdout: true, script: "@dir /s /b \"${folder.replace('/', '\\')}\\*${suffix}\" 2>nul & exit /b 0")
+    return out.readLines().collect { it.trim() }.findAll { it.endsWith(suffix) }
+              .collect { it.replaceAll(/^.*[\\\/]/, '') }
+}
+
+def contracts() {
+    def pactDir = "${env.SERVICE_DIR}/target/pacts"
+    def pacts = listFiles(pactDir, '.json')
+    // Provider verification against the broker: the *FromPactBrokerCDCIT classes of the service,
+    // left out of `verify` (which has no broker) and run here with the version to record.
+    def tests = listFiles("${env.SERVICE_DIR}/src/test/java", 'FromPactBrokerCDCIT.java')
+            .collect { it.replace('.java', '') }
+    if (pacts.isEmpty() && tests.isEmpty()) {
+        echo ">>> ${env.SERVICE} has no consumer pacts and no provider verification yet: nothing to do with the broker."
+        return
+    }
+    withPactBroker {
+        if (pacts) {
+            publishPacts(pactDir, pacts.size())
+        } else {
+            echo ">>> ${env.SERVICE} wrote no consumer pacts: nothing to publish."
+        }
+        if (tests) {
+            verifyContractsWithBroker(tests)
+        } else {
+            echo ">>> ${env.SERVICE} has no provider verification against the broker (*FromPactBrokerCDCIT)."
+        }
+    }
+}
+
+def publishPacts(String pactDir, int count) {
+    def absolute = "${env.WORKSPACE}/${pactDir}"
+    if (!isUnix()) {
+        absolute = absolute.replace('/', '\\')
+    }
+    echo ">>> Publishing ${count} pact(s) of ${env.SERVICE} as version ${env.COMMIT_SHA} (branch ${branchName()})"
+    pactCli("publish /pacts --consumer-app-version ${env.COMMIT_SHA} --branch ${branchName()}" +
+            (env.BUILD_URL ? " --build-url ${env.BUILD_URL}" : ''), absolute)
+}
+
+def verifyContractsWithBroker(List tests) {
+    echo ">>> Verifying ${env.SERVICE} as provider against the broker: ${tests.join(', ')}"
+    dir(env.SERVICE_DIR) {
+        run("${mvnw()} -B failsafe:integration-test failsafe:verify -Dit.test=${tests.join(',')} " +
+            "-Dpact.verifier.publishResults=true -Dpact.provider.version=${env.COMMIT_SHA} " +
+            "-Dpact.provider.branch=${branchName()}")
+    }
+}
+
+// For the deployment pipelines (#44): is this commit of every pacticipant of the service compatible
+// with what is deployed in <environment>? Waits up to 1 min for verification results still running.
+// PACT_CAN_I_DEPLOY_IGNORE (comma list) skips providers that are not deployed anywhere yet.
+def canIDeploy(String environment) {
+    def version = env.DEPLOY_COMMIT ?: env.COMMIT_SHA
+    def args = pacticipants().collect { "--pacticipant ${it} --version ${version}" }.join(' ')
+    def ignored = (env.PACT_CAN_I_DEPLOY_IGNORE ?: '').split(',').collect { it.trim() }.findAll { it }
+    args += ignored.collect { " --ignore ${it}" }.join('')
+    withPactBroker {
+        pactCli("can-i-deploy ${args} --to-environment ${environment} --retry-while-unknown 6 --retry-interval 10")
+    }
+}
+
+// After a successful deployment: tells the broker which version runs in <environment>, so the
+// providers keep verifying it (deployedOrReleased) and can-i-deploy checks against it.
+def recordDeployment(String environment) {
+    def version = env.DEPLOY_COMMIT ?: env.COMMIT_SHA
+    withPactBroker {
+        pacticipants().each { pacticipant ->
+            pactCli("record-deployment --pacticipant ${pacticipant} --version ${version} --environment ${environment}")
+        }
     }
 }
 
