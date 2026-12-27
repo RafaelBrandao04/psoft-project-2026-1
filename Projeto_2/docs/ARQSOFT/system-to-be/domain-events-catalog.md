@@ -57,26 +57,26 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 3a | `AuthorCreated` / `AuthorUpdated` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | **CQRS** — autores e nomes dos autores nos livros | ✅ idem |
 | 3b | `BookCopyAdded` / `BookCopyStatusChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` *(se precisar)* | **CQRS** — exemplares e estado (`AVAILABLE`/`LENT`/`LOST`) | ✅ idem |
 | 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução do modelo de leitura quando está vazio ou depois de uma falha do MongoDB (republica o catálogo) | ✅ `lms-books` → `lms-books-query` (os dois papéis fazem *deploy* separado) |
-| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` (falta a verificação no `lms-lendings`); falta o do `lms-readers` |
-| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` (falta a verificação no `lms-lendings`); falta o do `lms-readers` |
-| 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | **Obrigatório (Fase B)** |
-| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings` | Replicação projeção leitor | **Obrigatório (Fase B)** |
-| 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings` | Atualização projeção leitor | Recomendado |
-| 9 | `UserUpdated` | `1` | `lms-authnusers` | `lms-readers` | Sincronização `email`/`fullName` | **Obrigatório (Fase A/B)** |
-| 10 | `GenreConsolidationRequested` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | Verificação pronta no `lms-books`; falta o *pact* do `lms-readers` |
-| 11 | `GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-books` | **Saga RF1** (confirmação / falha) | ✅ `lms-books` → `lms-readers` (falta a verificação no `lms-readers`) |
-| 12 | `GenreConsolidationCancelled` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` *(só se alterou estado)* | **Saga RF1** (compensação / timeout) | Verificação pronta no `lms-books`; falta o *pact* do `lms-readers` |
-| 13 | `ReaderClosureRequested` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (pedido) | **Obrigatório (Fase B)** |
-| 14 | `ReaderLoansVerified` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers`, `lms-authnusers` *(fan-out paralelo!)* | **Saga RF2** (sem empréstimos ativos + bloqueio `PENDING_CLOSURE`) | **Obrigatório (Fase B)** |
-| 15 | `ReaderHasActiveLoans` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers` | **Saga RF2** (rejeição de negócio) | **Obrigatório (Fase B)** |
-| 16 | `UserAccountDisabled` / `UserAccountDisableFailed` `[TODO(#34)]` | `1` | `lms-authnusers` | `lms-readers` | **Saga RF2** (confirmação / falha) | **Obrigatório (Fase B)** |
-| 17 | `ReaderMembershipClosed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (confirmação final `PENDING_CLOSURE` → `CLOSED`) | **Obrigatório (Fase B)** |
-| 18 | `ReaderClosureCancelled` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings`, `lms-authnusers` *(só quem alterou estado compensa)* | **Saga RF2** (compensação / timeout) | **Obrigatório (Fase B)** |
-| 19 | `BookCopyLossReported` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(fan-out paralelo!)* | **Saga RF3** (pedido) | ✅ `lms-books` → `lms-lendings` (falta a verificação no `lms-lendings`); falta o do `lms-readers` |
+| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
+| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
+| 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
+| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings` | Replicação projeção leitor | Verificação pronta no `lms-readers` (`ReadersMessageProviders`); falta o *pact* do `lms-lendings` |
+| 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings` | Atualização projeção leitor | Verificação pronta no `lms-readers` (`ReadersMessageProviders`); falta o *pact* do `lms-lendings` |
+| 9 | `UserUpdated` | `1` | `lms-authnusers` | `lms-readers` | Sincronização `email`/`fullName` | ✅ `lms-readers` → `lms-authnusers` (verificado no Broker) |
+| 10 | `GenreConsolidationRequested` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
+| 11 | `GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-books` | **Saga RF1** (confirmação / falha) | ✅ `lms-books` → `lms-readers` (verificado no Broker) |
+| 12 | `GenreConsolidationCancelled` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` *(só se alterou estado)* | **Saga RF1** (compensação / timeout) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
+| 13 | `ReaderClosureRequested` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (pedido) | **Obrigatório (após `#38` e `#39`)** |
+| 14 | `ReaderLoansVerified` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers`, `lms-authnusers` *(fan-out paralelo!)* | **Saga RF2** (sem empréstimos ativos + bloqueio `PENDING_CLOSURE`) | ✅ `lms-authnusers` → `lms-lendings` (falta verificação em `lms-lendings` e *pact* de `lms-readers` após `#38`) |
+| 15 | `ReaderHasActiveLoans` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers` | **Saga RF2** (rejeição de negócio) | **Obrigatório (após `#38` e `#39`)** |
+| 16 | `UserAccountDisabled` / `UserAccountDisableFailed` `[TODO(#34)]` | `1` | `lms-authnusers` | `lms-readers` | **Saga RF2** (confirmação / falha) | Verificação pronta no `lms-authnusers` (`UsersMessageProviders`); falta o *pact* do `lms-readers` (`#38`) |
+| 17 | `ReaderMembershipClosed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (confirmação final `PENDING_CLOSURE` → `CLOSED`) | **Obrigatório (após `#38` e `#39`)** |
+| 18 | `ReaderClosureCancelled` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings`, `lms-authnusers` *(só quem alterou estado compensa)* | **Saga RF2** (compensação / timeout) | ✅ `lms-authnusers` → `lms-readers` (pendente até `#38`); falta o de `lms-lendings` (`#39`) |
+| 19 | `BookCopyLossReported` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(fan-out paralelo!)* | **Saga RF3** (pedido) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
 | 20 | `BookCopyMarkedLost` / `BookCopyMarkLostFailed` | `1` | `lms-books` | `lms-lendings`; `BookCopyMarkedLost` também o lado *query* do `lms-books` | **Saga RF3** (confirmação / falha) — implementado no `lms-books` | Verificação pronta no `lms-books`; falta o *pact* do `lms-lendings` |
-| 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | **Obrigatório (Fase B)** |
-| 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | ✅ `lms-books` → `lms-lendings` (falta a verificação no `lms-lendings`); falta o do `lms-readers` |
-| 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | Recomendado |
+| 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | Verificação pronta no `lms-readers` (`ReadersMessageProviders`); falta o *pact* do `lms-lendings` |
+| 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
+| 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
 | 24 | `GenreConsolidated` | `1` | `lms-books` | — (o lado *query* recebe um `BOOK_UPDATED` por livro reclassificado) | **Saga RF1** (facto final: livros reclassificados) | Verificação pronta no `lms-books` (quando houver consumidor) |
 
 ---
@@ -140,7 +140,7 @@ Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent`
 }
 ```
 
-Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda (*Tolerant Reader*). Campos opcionais para as consultas de leitores: sem `genre`, o empréstimo não conta em `top5ByGenre`; sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
+Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda (*Tolerant Reader*). O `genre` é exigido pelo *pact* `lms-readers` → `lms-lendings`: sem ele, o empréstimo não conta em `top5ByGenre`. Campos opcionais para as consultas de leitores: sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
 
 #### `LendingRenewed` (`lms-lendings` → `lms-readers`)
 
@@ -518,19 +518,24 @@ No `lms-books` (`BookInventoryEventsConsumer`, fila `lms.books.inventory.queue`)
 Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes **Pact Message (Asynchronous CDC)**:
 1. **Lado Consumidor (ex.: `lms-readers`):** define a interação esperada (campos mínimos consumidos com *matchers* Pact — *Tolerant Reader*), gera o ficheiro `.json` e publica no **Pact Broker** com versão ligada ao Git SHA.
 2. **Lado Produtor (ex.: `lms-lendings`, `lms-authnusers`, `lms-books`):** executa a verificação do fornecedor na sua pipeline CI independente sem levantar os restantes microserviços e valida `can-i-deploy`.
-3. **Já implementado — contratos do `lms-books`** (`ISSUE-12`, parte do Rafael). Na tabela, "A → B" quer dizer "A consome, B fornece".
+3. **Já implementado — contratos de `lms-books`, `lms-readers` e `lms-authnusers`** (`ISSUE-12`). Matriz completa, resultados de verificação no Pact Broker, ensaios de `can-i-deploy`, falhas *breaking* e análise crítica em [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md). Na tabela, "A → B" quer dizer "A consome, B fornece".
 
    | *Pact* | Interações | Teste do consumidor (gera o *pact*) | Verificação do fornecedor |
    |---|---|---|---|
-   | `lms-books-query` → `lms-books` | 7 eventos de catálogo | `BooksCDCDefinitionTest`; `BooksCDCConsumerIT` reproduz cada mensagem no *listener* do lado *query* | `BooksProducerCDCIT` (*pacts* do *build*) e `BooksProducerFromPactBrokerCDCIT` (Broker) |
-   | `lms-books` → `lms-books-query` | `CatalogSnapshotRequested` | `SnapshotRequestCDCDefinitionTest` | `QueryProducerCDCIT` e `QueryProducerFromPactBrokerCDCIT` |
-   | `lms-books` → `lms-readers` | `GenreConsolidationReadersUpdated`, `GenreConsolidationReadersFailed` | `ReadersRepliesCDCDefinitionTest` | no `lms-readers` (Daniel) |
-   | `lms-books` → `lms-lendings` | `BookCopyLossReported`, `BookCopyLossCancelled`, `LendingCreated`, `LendingReturned` | `LendingsEventsCDCDefinitionTest` | no `lms-lendings` (Gonçalo) |
+   | `lms-books-query` → `lms-books` | 7 eventos de catálogo | `lms-books`: `BooksCDCDefinitionTest` / `BooksCDCConsumerIT` | `lms-books`: `BooksProducerCDCIT` e `BooksProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-books` → `lms-books-query` | `CatalogSnapshotRequested` | `lms-books`: `SnapshotRequestCDCDefinitionTest` | `lms-books`: `QueryProducerCDCIT` e `QueryProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-books` → `lms-readers` | `GenreConsolidationReadersUpdated`, `GenreConsolidationReadersFailed` | `lms-books`: `ReadersRepliesCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-readers` → `lms-books` | `GenreConsolidationRequested`, `GenreConsolidationCancelled` | `lms-readers`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-readers` → `lms-authnusers` | `UserUpdated` | `lms-readers`: `UsersEventsCDCDefinitionTest` | `lms-authnusers`: `UsersProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-authnusers` → `lms-readers` | `ReaderClosureCancelled` | `lms-authnusers`: `ReadersSagaEventsCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` *(pendente até `#38`)* |
+   | `lms-books` → `lms-lendings` | `BookCopyLossReported`, `BookCopyLossCancelled`, `LendingCreated`, `LendingReturned` | `lms-books`: `LendingsEventsCDCDefinitionTest` | no `lms-lendings` (Gonçalo, `#39`) |
+   | `lms-readers` → `lms-lendings` | `LendingCreated`, `LendingRenewed`, `LendingReturned`, `LendingOverdue`, `BookCopyLossReported`, `BookCopyLossCancelled` | `lms-readers`: `LendingsEventsCDCDefinitionTest` | no `lms-lendings` (Gonçalo, `#39`) |
+   | `lms-authnusers` → `lms-lendings` | `ReaderLoansVerified` | `lms-authnusers`: `LendingsSagaEventsCDCDefinitionTest` | no `lms-lendings` (Gonçalo, `#39`) |
 
    - **Como se verifica cada lado:**
-     - Os testes do consumidor passam cada mensagem do *pact* pelo *listener* real, com os serviços simulados, e confirmam o efeito (por exemplo, `markLost(sagaId, isbn, copyId, lendingNumber)`).
-     - As verificações do fornecedor constroem as mensagens com o código que as produz: `CatalogEventPublisher`, `GenreConsolidationService` e `ReadModelBootstrap`, passando pela Outbox.
-     - As mensagens do `lms-books` que ainda não têm consumidor com *pact* (`GenreConsolidationRequested`, `GenreConsolidationCancelled`, `GenreConsolidated` e `BookCopyMarkLostFailed`) já têm verificação pronta em `BooksMessageProviders`.
+     - Os testes do consumidor passam cada mensagem do *pact* pelo *listener* real, com os serviços simulados, e confirmam o efeito (por exemplo, `markLost(...)`, `consolidateGenreInterests(...)`, `syncUserIdentity(...)`, `disableAccountByUsername(...)`).
+     - As verificações do fornecedor constroem as mensagens com o código que as produz (`CatalogEventPublisher`, `GenreConsolidationService`, `ReadModelBootstrap`, `ReaderDomainEventsConsumer`, `ReaderServiceImpl`, `UserService`, `UserSagaEventConsumer`), passando pela Outbox (`OutboxCapture`).
+     - As mensagens que ainda aguardam consumidor com *pact* já têm verificação pronta nos respetivos `*MessageProviders`: `lms-books` (`GenreConsolidated`, `BookCopyMarkLostFailed`), `lms-readers` (`ReaderRegistered`, `ReaderUpdated`, `ReaderBlocked`, `ReaderBlockFailed`) e `lms-authnusers` (`UserAccountDisabled`, `UserAccountDisableFailed`).
    - **Convenções** (os outros serviços seguem-nas nos seus *pacts* com o `lms-books`):
      - A descrição da interação é exatamente `a <eventType> event`, ou `an …` antes de vogal. O fornecedor procura a mensagem por esse texto.
      - Os metadados levam `contentType` e **`routingKey`**. As filas ligam-se por *routing key*, por isso mudá-la corta a entrega tal como renomear um campo. O fornecedor devolve a *routing key* da linha da Outbox.
@@ -540,4 +545,4 @@ Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes 
      - A verificação contra o Broker publica o resultado, e um contrato partido pára o *build* antes da imagem.
      - O `can-i-deploy` fica para os *pipelines* de *deploy* (`#44`).
 
-4. **Caso de incompatibilidade demonstrável (`ARQSOFT 2.3` e `ODSOFT 1.4`):** remover ou renomear um campo obrigatório (ex.: `readerNumber` em `LendingCreated` ou `username` em `UserAccountDisabled`) tem de falhar a verificação no produtor e bloquear a promoção na CI.
+4. **Caso de incompatibilidade demonstrável (`ARQSOFT 2.3` e `ODSOFT 1.4`):** validado em `2026-12-27` com duas falhas controladas contra contratos já verificados no Broker — renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` (`lms-readers`) e alterar a `routingKey` de `UserUpdated` (`lms-authnusers`), ambos resultando em `BUILD FAILURE` na etapa `Contracts` (detalhe e logs em [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md#44-demonstração-de-incompatibilidades-breaking-a-bloquear-a-ci)).

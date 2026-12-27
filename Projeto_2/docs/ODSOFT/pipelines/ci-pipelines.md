@@ -32,10 +32,10 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 
 | Verificação | Condição | Valor atual (27/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 167 + 20 (+1 desativado, o caso de falha controlada), authnusers 21, readers 28 + 20 |
+| Testes unitários e de integração | 0 falhas | books 167 + 20 (+1 desativado, o caso de falha controlada), authnusers 23, readers 37 + 20 |
 | Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 % | books 73 %, authnusers 86 %, readers 83 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos três |
-| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | books: 7 eventos de catálogo + 1 pedido de *snapshot* |
+| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 9 *pacts* publicados (13 interações verificadas: `books ↔ query`, `books ↔ readers` RF1, `readers → authnusers`) |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 
@@ -109,17 +109,15 @@ Os contratos de cada serviço e as convenções estão no [catálogo de eventos,
 
 As credenciais do Broker entram só por `withCredentials` (`PACT_BROKER_USERNAME`/`PACT_BROKER_PASSWORD`). O contentor do CLI e o verificador do Pact leem-nas do ambiente, por isso nunca aparecem numa linha de comando. Um serviço sem *pacts* e sem `*FromPactBrokerCDCIT` salta a etapa sem precisar do Broker.
 
-**Ensaio local (27/12), com o Broker de `infra/PactDockerCompose.yml`:**
-1. Publicação dos 4 *pacts* do `lms-books`.
-2. Verificação dos dois fornecedores, com resultados publicados (8 interações).
-3. `can-i-deploy` do par `lms-books` + `lms-books-query` para `development`:
-   - **recusado** sem `--ignore`: *"no version of lms-readers / lms-lendings is currently recorded as deployed"*;
-   - **aceite** com `--ignore lms-readers --ignore lms-lendings`.
-4. Depois do `record-deployment` dos dois, o `can-i-deploy` só do `lms-books-query` foi **aceite**.
+**Ensaio completo com os 3 serviços (27/12), no Broker de `infra/PactDockerCompose.yml`** (detalhe em [cdc-contracts.md](cdc-contracts.md)):
+1. Publicação dos 9 *pacts* (`lms-books` 4, `lms-readers` 3, `lms-authnusers` 2) com versão ligada ao SHA do *commit*.
+2. Verificação dos 4 fornecedores ativos (`lms-books`, `lms-books-query`, `lms-readers`, `lms-authnusers`), com resultados publicados no Broker (13 interações verificadas com sucesso; `lms-authnusers → lms-readers` RF2 tratado como `[PENDING]` até `#38`).
+3. Após `record-deployment` em `development`:
+   - `can-i-deploy` de `lms-books` + `lms-books-query` para `development` **aceite ignorando apenas `lms-lendings`** (`lms-readers` já não entra em `PACT_CAN_I_DEPLOY_IGNORE`!);
+   - `can-i-deploy` de `lms-readers` e de `lms-authnusers` **recusado** enquanto a expectativa `lms-authnusers → lms-readers` (`ReaderClosureCancelled`, `#38`) estiver falhada.
+4. **Duas falhas *breaking* contra contratos já verificados na `main`:** renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` (`lms-readers`) e alterar a `routingKey` de `UserUpdated` (`lms-authnusers`) fizeram falhar a etapa `Contracts` (`BUILD FAILURE`), antes da construção de imagem.
 
-Na verificação contra os *pacts* do próprio *build*, mudar a *routing key* de `BOOK_CREATED` no *pact* fez falhar a verificação: `"routingKey" … (FAILED)`.
-
-**Enquanto o `lms-readers` e o `lms-lendings` não verificarem os *pacts* do `lms-books` num ambiente**, o `can-i-deploy` do `lms-books` recusa, o que está certo: um consumidor não vai para um ambiente onde o fornecedor não confirmou o contrato. Para o primeiro *deploy* usa-se `PACT_CAN_I_DEPLOY_IGNORE=lms-readers,lms-lendings`, e cada nome sai da lista quando esse serviço passar a verificar.
+**Enquanto o `lms-lendings` não existir e verificar os *pacts* no Broker**, mantém-se `PACT_CAN_I_DEPLOY_IGNORE=lms-lendings` nos primeiros *deploys*; assim que `lms-lendings` verificar, a lista fica vazia. Isto chega para o `lms-books`, mas não para o `lms-readers` nem para o `lms-authnusers`: com os dois no mesmo ambiente, são recusados até o `lms-readers` publicar `ReaderClosureCancelled` (`#38`). Por isso, a `#38` tem de estar feita antes de o *gate* ser ligado ao Serviço B (`lms-authnusers`) na `#44`. Acrescentar `lms-readers` à lista não é solução, porque esconderia também os contratos já verificados com o `lms-books`.
 
 ## Registo de contentores
 

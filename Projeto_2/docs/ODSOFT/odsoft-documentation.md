@@ -43,6 +43,7 @@ Projeto_2/
     ├── odsoft-documentation.md         ÍNDICE MESTRE (este documento)
     ├── system-fixes/system-fixes.md    Correções aos serviços fornecidos e ao ambiente para a base funcionar
     ├── pipelines/ci-pipelines.md       Critério 1 (1.1, 1.2, 1.3, 1.5) e 2.2: CI, gates, falhas controladas, registo
+    ├── pipelines/cdc-contracts.md      Critério 1.4 (e ARQSOFT 2.3): CDC / Pact Broker, falhas breaking, can-i-deploy e análise crítica
     └── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
 ```
 
@@ -55,7 +56,7 @@ As pastas dos critérios 2.1, 3 e 4 (aprovisionamento, *deployment*, *release*) 
 | **1. Integração contínua** (10%) | 1.1 Análise estática | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falhas controladas por registar no Jenkins |
 | | 1.2 Testes unitários | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | | 1.3 Testes de mutação | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
-| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | — | 🔴 |
+| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟡 3 serviços existentes verificados no Broker + 2 falhas *breaking* + análise crítica; faltam RF2 (`#38`), `lms-lendings` (`#39`) e gate CD (`#44`) |
 | | 1.5 Imagem versionada | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | — | 🔴 Base local: `infra/` e `dev-up.sh` |
 | | 2.2 Registo de contentores | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
@@ -91,5 +92,5 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 ## 5. Pendentes imediatos
 
 - **1.1–1.3:** correr os casos de falha controlada no Jenkins (`MAVEN_ARGS`) e registar os builds.
-- **1.4:** contratos CDC (`#41`) e `can-i-deploy` no pipeline.
+- **1.4:** acrescentar contratos RF2 em `lms-readers` (`#38`), `lms-lendings` (`#39`) e ligar `can-i-deploy` nos pipelines CD (`#44`).
 - **2.1:** ambientes como código (`#43`), de que dependem a promoção (`#44`), o servidor remoto (`#45`) e as campanhas.
