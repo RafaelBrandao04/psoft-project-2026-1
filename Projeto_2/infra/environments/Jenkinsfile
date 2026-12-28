@@ -1,0 +1,123 @@
+// Projeto_2/infra/environments/Jenkinsfile
+// Creates, checks or removes an environment of the LMS from the versioned code (ISSUE-14 / #43, ODSOFT 2.1).
+//
+// Jenkins job (Pipeline script from SCM, started by hand or by the promotion pipelines of #44):
+//   Script Path      Projeto_2/infra/environments/Jenkinsfile
+// Needs Docker, OpenSSL and Git Bash on Windows agents (GIT_BASH).
+// SERVER=remote deploys to the server prepared with server-setup.sh, through an SSH tunnel (remote.sh, #45). It needs
+// the global properties (Manage Jenkins -> System) LMS_REMOTE_HOST and, if not 22, LMS_REMOTE_SSH_PORT.
+// Credentials (Manage Jenkins -> Credentials):
+//   ghcr-credentials   username/password, the one of the CI: the Swarm pulls the images with it
+//   lms-remote-ssh-key       SSH username with private key: user "deploy" of the server
+//   lms-remote-known-hosts   secret file: the public key of the server, as server-setup.sh prints it
+//   lms-google-books-api-key, lms-api-ninjas-key, lms-mail-password   secret text, only when USE_API_KEYS is on.
+//   They are used once, when the environment is created. The passwords of the databases and of the broker and the
+//   JWT keys never pass through Jenkins: environment.sh generates them straight into Docker secrets.
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    parameters {
+        choice(name: 'TARGET', choices: ['development', 'staging', 'production'], description: 'Environment.')
+        choice(name: 'SERVER', choices: ['local', 'remote'], description: 'Docker engine: this agent or the server.')
+        choice(name: 'ACTION', choices: ['up', 'verify', 'down', 'destroy'],
+               description: 'destroy also deletes the data and the secrets.')
+        string(name: 'BOOKS_IMAGE', defaultValue: '', trim: true,
+               description: 'Empty images: the one that is running. All four are needed in a new environment.')
+        string(name: 'AUTHNUSERS_IMAGE', defaultValue: '', trim: true, description: '')
+        string(name: 'READERS_IMAGE', defaultValue: '', trim: true, description: '')
+        string(name: 'LENDINGS_IMAGE', defaultValue: '', trim: true, description: '')
+        booleanParam(name: 'USE_API_KEYS', defaultValue: false,
+                     description: 'Give the keys of the external services to a new environment.')
+        string(name: 'CONFIRM', defaultValue: '', trim: true,
+               description: 'To destroy production: lms-production.')
+    }
+
+    environment {
+        GIT_BASH = "${env.GIT_BASH ?: 'C:\\Program Files\\Git\\bin\\bash.exe'}"
+    }
+
+    stages {
+        stage('Apply') {
+            when { expression { params.ACTION != 'verify' } }
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: env.REGISTRY_CREDENTIALS_ID ?: 'ghcr-credentials',
+                            usernameVariable: 'REG_USR', passwordVariable: 'REG_PSW')]) {
+                        withEnv(["DOCKER_CONFIG=${env.WORKSPACE}/.docker-environments"]) {
+                            // The "auths" entry keeps the login in this folder and not in the store of the agent
+                            writeFile file: '.docker-environments/config.json', text: '{ "auths": { "ghcr.io": {} } }\n'
+                            try {
+                                bash('printf %s "$REG_PSW" | docker login ghcr.io -u "$REG_USR" --password-stdin')
+                                def apply = { onServer("./environment.sh ${params.ACTION} ${params.TARGET}") }
+                                if (params.USE_API_KEYS && params.ACTION == 'up') {
+                                    withCredentials([
+                                        string(credentialsId: 'lms-google-books-api-key', variable: 'LMS_GOOGLE_BOOKS_API_KEY'),
+                                        string(credentialsId: 'lms-api-ninjas-key', variable: 'LMS_API_NINJAS_KEY'),
+                                        string(credentialsId: 'lms-mail-password', variable: 'LMS_MAIL_PASSWORD')]) { apply() }
+                                } else {
+                                    apply()
+                                }
+                            } finally {
+                                dir('.docker-environments') { deleteDir() }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Verify') {
+            when { expression { params.ACTION in ['up', 'verify'] } }
+            steps {
+                script {
+                    onServer("./verify.sh ${params.TARGET}", "verify-${params.TARGET}.txt")
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'Projeto_2/infra/environments/verify-*.txt', allowEmptyArchive: true
+            script { currentBuild.description = "${params.ACTION} ${params.TARGET} (${params.SERVER})" }
+        }
+    }
+}
+
+// Runs a script of this folder against the chosen Docker engine; with <output>, it also writes what it prints there
+def onServer(String script, String output = '') {
+    def pipe = output ? " | tee ${output}" : ''
+    if (params.SERVER != 'remote') {
+        bash("set -o pipefail; ${script}${pipe}")
+        return
+    }
+    if (!env.LMS_REMOTE_HOST) { error 'Set the global property LMS_REMOTE_HOST' }
+    def ports = [development: '8200', staging: '8300', production: '8400']
+    withCredentials([sshUserPrivateKey(credentialsId: 'lms-remote-ssh-key', keyFileVariable: 'REMOTE_KEY', usernameVariable: 'REMOTE_USER'),
+                     file(credentialsId: 'lms-remote-known-hosts', variable: 'REMOTE_KNOWN_HOSTS')]) {
+        withEnv(["REMOTE_HOST=${env.LMS_REMOTE_HOST}", "REMOTE_SSH_PORT=${env.LMS_REMOTE_SSH_PORT ?: '22'}",
+                 "REMOTE_GATEWAY_PORT=${ports[params.TARGET]}"]) {
+            bash("set -o pipefail; ./remote.sh ${script}${pipe}")
+        }
+    }
+}
+
+// The command goes through a file: no quoting differences between sh and bat, and the parameters of the job reach the
+// scripts as environment variables, never as text of the command.
+def bash(String command) {
+    dir('Projeto_2/infra/environments') {
+        writeFile file: '.run.sh', text: "set -e\n${command}\n"
+        if (isUnix()) {
+            sh 'bash .run.sh'
+        } else {
+            bat '"%GIT_BASH%" .run.sh'
+        }
+    }
+}

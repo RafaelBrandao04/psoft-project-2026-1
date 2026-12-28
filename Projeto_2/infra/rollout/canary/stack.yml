@@ -52,6 +52,8 @@ services:
             - --providers.swarm=true
             - --providers.swarm.exposedbydefault=false
             - --providers.swarm.network=${CANARY_STACK:-lmscanary}_net
+            # Only this stack: the environments of infra/environments may be in the same Swarm
+            - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${CANARY_STACK:-lmscanary}`)
             # The Swarm provider polls (no events): 5 s instead of 15 s to see a new slot sooner
             - --providers.swarm.refreshseconds=5
             - --providers.file.directory=/etc/traefik/dynamic

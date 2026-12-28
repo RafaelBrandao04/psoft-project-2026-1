@@ -532,9 +532,9 @@ def buildImage() {
         if (revision != env.COMMIT_SHA) {
             error("Image label revision (${revision}) does not match the commit (${env.COMMIT_SHA}).")
         }
-        // The image must be runnable: JRE present and the application jar in place.
+        // The image must be runnable: JRE present and the application (jar extracted in layers) in place.
         run("docker run --rm --entrypoint java ${env.IMAGE_REF} -version")
-        run("docker run --rm --entrypoint ls ${env.IMAGE_REF} -l /app/app.jar")
+        run("docker run --rm --entrypoint ls ${env.IMAGE_REF} -l /app/META-INF/build-info.properties")
     }
     currentBuild.description = env.IMAGE_TAG
     echo ">>> Built ${env.IMAGE_REF} (${env.IMAGE_ID}) from commit ${env.COMMIT_SHA}"

@@ -1,0 +1,5 @@
+# Development only: the consoles used to debug. They are never published in staging and production.
+services:
+    gateway:
+        ports:
+            - "${GATEWAY_DASHBOARD_PORT:-8290}:8080"

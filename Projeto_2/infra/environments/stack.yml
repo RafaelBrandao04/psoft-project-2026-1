@@ -1,0 +1,479 @@
+# LMS environment as code (ISSUE-14 / #43): the same Docker Swarm stack for development, staging and production.
+# What differs between them is in <environment>.env (replicas, ports, limits) and, for development, in
+# stack.development.yml. Use environment.sh, not "docker stack deploy": it creates the secrets, seeds the databases
+# once and starts the services in the right order.
+#
+# - Secrets: only Docker secrets (external, created by environment.sh). Spring reads the files of /run/lms as
+#   properties (configtree), above application.properties, so no password or key is in this file, in the
+#   environment of a container or in "docker inspect".
+# - Networks: one per database, so that only its owner reaches it (Database-per-Service). "messaging" and the data
+#   networks are internal; only the gateway publishes a port.
+# - Volumes: one per database, plus the broker and the photos. Local driver: the services that use them stay on the
+#   manager node.
+x-app-env: &app-env
+    SERVER_PORT: "8080"
+    # Requests in progress have 15 s to finish, inside the 20 s of stop_grace_period
+    SERVER_SHUTDOWN: graceful
+    SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 15s
+    SPRING_CONFIG_IMPORT: configtree:/run/lms/
+    SPRING_DATASOURCE_USERNAME: lms
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SPRING_RABBITMQ_PORT: "5672"
+    SPRING_RABBITMQ_USERNAME: lms
+    # The bootstrap profile of books and authnusers asks for "create", which drops the tables at every start
+    SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    JWT_PUBLIC_KEY: file:/run/keys/jwt.public.pem
+    JAVA_TOOL_OPTIONS: ${APP_JAVA_OPTIONS:?}
+    INFO_LMS_ENVIRONMENT: ${ENVIRONMENT:?}
+
+# Policy of ISSUE-16 (#45); the measurements behind the numbers are in docs/ODSOFT/provisioning/remote-and-rollback.md.
+# A replica that never gets ready is given up after start_period + retries x interval = 300 s: 1.5 times the slowest
+# start measured (199 s), with the ten Java replicas starting at the same time, as when the server restarts. Waiting
+# costs nothing in an update, because the previous version keeps serving. Once ready, a replica that stops answering is
+# condemned after 6 checks: 30 s if it refuses the connection, 48 s if it hangs (each check also waits its 3 s).
+# Readiness does not include the database or the broker: when they fail,
+# restarting the replicas would not help.
+x-app-health: &app-health
+    test: ["CMD-SHELL", "wget -qO- -T 3 http://localhost:8080/actuator/health/readiness | grep -q UP"]
+    interval: 5s
+    timeout: 4s
+    retries: 6
+    start_period: 270s
+    start_interval: 5s
+
+x-app-deploy: &app-deploy
+    placement: &on-manager
+        constraints:
+            - node.role == manager
+    restart_policy:
+        condition: any
+        delay: 5s
+    # New replica ready before an old one stops; back to the previous image when the new one does not get healthy
+    update_config: &app-update
+        parallelism: 1
+        order: start-first
+        # A version that starts well and then hangs only counts as failed after about 70 s: 48 s of failed checks and
+        # the 20 s of stop_grace_period, which a hung process never uses to stop. UPDATE_SOAK (90 s in staging
+        # and production) must be longer:
+        # - delay: the next replica is only replaced after the new one has survived that time, so a bad version
+        #   never takes more than one replica;
+        # - monitor: the same for the last replica, before the update is accepted.
+        delay: ${UPDATE_SOAK:?}
+        monitor: ${UPDATE_SOAK}
+        max_failure_ratio: 0
+        failure_action: rollback
+    rollback_config:
+        parallelism: 1
+        order: start-first
+    resources: &app-resources
+        limits:
+            cpus: ${APP_CPUS:?}
+            memory: ${APP_MEMORY:?}
+
+x-db: &db
+    image: postgres:16.6
+    healthcheck:
+        # -h: the temporary server of the first initialisation does not listen on TCP
+        test: ["CMD-SHELL", "pg_isready -q -h localhost -U lms"]
+        interval: 5s
+        timeout: 3s
+        retries: 12
+        start_period: 30s
+
+x-db-deploy: &db-deploy
+    replicas: 1
+    placement: *on-manager
+    resources:
+        limits:
+            memory: ${DB_MEMORY:?}
+
+x-rabbitmq-password: &rabbitmq-password
+    source: rabbitmq_password
+    target: /run/lms/spring.rabbitmq.password
+x-jwt-public-key: &jwt-public-key
+    source: jwt_public_key
+    target: /run/keys/jwt.public.pem
+
+services:
+    gateway:
+        image: traefik:v3.6.2
+        command:
+            - --entrypoints.web.address=:80
+            - --entrypoints.traefik.address=:8080
+            - --providers.swarm=true
+            - --providers.swarm.exposedbydefault=false
+            - --providers.swarm.network=${STACK:?}_edge
+            - --providers.swarm.refreshseconds=5
+            # Several environments can share a Swarm: each gateway sees only the services of its own stack
+            - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${STACK}`)
+            - --api.dashboard=${GATEWAY_DASHBOARD:-false}
+            - --api.insecure=${GATEWAY_DASHBOARD:-false}
+            - --ping=true
+            - --metrics.prometheus=true
+            - --metrics.prometheus.addserviceslabels=true
+            - --accesslog=true
+        ports:
+            - "${GATEWAY_PORT:?}:80"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        deploy:
+            replicas: ${GATEWAY_REPLICAS:?}
+            placement: *on-manager
+            update_config:
+                parallelism: 1
+                order: start-first
+                delay: 10s
+                monitor: 30s
+                failure_action: rollback
+            resources:
+                limits:
+                    memory: 128M
+        networks:
+            - edge
+
+    # ---------------------------------------------------------------- lms-books (CQRS: command and query)
+    books-command:
+        image: ${BOOKS_IMAGE:?}
+        environment:
+            <<: *app-env
+            SPRING_PROFILES_ACTIVE: command${SEED_PROFILE:-}
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-books:5432/books_1
+            FILE_UPLOAD_DIR: /uploads
+        secrets:
+            - source: postgres_books_password
+              target: /run/lms/spring.datasource.password
+            - *rabbitmq-password
+            - *jwt-public-key
+            - source: google_books_api_key
+              target: /run/lms/bibliographic.googlebooks.api-key
+            - source: api_ninjas_key
+              target: /run/lms/my.ninjas-key
+        volumes:
+            - books_uploads:/uploads
+        healthcheck: *app-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *app-deploy
+            replicas: ${BOOKS_COMMAND_REPLICAS:?}
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.books-command.loadbalancer.server.port: "8080"
+                traefik.http.services.books-command.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-command.loadbalancer.healthcheck.interval: 5s
+                # Writes of the catalogue and copies
+                traefik.http.routers.books-command.rule: >-
+                    (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`)
+                    || PathPrefix(`/api/admin/features`))
+                    && !Method(`GET`) && !Method(`HEAD`)
+                traefik.http.routers.books-command.entrypoints: web
+                traefik.http.routers.books-command.priority: "100"
+                traefik.http.routers.books-command.service: books-command
+                # Reads that only the command side answers: RF1 Saga state, external sources, photos
+                traefik.http.routers.books-command-reads.rule: >-
+                    PathPrefix(`/api/genres/consolidations`) || PathPrefix(`/api/books/external`)
+                    || PathRegexp(`^/api/(books|authors)/[^/]+/photo$$`)
+                traefik.http.routers.books-command-reads.entrypoints: web
+                traefik.http.routers.books-command-reads.priority: "300"
+                traefik.http.routers.books-command-reads.service: books-command
+        networks:
+            - edge
+            - messaging
+            - data-books
+
+    books-query:
+        image: ${BOOKS_IMAGE:?}
+        environment:
+            <<: *app-env
+            SPRING_PROFILES_ACTIVE: query
+        secrets:
+            - source: mongo_uri
+              target: /run/lms/spring.data.mongodb.uri
+            - *rabbitmq-password
+            - *jwt-public-key
+            - source: api_ninjas_key
+              target: /run/lms/my.ninjas-key
+        healthcheck: *app-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *app-deploy
+            replicas: ${BOOKS_QUERY_REPLICAS:?}
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.books-query.loadbalancer.server.port: "8080"
+                traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-query.loadbalancer.healthcheck.interval: 5s
+                traefik.http.routers.books-query.rule: >-
+                    (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/features`))
+                    && (Method(`GET`) || Method(`HEAD`))
+                traefik.http.routers.books-query.entrypoints: web
+                traefik.http.routers.books-query.priority: "100"
+                traefik.http.routers.books-query.service: books-query
+                traefik.http.routers.books-search.rule: Path(`/api/books/search`) && Method(`POST`)
+                traefik.http.routers.books-search.entrypoints: web
+                traefik.http.routers.books-search.priority: "300"
+                traefik.http.routers.books-search.service: books-query
+        networks:
+            - edge
+            - messaging
+            - data-books
+
+    postgres-books:
+        <<: *db
+        environment:
+            POSTGRES_USER: lms
+            POSTGRES_DB: books_1
+            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_books_password
+        secrets:
+            - postgres_books_password
+        volumes:
+            - postgres_books:/var/lib/postgresql/data
+        deploy: *db-deploy
+        networks:
+            - data-books
+
+    mongo-books:
+        image: mongo:7.0.14
+        command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+        environment:
+            MONGO_INITDB_ROOT_USERNAME: lms
+            MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_password
+        secrets:
+            - mongo_password
+        volumes:
+            - mongo_books:/data/db
+        healthcheck:
+            test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            interval: 15s
+            timeout: 10s
+            retries: 5
+            start_period: 40s
+        deploy: *db-deploy
+        networks:
+            - data-books
+
+    # ---------------------------------------------------------------- lms-authnusers
+    authnusers:
+        image: ${AUTHNUSERS_IMAGE:?}
+        environment:
+            <<: *app-env
+            SPRING_PROFILES_ACTIVE: instance1${SEED_PROFILE:-}
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-users:5432/users_1
+            # The only service that signs tokens
+            JWT_PRIVATE_KEY: file:/run/keys/jwt.private.pem
+        secrets:
+            - source: postgres_users_password
+              target: /run/lms/spring.datasource.password
+            - *rabbitmq-password
+            - *jwt-public-key
+            - source: jwt_private_key
+              target: /run/keys/jwt.private.pem
+            - source: api_ninjas_key
+              target: /run/lms/my.ninjas-key
+        healthcheck: *app-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *app-deploy
+            replicas: ${AUTHNUSERS_REPLICAS:?}
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.authnusers.loadbalancer.server.port: "8080"
+                traefik.http.services.authnusers.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.authnusers.loadbalancer.healthcheck.interval: 5s
+                traefik.http.routers.authnusers.rule: >-
+                    PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/users/me`)
+                traefik.http.routers.authnusers.entrypoints: web
+                traefik.http.routers.authnusers.priority: "100"
+                traefik.http.routers.authnusers.service: authnusers
+        networks:
+            - edge
+            - messaging
+            - data-users
+
+    postgres-users:
+        <<: *db
+        environment:
+            POSTGRES_USER: lms
+            POSTGRES_DB: users_1
+            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_users_password
+        secrets:
+            - postgres_users_password
+        volumes:
+            - postgres_users:/var/lib/postgresql/data
+        deploy: *db-deploy
+        networks:
+            - data-users
+
+    # ---------------------------------------------------------------- lms-readers
+    readers:
+        image: ${READERS_IMAGE:?}
+        environment:
+            <<: *app-env
+            SPRING_PROFILES_ACTIVE: instance1${SEED_PROFILE:-}
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-readers:5432/readers_1
+            LMS_AUTHNUSERS_BASE_URL: http://authnusers:8080
+            FILE_UPLOAD_DIR: /uploads
+            # Empty host: notifications by email are off
+            SPRING_MAIL_HOST: ${MAIL_HOST:-}
+            SPRING_MAIL_PORT: ${MAIL_PORT:-2525}
+            SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
+        secrets:
+            - source: postgres_readers_password
+              target: /run/lms/spring.datasource.password
+            - *rabbitmq-password
+            - *jwt-public-key
+            - source: api_ninjas_key
+              target: /run/lms/my.ninjas-key
+            - source: mail_password
+              target: /run/lms/spring.mail.password
+        volumes:
+            - readers_uploads:/uploads
+        healthcheck: *app-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *app-deploy
+            replicas: ${READERS_REPLICAS:?}
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.readers.loadbalancer.server.port: "8080"
+                traefik.http.services.readers.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.readers.loadbalancer.healthcheck.interval: 5s
+                traefik.http.routers.readers.rule: PathPrefix(`/api/readers`)
+                traefik.http.routers.readers.entrypoints: web
+                traefik.http.routers.readers.priority: "100"
+                traefik.http.routers.readers.service: readers
+        networks:
+            - edge
+            - messaging
+            - data-readers
+
+    postgres-readers:
+        <<: *db
+        environment:
+            POSTGRES_USER: lms
+            POSTGRES_DB: readers_1
+            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_readers_password
+        secrets:
+            - postgres_readers_password
+        volumes:
+            - postgres_readers:/var/lib/postgresql/data
+        deploy: *db-deploy
+        networks:
+            - data-readers
+
+    # ---------------------------------------------------------------- lms-lendings
+    lendings:
+        image: ${LENDINGS_IMAGE:?}
+        environment:
+            <<: *app-env
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-lendings:5432/lendings_1
+        secrets:
+            - source: postgres_lendings_password
+              target: /run/lms/spring.datasource.password
+            - *rabbitmq-password
+            - *jwt-public-key
+        healthcheck: *app-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *app-deploy
+            replicas: ${LENDINGS_REPLICAS:?}
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.lendings.loadbalancer.server.port: "8080"
+                traefik.http.services.lendings.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.lendings.loadbalancer.healthcheck.interval: 5s
+                traefik.http.routers.lendings.rule: PathPrefix(`/api/lendings`)
+                traefik.http.routers.lendings.entrypoints: web
+                traefik.http.routers.lendings.priority: "100"
+                traefik.http.routers.lendings.service: lendings
+        networks:
+            - edge
+            - messaging
+            - data-lendings
+
+    postgres-lendings:
+        <<: *db
+        environment:
+            POSTGRES_USER: lms
+            POSTGRES_DB: lendings_1
+            POSTGRES_PASSWORD_FILE: /run/secrets/postgres_lendings_password
+        secrets:
+            - postgres_lendings_password
+        volumes:
+            - postgres_lendings:/var/lib/postgresql/data
+        deploy: *db-deploy
+        networks:
+            - data-lendings
+
+    # ---------------------------------------------------------------- broker
+    rabbitmq:
+        image: rabbitmq:3.13.7-management
+        # The data folder is named after the host: without a fixed name the volume would be ignored after a restart
+        hostname: rabbitmq
+        secrets:
+            - source: rabbitmq_conf
+              target: /etc/rabbitmq/conf.d/90-lms.conf
+        volumes:
+            - rabbitmq_data:/var/lib/rabbitmq
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+            interval: 15s
+            timeout: 10s
+            retries: 5
+            start_period: 40s
+        deploy:
+            replicas: 1
+            placement: *on-manager
+            resources:
+                limits:
+                    memory: 512M
+        networks:
+            - messaging
+
+networks:
+    edge:
+        driver: overlay
+    messaging:
+        driver: overlay
+        internal: true
+    data-books:
+        driver: overlay
+        internal: true
+    data-users:
+        driver: overlay
+        internal: true
+    data-readers:
+        driver: overlay
+        internal: true
+    data-lendings:
+        driver: overlay
+        internal: true
+
+volumes:
+    postgres_books:
+    postgres_users:
+    postgres_readers:
+    postgres_lendings:
+    mongo_books:
+    rabbitmq_data:
+    books_uploads:
+    readers_uploads:
+
+secrets:
+    postgres_books_password: { external: true, name: "${STACK}_postgres_books_password" }
+    postgres_users_password: { external: true, name: "${STACK}_postgres_users_password" }
+    postgres_readers_password: { external: true, name: "${STACK}_postgres_readers_password" }
+    postgres_lendings_password: { external: true, name: "${STACK}_postgres_lendings_password" }
+    mongo_password: { external: true, name: "${STACK}_mongo_password" }
+    mongo_uri: { external: true, name: "${STACK}_mongo_uri" }
+    rabbitmq_password: { external: true, name: "${STACK}_rabbitmq_password" }
+    rabbitmq_conf: { external: true, name: "${STACK}_rabbitmq_conf" }
+    jwt_private_key: { external: true, name: "${STACK}_jwt_private_key" }
+    jwt_public_key: { external: true, name: "${STACK}_jwt_public_key" }
+    google_books_api_key: { external: true, name: "${STACK}_google_books_api_key" }
+    api_ninjas_key: { external: true, name: "${STACK}_api_ninjas_key" }
+    mail_password: { external: true, name: "${STACK}_mail_password" }
