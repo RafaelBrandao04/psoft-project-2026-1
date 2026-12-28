@@ -1,0 +1,38 @@
+
+     ✓ shown (200) or hidden (404)
+
+     checks....................................: 100.00% 1268 out of 1268
+     data_received.............................: 1.7 MB  6.8 kB/s
+     data_sent.................................: 1.4 MB  5.8 kB/s
+     http_req_blocked..........................: avg=30.29µs  min=2.94µs  med=6.14µs   max=3.38ms  p(90)=10.26µs  p(95)=12.53µs  p(99)=79.48µs 
+     http_req_connecting.......................: avg=21.63µs  min=0s      med=0s       max=3.22ms  p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_duration.........................: avg=11.97ms  min=3.51ms  med=6.3ms    max=3.19s   p(90)=10.71ms  p(95)=14.21ms  p(99)=65.41ms 
+       { expected_response:true }..............: avg=11.97ms  min=3.51ms  med=6.3ms    max=3.19s   p(90)=10.71ms  p(95)=14.21ms  p(99)=65.41ms 
+     ✓ { operation:related,cohort:beta }.......: avg=9.58ms   min=4.55ms  med=7.17ms   max=52.12ms p(90)=10.25ms  p(95)=25.91ms  p(99)=46.71ms 
+     ✓ { operation:related,cohort:internal }...: avg=8.32ms   min=3.97ms  med=7.1ms    max=53.93ms p(90)=11.57ms  p(95)=14.14ms  p(99)=26.69ms 
+     ✓ { operation:related,cohort:public }.....: avg=5.86ms   min=3.51ms  med=4.95ms   max=63.68ms p(90)=7.64ms   p(95)=9.4ms    p(99)=20.3ms  
+     ✓ { phase:measure }.......................: avg=11.42ms  min=3.51ms  med=6.27ms   max=3.19s   p(90)=10.39ms  p(95)=13.44ms  p(99)=32.37ms 
+     http_req_failed...........................: 0.00%   0 out of 1410
+     ✓ { phase:measure }.......................: 0.00%   0 out of 1398
+     http_req_receiving........................: avg=155.11µs min=34.06µs med=127.33µs max=13.05ms p(90)=209.19µs p(95)=236.06µs p(99)=359.26µs
+     http_req_sending..........................: avg=51.64µs  min=10.2µs  med=45.91µs  max=5.13ms  p(90)=67.4µs   p(95)=77.23µs  p(99)=152.97µs
+     http_req_tls_handshaking..................: avg=0s       min=0s      med=0s       max=0s      p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting..........................: avg=11.76ms  min=3.37ms  med=6.12ms   max=3.19s   p(90)=10.44ms  p(95)=13.94ms  p(99)=65.24ms 
+     http_reqs.................................: 1410    5.653662/s
+     ✓ { phase:measure }.......................: 1398    5.605546/s
+     http_status_2xx...........................: 560     2.245426/s
+     http_status_4xx...........................: 838     3.36012/s
+     iteration_duration........................: avg=13.03ms  min=3.77ms  med=6.39ms   max=3.21s   p(90)=15ms     p(95)=19.4ms   p(99)=43.4ms  
+     iterations................................: 1268    5.084286/s
+     related_exposed...........................: 33.91%  430 out of 1268
+     ✓ { cohort:beta }.........................: 52.00%  13 out of 25
+     ✓ { cohort:internal }.....................: 83.90%  417 out of 497
+     ✓ { cohort:public }.......................: 0.00%   0 out of 746
+     related_feedback..........................: 130     0.52126/s
+     ✓ { cohort:beta }.........................: 4       0.016039/s
+     ✓ { cohort:internal }.....................: 126     0.505221/s
+     ✓ { cohort:public }.......................: 0       0/s
+     vus.......................................: 0       min=0            max=2 
+     vus_max...................................: 12      min=12           max=12
+
+time="2026-12-28T15:03:56Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

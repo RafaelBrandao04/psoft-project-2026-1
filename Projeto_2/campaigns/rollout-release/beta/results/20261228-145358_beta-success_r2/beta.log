@@ -1,0 +1,20 @@
+[beta] 2026-12-28T14:54:51Z Users of audience.env ready (0 registered now)
+[beta] 2026-12-28T14:54:52Z event stage_set: OFF v10: start of the progression
+[beta] 2026-12-28T14:54:54Z event stage_applied: OFF v10 on 2 query replicas in 2222 ms
+[beta] 2026-12-28T14:54:57Z event audience_checked: OFF: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T14:54:58Z event stage_set: INTERNAL v11: progression OFF -> INTERNAL (criteria.env)
+[beta] 2026-12-28T14:55:00Z event stage_applied: INTERNAL v11 on 2 query replicas in 2080 ms
+[beta] 2026-12-28T14:55:03Z event audience_checked: INTERNAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T14:55:05Z event observation_started: INTERNAL: 60 s
+[beta] 2026-12-28T14:56:09Z event criteria_met: INTERNAL: 124 requests and 36 answers (0.78 useful) of the internal cohort, p95 10 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T14:56:09Z event stage_set: BETA v12: progression INTERNAL -> BETA (criteria.env)
+[beta] 2026-12-28T14:56:14Z event stage_applied: BETA v12 on 2 query replicas in 4687 ms
+[beta] 2026-12-28T14:56:18Z event audience_checked: BETA: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T14:56:21Z event observation_started: BETA: 90 s
+[beta] 2026-12-28T14:57:54Z event criteria_met: BETA: 278 requests and 83 answers (0.81 useful) of the beta cohort, p95 10 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T14:57:55Z event stage_set: GENERAL v13: progression BETA -> GENERAL (criteria.env)
+[beta] 2026-12-28T14:57:57Z event stage_applied: GENERAL v13 on 2 query replicas in 2290 ms
+[beta] 2026-12-28T14:58:01Z event audience_checked: GENERAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T14:58:03Z event observation_started: GENERAL: 45 s
+[beta] 2026-12-28T14:58:52Z event criteria_met: GENERAL: 143 requests and 42 answers (0.86 useful) of the public cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T14:58:52Z event released: GENERAL: every user sees related-books

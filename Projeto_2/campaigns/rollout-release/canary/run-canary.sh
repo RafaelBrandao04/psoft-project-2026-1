@@ -88,6 +88,10 @@ if [[ -n "${METRICS_PID:-}" ]]; then
   touch "$RUN_DIR/.stop"; wait "$METRICS_PID" || true; rm -f "$RUN_DIR/.stop"
   "$PY" "$COMMON/summarize-run.py" --run-dir "$RUN_DIR" >/dev/null || log "WARNING: summarize-run.py failed"
 fi
+# k6 exports what setup() returned, which includes the JWTs of the test users: they never go to Git
+if [[ -f "$RUN_DIR/k6-summary.json" ]]; then
+  sed -i -E 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' "$RUN_DIR/k6-summary.json"
+fi
 # The summary only reads the http_reqs rows: the other k6 metrics are dropped to keep the run small in Git
 if [[ -f "$RUN_DIR/k6-timeseries.csv" ]]; then
   awk -F, 'NR == 1 || $1 == "http_reqs"' "$RUN_DIR/k6-timeseries.csv" > "$RUN_DIR/k6-timeseries.tmp" \

@@ -6,7 +6,8 @@ http:
     books-command:
       entryPoints: ["web"]
       rule: >-
-        (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`))
+        (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`)
+        || PathPrefix(`/api/admin/features`))
         && !Method(`GET`) && !Method(`HEAD`)
       priority: 100
       service: books-command
@@ -20,7 +21,10 @@ http:
       service: books-command
     books-query:
       entryPoints: ["web"]
-      rule: (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)) && (Method(`GET`) || Method(`HEAD`))
+      # Catalogue reads, and the release of a feature as the query replicas apply it (beta, #51)
+      rule: >-
+        (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/features`))
+        && (Method(`GET`) || Method(`HEAD`))
       priority: 100
       service: books-query
     books-search:
