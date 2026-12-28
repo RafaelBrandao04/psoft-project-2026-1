@@ -1,0 +1,60 @@
+remote.sh: Docker engine of lms-server (29.10.2, 8 CPUs, 8168009728 bytes)
+[lms-production] 22:26:42Z Secrets: 13 created
+[lms-production] 22:26:43Z New environment: databases and broker
+[lms-production] 22:27:27Z New environment: schema and queues of lms-lendings
+[lms-production] 22:28:27Z New environment: schemas and seed data of the other services
+[lms-production] 22:30:14Z Deploying lms-books:local, lms-authnusers:local, lms-readers:local, lms-lendings:local
+[lms-production] 22:36:03Z Ready in 569 s: http://127.0.0.1:31608
+remote.sh: Docker engine of lms-server (29.10.2, 8 CPUs, 8168009728 bytes)
+# lms-production, 2026-12-28T22:36:06Z, Docker 29.10.2
+
+## Replicas
+PASS  lendings: healthy containers (2)
+PASS  lendings: at least 2 (yes)
+PASS  books-command: healthy containers (2)
+PASS  books-command: at least 2 (yes)
+PASS  books-query: healthy containers (2)
+PASS  books-query: at least 2 (yes)
+PASS  authnusers: healthy containers (2)
+PASS  authnusers: at least 2 (yes)
+PASS  readers: healthy containers (2)
+PASS  readers: at least 2 (yes)
+
+## Routes (http://127.0.0.1:20921)
+PASS  authnusers: login returns a token (yes)
+PASS  books-query: GET /api/books/9789720706386 (200)
+PASS  books-command: GET unknown consolidation (404)
+PASS  readers: GET /api/readers (200)
+PASS  lendings: GET /api/lendings/avgDuration (200)
+PASS  without a token (401)
+PASS  actuator not exposed by the gateway (404)
+
+## Isolation
+PASS  services with a published port (lms-production_gateway )
+PASS  books-command reaches postgres-books (yes)
+PASS  books-command reaches postgres-users (no)
+PASS  books-command reaches postgres-readers (no)
+PASS  books-command reaches postgres-lendings (no)
+PASS  authnusers reaches postgres-books (no)
+PASS  authnusers reaches postgres-users (yes)
+PASS  authnusers reaches postgres-readers (no)
+PASS  authnusers reaches postgres-lendings (no)
+PASS  readers reaches postgres-books (no)
+PASS  readers reaches postgres-users (no)
+PASS  readers reaches postgres-readers (yes)
+PASS  readers reaches postgres-lendings (no)
+PASS  lendings reaches postgres-books (no)
+PASS  lendings reaches postgres-users (no)
+PASS  lendings reaches postgres-readers (no)
+PASS  lendings reaches postgres-lendings (yes)
+
+## Persistence
+PASS  volumes (8)
+
+## Secrets
+PASS  secrets of the environment (13)
+PASS  credentials in environment variables (0)
+PASS  token signed with the key of the repository (401)
+
+RESULT: all checks passed
+rc=0

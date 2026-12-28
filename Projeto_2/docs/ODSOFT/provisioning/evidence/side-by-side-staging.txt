@@ -1,0 +1,39 @@
+# lms-staging, 2026-12-28T20:32:32Z, Docker 29.8.2
+
+## Replicas
+SKIP  lendings: switched off (0 replicas)
+PASS  books-command: healthy containers (2)
+PASS  books-command: at least 2 (yes)
+PASS  books-query: healthy containers (2)
+PASS  books-query: at least 2 (yes)
+PASS  authnusers: healthy containers (2)
+PASS  authnusers: at least 2 (yes)
+SKIP  readers: switched off (0 replicas)
+
+## Routes (http://localhost:8300)
+PASS  authnusers: login returns a token (yes)
+PASS  books-query: GET /api/books/9789720706386 (200)
+PASS  books-command: GET unknown consolidation (404)
+PASS  without a token (401)
+PASS  actuator not exposed by the gateway (404)
+
+## Isolation
+PASS  services with a published port (lms-staging_gateway )
+PASS  books-command reaches postgres-books (yes)
+PASS  books-command reaches postgres-users (no)
+PASS  books-command reaches postgres-readers (no)
+PASS  books-command reaches postgres-lendings (no)
+PASS  authnusers reaches postgres-books (no)
+PASS  authnusers reaches postgres-users (yes)
+PASS  authnusers reaches postgres-readers (no)
+PASS  authnusers reaches postgres-lendings (no)
+
+## Persistence
+PASS  volumes (8)
+
+## Secrets
+PASS  secrets of the environment (13)
+PASS  credentials in environment variables (0)
+PASS  token signed with the key of the repository (401)
+
+RESULT: all checks passed

@@ -66,15 +66,15 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | | 1.3 Testes de mutação | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #14 |
 | | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟡 11 *pacts* (43 interações) entre os 4 serviços verificados num Broker de ensaio local + 2 falhas *breaking* + análise crítica; no Jenkins, `lms-lendings-ci` #1 passa a etapa `Contracts`; faltam os *builds* com a RF2 (`#38`), um *build* bloqueado por essa etapa e o gate CD (`#44`) |
 | | 1.5 Imagem versionada | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
-| **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | — | 🔴 Base local: `infra/` e `dev-up.sh` |
+| **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | [environments](provisioning/environments.md) | 🟢 Três ambientes em Swarm criados e verificados localmente; falta o *job* no Jenkins e o servidor remoto (`#45`) |
 | | 2.2 Registo de contentores | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | **3. Rollout / deployment** (45%) | 3.1 Serviço A automático em produção | Rafael (`#44`) | — | 🔴 |
 | | 3.2 Serviço B com notificação e aprovação | Rafael (`#44`) | — | 🔴 |
-| | 3.3 Servidor Docker remoto | Gonçalo (`#45`) | — | 🔴 |
+| | 3.3 Servidor Docker remoto | Gonçalo (`#45`) | [remote-and-rollback](provisioning/remote-and-rollback.md) | 🟡 Scripts prontos e ensaiados num servidor simulado; falta o servidor real |
 | | 3.4 Carga em *staging* | Daniel (`#54`) | [measurement-protocol](measurement/measurement-protocol.md) | 🟡 Protocolo; campanhas por correr |
 | | 3.5 Escala por scripts | Daniel (`#57`) | — | 🔴 |
-| | 3.6 *Smoke tests* em dev e *staging* | Daniel (`#46`) | [smoke-and-validation](pipelines/smoke-and-validation.md) | 🟡 Suites + helpers Groovy + testes reais locais (`dev-up.sh`, 4 serviços, sucesso e falhas controladas); faltam `#43` e builds CD `#44` |
-| | 3.7 *Health checks* e *rollback* em produção | Gonçalo (`#45`) | — | 🔴 |
+| | 3.6 *Smoke tests* em dev e *staging* | Daniel (`#46`) | [smoke-and-validation](pipelines/smoke-and-validation.md) | 🟡 Suites + helpers Groovy + testes reais locais (`dev-up.sh`, 4 serviços, sucesso e falhas controladas); faltam integração em `#43` e builds CD `#44` |
+| | 3.7 *Health checks* e *rollback* em produção | Gonçalo (`#45`) | [remote-and-rollback](provisioning/remote-and-rollback.md) | 🟢 Política medida com falhas induzidas |
 | | 3.8 Rollout por estudante | Daniel *blue/green* (`#48`), Rafael *canary* (`#49`), Gonçalo *rolling* (`#50`) | [canary-rollout](rollout-release/canary-rollout.md) (Rafael) | 🟡 Canary feito em Swarm local; *blue/green* e *rolling* por fazer |
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | [gradual-release](rollout-release/gradual-release.md) | 🟡 Medida em Swarm local com 2 réplicas: 0 erros em 6002 pedidos, de `0%` a `100%` e no recuo; medições preliminares, campanha oficial aguarda `#31`, `#43`, `#45` e `#47` |
 | | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente, localmente e no Jenkins (`lms-books-canary` #3, `UNSTABLE`); falta nos ambientes da `#43` |
@@ -88,18 +88,18 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 | Requisito | Mecanismo | Evidência | Estado |
 |---|---|---|---|
 | NFR4 deployment independente | Um pipeline por serviço, filtrado pela pasta, com imagem própria no GHCR; `can-i-deploy` como *gate* | [ci-pipelines](pipelines/ci-pipelines.md); contratos (`#41`) | 🟡 |
-| NFR5 dev / *staging* / prod | Stacks por ambiente com ≥2 réplicas | `#43` | 🔴 |
-| NFR6 *rollback* automático | *Health checks* + política de *rollback* do Swarm | [availability-campaign](measurement/availability-campaign.md#32-atualização-e-rollback); produção: `#45` | 🟡 Medido em Swarm local: *rollback* automático sem pedidos falhados; falta no ambiente de produção |
+| NFR5 dev / *staging* / prod | Um *stack* Swarm por ambiente, da mesma definição | [environments](provisioning/environments.md) | 🟢 |
+| NFR6 *rollback* automático | *Health checks* + política de *rollback* do Swarm | [remote-and-rollback](provisioning/remote-and-rollback.md), [availability-campaign](measurement/availability-campaign.md#32-atualização-e-rollback) | 🟢 Medido em Swarm local com falhas induzidas e sem pedidos falhados; falta no servidor real (`#45`) |
 | NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52`; [canary-rollout](rollout-release/canary-rollout.md#3-resultados) | 🟡 Canary: 0 `5xx` e disponibilidade 100 % nas 5 execuções medidas; restantes estratégias por fazer |
 | NFR1 desempenho | Campanhas de carga em *staging* + escala por scripts | `#54`, `#57`, [protocolo](measurement/measurement-protocol.md) | 🟡 |
 | NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | `#55` | 🔴 |
 | NFR7 continuidade | Campanha de falha, atualização e recuperação | [availability-campaign](measurement/availability-campaign.md) (`#56`), [protocolo](measurement/measurement-protocol.md) | 🟢 9 cenários com 2 repetições em Swarm local; a repetir com o protocolo congelado |
-| FR ≥2 instâncias | Réplicas nos stacks de *staging* e produção | `#43` | 🔴 |
+| FR ≥2 instâncias | 2 réplicas de cada serviço em *staging* e produção | [environments](provisioning/environments.md#6-resultados) | 🟢 |
 | FR aprovação | Email ao autor do *trigger* com link para *staging* + `input` com *timeout* | `#44` | 🔴 |
 
 ## 5. Pendentes imediatos
 
 - **1.4:** correr no Jenkins os *builds* dos 4 serviços com os contratos da RF2 e do `lms-lendings`, registar um *build* bloqueado na etapa `Contracts` e ligar `can-i-deploy` nos pipelines CD (`#44`).
-- **2.1:** ambientes como código (`#43`), de que dependem a promoção (`#44`), o servidor remoto (`#45`) e as campanhas.
-- **3.6:** ligar `ci.smokeTest` e `ci.postDeployValidation` (prontos em `ci/validation/` e `ci/service-pipeline.groovy`) em Dev/Staging assim que `#43` e `#44` avançarem e registar builds de sucesso e falha controlada.
+- **2.1:** correr `infra/environments/Jenkinsfile` no Jenkins (`#43`) e ligar os ambientes à promoção (`#44`), ao servidor remoto (`#45`) e às campanhas.
+- **3.6:** ligar `ci.smokeTest` e `ci.postDeployValidation` (prontos em `ci/validation/` e `ci/service-pipeline.groovy`) em Dev/Staging com `#43` e registar builds de sucesso e falha controlada em `#44`.
 - **4.1 / 4.4 (Release Gradual — `#52`):** motor `featureflags` partilhado em `lms-authnusers` pronto e campanha `campaigns/rollout-release/gradual/` já medida em Swarm local; repetir como campanha oficial `n ≥ 2` (incluindo `--test-rollback`) após `#31`, `#43` (≥2 réplicas), `#45` e congelamento `v1.0-frozen` de `#47`.

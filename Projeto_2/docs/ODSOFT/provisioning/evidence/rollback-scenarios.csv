@@ -1,0 +1,6 @@
+scenario,expected,outcome,seconds_to_verdict,seconds_to_stable,requests,failed_requests,as_expected
+crash,rolled_back,rolled_back,5,11,21,0,yes
+hangs,rolled_back,rolled_back,145,206,466,1,yes
+never-ready,rolled_back,rolled_back,302,310,708,0,yes
+slow-blip,accepted,accepted,485,490,1003,3,yes
+healthy,accepted,accepted,426,427,913,0,yes

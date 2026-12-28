@@ -14,6 +14,7 @@ Ponto de partida: os dois microserviços fornecidos pelos docentes (ver C1 em [`
 | [`services/lms-books/`](services/lms-books/) | Microserviço de livros (`LMSBooks`), inclui testes CDC (Pact) |
 | [`services/lms-readers/`](services/lms-readers/) | Microserviço de leitores (`LMSReaders`), Outbox e Notificações P1 |
 | [`infra/`](infra/) | `docker compose` por serviço, Traefik, Pact Broker, scripts de rollout (blue/green, canary) e de *release* (beta) |
+| [`infra/environments/`](infra/environments/) | Desenvolvimento, *staging* e produção em Docker Swarm, a partir de uma só definição ([documentação](docs/ODSOFT/provisioning/environments.md)) |
 | [`ci/`](ci/) | Código Groovy partilhado pelos Jenkinsfiles dos serviços |
 | [`campaigns/`](campaigns/) | Testes de carga, falha, update/rollback e elasticidade + resultados brutos |
 

@@ -1,0 +1,126 @@
+# Ambientes como código: desenvolvimento, *staging* e produção
+
+**Autor:** Gonçalo Neto · **Issue:** [`#43`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/43) (`ISSUE-14`) · **Critério:** ODSOFT `2.1` · **Requisitos:** NFR5 e ≥2 instâncias em *staging* e em produção
+
+Cada ambiente é um *stack* Docker Swarm criado do zero com um comando, a partir do código versionado. Os três usam a mesma definição; só mudam os parâmetros.
+
+| Artefacto | Função |
+|---|---|
+| [`stack.yml`](../../../infra/environments/stack.yml) | Os quatro microserviços, bases de dados, *broker*, *gateway*, redes, volumes e segredos |
+| [`development.env`](../../../infra/environments/development.env), [`staging.env`](../../../infra/environments/staging.env), [`production.env`](../../../infra/environments/production.env) | Parâmetros de cada ambiente: réplicas, portas e limites. Sem segredos |
+| [`stack.development.yml`](../../../infra/environments/stack.development.yml) | Só em desenvolvimento: consola do Traefik |
+| [`environment.sh`](../../../infra/environments/environment.sh) | Cria, atualiza e remove ambientes; atualiza um serviço |
+| [`verify.sh`](../../../infra/environments/verify.sh) | Compara um ambiente em execução com o que o código declara |
+| [`Jenkinsfile`](../../../infra/environments/Jenkinsfile) | As mesmas operações num *job* do Jenkins |
+
+## 1. Os três ambientes
+
+| | Desenvolvimento | *Staging* | Produção |
+|---|---|---|---|
+| *Stack* | `lms-dev` | `lms-staging` | `lms-production` |
+| Entrada (única porta publicada) | `http://localhost:8200` | `http://localhost:8300` | `http://localhost:8400` |
+| Réplicas de cada serviço | 1 | 2 | 2 |
+| Réplicas do *gateway* | 1 | 2 | 2 |
+| Consola do Traefik | `:8290` | não | não |
+| Limites por réplica | 1 CPU, 640 MB | iguais aos de produção | 1 CPU, 640 MB |
+
+O `lms-books` conta como dois serviços, `books-command` e `books-query` (CQRS), cada um com as suas réplicas. *Staging* tem a mesma topologia e os mesmos limites que produção, para que o que lá se mede seja válido.
+
+O `dev-up.sh` continua a ser o ambiente de trabalho em Docker Compose de cada programador, com o monólito. O *stack* de desenvolvimento é o primeiro destino dos pipelines.
+
+## 2. Utilização
+
+Requer Docker, OpenSSL e Bash (Git Bash no Windows); `images` precisa também do JDK 21. A partir de `Projeto_2/infra/environments/`:
+
+```bash
+./environment.sh images                 # imagens locais lms-<serviço>:local, sem registo
+./environment.sh up staging             # cria ou atualiza; pode repetir-se
+./verify.sh staging                     # termina com 0 só se tudo passar
+./environment.sh deploy staging lms-books ghcr.io/rafaelbrandao04/lms-books@sha256:...
+./environment.sh status staging
+./environment.sh down staging           # remove os contentores; dados e segredos ficam
+./environment.sh destroy staging        # remove tudo; em produção exige CONFIRM=lms-production
+```
+
+- **Imagens:** `BOOKS_IMAGE`, `AUTHNUSERS_IMAGE`, `READERS_IMAGE` e `LENDINGS_IMAGE` escolhem as versões. Sem elas, `up` mantém as que estão a correr, para uma alteração de infraestrutura não mudar a versão de um serviço.
+- **Parâmetros:** uma variável exportada sobrepõe-se ao ficheiro do ambiente, por exemplo `BOOKS_QUERY_REPLICAS=4 ./environment.sh up staging`.
+- **Servidor remoto (`#45`):** `./remote.sh ./environment.sh up production` faz o mesmo no servidor, por SSH ([remote-and-rollback](remote-and-rollback.md)).
+
+### Primeiro arranque
+
+`up` num ambiente novo segue uma ordem:
+1. bases de dados e *broker*;
+2. uma réplica do `lms-lendings`, para as filas existirem antes de os outros publicarem os livros e leitores iniciais (senão esses eventos perdem-se);
+3. uma réplica dos restantes, com o perfil `bootstrap`: cada esquema é criado por um só processo;
+4. todas as réplicas, já sem `bootstrap`.
+
+O perfil `bootstrap` de `lms-books` e `lms-authnusers` pede `ddl-auto=create`, que apaga as tabelas a cada arranque. O *stack* impõe `update`, e a carga inicial corre uma só vez por ambiente.
+
+## 3. Segredos
+
+| Regra | Como |
+|---|---|
+| Nada no repositório | Palavras-passe e par de chaves JWT gerados por ambiente, diretamente para *Docker secrets* |
+| Nada no `docker inspect` | Os segredos são ficheiros em memória (`/run/lms`, `/run/keys`), que o Spring lê com `configtree`. As variáveis de ambiente só têm caminhos |
+| Nada nos logs | Os valores passam por *stdin*, nunca por argumentos, e os scripts só escrevem quantos segredos criaram |
+| Mínimo privilégio | Cada serviço recebe só os seus. A chave privada JWT só existe no `authnusers` |
+| Separação | Um *token* de um ambiente é recusado nos outros |
+
+As chaves dos serviços externos (Google Books, API Ninjas, email) são opcionais: vêm das credenciais do Jenkins, ou do ambiente da *shell*, no primeiro `up`. O Jenkins nunca vê as palavras-passe das bases de dados.
+
+## 4. Redes, volumes e *routing*
+
+- **Uma rede por base de dados**, interna: o `lms-readers`, por exemplo, nem consegue resolver o nome da base do `lms-books`. É a *Database-per-Service* imposta pela infraestrutura. O *broker* está noutra rede interna e só o *gateway* publica uma porta.
+- **Um volume por base de dados** (4 PostgreSQL e 1 MongoDB), mais o do RabbitMQ e os das fotografias.
+- **Traefik dinâmico:** as rotas estão nas etiquetas de cada serviço, por isso uma réplica nova recebe tráfego sem mudar o *gateway*. Cada Traefik só vê o seu *stack*, o que permite vários ambientes no mesmo Swarm. A mesma restrição foi acrescentada ao *stack* do *canary*.
+- **`/api/lendings` vai para o `lms-lendings`.** O monólito não faz parte destes ambientes: guarda os dados em memória, por isso duas réplicas dariam respostas diferentes, e as estatísticas que ainda responde seriam sobre os dados dele, não sobre os do ambiente. Consequência: as rotas de estatísticas do P1 que nenhum serviço assumiu (por exemplo `/api/books/top5`) não existem aqui.
+
+## 5. Decisões
+
+| Decisão | Alternativas | Porquê |
+|---|---|---|
+| Docker Swarm | Compose; Kubernetes | O Compose não faz atualização gradual, *rollback* nem segredos cifrados. O Kubernetes faz, mas consome mais do que a máquina do grupo permite e não traz nada que a grelha peça |
+| Uma definição com parâmetros | Um ficheiro completo por ambiente | Ficheiros separados divergem, e *staging* deixaria de representar produção |
+| Ambientes no mesmo Swarm, isolados por *stack* | Um Swarm ou servidor por ambiente | É o que o *hardware* permite. Redes, volumes, segredos e portas são distintos, mas partilham a máquina: uma falha dela afeta todos. Separar é mudar o `DOCKER_HOST` |
+| Uma instância PostgreSQL por serviço | Uma instância com várias bases | Falhas, credenciais, atualizações e volumes independentes, por cerca de 50 MB cada |
+| Volumes locais | NFS ou base de dados gerida | Simples e rápido num só nó. Custo: os serviços com dados ficam presos ao *manager*, e não há alta disponibilidade dos dados |
+| Imagem em camadas, sem *root* | JAR único | As dependências ficam em cache e cada versão publica só as classes do serviço |
+
+## 6. Resultados
+
+Ensaios de 28/12/2026 em Docker Desktop (29.8.2, um nó, 8 CPUs, 7,6 GB), com imagens locais. Os tempos são anteriores à vigilância de 90 s por réplica introduzida na `#45`, que torna o `up` de *staging* e produção mais lento ([medições](remote-and-rollback.md#4-resultados)).
+
+| Ensaio | Resultado |
+|---|---|
+| Desenvolvimento criado do zero | Pronto em 176 s |
+| Desenvolvimento: `down` e novo `up` | Pronto em 79 s. Um empréstimo fechado antes continuava lá, e um *token* emitido antes continuava válido |
+| Perda de exemplar (RF3) pelo *gateway* de desenvolvimento | Saga `COMPLETED` em 1,1 s, através dos quatro serviços |
+| *Staging* completo criado do zero | Pronto em 321 s, 2 réplicas de cada serviço, [todas as verificações passam](evidence/staging-complete.txt) |
+| Produção completa recriada do zero, depois de `destroy` | Pronto em 334 s, 2 réplicas de cada serviço, [todas as verificações passam](evidence/production-complete.txt) |
+| *Staging* e produção em simultâneo, com os dois serviços fornecidos | Todas as verificações passam em [*staging*](evidence/side-by-side-staging.txt) e em [produção](evidence/side-by-side-production.txt). Um *token* de *staging* dá `200` em *staging* e `401` em produção |
+| Atualização do `lms-authnusers` com *logins* contínuos | 120 s, 262 pedidos, 0 erros |
+| Versão do `lms-authnusers` que não arranca | Revertida pelo Swarm em 14 s. 34 pedidos, 0 erros |
+| Versão do `lms-books` em que só o lado *query* não arranca | O lado *command*, já atualizado, também voltou à versão anterior |
+
+O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave do repositório é recusado. Para garantir que este teste não passa por outro motivo, trocou-se a chave de uma instância pela do repositório: o mesmo *token* foi aceite.
+
+**Memória.** Cada réplica Java ocupa entre 300 e 550 MB; um ambiente completo ocupa cerca de 4,5 GB. *Staging* e produção completos ao mesmo tempo não cabem nesta máquina, por isso o ensaio simultâneo usou os dois serviços fornecidos (`READERS_REPLICAS=0 LENDINGS_REPLICAS=0`). Atualizar todos os serviços de uma vez precisa de mais 2 GB, porque as réplicas novas arrancam antes de as antigas saírem. O servidor remoto (`#45`) precisa de cerca de 8 GB para um ambiente e 12 GB para os dois.
+
+**Camadas.** Entre duas versões do `lms-books` com as mesmas dependências, a camada que muda tem 1,6 MB. As dependências, 118 MB, são reutilizadas.
+
+**Problemas encontrados nos ensaios e corrigidos**
+- No Windows, o `openssl` termina as linhas com CRLF e a palavra-passe ficava com um carácter inválido.
+- O Swarm mantém o estado do último *rollback*, o que fazia falhar a atualização seguinte de outro serviço.
+- Depois de um `docker service update`, o `docker stack deploy` ignora em silêncio o pedido para voltar à imagem anterior. O `up` confirma agora que as imagens em execução são as pedidas.
+
+**Por verificar:** o `Jenkinsfile` ainda não correu no Jenkins, e as imagens do GHCR não foram usadas nestes ensaios porque são privadas.
+
+## 7. Limites
+
+- **Um só nó.** As duas réplicas protegem de falhas do processo e permitem atualizar sem parar, mas não protegem da falha da máquina.
+- **Bases de dados e *broker* com uma instância.** São pontos únicos de falha, a considerar nas campanhas de disponibilidade (`#56`).
+- **Contas iniciais.** Os três ambientes arrancam com os dados e as contas de demonstração, cujas palavras-passe estão no código. Num sistema real, a conta de bibliotecário de produção teria de ser criada de outra forma.
+- **Segredos do P1 no repositório.** O par de chaves RSA e uma chave da API Ninjas continuam em `src/main/resources`, para correr sem Docker. Estes ambientes não os usam, mas a chave da API Ninjas deve ser revogada.
+- **Rotação de segredos** não está automatizada. Mudar uma palavra-passe exige alterá-la também na base de dados.
+- **Sem TLS** no *gateway*. Fica para o servidor remoto (`#45`), que tem um nome público.
+- **Dados sem cópia de segurança.** `destroy` apaga-os.

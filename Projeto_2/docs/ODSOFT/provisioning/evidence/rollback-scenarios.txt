@@ -1,0 +1,59 @@
+remote.sh: Docker engine of lms-server (29.10.2, 8 CPUs, 8168009728 bytes)
+== crash
+  [lms-production] 22:01:34Z authnusers: lms-authnusers:local -> lms-authnusers:test-crash
+  [lms-production] 22:01:44Z update not applied: lms-production_authnusers rollback_completed
+  [lms-production] 22:01:44Z ERROR: lms-authnusers not updated: the previous image stays
+lms-production_authnusers.1 lms-authnusers:local: Running 5 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-healthy: Shutdown 7 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-healthy: Shutdown 5 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-hangs: Failed 10 minutes ago "task: non-zero exit (137): do…"
+lms-production_authnusers.1 lms-authnusers:test-hangs: Failed 12 minutes ago "task: non-zero exit (137): do…"
+lms-production_authnusers.2 lms-authnusers:test-crash: Shutdown 5 seconds ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Failed 7 seconds ago "task: non-zero exit (1)"
+lms-production_authnusers.2 lms-authnusers:local: Running 3 minutes ago 
+== hangs
+  [lms-production] 22:01:49Z authnusers: lms-authnusers:local -> lms-authnusers:test-hangs
+  [lms-production] 22:05:14Z update not applied: lms-production_authnusers rollback_completed
+  [lms-production] 22:05:14Z ERROR: lms-authnusers not updated: the previous image stays
+lms-production_authnusers.1 lms-authnusers:local: Running 6 seconds ago 
+lms-production_authnusers.1 lms-authnusers:test-hangs: Starting 6 seconds ago 
+lms-production_authnusers.1 lms-authnusers:test-hangs: Failed about a minute ago "task: non-zero exit (137): do…"
+lms-production_authnusers.1 lms-authnusers:local: Shutdown 2 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-healthy: Shutdown 9 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Shutdown 3 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Failed 3 minutes ago "task: non-zero exit (1)"
+lms-production_authnusers.2 lms-authnusers:local: Running 6 minutes ago 
+== never-ready
+  [lms-production] 22:05:17Z authnusers: lms-authnusers:local -> lms-authnusers:test-never-ready
+  [lms-production] 22:10:26Z update not applied: lms-production_authnusers rollback_completed
+  [lms-production] 22:10:26Z ERROR: lms-authnusers not updated: the previous image stays
+lms-production_authnusers.1 lms-authnusers:test-never-ready: Shutdown 6 seconds ago 
+lms-production_authnusers.1 lms-authnusers:test-never-ready: Failed 9 seconds ago "task: non-zero exit (143): do…"
+lms-production_authnusers.1 lms-authnusers:local: Running 5 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-hangs: Shutdown 4 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-hangs: Failed 6 minutes ago "task: non-zero exit (137): do…"
+lms-production_authnusers.2 lms-authnusers:test-crash: Shutdown 8 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Failed 8 minutes ago "task: non-zero exit (1)"
+lms-production_authnusers.2 lms-authnusers:local: Running 12 minutes ago 
+== slow-blip
+  [lms-production] 22:10:31Z authnusers: lms-authnusers:local -> lms-authnusers:test-slow-blip
+  [lms-production] 22:18:39Z lms-authnusers updated to lms-authnusers:test-slow-blip
+lms-production_authnusers.1 lms-authnusers:test-slow-blip: Running 3 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-never-ready: Shutdown 8 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-never-ready: Failed 8 minutes ago "task: non-zero exit (143): do…"
+lms-production_authnusers.1 lms-authnusers:local: Shutdown 3 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-hangs: Shutdown 13 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-slow-blip: Running 6 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Shutdown 17 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Failed 17 minutes ago "task: non-zero exit (1)"
+== healthy
+  [lms-production] 22:18:43Z authnusers: lms-authnusers:test-slow-blip -> lms-authnusers:local
+  [lms-production] 22:25:48Z lms-authnusers updated to lms-authnusers:local
+lms-production_authnusers.1 lms-authnusers:local: Running 5 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-slow-blip: Shutdown 5 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-never-ready: Shutdown 15 minutes ago 
+lms-production_authnusers.1 lms-authnusers:test-never-ready: Failed 15 minutes ago "task: non-zero exit (143): do…"
+lms-production_authnusers.1 lms-authnusers:local: Shutdown 10 minutes ago 
+lms-production_authnusers.2 lms-authnusers:local: Running 3 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-slow-blip: Shutdown 2 minutes ago 
+lms-production_authnusers.2 lms-authnusers:test-crash: Shutdown 24 minutes ago 

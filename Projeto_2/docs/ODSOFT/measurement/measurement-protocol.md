@@ -109,13 +109,13 @@ A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` a
 
 ### 4.1 Ambiente e hardware sob teste (`[EXPERIMENTAL]`)
 
-> **[TODO(#31) / TODO(#43) / TODO(#45) — Dependência `ISSUE-02`, `ISSUE-14` e `ISSUE-16` (Gonçalo):]** Confirmar formalmente qual é o ambiente oficial de execução das campanhas (Docker Swarm local vs. VM/servidor Docker remoto da `ISSUE-16`) e preencher as especificações exatas do host (CPU, RAM, SO, versão Docker, rede entre gerador k6 e SUT) bem como os nomes definitivos dos stacks/serviços de Staging e Production definidos na `ISSUE-14`.
+> **[TODO(#31) / TODO(#45) — Dependência `ISSUE-02` e `ISSUE-16` (Gonçalo):]** Confirmar formalmente qual é o ambiente oficial de execução das campanhas (Docker Swarm local vs. VM/servidor Docker remoto da `ISSUE-16`) e preencher as especificações exatas do host (CPU, RAM, SO, versão Docker, rede entre gerador k6 e SUT). Os nomes dos *stacks* e serviços estão definidos em [environments](../provisioning/environments.md).
 
 | Parâmetro de Ambiente | Ambiente Local Atual (`ISSUE-01`, para *dry-run* e Baseline) | Ambiente Oficial de Campanhas (`Staging` / `Prod`) |
 |---|---|---|
-| **Orquestrador** | Docker Compose (`./infra/dev-up.sh`) | `[TODO(#43)]` Docker Swarm (`ISSUE-14`) |
+| **Orquestrador** | Docker Compose (`./infra/dev-up.sh`) | Docker Swarm, *stacks* `lms-staging` e `lms-production` ([environments](../provisioning/environments.md)) |
 | **Host / Localização** | Máquina local do executante | `[TODO(#31/#45)]` Confirmar Swarm local vs. Servidor Docker Remoto (`ISSUE-16`) |
-| **Ponto de Entrada HTTP** | `lms-books`: `http://localhost:8087` e `:8088`; `lms-authnusers`: `http://localhost:8084`; `lms-readers`: `http://localhost:8085`; `Projeto_1`: `http://localhost:8080` | `[TODO(#43)]` Traefik (`http://<host>:80` / rotas por ambiente Staging vs. Prod) |
+| **Ponto de Entrada HTTP** | `lms-books`: `http://localhost:8087` e `:8088`; `lms-authnusers`: `http://localhost:8084`; `lms-readers`: `http://localhost:8085`; `Projeto_1`: `http://localhost:8080` | Traefik: `http://<host>:8300` (Staging) e `http://<host>:8400` (Production) |
 | **Réplicas Base** | 2 contentores `lms-books`, 1 `lms-authnusers`, 1 `lms-readers` | `≥ 2` réplicas concorrentes por serviço em Staging e `≥ 2` separadas em Production (`ODSOFT §1.4.2`) |
 | **Posição do Gerador k6** | Mesmo host (com limitação declarada na Secção 7) | Preferencialmente máquina/nó separado; se no mesmo host, limitar CPU do k6 e registar em `run-meta.json` |
 

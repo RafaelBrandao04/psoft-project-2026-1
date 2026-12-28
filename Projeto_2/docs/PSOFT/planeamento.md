@@ -465,12 +465,12 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2`
 - **Dependências:** `ISSUE-05`, `ISSUE-06`, `ISSUE-08`, `ISSUE-10`
 - **Tarefas:**
-  - [ ] Implementar endpoint único (para bibliotecário) para reportar perda de exemplar associado a um empréstimo ativo.
-  - [ ] Implementar a **Saga** across `lms-lendings` (fechar empréstimo com desfecho de perda), `lms-books` (marcar exemplar como perdido/indisponível para empréstimo) e `lms-readers` (bloquear leitor para novos empréstimos).
-  - [ ] Desenhar os diagramas UML (sequência/estados) da Saga do RF3, com caminho feliz e compensação em falha parcial.
-  - [ ] Cumprir as regras obrigatórias das Sagas (Fase 1, ponto 5): resposta `202 Accepted`, estado `PENDING` até à confirmação, compensação por timeout e consumidores idempotentes.
-  - [ ] Garantir que os registos históricos preservam integralmente a associação entre leitor, empréstimo e livro perdido.
-  - [ ] Implementar compensação em falha parcial (ex.: reverter fecho/estado se algum participante falhar) e testes automatizados completos.
+  - [x] Implementar endpoint único (para bibliotecário) para reportar perda de exemplar associado a um empréstimo ativo.
+  - [x] Implementar a **Saga** across `lms-lendings` (fechar empréstimo com desfecho de perda), `lms-books` (marcar exemplar como perdido/indisponível para empréstimo) e `lms-readers` (bloquear leitor para novos empréstimos).
+  - [x] Desenhar os diagramas UML (sequência/estados) da Saga do RF3, com caminho feliz e compensação em falha parcial.
+  - [x] Cumprir as regras obrigatórias das Sagas (Fase 1, ponto 5): resposta `202 Accepted`, estado `PENDING` até à confirmação, compensação por timeout e consumidores idempotentes.
+  - [x] Garantir que os registos históricos preservam integralmente a associação entre leitor, empréstimo e livro perdido.
+  - [x] Implementar compensação em falha parcial (ex.: reverter fecho/estado se algum participante falhar) e testes automatizados completos.
 - **Critérios de Aceitação (Nível 5):** Demonstração reproduzível do pedido único, consistência nos 3 serviços, preservação histórica e compensação validada sob falha induzida.
 
 ---
@@ -511,11 +511,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 2.1` *(70% do Critério 2!)*, `ODSOFT NFR 5`, `ODSOFT §1.4.2` (≥2 réplicas)
 - **Dependências:** `ISSUE-01`
 - **Tarefas:**
-  - [ ] Criar e versionar em `Projeto_2/infra/` os Dockerfiles otimizados (multi-stage) e stacks Docker Swarm / Compose separados para **Development**, **Staging** e **Production**, começando pelos dois serviços fornecidos.
-  - [ ] Garantir **≥2 instâncias concorrentes em Produção** e **≥2 instâncias separadas concorrentes em Staging** para cada serviço aplicacional.
-  - [ ] Configurar redes isoladas por ambiente, volumes persistentes por BD, roteamento Traefik dinâmico e ficheiros de configuração parametrizados sem segredos em texto claro.
+  - [x] Criar e versionar em `Projeto_2/infra/` os Dockerfiles otimizados (multi-stage) e stacks Docker Swarm / Compose separados para **Development**, **Staging** e **Production**, começando pelos dois serviços fornecidos.
+  - [x] Garantir **≥2 instâncias concorrentes em Produção** e **≥2 instâncias separadas concorrentes em Staging** para cada serviço aplicacional.
+  - [x] Configurar redes isoladas por ambiente, volumes persistentes por BD, roteamento Traefik dinâmico e ficheiros de configuração parametrizados sem segredos em texto claro.
   - [ ] Gerir segredos e parâmetros por ambiente (Jenkins Credentials, Docker secrets/env files fora do Git) para todos os serviços.
-  - [ ] Demonstrar a recriação limpa e reprodutível de um ambiente completo a partir do código versionado e justificar alternativas de alojamento e persistência.
+  - [x] Demonstrar a recriação limpa e reprodutível de um ambiente completo a partir do código versionado e justificar alternativas de alojamento e persistência.
 - **Critérios de Aceitação (Nível 5):** Ambientes Dev, Staging e Prod recriáveis de forma determinística via código, ≥2 réplicas verificadas em Staging e Prod, zero segredos no repositório ou nos logs, e decisões de alojamento/redes/volumes fundamentadas.
 
 #### `ISSUE-15` ([#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44)) `[ODSOFT]` — Promoção entre Ambientes: Deploy Automático do Serviço A (`lms-books`) e Aprovação Manual do Serviço B (`lms-authnusers`)
@@ -536,7 +536,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [ ] Configurar ligação segura (SSH / Docker Context / TLS com credenciais protegidas no Jenkins) ao **servidor Docker remoto** (VM ISEP ou cloud) e executar o deployment do sistema no host remoto (`ODSOFT 3.3`).
   - [ ] Verificar endpoints remotos acessíveis, versões implantadas, redes e persistência no servidor remoto.
-  - [ ] Configurar **health checks em Produção** (Actuator + Swarm `HEALTHCHECK` + Traefik) e política de **rollback automático para a versão anterior** quando os health checks falham (`ODSOFT 3.7`, `ODSOFT NFR 6`); validar estados saudável, não saudável, deteção e rollback efetivo (incluindo análise de falsos positivos e tempos).
+  - [x] Configurar **health checks em Produção** (Actuator + Swarm `HEALTHCHECK` + Traefik) e política de **rollback automático para a versão anterior** quando os health checks falham (`ODSOFT 3.7`, `ODSOFT NFR 6`); validar estados saudável, não saudável, deteção e rollback efetivo (incluindo análise de falsos positivos e tempos).
 - **Critérios de Aceitação (Nível 5):** Deployment remoto reproduzível sem segredos expostos e rollback automático em produção comprovado por falha induzida.
 
 #### `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46)) `[ODSOFT]` — Smoke Tests (Dev/Staging) e Suite de Testes de Validação Pós-Deploy
