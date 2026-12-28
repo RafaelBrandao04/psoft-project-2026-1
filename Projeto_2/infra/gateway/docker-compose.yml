@@ -10,6 +10,11 @@ services:
             - --providers.docker=true
             - --providers.docker.exposedbydefault=false
             - --providers.docker.network=lms_network
+            # Keeps the route of a service whose containers are all unhealthy (503). With no container at all the route
+            # disappears: dynamic/routes.yml has a fallback for that
+            - --providers.docker.allowemptyservices=true
+            # A replica that died does not refuse the connection: do not wait the default 30 s for it
+            - --serverstransport.forwardingtimeouts.dialtimeout=500ms
             - --providers.file.directory=/etc/traefik/dynamic
             - --providers.file.watch=true
             - --api.dashboard=true

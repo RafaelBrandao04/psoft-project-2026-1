@@ -85,6 +85,9 @@ services:
 
     postgres:
         image: postgres:16.6
+        # Swarm forgets a connection to a service after 15 min without traffic, and PostgreSQL would keep it open: with
+        # the connection pools of the services that reaches max_connections (100). A probe per minute keeps it known
+        command: ["-c", "tcp_keepalives_idle=60", "-c", "tcp_keepalives_interval=10", "-c", "tcp_keepalives_count=3"]
         environment:
             POSTGRES_USER: postgres
             POSTGRES_PASSWORD: password

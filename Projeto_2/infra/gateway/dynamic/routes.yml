@@ -17,6 +17,14 @@ http:
       rule: PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/users/me`)
       priority: 100
       service: authnusers
+    # The routes of lms-books come from its containers. With none left the request must not reach the monolith, which
+    # has another copy of the catalogue: this route has no server, so the answer is 503
+    books-unavailable:
+      rule: >-
+        PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres/consolidations`)
+        || PathPrefix(`/api/admin/catalog`) || PathPrefix(`/api/admin/features`)
+      priority: 50
+      service: unavailable
     monolith:
       rule: PathPrefix(`/`)
       priority: 1
@@ -25,6 +33,9 @@ http:
   # The container names have "_", which is not valid in a Host header (Tomcat answers 400): the health checks send
   # "localhost". The proxied requests keep the client's Host (passHostHeader).
   services:
+    unavailable:
+      loadBalancer:
+        servers: []
     monolith:
       loadBalancer:
         servers:

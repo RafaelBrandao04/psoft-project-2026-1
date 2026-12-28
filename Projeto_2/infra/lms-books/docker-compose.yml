@@ -18,7 +18,11 @@ services:
             SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
             SERVER_PORT: "8080"
             FILE_UPLOAD_DIR: /uploads
+            # Keeps answering after SIGTERM until the gateway stops using the replica (checks every 2 s)
+            LMS_SHUTDOWN_DRAIN_DELAY: 10s
             GOOGLE_BOOKS_API_KEY: ${GOOGLE_BOOKS_API_KEY:-}
+        # Drain and graceful shutdown have to end before SIGKILL (10 s by default)
+        stop_grace_period: 40s
         healthcheck: &health
             test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
             interval: 5s
@@ -29,12 +33,12 @@ services:
             traefik.enable: "true"
             traefik.http.services.books-command.loadbalancer.server.port: "8080"
             traefik.http.services.books-command.loadbalancer.healthcheck.path: /actuator/health/readiness
-            traefik.http.services.books-command.loadbalancer.healthcheck.interval: 5s
-            # Writes of the catalogue and copies
+            traefik.http.services.books-command.loadbalancer.healthcheck.interval: 2s
+            # Writes of the catalogue and copies. Not the search: with no query replica it would get a 405 from here
             traefik.http.routers.books-command.rule: >-
                 (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`)
                 || PathPrefix(`/api/admin/features`))
-                && !Method(`GET`) && !Method(`HEAD`)
+                && !Method(`GET`) && !Method(`HEAD`) && !Path(`/api/books/search`)
             traefik.http.routers.books-command.priority: "100"
             traefik.http.routers.books-command.service: books-command
             # Reads that only the command side answers: RF1 Saga state, external sources, photos (files)
@@ -56,6 +60,7 @@ services:
         environment:
             <<: *command-env
             SPRING_PROFILES_ACTIVE: command,instance2
+        stop_grace_period: 40s
         healthcheck: *health
         labels: *command-labels
         depends_on:
@@ -74,24 +79,30 @@ services:
             replicas: ${LMSBOOKS_QUERY_REPLICAS:-2}
         environment:
             SPRING_PROFILES_ACTIVE: query
-            # Same timeout as application-query.properties (this URI replaces the whole default)
-            SPRING_DATA_MONGODB_URI: mongodb://mongo_books_in_lms_network:27017/books_query?serverSelectionTimeoutMS=3000
+            # Same timeouts as application-query.properties (this URI replaces the whole default)
+            SPRING_DATA_MONGODB_URI: mongodb://mongo_books_in_lms_network:27017/books_query?serverSelectionTimeoutMS=3000&connectTimeoutMS=1000
+            LMS_SHUTDOWN_DRAIN_DELAY: 10s
             SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
             SERVER_PORT: "8080"
+        stop_grace_period: 40s
         healthcheck: *health
         labels:
             traefik.enable: "true"
             traefik.http.services.books-query.loadbalancer.server.port: "8080"
             traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
-            traefik.http.services.books-query.loadbalancer.healthcheck.interval: 5s
+            traefik.http.services.books-query.loadbalancer.healthcheck.interval: 2s
             traefik.http.routers.books-query.rule: >-
                 (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/features`))
                 && (Method(`GET`) || Method(`HEAD`))
             traefik.http.routers.books-query.priority: "100"
             traefik.http.routers.books-query.service: books-query
+            # Another attempt when a replica does not answer. Only for reads: a write could be done twice
+            traefik.http.routers.books-query.middlewares: catalog-retry
+            traefik.http.middlewares.catalog-retry.retry.attempts: "4"
             traefik.http.routers.books-search.rule: Path(`/api/books/search`) && Method(`POST`)
             traefik.http.routers.books-search.priority: "300"
             traefik.http.routers.books-search.service: books-query
+            traefik.http.routers.books-search.middlewares: catalog-retry
         depends_on:
             mongo_books:
                 condition: service_healthy
