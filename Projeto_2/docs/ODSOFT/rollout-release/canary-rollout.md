@@ -129,8 +129,9 @@ Todas as etapas passaram, com 0 `4xx` e 0 `5xx` nas duas versões. A repartiçã
 |---|---|---|---:|---:|---|
 | `lms-books-canary` #1 | `success` | promovida | 2827 | 0 / 0 | rollout de 3 min 42 s |
 | `lms-books-canary` #2 | `induced-failure` | revogada a 10 % | 1268 | 6 / 0 | TTD 4,1 s; retirada 0,9 s; último pedido na candidata 3 s; estado seguro 11,0 s; TTR 15,1 s |
+| `lms-books-canary` #3 | `induced-failure` | revogada a 10 %, *build* `UNSTABLE` | 1254 | 6 / 0 | TTD 4,1 s; retirada 0,8 s; último pedido na candidata 2 s; estado seguro 10,6 s; TTR 14,7 s |
 
-Os dois *builds* correram antes de o resultado do *build* distinguir a revogação (`UNSTABLE`). O agente Jenkins não tem Python, por isso não há `summary.md`: os números vêm do `k6-summary.json` e do `events.csv` arquivados.
+Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revogação. O #3 fica `UNSTABLE`, com a descrição "induced-failure: revoked (release validation failed at 10 %)" e só a evidência dessa execução arquivada. O agente Jenkins não tem Python, por isso não há `summary.md`: os números vêm do `k6-summary.json` e do `events.csv` arquivados.
 
 ## 4. Análise
 
