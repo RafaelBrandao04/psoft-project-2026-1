@@ -1,0 +1,44 @@
+# lms-lendings (ISSUE-10 / #39): duas réplicas que partilham a BD lendings_1 (Database-per-Service).
+# A concorrência entre réplicas é resolvida na BD: bloqueio da linha do leitor e do livro ao criar um empréstimo,
+# da sequência do ano ao numerar e @Version no empréstimo. O alias lms-lendings resolve para as duas réplicas
+# (round-robin do DNS do Docker), para o gateway as usar quando a rota /api/lendings sair do monólito.
+x-lendings: &lendings
+    image: lmslendings:${LMSLENDINGS_TAG:-0.0.1-SNAPSHOT}
+    build:
+        context: ../../services/lms-lendings
+        dockerfile: Dockerfile
+    environment: &lendings-env
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_in_lms_network:5432/lendings_1
+        SPRING_DATASOURCE_USERNAME: postgres
+        SPRING_DATASOURCE_PASSWORD: password
+        SPRING_RABBITMQ_HOST: rabbitmq_in_lms_network
+        SPRING_RABBITMQ_PORT: "5672"
+        SERVER_PORT: "8080"
+        # Sequenciais já usados pelo monólito no ano corrente (migração Strangler Fig): ver lending.numbers.* no application.properties do serviço.
+        LENDING_NUMBERS_FIRST_SEQUENTIAL_OFFSET: ${LENDING_NUMBERS_FIRST_SEQUENTIAL_OFFSET:-0}
+    healthcheck:
+        test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+        interval: 5s
+        timeout: 3s
+        retries: 30
+        start_period: 20s
+    networks:
+        lms_network:
+            aliases:
+                - lms-lendings
+
+services:
+    lendings-1:
+        <<: *lendings
+        container_name: lendings_1_in_lms_network
+        ports:
+            - "8089:8080"
+    lendings-2:
+        <<: *lendings
+        container_name: lendings_2_in_lms_network
+        ports:
+            - "8091:8080"
+
+networks:
+    lms_network:
+        external: true
