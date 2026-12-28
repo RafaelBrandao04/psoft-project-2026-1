@@ -1,0 +1,72 @@
+package pt.psoft.g1.psoftg1.replicas.services;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import pt.psoft.g1.psoftg1.replicas.model.BookCopyReplica;
+import pt.psoft.g1.psoftg1.replicas.model.BookReplica;
+import pt.psoft.g1.psoftg1.replicas.model.ReaderReplica;
+import pt.psoft.g1.psoftg1.replicas.repositories.BookCopyReplicaRepository;
+import pt.psoft.g1.psoftg1.replicas.repositories.BookReplicaRepository;
+import pt.psoft.g1.psoftg1.replicas.repositories.ReaderReplicaRepository;
+
+import java.time.Instant;
+
+/**
+ * Keeps the local replicas of readers, books and copies (CQRS projections fed by events). Each update applies only
+ * newer state, so duplicated and out-of-order events change nothing. Runs in the consumer's transaction.
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional(propagation = Propagation.MANDATORY)
+public class ReplicaService {
+
+    private final ReaderReplicaRepository readerRepository;
+    private final BookReplicaRepository bookRepository;
+    private final BookCopyReplicaRepository copyRepository;
+
+    public boolean applyReader(String readerNumber, String username, String fullName, String membershipStatus,
+            boolean blockedForLending, Instant occurredAt) {
+        ReaderReplica reader = readerRepository.findById(requireKey(readerNumber, "readerNumber"))
+                .orElseGet(() -> new ReaderReplica(readerNumber));
+        boolean applied = reader.apply(username, fullName, membershipStatus, blockedForLending, occurredAt);
+        if (applied) {
+            readerRepository.save(reader);
+        }
+        return applied;
+    }
+
+    public boolean applyBook(String isbn, String title, String genre, Long version) {
+        BookReplica book = bookRepository.findById(requireKey(isbn, "isbn")).orElseGet(() -> new BookReplica(isbn));
+        boolean applied = book.apply(title, genre, requireVersion(version, "book " + isbn));
+        if (applied) {
+            bookRepository.save(book);
+        }
+        return applied;
+    }
+
+    public boolean applyCopy(String copyId, String isbn, String status, Long version) {
+        BookCopyReplica copy = copyRepository.findById(requireKey(copyId, "copyId"))
+                .orElseGet(() -> new BookCopyReplica(copyId, requireKey(isbn, "isbn")));
+        boolean applied = copy.apply(status, requireVersion(version, "copy " + copyId));
+        if (applied) {
+            copyRepository.save(copy);
+        }
+        return applied;
+    }
+
+    private static String requireKey(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Event without " + field);
+        }
+        return value;
+    }
+
+    private static long requireVersion(Long version, String what) {
+        if (version == null) {
+            throw new IllegalArgumentException("Event of " + what + " without version");
+        }
+        return version;
+    }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Exclude MapStruct generated implementations -->
+    <Match>
+        <Class name="~.*MapperImpl.*"/>
+    </Match>
+    <!-- Exclude Lombok generated builders -->
+    <Match>
+        <Class name="~.*Builder.*"/>
+    </Match>
+    <!-- Exclude JPA entity / Spring DI representation exposure false positives -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Suppress CT_CONSTRUCTOR_THROW on domain Value Objects / Entities where constructor validation throws (aligned with Projeto_1) -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+</FindBugsFilter>
