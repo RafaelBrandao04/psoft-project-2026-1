@@ -75,7 +75,7 @@ O lado *command* tem as quatro camadas da Clean Architecture. O lado *query* nã
 
 ### 2.4 Nível 3 — `lms-readers` e `lms-authnusers` e Fluxo de Eventos (Iteração 2)
 
-`lms-readers` e `lms-authnusers` seguem a mesma estrutura em 4 camadas da Clean Architecture (`TM-04`..`TM-06`). O fluxo de eventos mostra a comunicação assíncrona entre todos os serviços através das interfaces `Publish API` e `Notify API` do *broker*. O tracejado e o `(*)` marcam o que está planeado e ainda não existe no código (`lms-lendings`, `#39`, e o iniciador da RF2 em `lms-readers`, `#38`):
+`lms-readers` e `lms-authnusers` seguem a mesma estrutura em 4 camadas da Clean Architecture (`TM-04`..`TM-06`). O fluxo de eventos mostra a comunicação assíncrona entre todos os serviços através das interfaces `Publish API` e `Notify API` do *broker*. Os quatro serviços e as três Sagas já estão implementados:
 
 ![VA_N3_Readers.png](Vista%20Arquitetural/VA_N3_Readers.png)
 
@@ -195,6 +195,19 @@ Saga coreografada entre `lms-books` e `lms-readers`; regras e decisões em [RF1]
   ![VP_N3_ConsolidateGenre.png](Vista%20Processos/png/VP_N3_ConsolidateGenre.png)
 - **Estados da Saga:**
   ![VP_ConsolidateGenre_States.png](Vista%20Processos/png/VP_ConsolidateGenre_States.png)
+
+### 6.3 RF2 — Encerrar Filiação de Leitor
+
+Saga coreografada *fan-out/fan-in* entre `lms-readers`, `lms-lendings` e `lms-authnusers`; regras e decisões em [RF2](functional-requirements/rf2-encerramento-leitor.md).
+
+- **Nível 1:**
+  ![VP_N1_CloseReader.png](Vista%20Processos/png/VP_N1_CloseReader.png)
+- **Nível 2:**
+  ![VP_N2_CloseReader.png](Vista%20Processos/png/VP_N2_CloseReader.png)
+- **Nível 3:**
+  ![VP_N3_CloseReader.png](Vista%20Processos/png/VP_N3_CloseReader.png)
+- **Estados da Saga:**
+  ![VP_CloseReader_States.png](Vista%20Processos/png/VP_CloseReader_States.png)
 
 ---
 

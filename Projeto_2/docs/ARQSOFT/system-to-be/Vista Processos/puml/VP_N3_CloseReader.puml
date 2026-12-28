@@ -1,0 +1,110 @@
+@startuml VP_N3_CloseReader
+title Process View (Level 3) - Close Reader Membership (RF2) - lms-readers components
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":ReaderClosureController" as Controller
+participant ":ReaderClosureSagaService" as Service
+participant ":ReaderRepository" as ReaderRepo
+participant ":ReaderClosureSagaRepository" as SagaRepo
+participant ":OutboxWriter" as Writer
+participant ":OutboxEventRepository" as OutboxRepo
+participant ":OutboxRelay" as Relay
+participant ":MessageBroker" as Broker
+participant ":ReaderDomainEventsConsumer" as Consumer
+participant ":IdempotentEventProcessor" as Idem
+participant ":ReaderClosureTimeoutScheduler" as Timeout
+
+== Request: one local transaction ==
+Client -> Controller : POST /api/readers/{year}/{seq}/closure-requests
+activate Controller
+Controller -> Service : start(readerNumber)
+activate Service
+Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+note right of ReaderRepo : pessimistic write lock\n(serializes concurrent requests)
+Service -> SagaRepo : existsByReaderNumberAndStatus(readerNumber, PENDING)
+SagaRepo --> Service : false (otherwise 409 Conflict)
+Service -> Service : reader.requestClosure() (ACTIVE → PENDING_CLOSURE)
+Service -> ReaderRepo : save(reader)
+Service -> SagaRepo : save(ReaderClosureSaga(PENDING))
+Service -> Writer : enqueue(«event» ReaderClosureRequested)
+Writer -> OutboxRepo : save(OutboxEvent(PENDING))
+Service --> Controller : saga (PENDING)
+deactivate Service
+Controller --> Client : 202 Accepted (Location, Retry-After: 2)
+deactivate Controller
+
+== Publication: Transactional Outbox ==
+Relay -> OutboxRepo : findReadyForPublishLocked(now, batchSize)\n(FOR UPDATE SKIP LOCKED)
+activate Relay
+OutboxRepo --> Relay : events
+Relay -> Broker : send(«event» ReaderClosureRequested) with publisher confirm
+alt ACK received
+    Broker --> Relay : ACK
+    Relay -> OutboxRepo : save(event.markPublished())
+else no ACK / timeout
+    Relay -> OutboxRepo : save(event.recordFailure()) : backoff retry
+end
+deactivate Relay
+
+== Replies from lms-lendings and lms-authnusers ==
+Broker -> Consumer : onSagaEventMessage(rawJson)
+activate Consumer
+Consumer -> Idem : process(envelope, "lms-readers.sagas", action)
+activate Idem
+Idem -> Idem : insert ProcessedEvent(eventId)\n(duplicate: skip)
+alt ReaderLoansVerified or UserAccountDisabled
+    Idem -> Service : onLoansVerified(sagaId) / onUserAccountDisabled(sagaId)
+    activate Service
+    Service -> SagaRepo : findBySagaIdForUpdate(sagaId)
+    note right of SagaRepo : pessimistic lock (saga → reader\norder matches cancelOverdue)
+    alt saga PENDING
+        Service -> Service : markLoansVerified() / markAccountDisabled()
+        alt isReadyToComplete() (fan-in complete)
+            Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+            Service -> Service : reader.completeClosure() (PENDING_CLOSURE → CLOSED)
+            Service -> Service : saga.complete() (PENDING → COMPLETED)
+            Service -> Writer : enqueue(«event» ReaderMembershipClosed)
+        else waiting for the other participant
+            Service -> SagaRepo : save(saga)
+        end
+    else saga CANCELLED or FAILED (late confirmation)
+        Service -> Writer : enqueue(<color:#D35400>«event» ReaderClosureCancelled</color>)
+    end
+    deactivate Service
+else ReaderHasActiveLoans
+    Idem -> Service : onReaderHasActiveLoans(sagaId, reason)
+    activate Service
+    Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+    Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
+    Service -> Service : saga.reject(reason) (PENDING → REJECTED)
+    deactivate Service
+else UserAccountDisableFailed
+    Idem -> Service : onUserAccountDisableFailed(sagaId, errorReason)
+    activate Service
+    Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+    Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
+    Service -> Service : saga.fail(errorReason) (PENDING → FAILED)
+    Service -> Writer : enqueue(<color:#D35400>«event» ReaderClosureCancelled</color>)
+    deactivate Service
+end
+deactivate Idem
+deactivate Consumer
+
+== Timeout: the waiting service compensates ==
+Timeout -> Service : cancelOverdue(now)
+activate Timeout
+activate Service
+Service -> SagaRepo : findOverdueLocked(now, batchSize) (SKIP LOCKED)
+loop each overdue saga
+    Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+    Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
+    Service -> Service : saga.cancel("SAGA_TIMEOUT") (PENDING → CANCELLED)
+    Service -> Writer : enqueue(<color:#D35400>«event» ReaderClosureCancelled</color>)
+end
+deactivate Service
+deactivate Timeout
+
+@enduml

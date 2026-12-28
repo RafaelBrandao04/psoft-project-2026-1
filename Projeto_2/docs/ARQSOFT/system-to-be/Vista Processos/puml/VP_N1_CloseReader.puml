@@ -1,0 +1,26 @@
+@startuml VP_N1_CloseReader
+title Process View (Level 1) - Close Reader Membership (RF2)
+
+autonumber
+skinparam shadowing false
+
+actor "Librarian" as Librarian
+participant ":LMS" as LMS
+
+Librarian -> LMS : POST /api/readers/{year}/{seq}/closure-requests
+activate LMS
+LMS --> Librarian : 202 Accepted {sagaId}\nLocation: /api/readers/closure-requests/{sagaId}
+deactivate LMS
+
+note over LMS
+  The reader membership stays PENDING_CLOSURE
+  until lms-lendings confirms zero active loans
+  and lms-authnusers disables the login account.
+end note
+
+Librarian -> LMS : GET /api/readers/closure-requests/{sagaId}
+activate LMS
+LMS --> Librarian : 200 OK {status: PENDING | COMPLETED | REJECTED | FAILED | CANCELLED}
+deactivate LMS
+
+@enduml

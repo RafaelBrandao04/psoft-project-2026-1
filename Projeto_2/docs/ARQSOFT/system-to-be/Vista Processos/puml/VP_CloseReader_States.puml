@@ -1,0 +1,35 @@
+@startuml VP_CloseReader_States
+title Process View - Close Reader Membership (RF2) - ReaderClosureSaga states (lms-readers)
+
+skinparam shadowing false
+
+[*] --> PENDING : POST accepted (202)\nreader → PENDING_CLOSURE
+
+state PENDING {
+  [*] --> WaitingBoth
+  WaitingBoth --> LoansOnly : ReaderLoansVerified
+  WaitingBoth --> AccountOnly : UserAccountDisabled
+  LoansOnly --> ReadyToComplete : UserAccountDisabled
+  AccountOnly --> ReadyToComplete : ReaderLoansVerified
+}
+
+PENDING --> COMPLETED : both confirmed /\nreader → CLOSED,\npublish ReaderMembershipClosed
+PENDING --> REJECTED : ReaderHasActiveLoans /\nreader → ACTIVE\n(no cancellation event)
+PENDING --> FAILED : UserAccountDisableFailed /\nreader → ACTIVE,\npublish ReaderClosureCancelled
+PENDING --> CANCELLED : deadline passed /\nreader → ACTIVE,\npublish ReaderClosureCancelled
+
+FAILED --> FAILED : late confirmation /\nre-publish ReaderClosureCancelled
+CANCELLED --> CANCELLED : late confirmation /\nre-publish ReaderClosureCancelled
+
+COMPLETED --> [*]
+REJECTED --> [*]
+FAILED --> [*]
+CANCELLED --> [*]
+
+note right of PENDING
+  PATCH /api/readers is refused (409)
+  while membershipStatus == PENDING_CLOSURE
+  so username cannot diverge mid-Saga.
+end note
+
+@enduml

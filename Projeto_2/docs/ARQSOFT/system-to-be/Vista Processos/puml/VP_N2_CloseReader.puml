@@ -1,0 +1,118 @@
+@startuml VP_N2_CloseReader
+title Process View (Level 2) - Close Reader Membership (RF2) - choreographed Saga
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":Readers" as Readers
+participant ":MessageBroker" as Broker
+participant ":Lendings" as Lendings
+participant ":AuthnUsers" as Users
+
+ref over Readers, Broker, Lendings, Users : Event subscriptions (durable queues with DLQ, one per service)
+
+Client -> Readers : POST /api/readers/{year}/{seq}/closure-requests
+activate Readers
+Readers -> Readers : lock Reader, set PENDING_CLOSURE\ncreate ReaderClosureSaga(PENDING)\n+ outbox «event» ReaderClosureRequested\n(same local transaction)
+Readers --> Client : 202 Accepted {sagaId}\nLocation: /api/readers/closure-requests/{sagaId}\nRetry-After: 2
+deactivate Readers
+
+note over Readers, Broker
+  Outbox relay publishes after the commit
+  (at-least-once; consumers are idempotent)
+end note
+Readers -> Broker : «event» ReaderClosureRequested\n{sagaId, readerNumber, username}
+Broker -> Lendings : «event» ReaderClosureRequested\n{sagaId, readerNumber, username}
+activate Lendings
+Lendings -> Lendings : verify zero active loans
+
+alt zero active loans (parallel fan-out / fan-in)
+    Lendings -> Lendings : block reader replica (PENDING_CLOSURE)
+    Lendings -> Broker : «event» ReaderLoansVerified\n{sagaId, readerNumber, username, activeLoansCount: 0}
+    deactivate Lendings
+
+    par fan-out to Readers
+        Broker -> Readers : «event» ReaderLoansVerified
+        activate Readers
+        Readers -> Readers : mark loansVerified = true
+        deactivate Readers
+    else fan-out to AuthnUsers
+        Broker -> Users : «event» ReaderLoansVerified
+        activate Users
+        Users -> Users : disable account (enabled = false,\ndisabledBySagaId = sagaId)
+        alt account disabled
+            Users -> Broker : «event» UserAccountDisabled\n{sagaId, readerNumber, username, disabled: true}
+            deactivate Users
+            Broker -> Readers : «event» UserAccountDisabled
+            activate Readers
+            Readers -> Readers : mark accountDisabled = true
+            opt loansVerified && accountDisabled (fan-in complete, either order)
+                Readers -> Readers : Reader(PENDING_CLOSURE → CLOSED)\nSaga(PENDING → COMPLETED)
+                Readers -> Broker : «event» ReaderMembershipClosed\n{sagaId, readerNumber, username, membershipStatus: CLOSED}
+                Broker -> Lendings : «event» ReaderMembershipClosed
+                activate Lendings
+                Lendings -> Lendings : reader replica(PENDING_CLOSURE → CLOSED)\n(lending history preserved)
+                deactivate Lendings
+            end
+            deactivate Readers
+        else account disable fails
+            activate Users
+            Users -> Broker : <color:#D35400>«event» UserAccountDisableFailed</color>\n<color:#D35400>{sagaId, errorReason}</color>
+            deactivate Users
+            Broker -> Readers : <color:#D35400>«event» UserAccountDisableFailed</color>
+            activate Readers
+            Readers -> Readers : Reader(PENDING_CLOSURE → ACTIVE)\nSaga(PENDING → FAILED)
+            Readers -> Broker : <color:#D35400>«event» ReaderClosureCancelled</color>\n<color:#D35400>{sagaId, readerNumber, username, reason}</color>
+            deactivate Readers
+            Broker -> Lendings : <color:#D35400>«event» ReaderClosureCancelled</color>
+            activate Lendings
+            Lendings -> Lendings : compensate: release PENDING_CLOSURE block
+            deactivate Lendings
+        end
+    end
+else reader has active loans (business rejection)
+    activate Lendings
+    Lendings -> Broker : <color:#D35400>«event» ReaderHasActiveLoans</color>\n<color:#D35400>{sagaId, activeLoansCount, reason}</color>
+    deactivate Lendings
+    Broker -> Readers : <color:#D35400>«event» ReaderHasActiveLoans</color>
+    activate Readers
+    opt Saga is PENDING
+        Readers -> Readers : Reader(PENDING_CLOSURE → ACTIVE)\nSaga(PENDING → REJECTED)\n(no cancellation event: nobody else changed state)
+    end
+    deactivate Readers
+else no complete confirmation before deadline (timeout)
+    activate Readers
+    Readers -> Readers : timeout: Reader(PENDING_CLOSURE → ACTIVE)\nSaga(PENDING → CANCELLED, SAGA_TIMEOUT)
+    Readers -> Broker : <color:#D35400>«event» ReaderClosureCancelled</color>\n<color:#D35400>{sagaId, readerNumber, username, SAGA_TIMEOUT}</color>
+    deactivate Readers
+    par idempotent compensation (only participants that changed state)
+        Broker -> Lendings : <color:#D35400>«event» ReaderClosureCancelled</color>
+        activate Lendings
+        opt replica blocked by this sagaId
+            Lendings -> Lendings : release PENDING_CLOSURE block
+        end
+        deactivate Lendings
+    else
+        Broker -> Users : <color:#D35400>«event» ReaderClosureCancelled</color>
+        activate Users
+        opt account disabled by this sagaId
+            Users -> Users : reactivate account (enabled = true)
+        end
+        deactivate Users
+    end
+end
+
+Client -> Readers : GET /api/readers/closure-requests/{sagaId}
+activate Readers
+Readers --> Client : 200 OK {status, loansVerified, accountDisabled}
+deactivate Readers
+
+legend right
+  **Fan-out / Fan-in choreography (RF2)**
+  Readers → Lendings → (Readers || AuthnUsers) → Readers → Lendings
+  No orchestrator: each service reacts to events
+  and compensates only state it modified for that sagaId.
+endlegend
+
+@enduml
