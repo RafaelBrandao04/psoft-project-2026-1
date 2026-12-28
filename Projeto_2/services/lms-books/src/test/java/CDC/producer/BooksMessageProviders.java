@@ -43,6 +43,13 @@ public class BooksMessageProviders {
         return CatalogEventMessages.copyStatusChanged();
     }
 
+    // Beta release (#51): the stage and audiences of a feature, applied by every query replica
+
+    @PactVerifyProvider("a FeatureReleaseChanged event")
+    public MessageAndMetadata featureReleaseChanged() {
+        return CatalogEventMessages.featureReleaseChanged();
+    }
+
     // RF3 replies to lms-lendings (BookCopyMarkedLost also feeds the read model)
 
     @PactVerifyProvider("a BookCopyMarkedLost event")

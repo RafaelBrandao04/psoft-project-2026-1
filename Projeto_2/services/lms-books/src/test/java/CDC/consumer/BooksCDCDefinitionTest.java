@@ -16,6 +16,7 @@ import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjection;
 import pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookCopyEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookEventPayload;
+import pt.psoft.g1.psoftg1.shared.events.FeatureReleaseEventPayload;
 
 import java.util.List;
 
@@ -83,6 +84,13 @@ class BooksCDCDefinitionTest {
                 .withContent(envelope("BookCopyMarkedLost", p -> CatalogEventContract.copy(p, "LOST"))).toPact();
     }
 
+    @Pact(consumer = CONSUMER)
+    V4Pact featureReleaseChanged(MessagePactBuilder builder) {
+        return builder.expectsToReceive("a FeatureReleaseChanged event")
+                .withMetadata(metadata("books.feature.release.changed"))
+                .withContent(envelope("FeatureReleaseChanged", CatalogEventContract::featureRelease)).toPact();
+    }
+
     @Test
     @PactTestFor(pactMethod = "bookCreated")
     void readsBookCreated(List<V4Interaction.AsynchronousMessage> messages) {
@@ -123,6 +131,19 @@ class BooksCDCDefinitionTest {
     @PactTestFor(pactMethod = "copyMarkedLost")
     void readsCopyMarkedLost(List<V4Interaction.AsynchronousMessage> messages) {
         assertCopy(messages, "LOST");
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "featureReleaseChanged")
+    void readsFeatureReleaseChanged(List<V4Interaction.AsynchronousMessage> messages) {
+        receive(messages);
+        ArgumentCaptor<FeatureReleaseEventPayload> event = ArgumentCaptor.forClass(FeatureReleaseEventPayload.class);
+        verify(projection).applyFeatureRelease(event.capture());
+        assertThat(event.getValue().feature()).isEqualTo("related-books");
+        assertThat(event.getValue().stage()).isEqualTo("BETA");
+        assertThat(event.getValue().betaUsers()).containsExactly("joao@gmail.com");
+        assertThat(event.getValue().changedAt()).isNotNull();
+        assertThat(event.getValue().version()).isEqualTo(1L);
     }
 
     private void assertBook(List<V4Interaction.AsynchronousMessage> messages) {

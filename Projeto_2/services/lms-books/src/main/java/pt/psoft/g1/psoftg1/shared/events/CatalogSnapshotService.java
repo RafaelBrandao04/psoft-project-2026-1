@@ -9,6 +9,8 @@ import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.authormanagement.repositories.AuthorRepository;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookRepository;
+import pt.psoft.g1.psoftg1.featurerelease.model.FeatureRelease;
+import pt.psoft.g1.psoftg1.featurerelease.repositories.FeatureReleaseRepository;
 import pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopy;
 import pt.psoft.g1.psoftg1.inventorymanagement.repositories.BookCopyRepository;
 
@@ -28,9 +30,10 @@ public class CatalogSnapshotService {
     private final AuthorRepository authorRepository;
     private final BookRepository bookRepository;
     private final BookCopyRepository copyRepository;
+    private final FeatureReleaseRepository featureReleaseRepository;
     private final CatalogEventPublisher eventPublisher;
 
-    public record Snapshot(int authors, int books, int copies) {
+    public record Snapshot(int authors, int books, int copies, int featureReleases) {
     }
 
     @Transactional
@@ -42,7 +45,11 @@ public class CatalogSnapshotService {
         books.forEach(eventPublisher::bookUpdated);
         List<BookCopy> copies = copyRepository.findAll();
         copies.forEach(copy -> eventPublisher.copyStatusChanged(copy, "SNAPSHOT", null));
-        Snapshot snapshot = new Snapshot(authors.size(), books.size(), copies.size());
+        // The releases too: a rebuilt read model must not show a feature to an audience it was withdrawn from
+        List<FeatureRelease> releases = featureReleaseRepository.findAllByOrderByFeature();
+        releases.forEach(eventPublisher::featureReleaseChanged);
+
+        Snapshot snapshot = new Snapshot(authors.size(), books.size(), copies.size(), releases.size());
         log.info("[BOOKS] Catalogue republished to the read model: {}", snapshot);
         return snapshot;
     }

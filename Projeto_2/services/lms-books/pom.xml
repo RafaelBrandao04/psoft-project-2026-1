@@ -585,10 +585,13 @@
                         <param>pt.psoft.g1.psoftg1.genremanagement.model.*</param>
                         <param>pt.psoft.g1.psoftg1.shared.model.*</param>
                         <param>pt.psoft.g1.psoftg1.inventorymanagement.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.featurerelease.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.shared.release.*</param>
                     </targetClasses>
                     <targetTests>
                         <param>model.*</param>
                         <param>pt.psoft.g1.psoftg1.*.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.shared.release.*</param>
                     </targetTests>
                     <outputFormats>
                         <outputFormat>XML</outputFormat>

@@ -35,7 +35,7 @@ public class QueryMessagingConfig {
                 BindingBuilder.bind(dlq).to(lmsDeadLetterExchange).with(name + ".dlq")));
         for (String key : List.of(keys.getBookCreated(), keys.getBookUpdated(), keys.getAuthorCreated(),
                 keys.getAuthorUpdated(), keys.getBookCopyAdded(), keys.getBookCopyStatusChanged(),
-                keys.getBookCopyMarkedLost())) {
+                keys.getBookCopyMarkedLost(), keys.getFeatureReleaseChanged())) {
             declarables.add(BindingBuilder.bind(queue).to(lmsEventsExchange).with(key));
         }
         return new Declarables(declarables);

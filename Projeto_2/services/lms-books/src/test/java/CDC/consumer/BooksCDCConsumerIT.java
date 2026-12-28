@@ -27,7 +27,7 @@ class BooksCDCConsumerIT {
     void everyMessageOfThePactIsReadByTheQuerySide() {
         Pact pact = DefaultPactReader.INSTANCE.loadPact(PACT);
         List<Message> messages = pact.asMessagePact().get().getMessages();
-        assertThat(messages).hasSize(7);
+        assertThat(messages).hasSize(8);
 
         for (Message message : messages) {
             CatalogProjection projection = CatalogEventContract.projection();

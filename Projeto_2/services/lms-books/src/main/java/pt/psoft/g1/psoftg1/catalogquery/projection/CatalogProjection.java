@@ -10,9 +10,11 @@ import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.catalogquery.model.AuthorDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.BookDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.CopyDocument;
+import pt.psoft.g1.psoftg1.catalogquery.model.FeatureReleaseDocument;
 import pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookCopyEventPayload;
+import pt.psoft.g1.psoftg1.shared.events.FeatureReleaseEventPayload;
 
 import java.time.Instant;
 import java.util.List;
@@ -80,6 +82,21 @@ public class CatalogProjection {
                 .set("version", event.version())
                 .set("updatedAt", Instant.now());
         return upsertIfNewer(event.copyId(), event.version(), update, CopyDocument.class);
+    }
+
+    /** The release of a feature (ISSUE-22 / #51): the newest change wins, like every other document here. */
+    public boolean applyFeatureRelease(FeatureReleaseEventPayload event) {
+        requireKeyAndVersion(event.feature(), event.version(), "feature release");
+        Update update = new Update()
+                .set("stage", event.stage())
+                .set("internalUsers", event.internalUsers() != null ? event.internalUsers() : List.of())
+                .set("betaUsers", event.betaUsers() != null ? event.betaUsers() : List.of())
+                .set("changedBy", event.changedBy())
+                .set("changedAt", event.changedAt())
+                .set("reason", event.reason())
+                .set("version", event.version())
+                .set("updatedAt", Instant.now());
+        return upsertIfNewer(event.feature(), event.version(), update, FeatureReleaseDocument.class);
     }
 
     /**

@@ -72,12 +72,24 @@ final class CatalogEventContract {
                 .integerType("version", 0L);
     }
 
+    static void featureRelease(PactDslJsonBody payload) {
+        payload.stringValue("feature", "related-books")
+                .stringMatcher("stage", "^(OFF|INTERNAL|BETA|GENERAL)$", "BETA")
+                .eachLike("internalUsers", PactDslJsonRootValue.stringType("maria@gmail.com"))
+                .eachLike("betaUsers", PactDslJsonRootValue.stringType("joao@gmail.com"))
+                .stringType("changedBy", "maria@gmail.com")
+                .stringMatcher("changedAt", ISO_INSTANT, "2026-12-28T10:00:00Z")
+                .stringType("reason", "beta for the invited readers")
+                .integerType("version", 1L);
+    }
+
     /** The real consumer of the query side over a mocked read model: what is checked is reading the message. */
     static CatalogProjectionConsumer consumer(CatalogProjection projection) {
         ObjectMapper objectMapper = MessageContracts.objectMapper();
         when(projection.applyBook(any())).thenReturn(true);
         when(projection.applyAuthor(any())).thenReturn(true);
         when(projection.applyCopy(any())).thenReturn(true);
+        when(projection.applyFeatureRelease(any())).thenReturn(true);
         return new CatalogProjectionConsumer(new DomainEventParser(objectMapper), objectMapper, projection,
                 mock(ReadModelBootstrap.class));
     }

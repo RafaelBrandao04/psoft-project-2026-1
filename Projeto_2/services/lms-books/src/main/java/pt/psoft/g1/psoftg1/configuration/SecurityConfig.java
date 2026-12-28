@@ -125,6 +125,13 @@ public class SecurityConfig {
                 .hasRole(Role.LIBRARIAN)
                 // rebuild of the read model (command side)
                 .requestMatchers(HttpMethod.POST, "/api/admin/catalog/republish").hasRole(Role.LIBRARIAN)
+                // beta release of the related books (#51): who sees them is decided per user by the release, not
+                // by role; the release itself is managed by librarians
+                .requestMatchers(HttpMethod.GET, "/api/books/{isbn}/related").hasAnyRole(Role.READER, Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.POST, "/api/books/{isbn}/related/feedback")
+                .hasAnyRole(Role.READER, Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/admin/features/{feature}").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.PUT, "/api/admin/features/{feature}").hasRole(Role.LIBRARIAN)
                 // endBooks
                 // RF1 genre consolidation (Process API)
                 .requestMatchers(HttpMethod.POST, "/api/genres/consolidations").hasRole(Role.LIBRARIAN)

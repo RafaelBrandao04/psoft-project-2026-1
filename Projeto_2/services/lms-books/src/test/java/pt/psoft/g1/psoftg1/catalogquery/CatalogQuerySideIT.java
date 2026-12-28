@@ -27,11 +27,13 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import pt.psoft.g1.psoftg1.catalogquery.model.AuthorDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.BookDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.CopyDocument;
+import pt.psoft.g1.psoftg1.catalogquery.model.FeatureReleaseDocument;
 import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumer;
 import pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrap;
 import pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookCopyEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookEventPayload;
+import pt.psoft.g1.psoftg1.shared.events.FeatureReleaseEventPayload;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
 
 import javax.sql.DataSource;
@@ -43,6 +45,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -61,7 +64,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @Testcontainers(disabledWithoutDocker = true)
 // the periodic read model check is called by the tests, not by the scheduler
-@SpringBootTest(properties = "lms.read-model.check-interval=PT1H")
+// and the release is read on every request, so a test sees the release the previous step projected
+@SpringBootTest(properties = { "lms.read-model.check-interval=PT1H", "lms.features.cache-ttl=PT0S" })
 @AutoConfigureMockMvc
 @ActiveProfiles("query")
 class CatalogQuerySideIT {
@@ -94,6 +98,7 @@ class CatalogQuerySideIT {
         mongo.dropCollection(BookDocument.class);
         mongo.dropCollection(AuthorDocument.class);
         mongo.dropCollection(CopyDocument.class);
+        mongo.dropCollection(FeatureReleaseDocument.class);
     }
 
     @Test
@@ -245,6 +250,94 @@ class CatalogQuerySideIT {
         mockMvc.perform(get("/api/books/9789999999999/copies/COPY-9782826012092-02").with(librarian()))
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/books/9782826012092/copies").with(reader())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void onlyTheAudienceOfTheProjectedStageSeesTheRelatedBooks() throws Exception {
+        catalogue();
+        // never released: hidden from everyone, even the internal users
+        related("9789720049576", user("maria@gmail.com")).andExpect(status().isNotFound());
+
+        assertThat(apply("FeatureReleaseChanged", release("INTERNAL", 0L))).isTrue();
+        related("9789720049576", user("Maria@gmail.com")).andExpect(status().isOk());
+        related("9789720049576", user("joao@gmail.com")).andExpect(status().isNotFound());
+        related("9789720049576", user("pedro@gmail.com")).andExpect(status().isNotFound());
+
+        assertThat(apply("FeatureReleaseChanged", release("BETA", 1L))).isTrue();
+        related("9789720049576", user("maria@gmail.com")).andExpect(status().isOk());
+        related("9789720049576", user("joao@gmail.com")).andExpect(status().isOk());
+        related("9789720049576", user("pedro@gmail.com")).andExpect(status().isNotFound());
+
+        // a late or repeated event does not take the release back
+        assertThat(apply("FeatureReleaseChanged", release("INTERNAL", 0L))).isFalse();
+        related("9789720049576", user("joao@gmail.com")).andExpect(status().isOk());
+
+        assertThat(apply("FeatureReleaseChanged", release("GENERAL", 2L))).isTrue();
+        related("9789720049576", user("pedro@gmail.com")).andExpect(status().isOk());
+
+        // the kill switch: back to OFF, hidden from everyone at once
+        assertThat(apply("FeatureReleaseChanged", release("OFF", 3L))).isTrue();
+        related("9789720049576", user("maria@gmail.com")).andExpect(status().isNotFound());
+        related("9789720049576", user("pedro@gmail.com")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/books/9789720049576/related")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theAppliedReleaseIsReadByLibrariansOnly() throws Exception {
+        mockMvc.perform(get("/api/admin/features/related-books").with(librarian()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stage").value("OFF"))
+                .andExpect(jsonPath("$.version").doesNotExist());
+        apply("FeatureReleaseChanged", release("BETA", 5L));
+        mockMvc.perform(get("/api/admin/features/related-books").with(librarian()))
+                .andExpect(header().string("ETag", "\"5\""))
+                .andExpect(jsonPath("$.stage").value("BETA"))
+                .andExpect(jsonPath("$.internalUsers", contains("maria@gmail.com")))
+                .andExpect(jsonPath("$.betaUsers", contains("joao@gmail.com")))
+                .andExpect(jsonPath("$.reason").value("stage BETA"));
+        mockMvc.perform(get("/api/admin/features/related-books").with(reader())).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/features/unknown").with(librarian())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void relatedBooksAreRankedByCommonAuthorsThenGenreThenTitle() throws Exception {
+        catalogue();
+        apply("FeatureReleaseChanged", release("GENERAL", 0L));
+
+        // Maias (Ana Pereira, Romance): the book of the same author before the one of the same genre
+        related("9789720049576", reader())
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store, private"))
+                .andExpect(header().stringValues("Vary", hasItem("Authorization")))
+                .andExpect(jsonPath("$.items[*].book.isbn", contains("9782826012092", "9789720046711")))
+                .andExpect(jsonPath("$.items[*].score", contains(2, 1)))
+                .andExpect(jsonPath("$.items[0].reasons", contains("same author: Ana Pereira")))
+                .andExpect(jsonPath("$.items[1].reasons", contains("same genre: Romance")))
+                .andExpect(jsonPath("$.items[0].book._links.self", endsWith("/api/books/9782826012092")));
+        // O Inspetor Max (Ana Pereira and Rui Costa): same score, by title
+        related("9782826012092", reader())
+                .andExpect(jsonPath("$.items[*].book.title", contains("Amor de Perdição", "Maias")));
+        mockMvc.perform(get("/api/books/9782826012092/related").param("limit", "1").with(reader()))
+                .andExpect(jsonPath("$.items[*].book.title", contains("Amor de Perdição")));
+        mockMvc.perform(get("/api/books/9782826012092/related").param("limit", "0").with(reader()))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/books/9782826012092/related").param("limit", "21").with(reader()))
+                .andExpect(status().isBadRequest());
+        related("9780000000000", reader()).andExpect(status().isNotFound());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions related(String isbn, RequestPostProcessor user)
+            throws Exception {
+        return mockMvc.perform(get("/api/books/" + isbn + "/related").with(user));
+    }
+
+    private static FeatureReleaseEventPayload release(String stage, long version) {
+        return new FeatureReleaseEventPayload("related-books", stage, List.of("maria@gmail.com"),
+                List.of("joao@gmail.com"), "maria@gmail.com", Instant.now(), "stage " + stage, version);
+    }
+
+    private static RequestPostProcessor user(String username) {
+        return jwt().jwt(j -> j.subject("9," + username)).authorities(new SimpleGrantedAuthority("ROLE_READER"));
     }
 
     private void catalogue() {

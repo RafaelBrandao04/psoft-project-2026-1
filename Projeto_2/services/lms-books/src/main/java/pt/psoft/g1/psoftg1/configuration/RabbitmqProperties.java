@@ -44,6 +44,7 @@ public class RabbitmqProperties {
         private String bookCopyAdded = "books.bookcopy.added";
         private String bookCopyStatusChanged = "books.bookcopy.status.changed";
         private String catalogSnapshotRequested = "books.catalog.snapshot.requested";
+        private String featureReleaseChanged = "books.feature.release.changed";
         // RF3 (Saga coordinated by lms-lendings): request and compensation in, reply out
         private String bookCopyLossReported = "lendings.bookcopy.loss.reported";
         private String bookCopyLossCancelled = "lendings.bookcopy.loss.cancelled";

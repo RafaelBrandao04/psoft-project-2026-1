@@ -14,6 +14,7 @@ import pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookCopyEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.BookEventPayload;
 import pt.psoft.g1.psoftg1.shared.events.CatalogEvents;
+import pt.psoft.g1.psoftg1.shared.events.FeatureReleaseEventPayload;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser;
 
@@ -58,6 +59,8 @@ public class CatalogProjectionConsumer {
             case CatalogEvents.BOOK_COPY_ADDED, CatalogEvents.BOOK_COPY_STATUS_CHANGED,
                     CatalogEvents.BOOK_COPY_MARKED_LOST ->
                     projection.applyCopy(read(envelope, BookCopyEventPayload.class));
+            case CatalogEvents.FEATURE_RELEASE_CHANGED ->
+                    projection.applyFeatureRelease(read(envelope, FeatureReleaseEventPayload.class));
             default -> {
                 log.info("[BOOKS-QUERY] Event type '{}' does not change the read model", envelope.getEventType());
                 yield false;

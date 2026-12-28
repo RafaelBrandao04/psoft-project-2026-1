@@ -9,10 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
+import pt.psoft.g1.psoftg1.featurerelease.model.FeatureRelease;
 import pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopy;
 import pt.psoft.g1.psoftg1.shared.model.EntityWithPhoto;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -75,6 +77,18 @@ public class CatalogEventPublisher {
                 Boolean.FALSE, errorReason, null);
         outboxWriter.enqueue("BookCopy", copyId, CatalogEvents.BOOK_COPY_MARK_LOST_FAILED,
                 keys().getBookCopyMarkLostFailed(), sagaId, payload);
+    }
+
+    /** Release of a feature (ISSUE-22 / #51): who sees it, with the version of the change. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void featureReleaseChanged(FeatureRelease release) {
+        entityManager.flush();
+        FeatureReleaseEventPayload payload = new FeatureReleaseEventPayload(release.getFeature(),
+                release.getStage().name(), List.copyOf(release.getInternalUsers()),
+                List.copyOf(release.getBetaUsers()), release.getChangedBy(), release.getChangedAt(),
+                release.getReason(), release.getVersion());
+        outboxWriter.enqueue("FeatureRelease", release.getFeature(), CatalogEvents.FEATURE_RELEASE_CHANGED,
+                keys().getFeatureReleaseChanged(), null, payload);
     }
 
     private void publishBook(Book book, String eventType, String routingKey) {

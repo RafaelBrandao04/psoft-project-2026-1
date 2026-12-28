@@ -44,7 +44,7 @@ class CatalogSnapshotRequestConsumerTest {
     @Test
     void aSnapshotThatFailedIsNotCoalesced() {
         when(snapshotService.republishAll()).thenThrow(new IllegalStateException("database down"))
-                .thenReturn(new CatalogSnapshotService.Snapshot(0, 0, 0));
+                .thenReturn(new CatalogSnapshotService.Snapshot(0, 0, 0, 0));
 
         assertThatThrownBy(() -> consumer.handle(request())).isInstanceOf(IllegalStateException.class);
         consumer.handle(request());

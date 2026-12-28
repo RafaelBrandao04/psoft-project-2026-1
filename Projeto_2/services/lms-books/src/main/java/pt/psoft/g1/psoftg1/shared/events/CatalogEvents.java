@@ -16,6 +16,8 @@ public final class CatalogEvents {
     public static final String BOOK_COPY_MARK_LOST_FAILED = "BookCopyMarkLostFailed";
     /** Sent by a query replica that starts with an empty read model; the command side answers with a snapshot. */
     public static final String CATALOG_SNAPSHOT_REQUESTED = "CatalogSnapshotRequested";
+    /** Release of a feature changed (ISSUE-22 / #51): the query side changes who sees it. */
+    public static final String FEATURE_RELEASE_CHANGED = "FeatureReleaseChanged";
 
     private CatalogEvents() {
     }
