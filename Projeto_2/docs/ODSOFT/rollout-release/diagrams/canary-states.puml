@@ -1,0 +1,34 @@
+@startuml canary-states
+' Canary rollout of lms-books (infra/rollout/canary/canary.sh): states of the candidate slot and transitions.
+' Same notation as infra/rollout/Modes+Transitions.puml (supplied rollout scripts).
+hide empty description
+
+[*] --> Idle
+
+state Idle : slot sem réplicas\nlms.slot.state=idle
+state Deployed : imagem candidata, 2 réplicas/papel\nsem exposição (0 %)
+state "Exposed" as Exposed {
+  state "10 %" as S10
+  state "25 %" as S25
+  state "50 %" as S50
+  state "100 %" as S100
+  S10 --> S25 : validação OK\n∧ guardrails OK
+  S25 --> S50 : validação OK\n∧ guardrails OK
+  S50 --> S100 : validação OK\n∧ guardrails OK
+}
+state Live : slot candidata passa a live\nanterior drenada e a 0
+state Revoked : pesos 100 % live\ncandidata sem pedidos\nlive validada, candidata a 0
+
+Idle --> Deployed : canary.sh <imagem>
+Deployed --> S10 : réplicas UP no Swarm e no Traefik
+Deployed --> Idle : não fica pronta em READY_TIMEOUT\n(nunca exposta)
+S100 --> Live : validação OK ∧ guardrails OK
+Exposed --> Revoked : validação falha\n∨ guardrail falha\n∨ tráfego insuficiente\n∨ erro/interrupção
+Revoked --> Idle
+Live --> [*]
+
+legend right
+Em cada etapa: pesos no Traefik → validação da release (cabeçalho canary)
+→ observação de OBSERVE_SECONDS do tráfego real (Traefik /metrics).
+endlegend
+@enduml

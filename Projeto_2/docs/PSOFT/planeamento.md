@@ -338,7 +338,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [x] Corrigir `build.context` em `Projeto_2/infra/lms-authnusers/` e `Projeto_2/infra/lms-books/` para `../../services/<serviço>`.
   - [x] Limpar flags duplicadas em `Projeto_2/infra/traefik.yml` e validar arranque do `PactDockerCompose.yml` + RabbitMQ + PostgreSQL.
-  - [ ] Validar o arranque do Traefik em Swarm (`docker stack deploy`); por agora só a sintaxe está validada.
+  - [x] Validar o arranque do Traefik em Swarm (`docker stack deploy`): validado pelo stack do Canary ([`infra/rollout/canary/stack.yml`](../../infra/rollout/canary/stack.yml), Traefik `v3.6.2` com *providers* Swarm e ficheiro).
   - [x] Validar `./mvnw clean verify` e arranque em Docker de `lms-authnusers` e `lms-books`.
   - [x] Repor a permissão de execução dos `mvnw` dos serviços e dos scripts de `Projeto_2/infra/rollout/`, perdida na reorganização do repositório (`git update-index --chmod=+x`).
   - [x] Fixar as versões das imagens nos compose (há `postgres:latest`, `lmsbooks:latest` e `pact-broker:latest`) e trocar a imagem descontinuada `openjdk:21-jdk-slim` (ex.: `eclipse-temurin:21`).
@@ -484,7 +484,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [ ] Estender os testes Pact existentes (`lms-books/src/test/java/CDC/`) para cobrir os contratos de produção/consumo de eventos (e chamadas REST críticas) entre todos os microserviços.
     - [x] `lms-books` (Rafael): consumidor de `lms-readers` (RF1), `lms-lendings` (RF3 e empréstimos) e do próprio lado *query* (*snapshot*); fornecedor dos eventos de catálogo, RF1 e RF3, verificado contra os *pacts* do *build* e do Broker. *Routing key* nos metadados de todos os contratos.
-  - [ ] Configurar publicação automática de pacts para o **Pact Broker** com versão ligada ao commit Git e verificação automática do fornecedor sem levantar o sistema inteiro.
+  - [x] Configurar publicação automática de pacts para o **Pact Broker** com versão ligada ao commit Git e verificação automática do fornecedor sem levantar o sistema inteiro: etapa *Contracts* do [`service-pipeline.groovy`](../../ci/service-pipeline.groovy) (Rafael), usada pelos três serviços.
   - [ ] Executar e documentar um **cenário de incompatibilidade real** (ex.: alteração *breaking* no payload de um evento) comprovando a deteção e o bloqueio de progressão na CI.
   - [ ] Redigir análise crítica sobre abrangência, gestão de versões (`can-i-deploy`), evolução de esquemas e limitações dos CDC.
 - **Critérios de Aceitação (Nível 5):** Contratos versionados no Pact Broker, logs de verificação em CI para sucesso e falha (contrato incompatível bloqueado), e análise crítica documentada para ambas as cadeiras.
@@ -577,10 +577,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.8` *(individual — 30/150)* + `ODSOFT 4.2` *(30% de Release!)*
 - **Dependências:** `ISSUE-13`, `ISSUE-14`, `ISSUE-17`
 - **Tarefas:**
-  - [ ] Implementar/adaptar e versionar o fluxo **Canary** via Docker Swarm + Traefik (`infra/rollout/rolloutCanary.sh`, `setWeights.sh`, `dynamic/canaryConfig.yml`) com versões coexistentes e etapas progressivas (ex.: 10% → 30% → 60% → 100%).
-  - [ ] Acoplar **testes automatizados de validação da release** (suite da `ISSUE-17`) após cada passo canary.
-  - [ ] Implementar e demonstrar **revogação automática da release** (`ODSOFT 4.2`): induzir falha nos testes de validação e comprovar que o pipeline/script retira automaticamente o tráfego da versão problemática (peso canary → 0% / restauração da versão estável) e verifica o estado final seguro.
-  - [ ] Documentar autoria individual, tempos de deteção/revogação, análise de falsos alarmes e compromissos face a Blue/Green e Rolling Update.
+  - [x] Implementar/adaptar e versionar o fluxo **Canary** via Docker Swarm + Traefik (`infra/rollout/rolloutCanary.sh`, `setWeights.sh`, `dynamic/canaryConfig.yml`) com versões coexistentes e etapas progressivas (ex.: 10% → 30% → 60% → 100%).
+  - [x] Acoplar **testes automatizados de validação da release** (suite da `ISSUE-17`) após cada passo canary.
+  - [x] Implementar e demonstrar **revogação automática da release** (`ODSOFT 4.2`): induzir falha nos testes de validação e comprovar que o pipeline/script retira automaticamente o tráfego da versão problemática (peso canary → 0% / restauração da versão estável) e verifica o estado final seguro.
+  - [x] Documentar autoria individual, tempos de deteção/revogação, análise de falsos alarmes e compromissos face a Blue/Green e Rolling Update.
+- **Estado:** feito em [`infra/rollout/canary`](../../infra/rollout/canary/) e documentado em [canary-rollout.md](../ODSOFT/rollout-release/canary-rollout.md), com execuções medidas em `campaigns/rollout-release/canary/results/`. A validação usa uma suite própria (`validate-release.sh`) até existir a da `ISSUE-17` (`VALIDATION_CMD`); falta correr nos ambientes da `ISSUE-14`/`ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Canary reproduzível em sucesso e falha induzida, com revogação automática verificável em logs e métricas e explicação crítica do mecanismo.
 
 #### `ISSUE-21` ([#50](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/50)) `[ODSOFT]` — Rollout Individual (Gonçalo): Rolling Update + Dark Launch e Kill Switch

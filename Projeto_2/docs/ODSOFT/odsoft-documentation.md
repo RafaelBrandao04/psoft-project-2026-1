@@ -38,15 +38,17 @@ Projeto_2/
 ├── services/<serviço>/Jenkinsfile      Pipeline de CI por serviço (lms-books, lms-authnusers, lms-readers)
 ├── services/<serviço>/pom.xml          Testes, cobertura, mutação e análise estática (limiares como propriedades)
 ├── infra/                              Compose/Swarm, Traefik, scripts de rollout, init das BD, dev-up.sh
-├── campaigns/                          Scripts comuns de recolha e sumarização das campanhas
+├── infra/rollout/canary/               Canary do lms-books: stack Swarm, canary.sh, validação, job Jenkins
+├── campaigns/                          Scripts comuns de recolha e sumarização; tráfego e resultados das campanhas
 └── docs/ODSOFT/
     ├── odsoft-documentation.md         ÍNDICE MESTRE (este documento)
     ├── system-fixes/system-fixes.md    Correções aos serviços fornecidos e ao ambiente para a base funcionar
-    ├── pipelines/ci-pipelines.md       Critério 1 (1.1, 1.2, 1.3, 1.5) e 2.2: CI, gates, falhas controladas, registo
+    ├── pipelines/ci-pipelines.md       Critério 1 (1.1–1.5) e 2.2: CI, gates, falhas controladas, contratos, registo
+    ├── rollout-release/canary-rollout.md   3.8 (canary, Rafael) e 4.2: rollout, revogação automática, resultados
     └── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
 ```
 
-As pastas dos critérios 2.1, 3 e 4 (aprovisionamento, *deployment*, *release*) são criadas com as respetivas issues, ao lado de `pipelines/`.
+As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-release/`; as restantes pastas dos critérios 2.1 e 3 são criadas com as respetivas issues.
 
 ## 3. Síntese por critério da grelha
 
@@ -55,7 +57,7 @@ As pastas dos critérios 2.1, 3 e 4 (aprovisionamento, *deployment*, *release*) 
 | **1. Integração contínua** (10%) | 1.1 Análise estática | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falhas controladas por registar no Jenkins |
 | | 1.2 Testes unitários | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | | 1.3 Testes de mutação | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
-| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | — | 🔴 |
+| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker), [catálogo de eventos](../ARQSOFT/system-to-be/domain-events-catalog.md) | 🟡 `lms-books` e etapa Contracts feitos; faltam os *pacts* de `lms-readers`/`lms-lendings` e o caso de incompatibilidade |
 | | 1.5 Imagem versionada | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | — | 🔴 Base local: `infra/` e `dev-up.sh` |
 | | 2.2 Registo de contentores | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
@@ -66,9 +68,9 @@ As pastas dos critérios 2.1, 3 e 4 (aprovisionamento, *deployment*, *release*) 
 | | 3.5 Escala por scripts | Daniel (`#57`) | — | 🔴 |
 | | 3.6 *Smoke tests* em dev e *staging* | Daniel (`#46`) | — | 🔴 |
 | | 3.7 *Health checks* e *rollback* em produção | Gonçalo (`#45`) | — | 🔴 |
-| | 3.8 Rollout por estudante | Daniel *blue/green* (`#48`), Rafael *canary* (`#49`), Gonçalo *rolling* (`#50`) | — | 🔴 Scripts base em `infra/rollout` |
+| | 3.8 Rollout por estudante | Daniel *blue/green* (`#48`), Rafael *canary* (`#49`), Gonçalo *rolling* (`#50`) | [canary-rollout](rollout-release/canary-rollout.md) (Rafael) | 🟡 Canary feito em Swarm local; *blue/green* e *rolling* por fazer |
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | — | 🔴 |
-| | 4.2 Revogação automática | Rafael (`#49`) | — | 🔴 |
+| | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente; falta nos ambientes da `#43` |
 | | 4.3 *Dark launch* e *kill switch* | Gonçalo (`#50`) | — | 🔴 |
 | | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | — | 🔴 |
 
@@ -81,7 +83,7 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 | NFR4 deployment independente | Um pipeline por serviço, filtrado pela pasta, com imagem própria no GHCR; `can-i-deploy` como *gate* | [ci-pipelines](pipelines/ci-pipelines.md); contratos (`#41`) | 🟡 |
 | NFR5 dev / *staging* / prod | Stacks por ambiente com ≥2 réplicas | `#43` | 🔴 |
 | NFR6 *rollback* automático | *Health checks* + política de *rollback* | `#45` | 🔴 |
-| NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52` | 🔴 |
+| NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52`; [canary-rollout](rollout-release/canary-rollout.md#3-resultados) | 🟡 Canary: 0 `5xx` e disponibilidade 100 % nas 5 execuções medidas; restantes estratégias por fazer |
 | NFR1 desempenho | Campanhas de carga em *staging* + escala por scripts | `#54`, `#57`, [protocolo](measurement/measurement-protocol.md) | 🟡 |
 | NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | `#55` | 🔴 |
 | NFR7 continuidade | Campanhas de falha, atualização e recuperação | `#56`, [protocolo](measurement/measurement-protocol.md) | 🔴 |
@@ -91,5 +93,5 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 ## 5. Pendentes imediatos
 
 - **1.1–1.3:** correr os casos de falha controlada no Jenkins (`MAVEN_ARGS`) e registar os builds.
-- **1.4:** contratos CDC (`#41`) e `can-i-deploy` no pipeline.
+- **1.4:** *pacts* de `lms-readers` e `lms-lendings` e caso de incompatibilidade (`#41`); o `can-i-deploy` entra na promoção (`#44`).
 - **2.1:** ambientes como código (`#43`), de que dependem a promoção (`#44`), o servidor remoto (`#45`) e as campanhas.

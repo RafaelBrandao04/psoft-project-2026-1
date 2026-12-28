@@ -10,7 +10,7 @@ Campanhas automatizadas e repetíveis (carga, falha controlada, update/rollback,
 | `load/` | Scripts `k6` e resultados brutos/resumidos de Staging e P1 vs. P2 | `ISSUE-25` (`#54`) |
 | `elasticity/` | Perfil variável (`base → >Y → base`) + scaling e resultados | `ISSUE-26` (`#55`) |
 | `availability/` | Cenários de update, queda de réplica, falha de health check/rollback e broker | `ISSUE-27` (`#56`) |
-| `rollout-release/` | Medições contínuas de zero-downtime em Blue/Green, Release Gradual (`4.1`) e estratégias `4.2–4.4` | `ISSUE-19` (`#48`), `ISSUE-23` (`#52`) |
+| `rollout-release/` | Medições contínuas de zero-downtime em Blue/Green, Release Gradual (`4.1`) e estratégias `4.2–4.4`; [`canary/`](rollout-release/canary/): tráfego k6, `run-canary.sh` e resultados do Canary com revogação automática | `ISSUE-19` (`#48`), `ISSUE-20` (`#49`), `ISSUE-23` (`#52`) |
 
 ## Uso Rápido dos Scripts Partilhados (`common/`)
 
