@@ -2,7 +2,7 @@
 # wins, and the monolith only gets what no service took (Strangler Fig, ADD TM-03).
 http:
   routers:
-    # Statistics computed from lendings stay in the monolith until lms-lendings publishes its events
+    # Statistics computed from lendings stay in the monolith: no service builds them from the lms-lendings events yet
     monolith-statistics:
       rule: >-
         Path(`/api/books/top5`) || Path(`/api/books/suggestions`) || PathRegexp(`^/api/books/[^/]+/avgDuration$`)
@@ -17,6 +17,16 @@ http:
       rule: PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/users/me`)
       priority: 100
       service: authnusers
+    lendings:
+      rule: PathPrefix(`/api/lendings`)
+      priority: 100
+      service: lendings
+    # Only the reads are repeated on the other replica: repeating a POST could create two lendings
+    lendings-reads:
+      rule: PathPrefix(`/api/lendings`) && Method(`GET`)
+      priority: 200
+      middlewares: [lendings-retry]
+      service: lendings
     # The routes of lms-books come from its containers. With none left the request must not reach the monolith, which
     # has another copy of the catalogue: this route has no server, so the answer is 503
     books-unavailable:
@@ -29,6 +39,12 @@ http:
       rule: PathPrefix(`/`)
       priority: 1
       service: monolith
+
+  middlewares:
+    lendings-retry:
+      retry:
+        attempts: 2
+        initialInterval: 50ms
 
   # The container names have "_", which is not valid in a Host header (Tomcat answers 400): the health checks send
   # "localhost". The proxied requests keep the client's Host (passHostHeader).
@@ -51,6 +67,16 @@ http:
         healthCheck:
           path: /actuator/health/readiness
           interval: 10s
+          hostname: localhost
+    # Two replicas with the same database
+    lendings:
+      loadBalancer:
+        servers:
+          - url: http://lendings_1_in_lms_network:8080
+          - url: http://lendings_2_in_lms_network:8080
+        healthCheck:
+          path: /actuator/health/readiness
+          interval: 2s
           hostname: localhost
     authnusers:
       loadBalancer:

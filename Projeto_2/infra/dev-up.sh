@@ -38,10 +38,11 @@ for s in lms-books lms-authnusers lms-readers lms-lendings; do
 done
 (cd "$MONOLITH" && ./mvnw -B -q package -DskipTests -Dskip.unit.tests=true -Dskip.mutation.tests=true)
 
+# O lms-lendings primeiro: os outros publicam os dados iniciais ao arrancar, e sem a fila dele esses eventos perdem-se
+docker compose "${LENDINGS[@]}" up -d --build --wait
 docker compose "${BOOKS[@]}" up -d --build --wait
 docker compose "${USERS[@]}" up -d --build --wait
 docker compose "${READERS[@]}" up -d --build --wait
-docker compose "${LENDINGS[@]}" up -d --build --wait
 docker compose "${MONO[@]}" up -d --build
 docker compose "${GATEWAY[@]}" up -d --wait
 

@@ -1,4 +1,4 @@
-# The P1 monolith behind the gateway (Strangler Fig): it answers what no service owns yet (lendings, statistics,
+# The P1 monolith behind the gateway (Strangler Fig): it answers what no service owns yet (statistics,
 # notifications). Built from Projeto_1 without changing it; in-memory H2 with the P1 start-up data.
 services:
     monolith:
