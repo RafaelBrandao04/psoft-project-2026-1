@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.ImmediateRequeueAmqpException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -22,7 +23,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Feeds the read model from the durable queue shared by all query replicas (competing consumers: each event is
- * handled by one replica). A malformed event goes straight to the DLQ; a broker or database error is retried.
+ * handled by one replica). A malformed event goes straight to the DLQ; an unexpected error is retried and then goes
+ * to the DLQ; a MongoDB that cannot be reached is not the fault of the event, which returns to the queue.
  */
 @Component
 @RequiredArgsConstructor
@@ -36,16 +38,18 @@ public class CatalogProjectionConsumer {
     private final ReadModelBootstrap readModelBootstrap;
 
     /**
-     * A MongoDB that cannot be reached fails the message, which is retried and then goes to the DLQ; the failure is
-     * reported so the read model is rebuilt with a snapshot once MongoDB is back.
+     * A MongoDB that cannot be reached returns the event to the queue at once and stops the consumption of this
+     * replica ({@link CatalogProjectionListener}), so a healthy replica can apply it. Not started with the
+     * application: the first successful check of the read model starts it.
      */
-    @RabbitListener(queues = "${lms.rabbitmq.queues.catalog-projection:lms.books.query.catalog.queue}")
+    @RabbitListener(id = CatalogProjectionListener.ID, autoStartup = "false",
+            queues = "${lms.rabbitmq.queues.catalog-projection:lms.books.query.catalog.queue}")
     public void onCatalogEventMessage(Message message) {
         try {
             handle(eventParser.parse(new String(message.getBody(), StandardCharsets.UTF_8)));
         } catch (DataAccessResourceFailureException ex) {
             readModelBootstrap.markFailure();
-            throw ex;
+            throw new ImmediateRequeueAmqpException("Read model unavailable", ex);
         }
     }
 

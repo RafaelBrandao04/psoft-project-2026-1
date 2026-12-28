@@ -41,10 +41,6 @@ public interface SpringDataBookRepository extends BookRepository, BookRepoCustom
     List<String> findIsbnsByGenre(@Param("genre") Genre genre);
 
     @Override
-    @Query("SELECT b FROM Book b ORDER BY b.isbn.isbn")
-    List<Book> findAll();
-
-    @Override
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE Book b SET b.genre = :target, b.version = b.version + 1 WHERE b.genre = :source")
     int reassignGenre(@Param("source") Genre source, @Param("target") Genre target);

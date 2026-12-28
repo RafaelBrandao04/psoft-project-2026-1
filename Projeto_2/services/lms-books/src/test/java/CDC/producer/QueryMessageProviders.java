@@ -6,6 +6,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener;
 import pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrap;
 import pt.psoft.g1.psoftg1.catalogquery.model.ReadModelIndexes;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
@@ -31,7 +32,7 @@ public class QueryMessageProviders {
         doReturn(0L).when(mongo).estimatedCount(any(Class.class));
         RabbitTemplate rabbit = mock(RabbitTemplate.class);
         new ReadModelBootstrap(mongo, rabbit, new RabbitmqProperties(), OutboxCapture.objectMapper(),
-                mock(ReadModelIndexes.class), Duration.ofMinutes(1)).requestSnapshotIfEmpty();
+                mock(ReadModelIndexes.class), mock(CatalogProjectionListener.class), Duration.ofMinutes(1)).requestSnapshotIfEmpty();
 
         ArgumentCaptor<String> routingKey = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<Message> message = ArgumentCaptor.forClass(Message.class);

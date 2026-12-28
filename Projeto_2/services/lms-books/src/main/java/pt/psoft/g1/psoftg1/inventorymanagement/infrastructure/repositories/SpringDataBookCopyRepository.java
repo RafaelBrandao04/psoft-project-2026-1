@@ -30,8 +30,4 @@ public interface SpringDataBookCopyRepository extends BookCopyRepository, CrudRe
     @Override
     @Query("SELECT COUNT(c) FROM BookCopy c WHERE c.isbn = :isbn")
     long countByIsbn(@Param("isbn") String isbn);
-
-    @Override
-    @Query("SELECT c FROM BookCopy c ORDER BY c.copyId")
-    List<BookCopy> findAll();
 }

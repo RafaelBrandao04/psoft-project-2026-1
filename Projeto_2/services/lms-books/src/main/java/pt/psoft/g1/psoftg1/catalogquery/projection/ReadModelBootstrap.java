@@ -36,10 +36,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <ul>
  *     <li>it is empty: first start, or MongoDB came back without its data while the replica kept running. Asked at
  *     start and then at most once per {@code lms.read-model.empty-retry} while it stays empty;</li>
- *     <li>it failed: MongoDB could not be reached by a periodic check or by the projection. Events that failed for
- *     longer than the listener retries went to the DLQ, so the first successful check asks for one snapshot, which
- *     republishes the current state of every aggregate (the version rule ignores what is already there).</li>
+ *     <li>it failed: MongoDB could not be reached by a periodic check or by the projection. The events waited in the
+ *     queue, but MongoDB may have come back without its last writes (or without any), so the first successful check
+ *     asks for one snapshot, which republishes the current state of every aggregate (the version rule ignores what
+ *     is already there).</li>
  * </ul>
+ * The same checks decide whether this replica consumes events ({@link CatalogProjectionListener}).
+ * <p>
  * Only a request, with no state on the command side: if it is lost, the next check asks again. The indexes are
  * created again before asking, because a MongoDB that comes back empty also lost them.
  */
@@ -56,6 +59,7 @@ public class ReadModelBootstrap {
     private final RabbitmqProperties props;
     private final ObjectMapper objectMapper;
     private final ReadModelIndexes indexes;
+    private final CatalogProjectionListener listener;
     private final Duration emptyRetry;
     private final Clock clock;
 
@@ -65,17 +69,20 @@ public class ReadModelBootstrap {
     @Autowired
     public ReadModelBootstrap(MongoTemplate mongo, RabbitTemplate rabbitTemplate, RabbitmqProperties props,
                               ObjectMapper objectMapper, ReadModelIndexes indexes,
+                              CatalogProjectionListener listener,
                               @Value("${lms.read-model.empty-retry:PT1M}") Duration emptyRetry) {
-        this(mongo, rabbitTemplate, props, objectMapper, indexes, emptyRetry, Clock.systemUTC());
+        this(mongo, rabbitTemplate, props, objectMapper, indexes, listener, emptyRetry, Clock.systemUTC());
     }
 
     ReadModelBootstrap(MongoTemplate mongo, RabbitTemplate rabbitTemplate, RabbitmqProperties props,
-                       ObjectMapper objectMapper, ReadModelIndexes indexes, Duration emptyRetry, Clock clock) {
+                       ObjectMapper objectMapper, ReadModelIndexes indexes,
+                       CatalogProjectionListener listener, Duration emptyRetry, Clock clock) {
         this.mongo = mongo;
         this.rabbitTemplate = rabbitTemplate;
         this.props = props;
         this.objectMapper = objectMapper;
         this.indexes = indexes;
+        this.listener = listener;
         this.emptyRetry = emptyRetry;
         this.clock = clock;
     }
@@ -92,8 +99,9 @@ public class ReadModelBootstrap {
         check(false);
     }
 
-    /** The read model could not be reached: an event may have gone to the DLQ. The next successful check rebuilds. */
+    /** The read model could not be reached: stops consuming. The next successful check resumes and rebuilds. */
     public void markFailure() {
+        listener.pause();
         if (failedSinceLastRequest.compareAndSet(false, true)) {
             log.warn("[BOOKS-QUERY] Read model unavailable: a snapshot is requested when it is back");
         }
@@ -113,14 +121,17 @@ public class ReadModelBootstrap {
             } else if (empty && (atStart || emptyRetryDue())) {
                 reason = EMPTY_READ_MODEL;
             } else {
+                listener.resume();
                 return;
             }
+            // before the events: a MongoDB that comes back empty also lost its indexes
+            indexes.ensureIndexes();
         } catch (DataAccessException ex) {
             markFailure();
             return;
         }
+        listener.resume();
         try {
-            indexes.ensureIndexes();
             requestSnapshot(reason);
             failedSinceLastRequest.set(false);
             lastEmptyRequest = clock.instant();

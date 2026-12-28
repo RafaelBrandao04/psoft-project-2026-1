@@ -17,6 +17,4 @@ public interface BookCopyRepository {
     List<BookCopy> findByIsbn(String isbn);
 
     long countByIsbn(String isbn);
-
-    List<BookCopy> findAll();
 }

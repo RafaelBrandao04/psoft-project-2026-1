@@ -3,6 +3,7 @@ package pt.psoft.g1.psoftg1.configuration;
 import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.ImmediateRequeueAmqpException;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
@@ -24,14 +25,18 @@ public class RabbitmqConfig {
 
     private final RabbitmqProperties props;
 
-    /** A malformed event cannot be fixed by retrying: it goes straight to the DLQ. */
+    /**
+     * A malformed event cannot be fixed by retrying: it goes straight to the DLQ. An event returned to the queue on
+     * purpose is not retried here either: another replica may be able to handle it.
+     */
     @Bean
     public RabbitRetryTemplateCustomizer listenerRetryCustomizer(RabbitProperties rabbitProperties) {
         int maxAttempts = rabbitProperties.getListener().getSimple().getRetry().getMaxAttempts();
         return (target, retryTemplate) -> {
             if (target == RabbitRetryTemplateCustomizer.Target.LISTENER) {
                 retryTemplate.setRetryPolicy(new SimpleRetryPolicy(maxAttempts,
-                        Map.of(IllegalArgumentException.class, false), true, true));
+                        Map.of(IllegalArgumentException.class, false,
+                                ImmediateRequeueAmqpException.class, false), true, true));
             }
         };
     }

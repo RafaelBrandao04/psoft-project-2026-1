@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.amqp.AmqpConnectException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -26,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -34,7 +36,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * When the read model is rebuilt from the command side: empty at start or while it stays empty (at most once per
- * retry window), and once after a MongoDB failure, even if MongoDB came back with its data (events may be in the DLQ).
+ * retry window), and once after a MongoDB failure, even if MongoDB came back with its data (it may lack the last
+ * writes). The replica consumes events only while MongoDB answers.
  */
 class ReadModelBootstrapTest {
 
@@ -43,6 +46,7 @@ class ReadModelBootstrapTest {
     private final MongoTemplate mongo = mock(MongoTemplate.class);
     private final RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
     private final ReadModelIndexes indexes = mock(ReadModelIndexes.class);
+    private final CatalogProjectionListener listener = mock(CatalogProjectionListener.class);
     private final ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json().build();
     private final MutableClock clock = new MutableClock(Instant.parse("2026-12-27T10:00:00Z"));
     private ReadModelBootstrap bootstrap;
@@ -50,7 +54,7 @@ class ReadModelBootstrapTest {
     @BeforeEach
     void setUp() {
         bootstrap = new ReadModelBootstrap(mongo, rabbitTemplate, new RabbitmqProperties(), objectMapper, indexes,
-                EMPTY_RETRY, clock);
+                listener, EMPTY_RETRY, clock);
     }
 
     @Test
@@ -81,6 +85,21 @@ class ReadModelBootstrapTest {
 
         verify(rabbitTemplate, never()).send(any(), any(), any(Message.class));
         verify(indexes, never()).ensureIndexes();
+        verify(listener, times(2)).resume();
+    }
+
+    @Test
+    void theEventsAreConsumedOnlyWhileMongoAnswersAndAfterTheIndexesExist() {
+        when(mongo.estimatedCount(BookDocument.class)).thenThrow(new DataAccessResourceFailureException("down"));
+        bootstrap.requestSnapshotIfEmpty();
+        verify(listener).pause();
+        verify(listener, never()).resume();
+
+        readModel(3);
+        bootstrap.checkReadModel();
+        InOrder order = inOrder(indexes, listener);
+        order.verify(indexes).ensureIndexes();
+        order.verify(listener).resume();
     }
 
     @Test

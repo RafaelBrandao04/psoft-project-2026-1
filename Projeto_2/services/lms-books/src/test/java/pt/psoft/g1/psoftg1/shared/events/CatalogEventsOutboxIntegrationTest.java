@@ -2,9 +2,11 @@ package pt.psoft.g1.psoftg1.shared.events;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.PlatformTransactionManager;
 import pt.psoft.g1.psoftg1.TestData;
 import pt.psoft.g1.psoftg1.authormanagement.model.Author;
 import pt.psoft.g1.psoftg1.authormanagement.services.AuthorService;
@@ -14,6 +16,7 @@ import pt.psoft.g1.psoftg1.bookmanagement.model.Book;
 import pt.psoft.g1.psoftg1.bookmanagement.services.BookService;
 import pt.psoft.g1.psoftg1.bookmanagement.services.CreateBookRequest;
 import pt.psoft.g1.psoftg1.bookmanagement.services.UpdateBookRequest;
+import pt.psoft.g1.psoftg1.featurerelease.repositories.FeatureReleaseRepository;
 import pt.psoft.g1.psoftg1.genremanagement.model.Genre;
 import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.inventorymanagement.services.BookCopyService;
@@ -22,6 +25,7 @@ import pt.psoft.g1.psoftg1.shared.outbox.OutboxEventRepository;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxStatus;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -49,6 +53,14 @@ class CatalogEventsOutboxIntegrationTest {
     private OutboxEventRepository outboxEventRepository;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private EntityManager entityManager;
+    @Autowired
+    private FeatureReleaseRepository featureReleaseRepository;
+    @Autowired
+    private CatalogEventPublisher eventPublisher;
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Test
     void eachChangeOfABookIsPublishedWithTheVersionItProduced() throws Exception {
@@ -118,6 +130,23 @@ class CatalogEventsOutboxIntegrationTest {
         assertThat(outbox("BOOK_UPDATED", isbn)).hasSize(2);
         assertThat(outbox("BookCopyStatusChanged", copyId)).hasSize(2);
         assertThat(outbox("AuthorUpdated", String.valueOf(author.getAuthorNumber()))).hasSize(2);
+    }
+
+    @Test
+    void theSnapshotGoesThroughEveryPageOnce() throws Exception {
+        Author author = authorService.create(new CreateAuthorRequest("Autora Páginas", "Bio", null, null));
+        List<String> isbns = Stream.generate(TestData::randomIsbn13).limit(5).toList();
+        for (String isbn : isbns) {
+            bookService.create(createRequest(author), isbn);
+        }
+
+        CatalogSnapshotService.Snapshot snapshot = new CatalogSnapshotService(entityManager, featureReleaseRepository,
+                eventPublisher, transactionManager, 2).republishAll();
+
+        assertThat(snapshot.books()).isGreaterThanOrEqualTo(5);
+        for (String isbn : isbns) {
+            assertThat(outbox("BOOK_UPDATED", isbn)).hasSize(1);
+        }
     }
 
     private CreateBookRequest createRequest(Author author) {

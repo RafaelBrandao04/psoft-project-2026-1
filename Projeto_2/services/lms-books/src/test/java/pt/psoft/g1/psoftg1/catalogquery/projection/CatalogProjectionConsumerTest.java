@@ -2,6 +2,7 @@ package pt.psoft.g1.psoftg1.catalogquery.projection;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.ImmediateRequeueAmqpException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -19,7 +20,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** An event that fails because MongoDB is down is still retried (then DLQ), and the failure is reported. */
+/** An event that fails because MongoDB is down returns to the queue, and the failure is reported. */
 class CatalogProjectionConsumerTest {
 
     private final ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json().build();
@@ -29,11 +30,12 @@ class CatalogProjectionConsumerTest {
             new DomainEventParser(objectMapper), objectMapper, projection, bootstrap);
 
     @Test
-    void aMongoFailureIsRethrownAndReported() throws Exception {
+    void aMongoFailureReturnsTheEventToTheQueueAndIsReported() throws Exception {
         when(projection.applyAuthor(any())).thenThrow(new DataAccessResourceFailureException("MongoDB down"));
 
         assertThatThrownBy(() -> consumer.onCatalogEventMessage(authorCreated()))
-                .isInstanceOf(DataAccessResourceFailureException.class);
+                .isInstanceOf(ImmediateRequeueAmqpException.class)
+                .hasCauseInstanceOf(DataAccessResourceFailureException.class);
         verify(bootstrap).markFailure();
     }
 
