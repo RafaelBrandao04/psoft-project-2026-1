@@ -1,0 +1,30 @@
+# Routers of lms-books in the canary stack (same rules as infra/lms-books/docker-compose.yml). They point to the
+# weighted services books-command and books-query, which canary.sh rewrites in weights.yml at every step.
+http:
+  routers:
+    # Writes of the catalogue and copies
+    books-command:
+      entryPoints: ["web"]
+      rule: >-
+        (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`))
+        && !Method(`GET`) && !Method(`HEAD`)
+      priority: 100
+      service: books-command
+    # Reads that only the command side answers: RF1 Saga state, external sources, photos
+    books-command-reads:
+      entryPoints: ["web"]
+      rule: >-
+        PathPrefix(`/api/genres/consolidations`) || PathPrefix(`/api/books/external`)
+        || PathRegexp(`^/api/(books|authors)/[^/]+/photo$`)
+      priority: 300
+      service: books-command
+    books-query:
+      entryPoints: ["web"]
+      rule: (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)) && (Method(`GET`) || Method(`HEAD`))
+      priority: 100
+      service: books-query
+    books-search:
+      entryPoints: ["web"]
+      rule: Path(`/api/books/search`) && Method(`POST`)
+      priority: 300
+      service: books-query

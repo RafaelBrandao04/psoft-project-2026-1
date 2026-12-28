@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# One measured run of the canary rollout of lms-books (ISSUE-20 / #49, campaign C-REL-TEAM of the protocol):
+# metadata, container telemetry, continuous k6 traffic from PRE_SECONDS before until POST_SECONDS after the
+# rollout, the rollout itself (infra/rollout/canary/canary.sh) and summary.md.
+#
+# Usage: run-canary.sh <success|induced-failure|not-ready> <candidate-image> [repetition]
+#   success          the candidate as built; expected: promoted (canary.sh exit 0)
+#   induced-failure  the candidate with FAULT_ENV (default: request headers limited to 768 bytes, so the health
+#                    checks pass and every authenticated request gets 400); expected: revoked (exit 1)
+#   not-ready        the command side of the candidate logs in to PostgreSQL with a user that does not exist, so it
+#                    never gets ready; expected: aborted before any exposure (exit 1, READY_TIMEOUT 120 s by default)
+# Env:   STABLE_IMAGE (release live before each run; the stack is recreated when another one is live),
+#        RATE (10 req/s), PRE_SECONDS (30), POST_SECONDS (30), FAULT_ENV, K6_IMAGE, the variables of canary.sh.
+# Exit:  0 when the outcome is the expected one.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+P2="$(cd "$HERE/../../.." && pwd)"
+CANARY="$P2/infra/rollout/canary"
+COMMON="$P2/campaigns/common"
+source "$CANARY/lib.sh"
+
+SCENARIO="${1:-}"; IMAGE="${2:-}"; REP="${3:-1}"
+case "$SCENARIO" in
+  success) expected=0; fault="" ;;
+  induced-failure) expected=1; fault="${FAULT_ENV:-SERVER_MAXHTTPREQUESTHEADERSIZE=768B}" ;;
+  not-ready) expected=1; fault="SPRING_DATASOURCE_USERNAME=missing_user"
+             export READY_TIMEOUT="${READY_TIMEOUT:-120}" ;;
+  *) echo "Usage: $0 <success|induced-failure|not-ready> <candidate-image> [repetition]" >&2; exit 2 ;;
+esac
+[[ -n "$IMAGE" ]] || { echo "Usage: $0 <success|induced-failure|not-ready> <candidate-image> [repetition]" >&2; exit 2; }
+STABLE_IMAGE="${STABLE_IMAGE:-ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b}"
+RATE="${RATE:-10}"
+PRE_SECONDS="${PRE_SECONDS:-30}"
+POST_SECONDS="${POST_SECONDS:-30}"
+K6_IMAGE="${K6_IMAGE:-grafana/k6:0.54.0}"
+PY="$(command -v python3 || command -v python || true)"
+
+# Same starting point in every repetition: the stable release live and nothing else
+live="$(live_slot || true)"
+if [[ -z "$live" || "$(label_of "$(svc query "$live")" lms.release)" != "$(release_of "$STABLE_IMAGE")" ]]; then
+  log "Recreating the stack with $STABLE_IMAGE live"
+  RECREATE=1 "$CANARY/stack-up.sh" "$STABLE_IMAGE"
+fi
+
+RUN_ID="$(date -u +%Y%m%d-%H%M%S)_canary-${SCENARIO}_r${REP}"
+RUN_DIR="$HERE/results/$RUN_ID"
+mkdir -p "$RUN_DIR"
+log "Run $RUN_ID ($SCENARIO, candidate $IMAGE${fault:+, fault $fault})"
+
+if [[ -n "$PY" ]]; then
+  "$COMMON/collect-meta.sh" --campaign rollout-release --scenario "canary-$SCENARIO" --env canary-swarm-local \
+    --repetition "$REP" --filter "$STACK" --author "Rafael Brandão" --output "$RUN_DIR/run-meta.json" >/dev/null \
+    || log "WARNING: collect-meta.sh failed"
+  "$COMMON/collect-metrics.sh" --output "$RUN_DIR/container-metrics.csv" --interval 1 --mode swarm --filter "$STACK" \
+    --probe "gateway=$TRAEFIK_API/ping" --stop-file "$RUN_DIR/.stop" > "$RUN_DIR/collect-metrics.log" 2>&1 &
+  METRICS_PID=$!
+else
+  log "WARNING: no Python, so no run-meta.json, container-metrics.csv or summary.md"
+fi
+
+# k6 runs in a container and reaches the gateway as an outside client would
+results="/scripts/rollout-release/canary/results/$RUN_ID"
+docker rm -f "${STACK}-k6" >/dev/null 2>&1 || true
+docker run -d --name "${STACK}-k6" --add-host host.docker.internal:host-gateway \
+  -v "$(host_path "$P2/campaigns"):/scripts" \
+  -e "BASE_URL=http://host.docker.internal:${CANARY_GATEWAY_PORT:-8100}" -e "RATE=$RATE" -e DURATION=30m \
+  "$K6_IMAGE" run --quiet --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" \
+  --summary-export="$results/k6-summary.json" --out "csv=$results/k6-timeseries.csv" \
+  /scripts/rollout-release/canary/canary-traffic.js >/dev/null
+log "k6 started ($RATE req/s); $PRE_SECONDS s of traffic before the rollout"
+sleep "$PRE_SECONDS"
+
+set +e
+CANARY_ENV="$fault" RUN_DIR="$RUN_DIR" "$CANARY/canary.sh" "$IMAGE" 2>&1 | tee "$RUN_DIR/canary.log"
+rc=${PIPESTATUS[0]}
+set -e
+
+log "Rollout finished (exit $rc); $POST_SECONDS s of traffic after it"
+sleep "$POST_SECONDS"
+docker stop -t 60 "${STACK}-k6" >/dev/null
+docker logs "${STACK}-k6" > "$RUN_DIR/k6.log" 2>&1 || true
+docker rm "${STACK}-k6" >/dev/null
+
+if [[ -n "${METRICS_PID:-}" ]]; then
+  touch "$RUN_DIR/.stop"; wait "$METRICS_PID" || true; rm -f "$RUN_DIR/.stop"
+  "$PY" "$COMMON/summarize-run.py" --run-dir "$RUN_DIR" >/dev/null || log "WARNING: summarize-run.py failed"
+fi
+# The summary only reads the http_reqs rows: the other k6 metrics are dropped to keep the run small in Git
+if [[ -f "$RUN_DIR/k6-timeseries.csv" ]]; then
+  awk -F, 'NR == 1 || $1 == "http_reqs"' "$RUN_DIR/k6-timeseries.csv" > "$RUN_DIR/k6-timeseries.tmp" \
+    && mv "$RUN_DIR/k6-timeseries.tmp" "$RUN_DIR/k6-timeseries.csv"
+fi
+
+if [[ "$rc" -eq "$expected" ]]; then
+  log "Outcome as expected ($([[ $rc -eq 0 ]] && echo promoted || echo "not promoted")); evidence in $RUN_DIR"
+  exit 0
+fi
+log "UNEXPECTED outcome: canary.sh exit $rc, expected $expected; evidence in $RUN_DIR"
+exit 1

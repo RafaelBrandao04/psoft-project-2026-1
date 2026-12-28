@@ -1,0 +1,239 @@
+# Canary rollout of lms-books (ISSUE-20 / #49): Docker Swarm stack with two slots (blue, green) of each CQRS role.
+# The live slot serves all requests; a release goes to the other slot and gets traffic only through the weighted
+# services that canary.sh writes into Traefik's dynamic configuration (volume traefik_dynamic).
+#
+# Deployed by stack-up.sh, not by hand: the slots start with 0 replicas and the dataset is seeded once. After that
+# the slots are changed by canary.sh (image, replicas, labels); a new "docker stack deploy" would put back the
+# images and replicas of this file.
+#
+# No ports besides the gateway: databases and broker stay on the internal overlay network.
+x-books-health: &books-health
+    test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+    start_period: 30s
+
+x-books-deploy: &books-deploy
+    replicas: 0
+    restart_policy:
+        condition: any
+        delay: 5s
+    update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+    resources:
+        limits:
+            memory: 768M
+
+x-command-env: &command-env
+    SPRING_PROFILES_ACTIVE: command,instance1
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/books_1
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SERVER_PORT: "8080"
+    FILE_UPLOAD_DIR: /uploads
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+
+x-query-env: &query-env
+    SPRING_PROFILES_ACTIVE: query
+    SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/books_query?serverSelectionTimeoutMS=3000
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SERVER_PORT: "8080"
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+
+services:
+    traefik:
+        image: traefik:v3.6.2
+        command:
+            - --entrypoints.web.address=:80
+            - --entrypoints.traefik.address=:8080
+            - --providers.swarm=true
+            - --providers.swarm.exposedbydefault=false
+            - --providers.swarm.network=${CANARY_STACK:-lmscanary}_net
+            # The Swarm provider polls (no events): 5 s instead of 15 s to see a new slot sooner
+            - --providers.swarm.refreshseconds=5
+            - --providers.file.directory=/etc/traefik/dynamic
+            - --providers.file.watch=true
+            - --api.dashboard=true
+            - --api.insecure=true
+            - --ping=true
+            # Requests, codes and latency per service (blue/green slots): source of the canary guardrails
+            - --metrics.prometheus=true
+            - --metrics.prometheus.addserviceslabels=true
+            - --metrics.prometheus.addrouterslabels=true
+            - --accesslog=true
+        ports:
+            - "${CANARY_GATEWAY_PORT:-8100}:80"
+            - "${CANARY_TRAEFIK_PORT:-8190}:8080"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - traefik_dynamic:/etc/traefik/dynamic
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        deploy:
+            replicas: 1
+            placement:
+                constraints:
+                    - node.role == manager
+        networks:
+            - net
+
+    postgres:
+        image: postgres:16.6
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: password
+        configs:
+            - source: pg_init
+              target: /docker-entrypoint-initdb.d/01-create-databases.sql
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres"]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+        networks:
+            - net
+
+    rabbitmq:
+        image: rabbitmq:3.13.7-management
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        networks:
+            - net
+
+    # Read model of the catalogue: rebuilt from the events, so no volume
+    mongo:
+        image: mongo:7.0.14
+        healthcheck:
+            test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+        networks:
+            - net
+
+    # Only for the logins of the validation suite and of the traffic (JWT); not part of the rollout
+    authnusers:
+        image: ${AUTHN_IMAGE:-ghcr.io/rafaelbrandao04/lms-authnusers:0.0.1-SNAPSHOT-d9afa3b}
+        environment:
+            SPRING_PROFILES_ACTIVE: instance1,bootstrap
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/users_1
+            SPRING_RABBITMQ_HOST: rabbitmq
+            JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+        healthcheck: *books-health
+        deploy:
+            replicas: 1
+            restart_policy:
+                condition: any
+                delay: 5s
+            resources:
+                limits:
+                    memory: 768M
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.authnusers.loadbalancer.server.port: "8080"
+                traefik.http.services.authnusers.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.authnusers.loadbalancer.healthcheck.interval: 5s
+                traefik.http.routers.authnusers.rule: PathPrefix(`/api/public`)
+                traefik.http.routers.authnusers.entrypoints: web
+                traefik.http.routers.authnusers.service: authnusers
+        networks:
+            - net
+
+    books-command-blue:
+        image: ${BOOKS_BLUE_IMAGE:-lmsbooks:2.0.2}
+        environment:
+            <<: *command-env
+            INFO_LMS_SLOT: blue
+        healthcheck: *books-health
+        volumes:
+            - books_uploads:/uploads
+        deploy:
+            <<: *books-deploy
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.books-command-blue.loadbalancer.server.port: "8080"
+                traefik.http.services.books-command-blue.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-command-blue.loadbalancer.healthcheck.interval: 5s
+                lms.slot.state: idle
+        networks:
+            - net
+
+    books-command-green:
+        image: ${BOOKS_GREEN_IMAGE:-lmsbooks:2.0.2}
+        environment:
+            <<: *command-env
+            INFO_LMS_SLOT: green
+        healthcheck: *books-health
+        volumes:
+            - books_uploads:/uploads
+        deploy:
+            <<: *books-deploy
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.books-command-green.loadbalancer.server.port: "8080"
+                traefik.http.services.books-command-green.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-command-green.loadbalancer.healthcheck.interval: 5s
+                lms.slot.state: idle
+        networks:
+            - net
+
+    books-query-blue:
+        image: ${BOOKS_BLUE_IMAGE:-lmsbooks:2.0.2}
+        environment:
+            <<: *query-env
+            INFO_LMS_SLOT: blue
+        healthcheck: *books-health
+        deploy:
+            <<: *books-deploy
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.books-query-blue.loadbalancer.server.port: "8080"
+                traefik.http.services.books-query-blue.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-query-blue.loadbalancer.healthcheck.interval: 5s
+                lms.slot.state: idle
+        networks:
+            - net
+
+    books-query-green:
+        image: ${BOOKS_GREEN_IMAGE:-lmsbooks:2.0.2}
+        environment:
+            <<: *query-env
+            INFO_LMS_SLOT: green
+        healthcheck: *books-health
+        deploy:
+            <<: *books-deploy
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.books-query-green.loadbalancer.server.port: "8080"
+                traefik.http.services.books-query-green.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-query-green.loadbalancer.healthcheck.interval: 5s
+                lms.slot.state: idle
+        networks:
+            - net
+
+configs:
+    pg_init:
+        file: ../../postgres-init/01-create-databases.sql
+
+networks:
+    net:
+        name: ${CANARY_STACK:-lmscanary}_net
+        driver: overlay
+        # stack-up.sh seeds the dataset with a one-off container on this network
+        attachable: true
+
+volumes:
+    postgres_data:
+    books_uploads:
+    traefik_dynamic:

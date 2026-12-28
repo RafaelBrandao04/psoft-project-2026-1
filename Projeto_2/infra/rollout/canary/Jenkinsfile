@@ -1,0 +1,77 @@
+// Projeto_2/infra/rollout/canary/Jenkinsfile
+// Canary rollout of lms-books with automatic revocation (ISSUE-20 / #49, ODSOFT 3.8 and 4.2), as a measured run:
+// continuous k6 traffic, the rollout (canary.sh) and the evidence of the protocol, archived with the build.
+// The candidate is the image published by the last successful lms-books-ci (pinned by digest).
+//
+// Jenkins job (Pipeline script from SCM, no SCM trigger: started by hand or by the promotion pipeline of #44):
+//   Script Path      Projeto_2/infra/rollout/canary/Jenkinsfile
+// Needs Docker (Swarm is initialised if needed) and Git Bash on Windows agents (GIT_BASH); Python is optional
+// (without it there is no summary.md).
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+        timeout(time: 40, unit: 'MINUTES')
+    }
+
+    parameters {
+        string(name: 'CANDIDATE_IMAGE', defaultValue: '', trim: true,
+               description: 'Image to release. Empty: the ref (digest) of the last successful lms-books-ci.')
+        choice(name: 'SCENARIO', choices: ['success', 'induced-failure', 'not-ready'],
+               description: 'success: the image as built. induced-failure: request headers limited to 768 bytes '
+                          + '(health checks pass, authenticated requests get 400). not-ready: the command side '
+                          + 'cannot log in to PostgreSQL.')
+        string(name: 'STABLE_IMAGE', defaultValue: 'ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b', trim: true,
+               description: 'Release live before the run (the stack is recreated when another one is live).')
+        string(name: 'STEPS', defaultValue: '10 25 50 100', trim: true, description: 'Exposure steps (%).')
+    }
+
+    environment {
+        GIT_BASH = "${env.GIT_BASH ?: 'C:\\Program Files\\Git\\bin\\bash.exe'}"
+    }
+
+    stages {
+        stage('Candidate') {
+            steps {
+                script {
+                    env.CANDIDATE = params.CANDIDATE_IMAGE
+                    if (!env.CANDIDATE) {
+                        copyArtifacts projectName: 'lms-books-ci', selector: lastSuccessful(),
+                                      filter: 'image/image.properties', target: '.candidate', flatten: true
+                        for (String line : readFile('.candidate/image.properties').readLines()) {
+                            if (line.startsWith('ref=')) { env.CANDIDATE = line.substring(4).trim() }
+                        }
+                    }
+                    if (!env.CANDIDATE) { error 'No candidate image: set CANDIDATE_IMAGE or run lms-books-ci first' }
+                    echo ">>> Candidate ${env.CANDIDATE} (scenario ${params.SCENARIO}, stable ${params.STABLE_IMAGE})"
+                }
+            }
+        }
+
+        stage('Canary rollout') {
+            steps {
+                script {
+                    def cmd = "STABLE_IMAGE='${params.STABLE_IMAGE}' STEPS='${params.STEPS}' " +
+                              "./campaigns/rollout-release/canary/run-canary.sh '${params.SCENARIO}' " +
+                              "'${env.CANDIDATE}' '${env.BUILD_NUMBER}'"
+                    dir('Projeto_2') {
+                        if (isUnix()) {
+                            sh "bash -c \"${cmd}\""
+                        } else {
+                            bat "\"%GIT_BASH%\" -c \"${cmd}\""
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'Projeto_2/campaigns/rollout-release/canary/results/**', allowEmptyArchive: true
+        }
+    }
+}
