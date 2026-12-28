@@ -33,7 +33,7 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 | Verificação | Condição | Valor atual (28/12) |
 |---|---|---|
 | Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 23, readers 37 + 20, lendings 103 + 36 |
-| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 76 %, authnusers 86 %, readers 83 %, lendings 98 % |
+| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 86 %, readers 83 %, lendings 98 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
 | Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 9 *pacts* publicados (13 interações verificadas: `books ↔ query`, `books ↔ readers` RF1, `readers → authnusers`) |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
@@ -47,26 +47,28 @@ Os limiares de mutação ficam abaixo do valor atual de cada serviço: impedem q
 
 Cada job tem o parâmetro `MAVEN_ARGS` (**Build with Parameters**), que só aceita *flags* `-Dchave=valor` e é acrescentado ao `mvnw -B clean verify`. Os limiares estão no `pom.xml` como propriedades, por isso um `-D` torna um *gate* mais exigente sem alterar código. Um build com `MAVEN_ARGS` nunca publica a imagem.
 
-| Gate | `MAVEN_ARGS` | Resultado (local, 26/12, `lms-books`) |
-|---|---|---|
-| Testes unitários (1.2) | `-Dci.controlled-failure=unit-test` | `Tests run: 81, Failures: 1` em [`CiControlledFailureTest`](../../../services/lms-books/src/test/java/pt/psoft/g1/psoftg1/CiControlledFailureTest.java), que afirma o contrário de uma regra do domínio (ISBN com dígito de controlo errado); `BUILD FAILURE` no surefire |
-| Mutação (1.3) | `-Dpit.mutation.threshold=90` | `Mutation score of 68 is below threshold of 90`; `BUILD FAILURE` |
-| Análise estática (1.1) | `-Dspotbugs.threshold=Low` | `failed with 11 bugs`; `BUILD FAILURE` |
-| Registo (2.2) | — (credencial `ghcr-credentials` com token inválido) | `docker login` falha, sem push; o token aparece mascarado |
+| Gate | `MAVEN_ARGS` | *Build* | Resultado (Jenkins, 28/12, `lms-books`) |
+|---|---|---|---|
+| Testes unitários (1.2) | `-Dci.controlled-failure=unit-test` | `lms-books-ci` #13 | `Tests run: 198, Failures: 1` em [`CiControlledFailureTest`](../../../services/lms-books/src/test/java/pt/psoft/g1/psoftg1/CiControlledFailureTest.java), que afirma o contrário de uma regra do domínio (ISBN com dígito de controlo errado); `BUILD FAILURE` no surefire |
+| Mutação (1.3) | `-Dpit.mutation.threshold=90` | `lms-books-ci` #14 | `Mutation score of 76 is below threshold of 90`; `BUILD FAILURE` |
+| Análise estática (1.1) | `-Dspotbugs.threshold=Low` | `lms-books-ci` #15 | `failed with 10 bugs`; `BUILD FAILURE` |
+| Registo (2.2) | — (credencial `ghcr-credentials` com token inválido) | local, 26/12 | `docker login` falha, sem push; o token aparece mascarado |
 
-Em todos os casos as etapas *Container Image* e *Publish Image* não correm. Evidência no Jenkins: builds de cada job com estes parâmetros (números a acrescentar aqui depois de executados).
+Nos *builds* #13 a #15 as etapas *Contracts*, *Container Image* e *Publish Image* foram saltadas, e o último *build* com sucesso continua a ser o #12: um *deploy* nunca apanha uma versão que falhou. O #12, com o mesmo código do serviço e sem `MAVEN_ARGS`, passa em todas.
 
 ### Análise: SpotBugs abaixo de Medium
 
-As 11 ocorrências que aparecem com `-Dspotbugs.threshold=Low` no `lms-books` são verdadeiras mas de impacto baixo, e todas em código fornecido:
+As 10 ocorrências do `lms-books-ci` #15 (`-Dspotbugs.threshold=Low`):
 
 | Ocorrência | Local | Classificação |
 |---|---|---|
-| `REC_CATCH_EXCEPTION` (3) | `BookRabbitmqController`, `BookEventsRabbitmqPublisherImpl` | Real: `catch (Exception)` que engole erros na sincronização antiga entre réplicas. Fica obsoleta com a Outbox e o CQRS (`#35`). |
-| `URF_UNREAD_FIELD`, `UPM_UNCALLED_PRIVATE_METHOD` (4) | `Bootstrapper`, `GenreRepoCustomImpl`, `FileStorageService` | Real: código morto que ficou das estatísticas comentadas. Sem efeito em execução. |
-| `NP_LOAD_OF_KNOWN_NULL_VALUE` (2) | `BookServiceImpl.create/update(BookViewAMQP)` | Intencional: passa `null` explícito (sem fotografia) no caminho AMQP. |
+| `URF_UNREAD_FIELD`, `UPM_UNCALLED_PRIVATE_METHOD` (4) | `Bootstrapper`, `GenreRepoCustomImpl`, `FileStorageService` | Real: código morto do serviço fornecido, das estatísticas comentadas. Sem efeito em execução. |
+| *Redundant nullcheck* (3) | `CatalogProjectionListener.pause/resume`, `OutboxRelay.awaitBrokerConfirm` | Falso positivo: os pacotes do Spring AMQP estão marcados `@NonNullApi`, mas `getListenerContainer` devolve o resultado de um `Map.get` e o motivo de um *confirm* pode vir a `null`. Sem o teste havia `NullPointerException`. |
+| *Load of known null value* (1) | `CrossRefAdapter.mapFromJson` | Intencional: a CrossRef não tem capas, por isso passa `null` com nome (`thumbnailUrl`). |
 | `PZLA_PREFER_ZERO_LENGTH_ARRAYS` (1) | `FileStorageService.getFile` | Escolha de desenho: os chamadores testam `null`. |
 | `SE_NO_SERIALVERSIONID` (1) | `Isbn` | Falso positivo na prática: é um `@Embeddable` JPA, nunca serializado com Java *serialization*. |
+
+Na primeira análise (26/12) eram 11. Cinco desapareceram com a sincronização antiga entre réplicas, que a Outbox e o CQRS substituíram (`#35`): três `catch (Exception)` que engoliam erros e dois `null` explícitos.
 
 O *gate* fica em Medium porque é aí que estão os defeitos que justificam parar o pipeline; os de prioridade Low ficam no relatório arquivado. As exclusões do [`spotbugs-exclude.xml`](../../../services/lms-books/spotbugs-exclude.xml) são três padrões de falso positivo comuns aos serviços: `EI_EXPOSE_REP*` (entidades JPA e injeção de dependências), `CT_CONSTRUCTOR_THROW` (objetos de valor que validam no construtor) e o código gerado (`*MapperImpl`, *builders*).
 
@@ -77,11 +79,14 @@ O *gate* fica em Medium porque é aí que estão os defeitos que justificam para
 | `lms-books` (antes) | 183 | 104 | 14 | 65 | 57 % |
 | `lms-books` (depois) | 184 | 125 | 1 | 58 | 68 % |
 | `lms-books` (com o CQRS da `#35`, 27/12) | 221 | 161 | 1 | 59 | 73 % |
+| `lms-books` (com o Beta da `#51`, `lms-books-ci` #14) | 277 | 211 | 4 | 62 | 76 % |
+| `lms-books` (depois, 28/12) | 277 | 213 | 2 | 62 | 77 % |
 | `lms-authnusers` (antes) | 74 | 25 | 9 | 40 | 34 % |
 | `lms-authnusers` (só com `lombok.config`) | 44 | 20 | 4 | 20 | 45 % |
 | `lms-authnusers` (depois, 27/12) | 44 | 38 | 0 | 6 | 86 % |
 | `lms-readers` (antes) | 161 | 128 | 7 | 26 | 80 % |
 | `lms-readers` (depois, 27/12) | 161 | 133 | 4 | 24 | 83 % |
+| `lms-lendings` (`lms-lendings-ci` #1) | 220 | 215 | 3 | 2 | 98 % |
 
 **`lms-books`.** Os 14 sobreviventes vinham de casos que os testes não exercitavam:
 - o único ISBN-10 válido terminava em 0, o que escondia os mutantes aritméticos e de ciclo;
@@ -91,6 +96,8 @@ O *gate* fica em Medium porque é aí que estão os defeitos que justificam para
 [`CatalogueValueBoundariesTest`](../../../services/lms-books/src/test/java/pt/psoft/g1/psoftg1/bookmanagement/model/CatalogueValueBoundariesTest.java) cobre esses casos e matou 13 deles. Pelo caminho encontrou um defeito real: `Book.getDescription()` lançava `NullPointerException` para livros sem descrição, o que dava `500` no `GET`. Está corrigido e registado em [system-fixes](../system-fixes/system-fixes.md).
 
 O que sobra é um **mutante equivalente**: em `GenreConsolidation.truncate`, trocar `length() <= 500` por `< 500` só muda o caso de exatamente 500 caracteres, em que `substring(0, 500)` devolve o mesmo texto. Nenhum teste o pode matar.
+
+A release Beta trouxe mais três. Dois eram falhas dos testes, já cobertas em [`ReleaseAudienceTest`](../../../services/lms-books/src/test/java/pt/psoft/g1/psoftg1/shared/release/ReleaseAudienceTest.java): um utilizador em branco tem de dar `null` e não texto vazio (`Cohort.normalise`), e um *subject* do JWT começado por vírgula (`Features.userOf`). O terceiro é equivalente: em `FeatureRelease.audience`, um conjunto vazio trocado por outro conjunto vazio.
 
 **`lms-authnusers` e `lms-readers`** (serviços do Daniel — atualizados em 27/12 na `#37`):
 - `lms-authnusers`: adicionado [`UserModelTest`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/usermanagement/model/UserModelTest.java) (estado de `User`/`Reader`/`Librarian`, `Password.validate` e `Role`) e [`lombok.config`](../../../services/lms-authnusers/lombok.config) (`lombok.addLombokGeneratedAnnotation = true`), eliminando todos os 9 mutantes sobreviventes (**0 sobreviventes**, 86 % de *mutation score*, 100 % *test strength*). Os 34 % e os 86 % não têm a mesma base: o `lombok.config` retira 30 mutantes de código gerado (74 → 44) e, sozinho, leva o *score* a 45 %; a subida de 45 % para 86 % vem dos testes.
@@ -117,7 +124,7 @@ As credenciais do Broker entram só por `withCredentials` (`PACT_BROKER_USERNAME
    - `can-i-deploy` de `lms-readers` e de `lms-authnusers` **recusado** enquanto a expectativa `lms-authnusers → lms-readers` (`ReaderClosureCancelled`, `#38`) estiver falhada.
 4. **Duas falhas *breaking* contra contratos já verificados na `main`:** renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` (`lms-readers`) e alterar a `routingKey` de `UserUpdated` (`lms-authnusers`) fizeram falhar a etapa `Contracts` (`BUILD FAILURE`), antes da construção de imagem.
 
-**Enquanto o `lms-lendings` não existir e verificar os *pacts* no Broker**, mantém-se `PACT_CAN_I_DEPLOY_IGNORE=lms-lendings` nos primeiros *deploys*; assim que `lms-lendings` verificar, a lista fica vazia. Isto chega para o `lms-books`, mas não para o `lms-readers` nem para o `lms-authnusers`: com os dois no mesmo ambiente, são recusados até o `lms-readers` publicar `ReaderClosureCancelled` (`#38`). Por isso, a `#38` tem de estar feita antes de o *gate* ser ligado ao Serviço B (`lms-authnusers`) na `#44`. Acrescentar `lms-readers` à lista não é solução, porque esconderia também os contratos já verificados com o `lms-books`.
+**O `lms-lendings` já verificou no Broker os *pacts* dos outros três (`lms-lendings-ci` #1).** Só é preciso `PACT_CAN_I_DEPLOY_IGNORE=lms-lendings` enquanto não estiver instalado no ambiente de destino; depois a lista fica vazia. Isto chega para o `lms-books`, mas não para o `lms-readers` nem para o `lms-authnusers`: com os dois no mesmo ambiente, são recusados até o `lms-readers` publicar `ReaderClosureCancelled` (`#38`). Por isso, a `#38` tem de estar feita antes de o *gate* ser ligado ao Serviço B (`lms-authnusers`) na `#44`. Acrescentar `lms-readers` à lista não é solução, porque esconderia também os contratos já verificados com o `lms-books`.
 
 ## Registo de contentores
 

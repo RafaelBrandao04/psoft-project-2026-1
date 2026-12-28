@@ -64,7 +64,7 @@ Projeto_2/docs/
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` atrás do *gateway* (`#39`) |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟡 RF2 · 🟡 RF3 (faltam os diagramas) |
-| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 9 *pacts* nos 3 serviços existentes (5 verificados no Broker: `books ↔ query`, `books ↔ readers`, `readers → authnusers`), 2 falhas *breaking* e análise crítica; faltam RF2 (`#38`) e `lms-lendings` (`#39`) |
+| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 11 *pacts* nos 4 serviços, 8 verificados no Broker, 2 falhas *breaking* e análise crítica; faltam RF2 (`#38`) e a verificação dos 2 do `lms-lendings` por `lms-books` e `lms-readers` |
 | **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga contra o monólito (`#54`) e elasticidade (`#55`) por correr |
 
 ## 4. Matriz de rastreabilidade
@@ -87,7 +87,7 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 | Iteração | Decisão | Avaliação / transita |
 |---|---|---|
 | 1 — `ASR-PERF`, `ASR-API-LED` | `TM-01` CQRS no `lms-books`; `TM-02` MongoDB no lado *query*; `TM-03` camadas API-led lógicas com Strangler Fig no Traefik | Implementadas (`#35`); ganho por verificar em `EXP-PERF-01`. Transitam: disponibilidade do *gateway* e do MongoDB e compatibilidade dos eventos de catálogo (Iteração 2); regras de escala do lado *query* (Iteração 3) |
-| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1; CDC feito entre os 3 serviços existentes, com 2 falhas *breaking* bloqueadas; faltam RF2 (`#38`) e `lms-lendings` (`#39`). Disponibilidade medida (`#56`): o *gateway* e o consumo da fila do catálogo foram revistos. Transitam: *gateway* replicado, escala e elasticidade (Iteração 3) |
+| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1; CDC feito entre os 4 serviços, com 2 falhas *breaking* bloqueadas; falta a RF2 (`#38`). Disponibilidade medida (`#56`): o *gateway* e o consumo da fila do catálogo foram revistos. Transitam: *gateway* replicado, escala e elasticidade (Iteração 3) |
 | 3 — `ASR-ELAST` | Por fazer (`#34`) | — |
 
 ## 6. Pendentes
@@ -96,6 +96,6 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
 - `#38`: RF2. `#40`: diagramas da Saga da RF3.
 - `#37`, `#39`: o `lms-lendings` não conhece os leitores registados antes de ele existir (`404` ao criar o empréstimo). Falta um *snapshot* de leitores, como o do catálogo.
-- `#41`: contratos CDC de RF2 em `lms-readers` (`#38`) e do `lms-lendings` (`#39`).
+- `#41`: contratos CDC de RF2 em `lms-readers` (`#38`).
 - `#54`, `#55`: experiências de carga e elasticidade.
 - `#58`: revisão crítica das decisões ADD com os resultados.

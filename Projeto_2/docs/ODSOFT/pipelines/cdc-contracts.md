@@ -14,7 +14,7 @@
 | `lms-readers` | **Daniel Silva** (`1231046`) | 3 *pacts* consumidor (`lms-readers → lms-books`, `lms-readers → lms-authnusers`, `lms-readers → lms-lendings`) + verificador de fornecedor (`ReadersMessageProviders`, `ReadersProducerFromPactBrokerCDCIT`) | 🟡 Eventos atuais verificados; falta apenas RF2 (`#38`) |
 | `lms-authnusers` | **Daniel Silva** (`1231046`) | 2 *pacts* consumidor (`lms-authnusers → lms-lendings`, `lms-authnusers → lms-readers`) + verificador de fornecedor (`UsersMessageProviders`, `UsersProducerFromPactBrokerCDCIT`) | ✅ Concluído e verificado no Broker |
 | Coordenação Pact Broker, falhas *breaking* e análise crítica | **Daniel Silva** (`1231046`) | Validação cruzada dos 3 serviços no Pact Broker, ensaios de `can-i-deploy`/`record-deployment`, demonstração de 2 falhas *breaking* a bloquear a etapa `Contracts`, análise crítica | ✅ Concluído |
-| `lms-lendings` | **Gonçalo Neto** (`1260529`) | Verificação dos *pacts* já publicados contra `lms-lendings` + *pacts* consumidor de `lms-lendings` (`#39`/`#40`) | 🔴 Aguarda criação de `lms-lendings` |
+| `lms-lendings` | **Gonçalo Neto** (`1260529`) | Verificação dos *pacts* já publicados contra `lms-lendings` + *pacts* consumidor de `lms-lendings` (`#39`/`#40`) | 🟡 *Pacts* dos 3 consumidores verificados e 2 *pacts* próprios publicados (`lms-lendings-ci` #1); falta `lms-books` e `lms-readers` verificarem os dele |
 
 ---
 
@@ -47,9 +47,9 @@ Na tabela, **A → B** significa *A consome mensagens fornecidas por B*.
 | 4 | `lms-readers` → `lms-books` | `GenreConsolidationRequested` (`books.genre.consolidation.requested`), `GenreConsolidationCancelled` (`books.genre.consolidation.cancelled`) | `lms-readers`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` | ✅ **Verificado (2/2 OK)** |
 | 5 | `lms-readers` → `lms-authnusers` | `UserUpdated` (`users.user.updated`) | `lms-readers`: `UsersEventsCDCDefinitionTest` | `lms-authnusers`: `UsersProducerFromPactBrokerCDCIT` | ✅ **Verificado (1/1 OK)** |
 | 6 | `lms-authnusers` → `lms-readers` | `ReaderClosureCancelled` (`readers.reader.closure.cancelled`) | `lms-authnusers`: `ReadersSagaEventsCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` | 🟡 **Publicado (`[PENDING]`)** — aguarda iniciador RF2 em `lms-readers` (`#38`) |
-| 7 | `lms-books` → `lms-lendings` | `BookCopyLossReported`, `BookCopyLossCancelled`, `LendingCreated`, `LendingReturned` | `lms-books`: `LendingsEventsCDCDefinitionTest` | `lms-lendings` (`#39`) | 🟡 **Publicado** — aguarda criação de `lms-lendings` |
-| 8 | `lms-readers` → `lms-lendings` | `LendingCreated`, `LendingRenewed`, `LendingReturned`, `LendingOverdue`, `BookCopyLossReported`, `BookCopyLossCancelled` | `lms-readers`: `LendingsEventsCDCDefinitionTest` | `lms-lendings` (`#39`) | 🟡 **Publicado** — aguarda criação de `lms-lendings` |
-| 9 | `lms-authnusers` → `lms-lendings` | `ReaderLoansVerified` (`lendings.reader.loans.verified`) | `lms-authnusers`: `LendingsSagaEventsCDCDefinitionTest` | `lms-lendings` (`#39`) | 🟡 **Publicado** — aguarda criação de `lms-lendings` |
+| 7 | `lms-books` → `lms-lendings` | `BookCopyLossReported`, `BookCopyLossCancelled`, `LendingCreated`, `LendingReturned` | `lms-books`: `LendingsEventsCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` | ✅ **Verificado (4/4 OK)** no `lms-lendings-ci` #1 |
+| 8 | `lms-readers` → `lms-lendings` | `LendingCreated`, `LendingRenewed`, `LendingReturned`, `LendingOverdue`, `BookCopyLossReported`, `BookCopyLossCancelled` | `lms-readers`: `LendingsEventsCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` | ✅ **Verificado (6/6 OK)** no `lms-lendings-ci` #1 |
+| 9 | `lms-authnusers` → `lms-lendings` | `ReaderLoansVerified` (`lendings.reader.loans.verified`) | `lms-authnusers`: `LendingsSagaEventsCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` | ✅ **Verificado (1/1 OK)** no `lms-lendings-ci` #1 |
 
 Além dos 5 contratos já verificados no Broker (total de **13 interações verificadas com sucesso entre 4 *pacticipants***), os fornecedores já expõem prontos para futuros consumidores:
 - `lms-books` (`BooksMessageProviders`): `BookCopyMarkLostFailed`, `GenreConsolidated`.
@@ -154,7 +154,7 @@ Foram executados e verificados dois cenários controlados distintos (com `-Dpact
 1. **Não validam semântica distribuída nem ordenação:** um *pact* confirma formato, tipos e *routing key* de mensagens isoladas, mas não testa *race conditions*, entrega fora de ordem, *timeouts* de Saga nem compensações multi-passo — razão pela qual os CDC complementam, e não substituem, testes de integração de Saga (`GenreConsolidationIT`, `ReaderResilienceIT`) e *smoke tests* pós-deploy (`#46`).
 2. **Não testam a topologia RabbitMQ real:** o teste de fornecedor captura a linha da `Outbox` (`OutboxCapture`) e não publica num *broker* RabbitMQ real; um erro de declaração de *exchange*/binding/DLQ no `RabbitmqConfig` só é detetado em testes de integração/ambiente.
 3. **Acoplamento ao texto da descrição da interação:** a correspondência por `"a(n) <eventType> event"` exige disciplina entre equipas; um erro tipográfico na descrição faz o consumidor publicar um *pact* que nunca casa com o método `@PactVerifyProvider`.
-4. **Cobertura ainda parcial até `lms-lendings` e RF2:** os 3 *pacts* cujo fornecedor é `lms-lendings` (`books`, `readers`, `authnusers`) e o contrato RF2 `authnusers → readers` estão publicados no Broker mas só atingem verificação completa após `#38` (RF2) e `#39`/`#40` (`lms-lendings`).
+4. **Cobertura ainda parcial até à RF2:** o contrato `authnusers → readers` está publicado no Broker mas só é verificado com sucesso depois da `#38`.
 
 ### 5.3 Melhorias Fundamentadas
 1. **Webhooks no Pact Broker:** configurar um *webhook* `contract_requiring_verification_published` para disparar automaticamente o job CI do fornecedor quando um consumidor altera um *pact*, reduzindo o tempo até à atualização da matriz de `can-i-deploy`.
