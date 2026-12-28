@@ -56,6 +56,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/lendings/overdue").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/lendings/avgDuration").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.POST, "/api/lendings/search").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/lendings/losses/{sagaId}").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.POST, "/api/lendings/{year}/{seq}/loss").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/lendings/{year}/{seq}")
                     .hasAnyRole(Role.READER, Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.POST, "/api/lendings").hasRole(Role.LIBRARIAN)

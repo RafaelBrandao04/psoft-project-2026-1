@@ -68,6 +68,10 @@ public class LendingService {
 
         List<Lending> readerLendings = lendingRepository.findByReaderNumber(reader.getReaderNumber());
         List<Lending> active = active(readerLendings);
+        if (active.stream().anyMatch(Lending::isLossPending)) {
+            throw new LendingForbiddenException("Reader " + reader.getReaderNumber()
+                    + " has a reported loss still being processed");
+        }
         LendingPolicy policy = policyResolver.resolve(readerLendings, today);
         policy.validateCanLend(active, today);
 

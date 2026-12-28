@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.lendingmanagement.api;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,6 +18,10 @@ public class LendingView {
     private LocalDate startDate;
     private LocalDate limitDate;
     private LocalDate returnedDate;
+
+    /** RF3, new in P2: present only in lendings closed with a lost copy, so the other ones stay as in P1. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private LocalDate lostDate;
     private Integer daysUntilReturn;
     private Integer daysOverdue;
     private Integer fineValueInCents;

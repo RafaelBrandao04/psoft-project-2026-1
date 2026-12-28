@@ -1,8 +1,10 @@
 package pt.psoft.g1.psoftg1.lendingmanagement.repositories;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
@@ -14,6 +16,11 @@ import java.util.Optional;
 public interface LendingRepository extends JpaRepository<Lending, Long>, JpaSpecificationExecutor<Lending> {
 
     Optional<Lending> findByLendingNumber(String lendingNumber);
+
+    /** Serialises the RF3 steps of one lending. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select l from Lending l where l.lendingNumber = :lendingNumber")
+    Optional<Lending> findForUpdate(@Param("lendingNumber") String lendingNumber);
 
     List<Lending> findByReaderNumber(String readerNumber);
 

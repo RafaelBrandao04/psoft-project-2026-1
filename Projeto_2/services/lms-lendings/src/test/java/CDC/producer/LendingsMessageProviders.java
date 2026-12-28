@@ -4,15 +4,20 @@ import au.com.dius.pact.provider.MessageAndMetadata;
 import au.com.dius.pact.provider.PactVerifyProvider;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 import pt.psoft.g1.psoftg1.lendingmanagement.messaging.LendingSagaEventsConsumer;
+import pt.psoft.g1.psoftg1.lendingmanagement.model.BookCopyLoss;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.LendingNumber;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.BookCopyLossService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingEventPublisher;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.ReaderClosureService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.ReaderClosureService.LoansVerification;
+import pt.psoft.g1.psoftg1.replicas.services.ReplicaService;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser;
 import pt.psoft.g1.psoftg1.shared.outbox.IdempotentEventProcessor;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -26,13 +31,13 @@ import static org.mockito.Mockito.when;
 /**
  * Every message lms-lendings publishes, by the interaction description of the consumers' pacts: "a(n) &lt;eventType&gt;
  * event". Each method runs the production code that writes the event into the outbox (LendingEventPublisher, the
- * Saga consumer) and returns exactly what OutboxRelay sends. The RF3 Saga events (BookCopyLossReported / Cancelled)
- * come with #40.
+ * Saga consumer) and returns exactly what OutboxRelay sends.
  */
 public class LendingsMessageProviders {
 
     private static final LocalDate START = LocalDate.of(2026, 12, 22);
     private static final UUID RF2_SAGA_ID = UUID.fromString("4a2f2f3e-1d55-4d7c-9a51-2b3c4d5e6f70");
+    private static final UUID RF3_SAGA_ID = UUID.fromString("9999cccc-8888-4777-8666-555544443333");
 
     // Lending facts: lms-books (copy state) and lms-readers (notifications)
 
@@ -72,12 +77,29 @@ public class LendingsMessageProviders {
         return closureAnswer(new LoansVerification(false, 2, "Reader 2026/4 has 2 active lending(s)"));
     }
 
+    // RF3 Saga request and compensation (lms-books: copy; lms-readers: block)
+
+    @PactVerifyProvider("a BookCopyLossReported event")
+    public MessageAndMetadata bookCopyLossReported() {
+        return OutboxCapture.single(writer -> publisher(writer).bookCopyLossReported(loss()));
+    }
+
+    @PactVerifyProvider("a BookCopyLossCancelled event")
+    public MessageAndMetadata bookCopyLossCancelled() {
+        return OutboxCapture.single(writer -> publisher(writer).bookCopyLossCancelled(loss(), "SAGA_TIMEOUT"));
+    }
+
+    private static BookCopyLoss loss() {
+        return BookCopyLoss.report(RF3_SAGA_ID, lending(), START.plusDays(5), Instant.parse("2026-12-27T10:00:00Z"),
+                Duration.ofSeconds(60));
+    }
+
     private static MessageAndMetadata closureAnswer(LoansVerification verification) {
         return OutboxCapture.single(writer -> {
             ReaderClosureService closureService = mock(ReaderClosureService.class);
             when(closureService.verifyNoActiveLoans(RF2_SAGA_ID, "2026/4")).thenReturn(verification);
             new LendingSagaEventsConsumer(passThroughProcessor(), new DomainEventParser(OutboxCapture.objectMapper()),
-                    closureService, writer, new RabbitmqProperties())
+                    closureService, mock(BookCopyLossService.class), mock(ReplicaService.class), writer, new RabbitmqProperties())
                     .onSagaMessage(String.format("{\"eventId\":\"%s\",\"eventType\":\"ReaderClosureRequested\","
                                     + "\"payload\":{\"sagaId\":\"%s\",\"readerNumber\":\"2026/4\","
                                     + "\"username\":\"reader4@mail.com\"}}", UUID.randomUUID(), RF2_SAGA_ID));

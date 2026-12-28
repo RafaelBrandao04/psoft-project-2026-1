@@ -3,6 +3,7 @@ package pt.psoft.g1.psoftg1.lendingmanagement.services;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
+import pt.psoft.g1.psoftg1.lendingmanagement.model.BookCopyLoss;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
@@ -20,6 +21,7 @@ import java.util.Map;
 public class LendingEventPublisher {
 
     static final String AGGREGATE = "Lending";
+    static final String LOSS_AGGREGATE = "BookCopyLossSaga";
 
     private final OutboxWriter outboxWriter;
     private final RabbitmqProperties rabbitmqProperties;
@@ -64,6 +66,33 @@ public class LendingEventPublisher {
         payload.put("daysOverdue", lending.getDaysDelayed(today));
         payload.put("fineValueInCents", lending.getFineValueInCents(today).orElse(0));
         enqueue(lending, "LendingOverdue", keys().getLendingOverdue(), payload);
+    }
+
+    /** RF3 request: lms-books and lms-readers receive it in parallel. */
+    public void bookCopyLossReported(BookCopyLoss loss) {
+        enqueue(loss, "BookCopyLossReported", keys().getBookCopyLossReported(), lossPayload(loss));
+    }
+
+    /** RF3 compensation: each participant undoes its step only if this Saga made it. */
+    public void bookCopyLossCancelled(BookCopyLoss loss, String reason) {
+        Map<String, Object> payload = lossPayload(loss);
+        payload.put("reason", reason);
+        enqueue(loss, "BookCopyLossCancelled", keys().getBookCopyLossCancelled(), payload);
+    }
+
+    private static Map<String, Object> lossPayload(BookCopyLoss loss) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("sagaId", loss.getSagaId().toString());
+        payload.put("lendingNumber", loss.getLendingNumber());
+        payload.put("isbn", loss.getIsbn());
+        payload.put("copyId", loss.getCopyId());
+        payload.put("readerNumber", loss.getReaderNumber());
+        return payload;
+    }
+
+    private void enqueue(BookCopyLoss loss, String eventType, String routingKey, Map<String, Object> payload) {
+        outboxWriter.enqueue(LOSS_AGGREGATE, loss.getSagaId().toString(), eventType, routingKey, loss.getSagaId(),
+                payload);
     }
 
     private static Map<String, Object> base(Lending lending) {

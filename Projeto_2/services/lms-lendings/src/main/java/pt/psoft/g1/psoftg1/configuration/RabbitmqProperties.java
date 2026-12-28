@@ -25,7 +25,7 @@ public class RabbitmqProperties {
         private String catalog = "lms.lendings.catalog.queue";
         /** Readers replicated from lms-readers. */
         private String readers = "lms.lendings.readers.queue";
-        /** Saga steps (RF2 now, RF3 replies in #40). */
+        /** Saga steps: RF2 requests and RF3 replies. */
         private String sagas = "lms.lendings.sagas.queue";
     }
 
@@ -47,11 +47,16 @@ public class RabbitmqProperties {
         private String bookCopyAdded = "books.bookcopy.added";
         private String bookCopyStatusChanged = "books.bookcopy.status.changed";
 
+        private String bookCopyMarkedLost = "books.bookcopy.marked.lost";
+        private String bookCopyMarkLostFailed = "books.bookcopy.mark.lost.failed";
+
         // Consumed from lms-readers
         private String readerRegistered = "readers.reader.registered";
         private String readerUpdated = "readers.reader.updated";
         private String readerClosureRequested = "readers.reader.closure.requested";
         private String readerMembershipClosed = "readers.reader.membership.closed";
         private String readerClosureCancelled = "readers.reader.closure.cancelled";
+        private String readerBlocked = "readers.reader.blocked";
+        private String readerBlockFailed = "readers.reader.block.failed";
     }
 }

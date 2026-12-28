@@ -28,6 +28,7 @@ public class LendingViewMapper {
         view.setStartDate(lending.getStartDate());
         view.setLimitDate(lending.getLimitDate());
         view.setReturnedDate(lending.getReturnedDate());
+        view.setLostDate(lending.getLostDate());
         view.setDaysUntilReturn(lending.getDaysUntilReturn(today).orElse(null));
         view.setDaysOverdue(lending.getDaysOverdue(today).orElse(null));
         view.setFineValueInCents(lending.getFineValueInCents(today).orElse(null));

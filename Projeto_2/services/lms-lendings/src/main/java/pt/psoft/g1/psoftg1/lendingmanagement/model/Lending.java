@@ -19,6 +19,7 @@ import pt.psoft.g1.psoftg1.exceptions.LendingForbiddenException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * A lending of one copy of a book to one reader (aggregate root of lms-lendings).
@@ -96,6 +97,14 @@ public class Lending {
     @Column(name = "overdue_notified", nullable = false)
     private boolean overdueNotified;
 
+    /** RF3: Saga that reported the copy as lost. Kept after the lending closes as LOST, for the history. */
+    @Column(name = "loss_saga_id")
+    private UUID lossSagaId;
+
+    /** Day the copy was reported lost, set only when the Saga completes. */
+    @Column(name = "lost_date")
+    private LocalDate lostDate;
+
     @Version
     private long version;
 
@@ -130,9 +139,19 @@ public class Lending {
         return outcome == null;
     }
 
-    /** Days past the limit date: until today while active, until the return date once returned. */
+    /** A loss was reported and its Saga has not ended: the lending cannot be returned, renewed or reported again. */
+    public boolean isLossPending() {
+        return isActive() && lossSagaId != null;
+    }
+
+    /** Days past the limit date: until today while active, until the return or loss date once ended. */
     public int getDaysDelayed(LocalDate today) {
-        LocalDate end = returnedDate != null ? returnedDate : today;
+        LocalDate end = today;
+        if (returnedDate != null) {
+            end = returnedDate;
+        } else if (lostDate != null) {
+            end = lostDate;
+        }
         return Math.max((int) ChronoUnit.DAYS.between(limitDate, end), 0);
     }
 
@@ -167,6 +186,7 @@ public class Lending {
         if (!isActive()) {
             throw new IllegalArgumentException("Lending " + lendingNumber + " has already ended (" + outcome + ")");
         }
+        refuseWhileLossPending();
         checkVersion(desiredVersion);
         if (commentary != null) {
             this.commentary = commentary;
@@ -181,6 +201,7 @@ public class Lending {
         if (!isActive()) {
             throw new LendingForbiddenException("Cannot renew a lending that has already ended");
         }
+        refuseWhileLossPending();
         if (isOverdue(today)) {
             throw new LendingForbiddenException("An overdue lending cannot be renewed");
         }
@@ -194,6 +215,46 @@ public class Lending {
 
     public void markOverdueNotified() {
         this.overdueNotified = true;
+    }
+
+    /** RF3, first step: the lending stays active until lms-books and lms-readers confirm. */
+    public void reportLoss(UUID sagaId) {
+        if (sagaId == null) {
+            throw new IllegalArgumentException("sagaId is required");
+        }
+        if (!isActive()) {
+            throw new ConflictException("Lending " + lendingNumber + " has already ended (" + outcome + ")");
+        }
+        refuseWhileLossPending();
+        this.lossSagaId = sagaId;
+    }
+
+    /** RF3, last step: the reader, book and copy of the lending are kept as they were. */
+    public void closeAsLost(UUID sagaId, LocalDate lostDate) {
+        if (!isLossPending() || !lossSagaId.equals(sagaId)) {
+            throw new IllegalStateException("Lending " + lendingNumber + " is not waiting for Saga " + sagaId);
+        }
+        if (lostDate == null) {
+            throw new IllegalArgumentException("lostDate is required");
+        }
+        this.lostDate = lostDate;
+        this.outcome = LendingOutcome.LOST;
+    }
+
+    /** RF3 compensation: the lending goes on as before. Only the Saga that reported the loss can undo it. */
+    public boolean releaseLoss(UUID sagaId) {
+        if (!isLossPending() || !lossSagaId.equals(sagaId)) {
+            return false;
+        }
+        this.lossSagaId = null;
+        return true;
+    }
+
+    private void refuseWhileLossPending() {
+        if (isLossPending()) {
+            throw new ConflictException("Lending " + lendingNumber + " has a reported loss still being processed ("
+                    + lossSagaId + ")");
+        }
     }
 
     private void checkVersion(long desiredVersion) {

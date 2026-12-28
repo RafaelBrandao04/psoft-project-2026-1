@@ -27,8 +27,13 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import pt.psoft.g1.psoftg1.lendingmanagement.messaging.LendingSagaEventsConsumer;
+import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
+import pt.psoft.g1.psoftg1.lendingmanagement.model.LendingOutcome;
+import pt.psoft.g1.psoftg1.lendingmanagement.repositories.BookCopyLossRepository;
 import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingRepository;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.BookCopyLossService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingService;
 import pt.psoft.g1.psoftg1.replicas.messaging.ReplicaEventsConsumer;
 import pt.psoft.g1.psoftg1.replicas.repositories.BookCopyReplicaRepository;
@@ -94,6 +99,10 @@ class LMSLendingsIntegrationIT {
     @Autowired
     private LendingService lendingService;
     @Autowired
+    private BookCopyLossService lossService;
+    @Autowired
+    private BookCopyLossRepository lossRepository;
+    @Autowired
     private LendingRepository lendingRepository;
     @Autowired
     private ReaderReplicaRepository readerRepository;
@@ -119,6 +128,7 @@ class LMSLendingsIntegrationIT {
         clock.set(TODAY);
         outboxRepository.deleteAll();
         processedEventRepository.deleteAll();
+        lossRepository.deleteAll();
         lendingRepository.deleteAll();
         copyRepository.deleteAll();
         bookRepository.deleteAll();
@@ -484,6 +494,275 @@ class LMSLendingsIntegrationIT {
         }
     }
 
+    // ---------------------------------------------------------------- RF3 Saga
+
+    @Nested
+    class LostCopySaga {
+
+        private static final String REPLY_AT = "2026-12-15T12:00:01Z";
+
+        @Test
+        void oneRequestStartsTheSagaAndTheLendingWaits() throws Exception {
+            UUID sagaId = reportLoss();
+
+            JsonNode request = payload(singleEvent("BookCopyLossReported"));
+            OutboxEvent event = singleEvent("BookCopyLossReported");
+            assertThat(event.getRoutingKey()).isEqualTo("lendings.bookcopy.loss.reported");
+            assertThat(event.getCorrelationId()).isEqualTo(sagaId);
+            assertThat(request.path("sagaId").asText()).isEqualTo(sagaId.toString());
+            assertThat(request.path("lendingNumber").asText()).isEqualTo("2026/1");
+            assertThat(request.path("copyId").asText()).isEqualTo(COPY_1);
+            assertThat(request.path("readerNumber").asText()).isEqualTo(READER);
+            assertThat(lending().isActive()).isTrue();
+
+            mockMvc.perform(patch("/api/lendings/2026/1").header("Authorization", reader(READER_USER))
+                            .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isConflict());
+            mockMvc.perform(post("/api/lendings/2026/1/renew").header("Authorization", librarian()))
+                    .andExpect(status().isConflict());
+            mockMvc.perform(post("/api/lendings/2026/1/loss").header("Authorization", librarian()))
+                    .andExpect(status().isConflict());
+            refusesNewLending();
+            singleEvent("BookCopyLossReported");
+        }
+
+        @Test
+        void bothConfirmationsCloseTheLendingAndKeepTheHistory() throws Exception {
+            UUID sagaId = reportLoss();
+
+            copyMarkedLost(sagaId);
+            sagaStatus(sagaId, "PENDING").andExpect(jsonPath("$.copyMarkedLost").value(true))
+                    .andExpect(jsonPath("$.readerBlocked").value(false));
+            assertThat(lending().isActive()).isTrue();
+
+            readerBlocked(sagaId);
+
+            sagaStatus(sagaId, "COMPLETED")
+                    .andExpect(jsonPath("$.lendingNumber").value("2026/1"))
+                    .andExpect(jsonPath("$.readerNumber").value(READER))
+                    .andExpect(jsonPath("$.isbn").value(ISBN))
+                    .andExpect(jsonPath("$.copyId").value(COPY_1));
+            mockMvc.perform(get("/api/lendings/2026/1").header("Authorization", librarian()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.bookTitle").value("O Principezinho"))
+                    .andExpect(jsonPath("$.lostDate").value("2026-12-15"))
+                    .andExpect(jsonPath("$._links.reader.href").value("http://localhost/api/readers/" + READER))
+                    .andExpect(jsonPath("$._links.book.href").value("http://localhost/api/books/" + ISBN));
+            assertThat(lending().getOutcome()).isEqualTo(LendingOutcome.LOST);
+            assertThat(copyRepository.findById(COPY_1).orElseThrow().isLost()).isTrue();
+            singleEvent("BookCopyLossReported");
+
+            // The reader is blocked and the lost copy is not offered to anyone else.
+            refusesNewLending();
+            createLending(OTHER_READER);
+            assertThat(lendingRepository.findLentCopyIds(ISBN)).containsExactly(COPY_2);
+        }
+
+        @Test
+        void theOrderOfTheConfirmationsDoesNotMatter() throws Exception {
+            UUID sagaId = reportLoss();
+
+            readerBlocked(sagaId);
+            assertThat(lending().isActive()).isTrue();
+            copyMarkedLost(sagaId);
+
+            assertThat(lending().getOutcome()).isEqualTo(LendingOutcome.LOST);
+        }
+
+        @Test
+        void anOlderReaderEventDoesNotUndoTheBlock() throws Exception {
+            UUID sagaId = reportLoss();
+            copyMarkedLost(sagaId);
+            readerBlocked(sagaId);
+
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", false,
+                    Instant.parse("2026-12-15T11:59:00Z"));
+
+            assertThat(readerRepository.findById(READER).orElseThrow().isBlockedForLending()).isTrue();
+        }
+
+        @Test
+        void aFailureAfterAConfirmationIsCompensated() throws Exception {
+            UUID sagaId = reportLoss();
+            copyMarkedLost(sagaId);
+            outboxRepository.deleteAll();
+
+            reply(sagaId, "ReaderBlockFailed", "\"errorReason\":\"Reader not found: 2026/4\"");
+
+            OutboxEvent event = singleEvent("BookCopyLossCancelled");
+            assertThat(event.getRoutingKey()).isEqualTo("lendings.bookcopy.loss.cancelled");
+            assertThat(payload(event).path("copyId").asText()).isEqualTo(COPY_1);
+            assertThat(payload(event).path("reason").asText()).isEqualTo("PARTICIPANT_FAILURE");
+            sagaStatus(sagaId, "FAILED")
+                    .andExpect(jsonPath("$.failureReason").value("lms-readers: Reader not found: 2026/4"));
+
+            // The lending goes on: once lms-books restores the copy it can be returned, and the reader can borrow.
+            copyEvent("BookCopyStatusChanged", COPY_1, "LENT", 3);
+            assertThat(copyRepository.findById(COPY_1).orElseThrow().isLost()).isFalse();
+            createLending(READER);
+            mockMvc.perform(patch("/api/lendings/2026/1").header("Authorization", reader(READER_USER))
+                            .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        void aConfirmationAfterTheFailureIsCompensatedAgain() throws Exception {
+            UUID sagaId = reportLoss();
+            reply(sagaId, "BookCopyMarkLostFailed", "\"errorReason\":\"COPY_ALREADY_LOST\"");
+            outboxRepository.deleteAll();
+
+            readerBlocked(sagaId);
+
+            assertThat(payload(singleEvent("BookCopyLossCancelled")).path("reason").asText())
+                    .isEqualTo("LATE_CONFIRMATION");
+            assertThat(lending().isLossPending()).isFalse();
+            assertThat(readerRepository.findById(READER).orElseThrow().isBlockedForLending()).isFalse();
+        }
+
+        @Test
+        void aSecondFailureIsIgnored() throws Exception {
+            UUID sagaId = reportLoss();
+            reply(sagaId, "BookCopyMarkLostFailed", "\"errorReason\":\"COPY_NOT_FOUND\"");
+            outboxRepository.deleteAll();
+
+            reply(sagaId, "ReaderBlockFailed", "\"errorReason\":\"Reader not found\"");
+
+            assertThat(outboxRepository.findAll()).isEmpty();
+            sagaStatus(sagaId, "FAILED")
+                    .andExpect(jsonPath("$.failureReason").value("lms-books: COPY_NOT_FOUND"));
+        }
+
+        @Test
+        void withoutAllTheRepliesTheSagaIsCancelledOnlyAfterTheDeadline() throws Exception {
+            UUID sagaId = reportLoss();
+            copyMarkedLost(sagaId);
+            outboxRepository.deleteAll();
+            Instant deadline = lossRepository.findById(sagaId).orElseThrow().getDeadline();
+
+            assertThat(lossService.cancelOverdue(deadline)).isZero();
+            assertThat(lossService.cancelOverdue(deadline.plusMillis(1))).isEqualTo(1);
+            assertThat(lossService.cancelOverdue(deadline.plusSeconds(60))).isZero();
+
+            assertThat(payload(singleEvent("BookCopyLossCancelled")).path("reason").asText())
+                    .isEqualTo("SAGA_TIMEOUT");
+            sagaStatus(sagaId, "CANCELLED").andExpect(jsonPath("$.failureReason").value("SAGA_TIMEOUT"));
+            assertThat(lending().isActive()).isTrue();
+            assertThat(lending().isLossPending()).isFalse();
+
+            // The loss can be reported again, in a new Saga.
+            outboxRepository.deleteAll();
+            mockMvc.perform(post("/api/lendings/2026/1/loss").header("Authorization", librarian()))
+                    .andExpect(status().isAccepted());
+        }
+
+        @Test
+        void aRedeliveredReplyHasNoSecondEffect() throws Exception {
+            UUID sagaId = reportLoss();
+            String raw = replyJson(UUID.randomUUID(), sagaId, "BookCopyMarkLostFailed",
+                    "\"errorReason\":\"COPY_NOT_FOUND\"");
+            outboxRepository.deleteAll();
+
+            assertThat(sagaConsumer.handleSagaEvent(parse(raw))).isTrue();
+            assertThat(sagaConsumer.handleSagaEvent(parse(raw))).isFalse();
+
+            singleEvent("BookCopyLossCancelled");
+        }
+
+        @Test
+        void repliesOfUnknownOrCompletedSagasChangeNothing() throws Exception {
+            readerBlocked(UUID.randomUUID());
+            UUID sagaId = reportLoss();
+            copyMarkedLost(sagaId);
+            readerBlocked(sagaId);
+            outboxRepository.deleteAll();
+
+            readerBlocked(sagaId);
+            reply(sagaId, "ReaderBlockFailed", "\"errorReason\":\"late\"");
+
+            assertThat(outboxRepository.findAll()).isEmpty();
+            sagaStatus(sagaId, "COMPLETED");
+        }
+
+        @Test
+        void onlyALibrarianReportsAndFollowsALoss() throws Exception {
+            createLending(READER);
+
+            mockMvc.perform(post("/api/lendings/2026/1/loss")).andExpect(status().isUnauthorized());
+            mockMvc.perform(post("/api/lendings/2026/1/loss").header("Authorization", reader(READER_USER)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/lendings/losses/" + UUID.randomUUID())
+                            .header("Authorization", reader(READER_USER)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/lendings/losses/" + UUID.randomUUID()).header("Authorization", librarian()))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        void anUnknownOrEndedLendingIsRefused() throws Exception {
+            mockMvc.perform(post("/api/lendings/2026/9/loss").header("Authorization", librarian()))
+                    .andExpect(status().isNotFound());
+            createLending(READER);
+            lendingService.setReturned("2026/1", null, 0);
+            outboxRepository.deleteAll();
+
+            mockMvc.perform(post("/api/lendings/2026/1/loss").header("Authorization", librarian()))
+                    .andExpect(status().isConflict());
+
+            assertThat(outboxRepository.findAll()).isEmpty();
+            assertThat(lossRepository.findAll()).isEmpty();
+        }
+
+        /** Lends COPY_1 to READER and reports it lost; the outbox keeps only the Saga request. */
+        private UUID reportLoss() throws Exception {
+            createLending(READER);
+            outboxRepository.deleteAll();
+            MvcResult result = mockMvc.perform(post("/api/lendings/2026/1/loss").header("Authorization", librarian()))
+                    .andExpect(status().isAccepted())
+                    .andExpect(header().string("Retry-After", "2"))
+                    .andExpect(jsonPath("$.status").value("PENDING"))
+                    .andReturn();
+            String sagaId = objectMapper.readTree(body(result)).path("sagaId").asText();
+            assertThat(result.getResponse().getHeader("Location"))
+                    .isEqualTo("http://localhost/api/lendings/losses/" + sagaId);
+            return UUID.fromString(sagaId);
+        }
+
+        private Lending lending() {
+            return lendingRepository.findByLendingNumber("2026/1").orElseThrow();
+        }
+
+        private void refusesNewLending() throws Exception {
+            mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                    .andExpect(status().isForbidden());
+        }
+
+        private ResultActions sagaStatus(UUID sagaId, String expected) throws Exception {
+            return mockMvc.perform(get("/api/lendings/losses/" + sagaId).header("Authorization", librarian()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value(expected));
+        }
+
+        private void copyMarkedLost(UUID sagaId) {
+            reply(sagaId, "BookCopyMarkedLost", String.format(
+                    "\"isbn\":\"%s\",\"copyId\":\"%s\",\"status\":\"LOST\",\"version\":2", ISBN, COPY_1));
+        }
+
+        private void readerBlocked(UUID sagaId) {
+            reply(sagaId, "ReaderBlocked", "\"readerNumber\":\"" + READER + "\",\"blocked\":true");
+        }
+
+        private void reply(UUID sagaId, String eventType, String fields) {
+            sagaConsumer.onSagaMessage(replyJson(UUID.randomUUID(), sagaId, eventType, fields));
+        }
+
+        private String replyJson(UUID eventId, UUID sagaId, String eventType, String fields) {
+            return String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"occurredAt\":\"%s\","
+                    + "\"payload\":{\"sagaId\":\"%s\",%s}}", eventId, eventType, REPLY_AT, sagaId, fields);
+        }
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private void createLending(String readerNumber) throws Exception {
@@ -556,7 +835,6 @@ class LMSLendingsIntegrationIT {
         return new NimbusJwtEncoder(jwks).encode(JwtEncoderParameters.from(claims)).getTokenValue();
     }
 
-    @SuppressWarnings("unused")
     private static String body(MvcResult result) throws Exception {
         return result.getResponse().getContentAsString();
     }

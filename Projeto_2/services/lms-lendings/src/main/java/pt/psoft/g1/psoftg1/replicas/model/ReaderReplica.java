@@ -78,6 +78,22 @@ public class ReaderReplica {
         return true;
     }
 
+    /**
+     * RF3: lms-readers blocked the reader because of a lost copy. Returns false when a newer reader event was already
+     * applied, because that one carries the current state; an older one arriving later is ignored by {@link #apply}.
+     */
+    public boolean blockForLoss(Instant blockedAt) {
+        if (blockedAt == null) {
+            throw new IllegalArgumentException("blockedAt is required");
+        }
+        if (lastEventAt != null && blockedAt.isBefore(lastEventAt)) {
+            return false;
+        }
+        this.blockedForLending = true;
+        this.lastEventAt = blockedAt;
+        return true;
+    }
+
     /** Why the reader may not start a new lending, or null when he may. */
     public String lendingRefusal() {
         if (closureSagaId != null) {

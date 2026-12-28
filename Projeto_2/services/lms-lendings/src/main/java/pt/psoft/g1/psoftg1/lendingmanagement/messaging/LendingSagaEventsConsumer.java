@@ -7,8 +7,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.BookCopyLossService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.ReaderClosureService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.ReaderClosureService.LoansVerification;
+import pt.psoft.g1.psoftg1.replicas.services.ReplicaService;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser;
 import pt.psoft.g1.psoftg1.shared.outbox.IdempotentEventProcessor;
@@ -21,7 +23,7 @@ import java.util.UUID;
 /**
  * Saga steps of lms-lendings. RF2 (close membership): ReaderClosureRequested is always answered, with
  * ReaderLoansVerified or ReaderHasActiveLoans; ReaderMembershipClosed ends the Saga and ReaderClosureCancelled
- * compensates. The RF3 replies (lost copy, #40) will join this queue.
+ * compensates. RF3 (lost copy): the replies of lms-books and lms-readers to BookCopyLossReported.
  */
 @Component
 @RequiredArgsConstructor
@@ -35,6 +37,8 @@ public class LendingSagaEventsConsumer {
     private final IdempotentEventProcessor eventProcessor;
     private final DomainEventParser eventParser;
     private final ReaderClosureService closureService;
+    private final BookCopyLossService lossService;
+    private final ReplicaService replicaService;
     private final OutboxWriter outboxWriter;
     private final RabbitmqProperties rabbitmqProperties;
 
@@ -62,6 +66,16 @@ public class LendingSagaEventsConsumer {
                     log.info("[LENDINGS-RF2] Compensation of saga {} on reader {} released={}", sagaId,
                             readerNumber, released);
                 }
+                case "BookCopyMarkedLost" -> {
+                    // The event also carries the new state of the copy, whatever happens to the Saga.
+                    replicaService.applyCopy(text(p, "copyId"), text(p, "isbn"), text(p, "status"), version(p));
+                    lossService.copyMarkedLost(sagaId);
+                }
+                case "BookCopyMarkLostFailed" -> lossService.participantFailed(sagaId, "lms-books",
+                        text(p, "errorReason"));
+                case "ReaderBlocked" -> lossService.readerBlocked(sagaId, envelope.getOccurredAt());
+                case "ReaderBlockFailed" -> lossService.participantFailed(sagaId, "lms-readers",
+                        text(p, "errorReason"));
                 default -> log.debug("Ignoring saga event {}", envelope.getEventType());
             }
         }, rejection -> {
@@ -93,6 +107,11 @@ public class LendingSagaEventsConsumer {
             outboxWriter.enqueue("Reader", aggregateId, "ReaderHasActiveLoans", keys.getReaderHasActiveLoans(),
                     sagaId, payload);
         }
+    }
+
+    private static Long version(JsonNode payload) {
+        JsonNode version = payload.get("version");
+        return version != null && version.canConvertToLong() ? Long.valueOf(version.asLong()) : null;
     }
 
     private static String text(JsonNode node, String field) {
