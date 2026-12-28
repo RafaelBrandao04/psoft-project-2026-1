@@ -305,6 +305,165 @@ def recordDeployment(String environment) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Stage: Smoke Tests & Post-Deploy Validation (ISSUE-17 / #46 — ODSOFT 3.6, base for 3.1 / 4.2)
+// Reusable by CD pipelines (#44), Blue/Green dark checks (#48) and Canary auto-revoke (#49).
+// Runs stdlib-only Python 3 scripts on both Windows (bat) and Linux (sh) agents and always
+// publishes JUnit XML + JSON reports (even when a check fails and blocks progression).
+//
+// Optional Jenkins global properties:
+//   PYTHON_CMD                  Python 3 executable            (default: python3 on Unix, python on Windows)
+//   GATEWAY_URL                 Traefik gateway base URL       (default: http://localhost:8000)
+//   LMS_LIBRARIAN_CRED_ID       Username/password credential ID for LIBRARIAN test account (optional)
+//   LMS_READER_CRED_ID          Username/password credential ID for READER test account (optional)
+// ---------------------------------------------------------------------------------------------
+
+def pythonCmd() {
+    if (env.PYTHON_CMD) {
+        return env.PYTHON_CMD
+    }
+    return isUnix() ? 'python3' : 'python'
+}
+
+// Binds optional Jenkins credentials into LMS_* env vars so passwords never appear on CLI args.
+def withValidationCredentials(Closure body) {
+    def creds = []
+    if (env.LMS_LIBRARIAN_CRED_ID) {
+        creds << usernamePassword(credentialsId: env.LMS_LIBRARIAN_CRED_ID,
+            usernameVariable: 'LMS_LIBRARIAN_USER', passwordVariable: 'LMS_LIBRARIAN_PASS')
+    }
+    if (env.LMS_READER_CRED_ID) {
+        creds << usernamePassword(credentialsId: env.LMS_READER_CRED_ID,
+            usernameVariable: 'LMS_READER_USER', passwordVariable: 'LMS_READER_PASS')
+    }
+    if (creds) {
+        withCredentials(creds) {
+            body()
+        }
+    } else {
+        body()
+    }
+}
+
+def _sanitizeReportName(String raw) {
+    return raw.replaceAll(/[^A-Za-z0-9._-]/, '_')
+}
+
+def _validateInjectFailure(String value, List allowed) {
+    if (!(value in allowed)) {
+        error("Invalid injectFailure '${value}'. Allowed values: ${allowed.join(', ')}")
+    }
+    return value
+}
+
+def _runValidationScript(String scriptPath, String reportPrefix, List args) {
+    def safePrefix = _sanitizeReportName(reportPrefix)
+    def junitPath = "validation-reports/${safePrefix}.xml"
+    def jsonPath = "validation-reports/${safePrefix}.json"
+    // Clear stale reports from earlier builds so `finally` never publishes outdated XML/JSON.
+    run(isUnix() ? "rm -f \"${junitPath}\" \"${jsonPath}\""
+                 : "del /q \"${junitPath.replace('/', '\\')}\" \"${jsonPath.replace('/', '\\')}\" 2>nul || exit /b 0")
+    def fullArgs = args + ['--junit-xml', junitPath, '--json-report', jsonPath]
+    def cmd = ([pythonCmd(), scriptPath] + fullArgs).collect { String a ->
+        a.contains(' ') ? "\"${a}\"" : a
+    }.join(' ')
+    try {
+        withValidationCredentials {
+            run(cmd)
+        }
+    } finally {
+        junit testResults: junitPath, allowEmptyResults: true
+        archiveArtifacts artifacts: "${junitPath}, ${jsonPath}", allowEmptyArchive: true
+    }
+}
+
+def smokeTest(Map cfg = [:]) {
+    def environment = (cfg.environment ?: 'dev').toString()
+    def service = (cfg.service ?: env.SERVICE ?: 'all').toString()
+    def gatewayUrl = (cfg.gatewayUrl ?: env.GATEWAY_URL ?: 'http://localhost:8000').toString()
+    def expectedCommit = cfg.containsKey('expectedCommit') ? cfg.expectedCommit : (env.DEPLOY_COMMIT ?: env.COMMIT_SHA)
+    def retries = (cfg.retries ?: 15).toString()
+    def retryInterval = (cfg.retryInterval ?: 2).toString()
+    def injectFailure = _validateInjectFailure(
+        (cfg.injectFailure ?: 'none').toString(),
+        ['none', 'commit-mismatch', 'health-down', 'functional-404']
+    )
+
+    def args = [
+        '--env', environment,
+        '--service', service,
+        '--gateway-url', gatewayUrl,
+        '--retries', retries,
+        '--retry-interval', retryInterval,
+        '--inject-failure', injectFailure,
+    ]
+    if (cfg.serviceUrl) {
+        def urls = (cfg.serviceUrl instanceof List) ? cfg.serviceUrl : [cfg.serviceUrl]
+        urls.each { u -> args.addAll(['--service-url', u.toString()]) }
+    }
+    if (cfg.noDefaultServiceUrls) {
+        args << '--no-default-service-urls'
+    }
+    if (expectedCommit) {
+        args.addAll(['--expected-commit', expectedCommit.toString()])
+    }
+    if (cfg.hostHeader) {
+        args.addAll(['--host-header', cfg.hostHeader.toString()])
+    }
+    if (cfg.bootstrapIsbn) {
+        args.addAll(['--bootstrap-isbn', cfg.bootstrapIsbn.toString()])
+    }
+
+    echo ">>> Running smoke tests: env=${environment}, service=${service}, gateway=${gatewayUrl}"
+    _runValidationScript('Projeto_2/ci/validation/smoke_test.py', "smoke-${environment}-${service}", args)
+}
+
+def postDeployValidation(Map cfg = [:]) {
+    def environment = (cfg.environment ?: 'staging').toString()
+    def service = (cfg.service ?: env.SERVICE ?: 'all').toString()
+    def gatewayUrl = (cfg.gatewayUrl ?: env.GATEWAY_URL ?: 'http://localhost:8000').toString()
+    def expectedCommit = cfg.containsKey('expectedCommit') ? cfg.expectedCommit : (env.DEPLOY_COMMIT ?: env.COMMIT_SHA)
+    def probeCount = (cfg.probeCount ?: 1).toString()
+    def retries = (cfg.retries ?: 15).toString()
+    def retryInterval = (cfg.retryInterval ?: 2).toString()
+    def injectFailure = _validateInjectFailure(
+        (cfg.injectFailure ?: 'none').toString(),
+        ['none', 'commit-mismatch', 'latency-breach', 'functional-mismatch']
+    )
+
+    def args = [
+        '--env', environment,
+        '--service', service,
+        '--gateway-url', gatewayUrl,
+        '--probe-count', probeCount,
+        '--retries', retries,
+        '--retry-interval', retryInterval,
+        '--inject-failure', injectFailure,
+    ]
+    if (cfg.serviceUrl) {
+        def urls = (cfg.serviceUrl instanceof List) ? cfg.serviceUrl : [cfg.serviceUrl]
+        urls.each { u -> args.addAll(['--service-url', u.toString()]) }
+    }
+    if (cfg.noDefaultServiceUrls) {
+        args << '--no-default-service-urls'
+    }
+    if (expectedCommit) {
+        args.addAll(['--expected-commit', expectedCommit.toString()])
+    }
+    if (cfg.hostHeader) {
+        args.addAll(['--host-header', cfg.hostHeader.toString()])
+    }
+    if (cfg.maxLatencyMs) {
+        args.addAll(['--max-latency-ms', cfg.maxLatencyMs.toString()])
+    }
+    if (cfg.bootstrapIsbn) {
+        args.addAll(['--bootstrap-isbn', cfg.bootstrapIsbn.toString()])
+    }
+
+    echo ">>> Running post-deploy validation: env=${environment}, service=${service}, gateway=${gatewayUrl}"
+    _runValidationScript('Projeto_2/ci/validation/post_deploy_validation.py', "post-deploy-${environment}-${service}", args)
+}
+
+// ---------------------------------------------------------------------------------------------
 // Stage: Container Image
 // Tag = <pom version>-<short commit>, never :latest. OCI labels link the image to the commit.
 // ---------------------------------------------------------------------------------------------

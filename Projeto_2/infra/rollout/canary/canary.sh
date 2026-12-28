@@ -14,7 +14,7 @@
 # Env:   STEPS ("10 25 50 100"), OBSERVE_SECONDS (30), CANARY_REPLICAS (2), READY_TIMEOUT (300),
 #        MIN_REQUESTS (20, query side; the command side is judged from MIN_COMMAND_REQUESTS=5),
 #        MAX_5XX_RATE (0.01), MAX_4XX_DELTA (0.05), MAX_LATENCY_RATIO (2.0), LATENCY_FLOOR_MS (200),
-#        EXTENSIONS (2 extra windows when there is too little traffic), VALIDATION_CMD (validate-release.sh),
+#        EXTENSIONS (2 extra windows when there is too little traffic), VALIDATION_CMD (the post-deploy suite of #46),
 #        CANARY_ENV ("KEY=value ..." extra environment of the candidate, e.g. an induced fault),
 #        DRAIN_SECONDS (10), RUN_DIR (evidence: events.csv, canary-steps.csv, validation logs),
 #        RESOLVE_IMAGE (never|always) and the stack variables of lib.sh.
@@ -34,7 +34,7 @@ MAX_4XX_DELTA="${MAX_4XX_DELTA:-0.05}"
 MAX_LATENCY_RATIO="${MAX_LATENCY_RATIO:-2.0}"
 LATENCY_FLOOR_MS="${LATENCY_FLOOR_MS:-200}"
 EXTENSIONS="${EXTENSIONS:-2}"
-VALIDATION_CMD="${VALIDATION_CMD:-$CANARY_DIR/validate-release.sh}"
+VALIDATION_CMD="${VALIDATION_CMD:-$CANARY_DIR/../../../ci/validation/canary-validation.sh}"
 DRAIN_SECONDS="${DRAIN_SECONDS:-10}"
 RESOLVE="${RESOLVE_IMAGE:-never}"
 RUN_DIR="${RUN_DIR:-}"

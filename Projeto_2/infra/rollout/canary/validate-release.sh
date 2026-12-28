@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Release validation of lms-books through the gateway: the essential reads of the catalogue (query side), one write
-# of the command side and the security of both. canary.sh runs it after every exposure step, with the canary header
+# of the command side and the security of both. canary.sh can run it after every exposure step, with the canary header
 # so that every request reaches the candidate; without the header it checks whatever the public route serves.
-# The post-deploy suite of ISSUE-17 (#46) can replace it: canary.sh only needs the exit code (VALIDATION_CMD).
+# canary.sh uses the post-deploy suite of ISSUE-17 (#46) by default (ci/validation/canary-validation.sh); this one runs
+# in stack-up.sh, on machines without Python and with VALIDATION_CMD.
 #
 # Usage: validate-release.sh            env: TARGET_URL, CANARY_HEADER ("Name: value"), EXPECTED_RELEASE,
 #                                            PROBE_ISBN, LMS_READER_USER/PASSWORD, LMS_LIBRARIAN_USER/PASSWORD
