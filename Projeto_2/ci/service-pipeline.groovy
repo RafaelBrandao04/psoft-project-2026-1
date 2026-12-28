@@ -61,7 +61,23 @@ def changedPaths() {
 
 // Safety net for the monorepo, on top of the job's Included Regions: a push that does not touch
 // this service (nor the shared CI code) must not rebuild or republish it.
-// Manual builds, first builds or builds without changelog always run.
+// Always built: manual builds, builds without changelog, and the build after one that did not succeed (the
+// changelog only covers the commits since that build, so what it left unpublished would be lost).
+// Skipped builds end as NOT_BUILT (see summary) and are ignored here.
+def reasonToBuildAnyway() {
+    if (currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause').size() > 0) {
+        return 'started by hand'
+    }
+    def previous = currentBuild.previousBuild
+    while (previous != null && previous.result == 'NOT_BUILT') {
+        previous = previous.previousBuild
+    }
+    if (previous != null && previous.result != 'SUCCESS') {
+        return "build #${previous.number} ended as ${previous.result}"
+    }
+    return ''
+}
+
 def detectChanges() {
     def paths = []
     try {
@@ -69,9 +85,13 @@ def detectChanges() {
     } catch (Throwable t) {
         echo "Notice: could not read changelog (${t.message}); building ${env.SERVICE} anyway."
     }
-    if (paths.isEmpty()) {
+    def anyway = reasonToBuildAnyway()
+    if (anyway) {
         env.SERVICE_CHANGED = 'true'
-        echo ">>> No changelog available (manual/first build): ${env.SERVICE} will be built."
+        echo ">>> ${env.SERVICE} will be built whatever changed: ${anyway}."
+    } else if (paths.isEmpty()) {
+        env.SERVICE_CHANGED = 'true'
+        echo ">>> No changelog available (first build): ${env.SERVICE} will be built."
     } else {
         def relevant = paths.findAll { it.startsWith("${env.SERVICE_DIR}/") || it.startsWith('Projeto_2/ci/') }
         env.SERVICE_CHANGED = relevant.isEmpty() ? 'false' : 'true'
@@ -428,6 +448,8 @@ def publishImage() {
 def summary() {
     if (env.SERVICE_CHANGED == 'false') {
         echo ">>> No changes under ${env.SERVICE_DIR}/ or Projeto_2/ci/: build and publication skipped."
+        // Not SUCCESS: jobs that copy the image of the last successful build would find none here
+        currentBuild.result = 'NOT_BUILT'
     } else if (env.IMAGE_DIGEST_REF) {
         echo ">>> ${env.SERVICE}: ${env.IMAGE_DIGEST_REF} (tag ${env.IMAGE_TAG}, commit ${env.COMMIT_SHA})"
     }

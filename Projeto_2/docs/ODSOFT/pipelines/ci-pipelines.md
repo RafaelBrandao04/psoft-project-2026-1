@@ -12,7 +12,7 @@ Issue [#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42) (
 | `services/<serviço>/spotbugs-exclude.xml` | Regras versionadas do SpotBugs (exclusões justificadas). |
 | `services/<serviço>/.dockerignore` | O contexto da imagem leva só o JAR. |
 
-Um job por serviço: `lms-books-ci`, `lms-authnusers-ci` e `lms-readers-ci`. Cada um só corre quando há alterações na pasta do serviço ou em `Projeto_2/ci/`: as *Included Regions* do job filtram o push e a etapa `Prepare` volta a confirmar pelo changelog.
+Um job por serviço: `lms-books-ci`, `lms-authnusers-ci` e `lms-readers-ci`. Cada um só corre quando há alterações na pasta do serviço ou em `Projeto_2/ci/`: as *Included Regions* do job filtram o push e a etapa `Prepare` volta a confirmar pelo changelog. Um *build* manual, ou o que se segue a um que falhou, corre sempre. Um *build* saltado fica `NOT_BUILT`, para que o último `SUCCESS` do job tenha sempre uma imagem publicada.
 
 ## Etapas
 
