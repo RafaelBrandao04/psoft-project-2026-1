@@ -31,6 +31,7 @@
         <spotbugs.threshold>Medium</spotbugs.threshold>
         <jacoco.dataFile>${project.build.directory}/jacoco.exec</jacoco.dataFile>
         <jacoco-it.dataFile>${project.build.directory}/jacoco-it.exec</jacoco-it.dataFile>
+        <argLine/>
         <release.commit>local</release.commit>
     </properties>
 
@@ -132,6 +133,20 @@
             <artifactId>spring-rabbit-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- Consumer-Driven Contract testing (Pact) — ISSUE-12 (#41) -->
+        <dependency>
+            <groupId>au.com.dius.pact.consumer</groupId>
+            <artifactId>junit5</artifactId>
+            <version>4.6.15</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>au.com.dius.pact.provider</groupId>
+            <artifactId>junit5</artifactId>
+            <version>4.6.15</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -209,6 +224,10 @@
                         <include>**/*IT.java</include>
                         <include>**/*IntegrationTest.java</include>
                     </includes>
+                    <excludes>
+                        <!-- need a Pact Broker: run by the Contracts stage of ci/service-pipeline.groovy -->
+                        <exclude>**/*FromPactBrokerCDCIT.java</exclude>
+                    </excludes>
                 </configuration>
                 <executions>
                     <execution>

@@ -484,9 +484,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [ ] Estender os testes Pact existentes (`lms-books/src/test/java/CDC/`) para cobrir os contratos de produção/consumo de eventos (e chamadas REST críticas) entre todos os microserviços.
     - [x] `lms-books` (Rafael): consumidor de `lms-readers` (RF1), `lms-lendings` (RF3 e empréstimos) e do próprio lado *query* (*snapshot*); fornecedor dos eventos de catálogo, RF1 e RF3, verificado contra os *pacts* do *build* e do Broker. *Routing key* nos metadados de todos os contratos.
-  - [x] Configurar publicação automática de pacts para o **Pact Broker** com versão ligada ao commit Git e verificação automática do fornecedor sem levantar o sistema inteiro: etapa *Contracts* do [`service-pipeline.groovy`](../../ci/service-pipeline.groovy) (Rafael), usada pelos três serviços.
-  - [ ] Executar e documentar um **cenário de incompatibilidade real** (ex.: alteração *breaking* no payload de um evento) comprovando a deteção e o bloqueio de progressão na CI.
-  - [ ] Redigir análise crítica sobre abrangência, gestão de versões (`can-i-deploy`), evolução de esquemas e limitações dos CDC.
+    - [x] `lms-readers` e `lms-authnusers` (Daniel): 5 *pacts* consumidor (`readers → books` RF1, `readers → authnusers` `UserUpdated`, `readers → lendings` notificações/CQRS/RF3, `authnusers → lendings` RF2, `authnusers → readers` RF2 compensação) + verificadores de fornecedor (`ReadersMessageProviders`/`UsersMessageProviders` + `*FromPactBrokerCDCIT`); falta apenas RF2 em `lms-readers` (`#38`).
+    - [ ] `lms-lendings` (Gonçalo): verificar os *pacts* publicados contra `lms-lendings` e escrever os *pacts* consumidor de `lms-lendings` (`#39`/`#40`).
+  - [x] Configurar publicação automática de pacts para o **Pact Broker** com versão ligada ao commit Git e verificação automática do fornecedor sem levantar o sistema inteiro: etapa *Contracts* do [`service-pipeline.groovy`](../../ci/service-pipeline.groovy) (Rafael), usada pelos três serviços; ambientes do Broker em `infra/pact/create-environments.sh`.
+  - [ ] Executar e documentar um **cenário de incompatibilidade real** (alteração *breaking* no payload de `GenreConsolidationReadersUpdated` em `lms-readers` e na `routingKey` de `UserUpdated` em `lms-authnusers`) comprovando a deteção e o bloqueio de progressão na CI (`docs/ODSOFT/pipelines/cdc-contracts.md`). *Demonstrado localmente contra o Broker; faltam os logs da etapa `Contracts` no Jenkins (um build que passa e um travado).*
+  - [x] Redigir análise crítica sobre abrangência, gestão de versões (`can-i-deploy`), evolução de esquemas e limitações dos CDC (`docs/ODSOFT/pipelines/cdc-contracts.md`).
 - **Critérios de Aceitação (Nível 5):** Contratos versionados no Pact Broker, logs de verificação em CI para sucesso e falha (contrato incompatível bloqueado), e análise crítica documentada para ambas as cadeiras.
 
 ---
