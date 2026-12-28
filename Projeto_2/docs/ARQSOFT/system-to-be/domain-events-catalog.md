@@ -57,6 +57,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 3a | `AuthorCreated` / `AuthorUpdated` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | **CQRS** — autores e nomes dos autores nos livros | ✅ idem |
 | 3b | `BookCopyAdded` / `BookCopyStatusChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` *(se precisar)* | **CQRS** — exemplares e estado (`AVAILABLE`/`LENT`/`LOST`) | ✅ idem |
 | 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução do modelo de leitura quando está vazio ou depois de uma falha do MongoDB (republica o catálogo) | ✅ `lms-books` → `lms-books-query` (os dois papéis fazem *deploy* separado) |
+| 3d | `FeatureReleaseChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | ***Release* Beta** (ODSOFT 4.4, `#51`) — estágio e audiências de uma funcionalidade, aplicados por todas as réplicas *query* sem *redeploy* | ✅ `lms-books-query` → `lms-books` |
 | 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
 | 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
 | 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | ✅ `lms-readers` → `lms-lendings` (falta a verificação no `lms-lendings`) |
@@ -93,6 +94,7 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 | `AuthorCreated` / `AuthorUpdated` | `books.author.created` / `books.author.updated` | autor |
 | `BookCopyAdded` / `BookCopyStatusChanged` | `books.bookcopy.added` / `books.bookcopy.status.changed` | exemplar |
 | `CatalogSnapshotRequested` | `books.catalog.snapshot.requested` | `{"reason": "EMPTY_READ_MODEL" \| "READ_MODEL_RECOVERED"}` |
+| `FeatureReleaseChanged` | `books.feature.release.changed` | `{"feature", "stage": "OFF" \| "INTERNAL" \| "BETA" \| "GENERAL", "internalUsers": [], "betaUsers": [], "changedBy", "changedAt", "reason", "version"}` |
 
 ```json
 { "isbn": "9789720706386", "title": "Os Maias", "description": "Romance realista de Eça de Queirós",
@@ -109,7 +111,7 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 
 - `reason` do exemplar: `LENT`, `RETURNED`, `LOSS_CANCELLED` ou `SNAPSHOT`; `copyId` gerado no *backend* (`COPY-<isbn>-<nn>`).
 - Filas: `lms.books.query.catalog.queue` (lado *query*, partilhada pelas réplicas: *competing consumers*) e `lms.books.command.catalog.queue` (pedidos de *snapshot*), cada uma com DLQ.
-- Cada réplica *query* verifica o modelo de leitura no arranque e de 10 em 10 s (`lms.read-model.check-interval`) e envia `CatalogSnapshotRequested` quando o encontra vazio (`EMPTY_READ_MODEL`, no máximo uma vez por minuto) ou na primeira verificação bem-sucedida depois de uma falha de acesso ao MongoDB (`READ_MODEL_RECOVERED`: eventos dessa janela podem ter ido para a DLQ). O lado *command* republica o catálogo como `*Updated`/`BookCopyStatusChanged` (também em `POST /api/admin/catalog/republish`) e cada réplica *command* junta os pedidos que lhe chegam até 30 s depois do seu último *snapshot* (`lms.catalog.snapshot.min-interval`), porque várias réplicas *query* pedem ao mesmo tempo depois da mesma falha. A janela é por réplica: com duas réplicas *command*, a mesma falha pode dar dois *snapshots*, e o repetido é ignorado pela regra de versões.
+- Cada réplica *query* verifica o modelo de leitura no arranque e de 10 em 10 s (`lms.read-model.check-interval`) e envia `CatalogSnapshotRequested` quando o encontra vazio (`EMPTY_READ_MODEL`, no máximo uma vez por minuto) ou na primeira verificação bem-sucedida depois de uma falha de acesso ao MongoDB (`READ_MODEL_RECOVERED`: eventos dessa janela podem ter ido para a DLQ). O lado *command* republica o catálogo como `*Updated`/`BookCopyStatusChanged`, e as *releases* como `FeatureReleaseChanged` (também em `POST /api/admin/catalog/republish`) e cada réplica *command* junta os pedidos que lhe chegam até 30 s depois do seu último *snapshot* (`lms.catalog.snapshot.min-interval`), porque várias réplicas *query* pedem ao mesmo tempo depois da mesma falha. A janela é por réplica: com duas réplicas *command*, a mesma falha pode dar dois *snapshots*, e o repetido é ignorado pela regra de versões.
 
 ---
 
@@ -522,7 +524,7 @@ Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes 
 
    | *Pact* | Interações | Teste do consumidor (gera o *pact*) | Verificação do fornecedor |
    |---|---|---|---|
-   | `lms-books-query` → `lms-books` | 7 eventos de catálogo | `lms-books`: `BooksCDCDefinitionTest` / `BooksCDCConsumerIT` | `lms-books`: `BooksProducerCDCIT` e `BooksProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-books-query` → `lms-books` | 7 eventos de catálogo e `FeatureReleaseChanged` | `lms-books`: `BooksCDCDefinitionTest` / `BooksCDCConsumerIT` | `lms-books`: `BooksProducerCDCIT` e `BooksProducerFromPactBrokerCDCIT` ✅ |
    | `lms-books` → `lms-books-query` | `CatalogSnapshotRequested` | `lms-books`: `SnapshotRequestCDCDefinitionTest` | `lms-books`: `QueryProducerCDCIT` e `QueryProducerFromPactBrokerCDCIT` ✅ |
    | `lms-books` → `lms-readers` | `GenreConsolidationReadersUpdated`, `GenreConsolidationReadersFailed` | `lms-books`: `ReadersRepliesCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
    | `lms-readers` → `lms-books` | `GenreConsolidationRequested`, `GenreConsolidationCancelled` | `lms-readers`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` ✅ |

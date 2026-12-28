@@ -1,0 +1,30 @@
+@startuml beta-stages
+' Beta release of the related books of lms-books (infra/release/beta/beta.sh): stages of the release and transitions.
+' Same notation as infra/rollout/Modes+Transitions.puml (supplied rollout scripts).
+hide empty description
+
+[*] --> OFF
+
+state OFF : ninguém vê a funcionalidade\n(kill switch)
+state INTERNAL : só INTERNAL_USERS\n(staff, dogfooding)
+state BETA : INTERNAL_USERS + BETA_USERS\n(leitores convidados, opt-in)
+state GENERAL : todos os utilizadores
+
+OFF --> INTERNAL : beta.sh run
+INTERNAL --> BETA : critérios cumpridos\n(amostra, feedback, guardrails, sem fugas)
+BETA --> GENERAL : critérios cumpridos
+INTERNAL --> INTERNAL : amostra ou utilidade\nainda insuficientes (hold)
+BETA --> BETA : amostra ou utilidade\nainda insuficientes (hold)
+INTERNAL --> OFF : guardrail falha\n∨ fuga de audiência (reduce)
+BETA --> INTERNAL : guardrail falha\n∨ fuga de audiência (reduce)
+GENERAL --> BETA : guardrail falha (reduce)
+GENERAL --> [*]
+
+legend right
+Cada mudança: PUT /api/admin/features/related-books (lado command, 202)
+→ FeatureReleaseChanged pela Outbox → projeção em todas as réplicas query
+→ verificação de inclusão/exclusão por utilizador → janela de observação
+→ critérios sobre as métricas lms_feature_* de todas as réplicas.
+Qualquer estado → OFF: beta.sh set OFF (kill switch).
+endlegend
+@enduml

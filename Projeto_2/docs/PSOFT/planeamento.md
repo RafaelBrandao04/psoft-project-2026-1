@@ -602,9 +602,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 4.4` *(individual — 30% de Release!)*
 - **Dependências:** `ISSUE-20`
 - **Tarefas:**
-  - [ ] Implementar mecanismo de segmentação de audiência (ex.: claim JWT/role ou header/lista de utilizadores beta) que expõe uma nova funcionalidade/variante apenas a utilizadores internos/beta.
-  - [ ] Validar autonomamente **inclusão** (utilizadores beta acedem) e **exclusão** (utilizadores públicos não acedem).
-  - [ ] Recolher métricas de uso/erro da audiência beta, definir critérios objetivos de progressão para público geral e analisar riscos de exposição e enviesamento de amostra.
+  - [x] Implementar mecanismo de segmentação de audiência (ex.: claim JWT/role ou header/lista de utilizadores beta) que expõe uma nova funcionalidade/variante apenas a utilizadores internos/beta.
+  - [x] Validar autonomamente **inclusão** (utilizadores beta acedem) e **exclusão** (utilizadores públicos não acedem).
+  - [x] Recolher métricas de uso/erro da audiência beta, definir critérios objetivos de progressão para público geral e analisar riscos de exposição e enviesamento de amostra.
+- **Estado:** feito com os livros relacionados do `lms-books` (`GET /api/books/{isbn}/related`): listas de utilizadores em vez de *role*, estágios `OFF`/`INTERNAL`/`BETA`/`GENERAL` mudados sem *deploy* e progressão automática em [`infra/release/beta`](../../infra/release/beta/). Documentado em [beta-release.md](../ODSOFT/rollout-release/beta-release.md), com seis execuções medidas em `campaigns/rollout-release/beta/results/`. Falta correr o job `lms-books-beta` no Jenkins e nos ambientes da `ISSUE-14`/`ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Evidência reproduzível de inclusão/exclusão, métricas recolhidas, comparação com release gradual e A/B testing e análise crítica de limitações.
 
 #### `ISSUE-23` ([#52](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/52)) `[ODSOFT]` — Release Individual (Daniel): Release Gradual (Gradual Release) + Exposição Progressiva Sem Interrupção Observável

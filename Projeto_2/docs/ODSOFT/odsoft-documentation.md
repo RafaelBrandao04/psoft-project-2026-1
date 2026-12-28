@@ -39,6 +39,7 @@ Projeto_2/
 ├── services/<serviço>/pom.xml          Testes, cobertura, mutação e análise estática (limiares como propriedades)
 ├── infra/                              Compose/Swarm, Traefik, scripts de rollout, init das BD, dev-up.sh
 ├── infra/rollout/canary/               Canary do lms-books: stack Swarm, canary.sh, validação, job Jenkins
+├── infra/release/beta/                 Release beta do lms-books: audiências, critérios, beta.sh, job Jenkins
 ├── campaigns/                          Scripts comuns de recolha e sumarização; tráfego e resultados das campanhas
 └── docs/ODSOFT/
     ├── odsoft-documentation.md         ÍNDICE MESTRE (este documento)
@@ -46,6 +47,7 @@ Projeto_2/
     ├── pipelines/ci-pipelines.md       Critério 1 (1.1, 1.2, 1.3, 1.5) e 2.2: CI, gates, falhas controladas, registo
     ├── pipelines/cdc-contracts.md      Critério 1.4 (e ARQSOFT 2.3): CDC / Pact Broker, falhas breaking, can-i-deploy e análise crítica
     ├── rollout-release/canary-rollout.md   3.8 (canary, Rafael) e 4.2: rollout, revogação automática, resultados
+    ├── rollout-release/beta-release.md     4.4 (beta, Rafael): audiências, inclusão/exclusão, critérios de progressão
     └── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
 ```
 
@@ -73,7 +75,7 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | — | 🔴 |
 | | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente, localmente e no Jenkins (`lms-books-canary` #3, `UNSTABLE`); falta nos ambientes da `#43` |
 | | 4.3 *Dark launch* e *kill switch* | Gonçalo (`#50`) | — | 🔴 |
-| | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | — | 🔴 |
+| | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | [beta-release](rollout-release/beta-release.md) (Rafael) | 🟡 Beta feita em Swarm local, com inclusão e exclusão verificadas e progressão, retenção e redução automáticas; falta o *build* no Jenkins; gradual e A/B por fazer |
 
 Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medição (`#47`, 🟡) e estabilização da base (`#30`, 🟢, [system-fixes](system-fixes/system-fixes.md)).
 

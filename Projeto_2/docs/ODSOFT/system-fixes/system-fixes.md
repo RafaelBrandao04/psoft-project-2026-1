@@ -55,3 +55,9 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | Cada réplica guardava as fotografias no seu próprio disco: uma fotografia carregada numa réplica não existia na outra. | Volume `books_uploads` partilhado pelas réplicas *command* (`FILE_UPLOAD_DIR=/uploads`). |
 | O Traefik `v3.1.0` não lê o Docker 29 (o *provider* Docker falha com "Error response from daemon"). | `traefik:v3.6.2`. |
 | Os nomes dos contentores têm `_`, que o Tomcat recusa no cabeçalho `Host` (`400`): os *health checks* do *file provider* davam os serviços como em baixo. | Os *health checks* enviam `hostname: localhost`; os pedidos encaminhados mantêm o `Host` do cliente. |
+
+## Evidência das campanhas de *rollout* e *release* ([#49](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/49), [#51](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/51))
+
+| Problema | Correção |
+|---|---|
+| O `--summary-export` do k6 grava o que o `setup()` devolve: os `k6-summary.json` do canary foram para o repositório com os JWT dos utilizadores de teste (validade de 10 h, já expirados). | *Tokens* substituídos por `[redacted]` nos resultados; `run-canary.sh` e `run-beta.sh` fazem-no em cada execução. |
