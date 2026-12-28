@@ -61,3 +61,5 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | Problema | Correção |
 |---|---|
 | O `--summary-export` do k6 grava o que o `setup()` devolve: os `k6-summary.json` do canary foram para o repositório com os JWT dos utilizadores de teste (validade de 10 h, já expirados). | *Tokens* substituídos por `[redacted]` nos resultados; `run-canary.sh` e `run-beta.sh` fazem-no em cada execução. |
+| O Pact Broker local não voltava a subir com o Docker: o `lms-books-ci` #9 falhou na etapa *Contracts* (`ECONNREFUSED` na porta 9292) e não publicou imagem. | `restart: unless-stopped` nos dois serviços do `PactDockerCompose.yml`. |
+| Sem imagem nova, os *builds* #1 e #2 do `lms-books-beta` usaram a do `lms-books-ci` #8, anterior à funcionalidade, e pararam sem dizer porquê: o `run-beta.sh` escondia o erro do `beta.sh`. | O erro aparece no *log* e diz que a imagem não tem a funcionalidade. |

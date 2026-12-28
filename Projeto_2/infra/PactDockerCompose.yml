@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:14.15
     container_name: pact-server-db
+    restart: unless-stopped   # back with Docker: the Contracts stage of every CI build needs the broker
     environment:
       POSTGRES_USER: pactuser
       POSTGRES_PASSWORD: pactpassword
@@ -18,6 +19,7 @@ services:
   pact-broker:
     image: pactfoundation/pact-broker:3.3.1-pactbroker2.125.0
     container_name: pact-server
+    restart: unless-stopped
     ports:
       - "9292:9292"
     environment:

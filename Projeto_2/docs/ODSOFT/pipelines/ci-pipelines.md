@@ -147,7 +147,7 @@ GitHub Container Registry: `ghcr.io/rafaelbrandao04/<serviço>`. Escolhido por e
    | `lms-readers-ci` | `Projeto_2/services/lms-readers/Jenkinsfile` | `Projeto_2/services/lms-readers/.*` e `Projeto_2/ci/.*` |
 
    Com *GitHub hook trigger for GITScm polling* ativo, como o `lms-dev` do P1.
-4. **Pact Broker:** sobe com `docker compose -p pact-broker -f infra/PactDockerCompose.yml up -d --wait` (a partir de `Projeto_2/`) e os ambientes criam-se com `./infra/pact/create-environments.sh`, que pode correr várias vezes. Depois, em **Credentials → System → Global → Add**: *Username with password*, ID `pact-broker-credentials`, com o utilizador e a *password* do Broker. Se o Broker não estiver em `http://localhost:9292`, define-se `PACT_BROKER_URL` nas variáveis globais.
+4. **Pact Broker:** sobe com `docker compose -p pact-broker -f infra/PactDockerCompose.yml up -d --wait` (a partir de `Projeto_2/`) e os ambientes criam-se com `./infra/pact/create-environments.sh`, que pode correr várias vezes. Volta a subir com o Docker; se estiver parado, a etapa *Contracts* falha e a imagem não é publicada. Depois, em **Credentials → System → Global → Add**: *Username with password*, ID `pact-broker-credentials`, com o utilizador e a *password* do Broker. Se o Broker não estiver em `http://localhost:9292`, define-se `PACT_BROKER_URL` nas variáveis globais.
 5. Na primeira publicação o GitHub cria o pacote como privado: em **GitHub → Packages → <serviço> → Package settings** mudar para público, ou fazer `docker login ghcr.io` no destino antes do `pull`.
 
 ## Build local

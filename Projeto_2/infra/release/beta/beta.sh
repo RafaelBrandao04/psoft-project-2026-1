@@ -100,6 +100,7 @@ set_stage() {                                              # set_stage <STAGE> <
   resp="$(curl -s --max-time 15 -w '\n%{http_code}' -X PUT "$GATEWAY_URL/api/admin/features/$FEATURE" \
     -H "Authorization: Bearer $(token_of "$LIBRARIAN")" -H 'Content-Type: application/json' -d "$body")"
   code="${resp##*$'\n'}"
+  [[ "$code" != "404" ]] || die "the live release has no admin API for $FEATURE (HTTP 404): it is an image from before the feature; run lms-books-ci or choose another image"
   [[ "$code" == "202" ]] || die "stage change to $stage refused: HTTP $code ${resp%$'\n'*}"
   APPLIED_VERSION="$(sed -n 's/.*"version":\([0-9]*\).*/\1/p' <<<"${resp%$'\n'*}")"
   event stage_set "$stage v$APPLIED_VERSION: $reason"

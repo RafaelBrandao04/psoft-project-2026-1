@@ -47,12 +47,16 @@ fi
 
 RUN_ID="$(date -u +%Y%m%d-%H%M%S)_beta-${SCENARIO}_r${REP}"
 RUN_DIR="$HERE/results/$RUN_ID"
-mkdir -p "$RUN_DIR"
 log "Run $RUN_ID ($SCENARIO, release $(release_of "$IMAGE"), requests/min internal $RPM_INTERNAL beta $RPM_BETA public $RPM_PUBLIC)"
 
 # The users of the audiences exist and the release starts OFF, whatever the previous run left
 "$BETA/beta.sh" users
-RUN_DIR="" "$BETA/beta.sh" set OFF "reset before run $RUN_ID" >/dev/null
+if ! reset_log="$(RUN_DIR="" "$BETA/beta.sh" set OFF "reset before run $RUN_ID" 2>&1)"; then
+  printf '%s\n' "$reset_log"
+  log "ERROR: the release could not be reset to OFF; run not started"
+  exit 2
+fi
+mkdir -p "$RUN_DIR"
 
 if [[ -n "$PY" ]]; then
   "$COMMON/collect-meta.sh" --campaign rollout-release --scenario "beta-$SCENARIO" --env canary-swarm-local \
