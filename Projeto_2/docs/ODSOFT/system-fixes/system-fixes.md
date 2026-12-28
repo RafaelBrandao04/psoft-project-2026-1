@@ -64,3 +64,14 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | O Pact Broker local não voltava a subir com o Docker: o `lms-books-ci` #9 falhou na etapa *Contracts* (`ECONNREFUSED` na porta 9292) e não publicou imagem. | `restart: unless-stopped` nos dois serviços do `PactDockerCompose.yml`. |
 | Sem imagem nova, os *builds* #1 e #2 do `lms-books-beta` usaram a do `lms-books-ci` #8, anterior à funcionalidade, e pararam sem dizer porquê: o `run-beta.sh` escondia o erro do `beta.sh`. | O erro aparece no *log* e diz que a imagem não tem a funcionalidade. |
 | A deteção de alterações comparava só com o *build* anterior, mesmo que tivesse falhado: o `lms-books-ci` #10 saltou a compilação do que o #9 deixou por publicar e ficou `SUCCESS` sem imagem, e o `lms-books-beta` #3 não teve o que copiar. | *Builds* manuais e os que se seguem a uma falha correm sempre; um *build* saltado fica `NOT_BUILT` e deixa de contar como o último com sucesso. |
+
+## Campanha de disponibilidade ([#56](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/56))
+
+| Problema | Correção |
+|---|---|
+| Uma réplica *query* do `lms-books` sem acesso ao MongoDB continuava a consumir da fila partilhada e mandava os eventos para a DLQ: livros confirmados ficavam fora do catálogo de leitura, sem nenhum pedido falhado. | `CatalogProjectionListener`: a réplica só consome enquanto o MongoDB responde; numa falha de acesso o evento volta à fila. |
+| O *snapshot* do catálogo era escrito numa só transação, com um *flush* por evento (42 s para 2847 livros), e o *relay* publicava um lote de 25 por intervalo: os eventos novos esperavam até 78 s atrás dele. | *Snapshot* página a página (100); o *relay* esvazia a fila enquanto os lotes vêm cheios (100) e envia o lote inteiro antes de esperar pelas confirmações. |
+| Em Swarm, o PostgreSQL chegava às 100 ligações ("too many clients already"): o endereço virtual do serviço esquece as ligações sem tráfego ao fim de 15 min, e o PostgreSQL nunca sabe que o cliente as largou. O stack do canary estava no mesmo estado (100 ligações para 18 em uso). | `tcp_keepalives_idle=60` no PostgreSQL dos stacks Swarm. |
+| Um serviço sem nenhuma réplica desaparece do Traefik e, com ele, as rotas: os pedidos recebiam `404` ou, no ambiente local, iam para o monólito, que respondia com dados antigos. | Rota de recurso sem servidores, com prioridade abaixo das rotas dos serviços: `503`. |
+| A pesquisa `POST /api/books/search` chegava ao lado *command*, que não a tem, quando o lado *query* não tinha réplicas. | Excluída da regra do `books-command`. |
+| O Traefik esperava até 30 s por uma réplica morta (*dial timeout* por omissão) e não repetia as leituras. | *Dial timeout* de 500 ms, `retry` só nas leituras e *health checks* de 2 em 2 s. |

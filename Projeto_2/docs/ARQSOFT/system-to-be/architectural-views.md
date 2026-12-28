@@ -115,7 +115,7 @@ Os serviços são Spring Boot 3.2.5 em Java 21, cada um com o seu projeto Maven,
 | Domain | *command* | `Book`, `Author`, `Genre`, `BookCopy`, `GenreConsolidation` |
 | Query Controllers | *query* | `BookQueryController`, `AuthorQueryController`, `CatalogViewMapper` |
 | Projection Consumer | *query* | `CatalogProjectionConsumer` |
-| Read Model Bootstrap | *query* | `ReadModelBootstrap` (verificação periódica: pede o *snapshot* quando o modelo está vazio ou depois de uma falha do MongoDB, e recria os índices) |
+| Read Model Bootstrap | *query* | `ReadModelBootstrap` (verificação periódica: pede o *snapshot* quando o modelo está vazio ou depois de uma falha do MongoDB, e recria os índices) e `CatalogProjectionListener` (só consome eventos enquanto o MongoDB responde) |
 | Read Model | *query* | `BookDocument`, `AuthorDocument`, `CopyDocument`, `ReadModelIndexes` |
 | Query Services | *query* | `CatalogQueryService` |
 | Projection Rules | *query* | `CatalogProjection` (*upsert* só se a versão do evento for superior) |

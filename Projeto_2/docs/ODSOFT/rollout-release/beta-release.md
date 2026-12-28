@@ -126,6 +126,15 @@ Os `4xx` do `summary.md` são os `404` esperados de quem não está na audiênci
 - Redução, da ordem até à exclusão verificada: 7,1 s (r1) e 8,2 s (r2).
 - Entre a ordem de redução e a propagação, 3 de 15 (r1) e 5 de 21 (r2) pedidos dos leitores beta ainda viram a funcionalidade, todos nos primeiros 2 s.
 
+**No Jenkins** (`lms-books-beta`), sobre a imagem que o `lms-books-ci` #11 publicou (`2.0.2-c0c29b8`, por *digest*), com a evidência arquivada em cada *build*:
+
+| *Build* | Cenário | Resultado do *build* | Pedidos k6 | `5xx` | p95 / p99 (ms) | Verificação ativa | Decisões |
+|---|---|---|---:|---:|---:|---:|---|
+| #4 | `success` | `SUCCESS` (`GENERAL`) | 2753 | 0 | 16,5 / 22,3 | 104 / 104 | avança em `INTERNAL` (123 ped., 36 resp., 0,83 útil) e em `BETA` (277, 82, 0,82) |
+| #5 | `low-usage` | `UNSTABLE` (retida em `BETA`) | 1355 | 0 | 10,9 / 13,6 | 78 / 78 | avança em `INTERNAL` (123, 37, 0,78); retém em `BETA` (**9**, **3**, **0,33**) |
+
+As decisões são as mesmas das execuções locais, agora com a imagem do *pipeline*. Os *builds* #1 a #3 falharam antes de haver medição, porque ainda não havia imagem publicada com a funcionalidade ([system-fixes](../system-fixes/system-fixes.md)).
+
 Uma primeira execução da `success` foi repetida e retirada: o gerador de tráfego dava sempre "útil" (utilidade 1,00) por um erro no sorteio, já corrigido. O resultado também tinha sido `GENERAL`.
 
 ## 4. Análise
@@ -163,6 +172,5 @@ Uma primeira execução da `success` foi repetida e retirada: o gerador de tráf
 
 ## 5. Pendentes
 
-- Correr o job `lms-books-beta` no Jenkins sobre a imagem publicada pelo `lms-books-ci` depois do *push*.
 - Correr a progressão nos ambientes da `#43` (servidor remoto da `#45`).
 - Repetir as execuções depois do congelamento do protocolo (`v1.0-frozen`, secção 8): estas correram com `v0.9-pre-freeze`.

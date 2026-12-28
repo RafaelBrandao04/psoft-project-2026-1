@@ -48,7 +48,8 @@ Projeto_2/
     ├── pipelines/cdc-contracts.md      Critério 1.4 (e ARQSOFT 2.3): CDC / Pact Broker, falhas breaking, can-i-deploy e análise crítica
     ├── rollout-release/canary-rollout.md   3.8 (canary, Rafael) e 4.2: rollout, revogação automática, resultados
     ├── rollout-release/beta-release.md     4.4 (beta, Rafael): audiências, inclusão/exclusão, critérios de progressão
-    └── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
+    ├── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
+    └── measurement/availability-campaign.md  NFR6 e NFR7 (Rafael): atualização, falhas parciais, rollback, resultados e análise
 ```
 
 As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-release/`; as restantes pastas dos critérios 2.1 e 3 são criadas com as respetivas issues.
@@ -75,7 +76,7 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | — | 🔴 |
 | | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente, localmente e no Jenkins (`lms-books-canary` #3, `UNSTABLE`); falta nos ambientes da `#43` |
 | | 4.3 *Dark launch* e *kill switch* | Gonçalo (`#50`) | — | 🔴 |
-| | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | [beta-release](rollout-release/beta-release.md) (Rafael) | 🟡 Beta feita em Swarm local, com inclusão e exclusão verificadas e progressão, retenção e redução automáticas; falta o *build* no Jenkins; gradual e A/B por fazer |
+| | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | [beta-release](rollout-release/beta-release.md) (Rafael) | 🟡 Beta feita em Swarm local e no Jenkins (`lms-books-beta` #4 e #5), com inclusão e exclusão verificadas e progressão, retenção e redução automáticas; gradual e A/B por fazer |
 
 Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medição (`#47`, 🟡) e estabilização da base (`#30`, 🟢, [system-fixes](system-fixes/system-fixes.md)).
 
@@ -85,11 +86,11 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 |---|---|---|---|
 | NFR4 deployment independente | Um pipeline por serviço, filtrado pela pasta, com imagem própria no GHCR; `can-i-deploy` como *gate* | [ci-pipelines](pipelines/ci-pipelines.md); contratos (`#41`) | 🟡 |
 | NFR5 dev / *staging* / prod | Stacks por ambiente com ≥2 réplicas | `#43` | 🔴 |
-| NFR6 *rollback* automático | *Health checks* + política de *rollback* | `#45` | 🔴 |
+| NFR6 *rollback* automático | *Health checks* + política de *rollback* do Swarm | [availability-campaign](measurement/availability-campaign.md#32-atualização-e-rollback); produção: `#45` | 🟡 Medido em Swarm local: *rollback* automático sem pedidos falhados; falta no ambiente de produção |
 | NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52`; [canary-rollout](rollout-release/canary-rollout.md#3-resultados) | 🟡 Canary: 0 `5xx` e disponibilidade 100 % nas 5 execuções medidas; restantes estratégias por fazer |
 | NFR1 desempenho | Campanhas de carga em *staging* + escala por scripts | `#54`, `#57`, [protocolo](measurement/measurement-protocol.md) | 🟡 |
 | NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | `#55` | 🔴 |
-| NFR7 continuidade | Campanhas de falha, atualização e recuperação | `#56`, [protocolo](measurement/measurement-protocol.md) | 🔴 |
+| NFR7 continuidade | Campanha de falha, atualização e recuperação | [availability-campaign](measurement/availability-campaign.md) (`#56`), [protocolo](measurement/measurement-protocol.md) | 🟢 9 cenários com 2 repetições em Swarm local; a repetir com o protocolo congelado |
 | FR ≥2 instâncias | Réplicas nos stacks de *staging* e produção | `#43` | 🔴 |
 | FR aprovação | Email ao autor do *trigger* com link para *staging* + `input` com *timeout* | `#44` | 🔴 |
 

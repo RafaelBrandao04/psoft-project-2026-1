@@ -49,7 +49,8 @@ Projeto_2/docs/
 │   │   ├── functional-requirements/
 │   │   │   └── rf1-consolidacao-genero.md       RF1: Saga, decisões, testes e execução real (Rafael)
 │   └── evaluation/
-│       └── experimental-evaluation-design.md   Experiências delimitadas por decisão (baseline vs. alterada)
+│       ├── experimental-evaluation-design.md   Experiências delimitadas por decisão (baseline vs. alterada)
+│       └── availability-experiments.md         EXP-AVAIL-01..03: resultados e revisão das decisões (Rafael)
 ├── ODSOFT/                             Ver odsoft-documentation.md
 └── PSOFT/                              Planeamento do grupo e resumos de trabalho por issue
 ```
@@ -64,7 +65,7 @@ Projeto_2/docs/
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` por criar |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟡 RF2 · 🔴 RF3 |
 | **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 9 *pacts* nos 3 serviços existentes (5 verificados no Broker: `books ↔ query`, `books ↔ readers`, `readers → authnusers`), 2 falhas *breaking* e análise crítica; faltam RF2 (`#38`) e `lms-lendings` (`#39`) |
-| **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🔴 Desenho feito, experiências por correr |
+| **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga contra o monólito (`#54`) e elasticidade (`#55`) por correr |
 
 ## 4. Matriz de rastreabilidade
 
@@ -72,7 +73,7 @@ Projeto_2/docs/
 |---|---|---|---|---|---|---|
 | `ASR-PERF` | `TM-01` CQRS no catálogo, `TM-02` MongoDB (Iteração 1) | CQRS, Polyglot Persistence | VA/VI N2, VF N2, VA/VI N3 `lms-books`, VP N2/N3 CreateBook, ALT_TM01 | `lms-books` *command*/*query* com réplicas (`#35`) | Testes de integração com MongoDB real e Pact; `EXP-PERF-01` (`#54`) por correr | 🟡 Implementado; medição por fazer |
 | `ASR-API-LED` | `TM-03` camadas API-led e Strangler Fig (Iteração 1) | Strangler Fig | VL/VA N2, rotas do *gateway*, camadas API-led, ALT_TM03 | Traefik com rotas por prioridade (`#35`), ambientes (`#43`); Process APIs com `202` | Ensaio ponta a ponta pelo *gateway* em local; coleção P1 completa por correr | 🟡 Rotas e Process API do RF1 feitas; ambientes por fazer |
-| `ASR-AVAIL` | `TM-04` DB-per-Service + Outbox + idempotência + Traefik/MongoDB (Iteração 2) | DB-per-Service, Outbox, Domain Events | VA/VI/Manifestação N3 `lms-readers` e `lms-authnusers`, VA_N2_EventFlow, ALT_TM04 | `shared/outbox` e consumidores nos 3 serviços | `EXP-AVAIL-01..03` (`#56`); testes de Outbox e da Saga RF1 | 🟡 Implementado; experiências por correr |
+| `ASR-AVAIL` | `TM-04` DB-per-Service + Outbox + idempotência + Traefik/MongoDB (Iteração 2) | DB-per-Service, Outbox, Domain Events | VA/VI/Manifestação N3 `lms-readers` e `lms-authnusers`, VA_N2_EventFlow, ALT_TM04 | `shared/outbox` e consumidores nos 3 serviços | [`EXP-AVAIL-01..03`](evaluation/availability-experiments.md) (`#56`); testes de Outbox e da Saga RF1 | 🟡 Medido: falhas contidas, 0 escritas perdidas; falta replicar o *gateway* (`#34`, `#43`) e medir o `QA-AVAIL-03` com o `lms-lendings` |
 | `ASR-COMPAT` | `TM-05` REST *non-breaking* + Tolerant Reader + CDC, `TM-06` contas (Iteração 2) | Domain Events | VA_N2_EventFlow | Envelope versionado; contratos (`#41`) | `EXP-COMPAT-01`; `can-i-deploy` | 🟡 |
 | `ASR-ELAST` | Iteração 3 (`#34`) | Messaging | — | Réplicas *stateless*, scripts de escala | `EXP-ELAST-01` (`#55`) | 🔴 |
 | RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | VP N1–N3 e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
@@ -86,7 +87,7 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 | Iteração | Decisão | Avaliação / transita |
 |---|---|---|
 | 1 — `ASR-PERF`, `ASR-API-LED` | `TM-01` CQRS no `lms-books`; `TM-02` MongoDB no lado *query*; `TM-03` camadas API-led lógicas com Strangler Fig no Traefik | Implementadas (`#35`); ganho por verificar em `EXP-PERF-01`. Transitam: disponibilidade do *gateway* e do MongoDB e compatibilidade dos eventos de catálogo (Iteração 2); regras de escala do lado *query* (Iteração 3) |
-| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1; CDC feito entre os 3 serviços existentes, com 2 falhas *breaking* bloqueadas; faltam RF2 (`#38`) e `lms-lendings` (`#39`). Transita: escala e elasticidade (Iteração 3) |
+| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1; CDC feito entre os 3 serviços existentes, com 2 falhas *breaking* bloqueadas; faltam RF2 (`#38`) e `lms-lendings` (`#39`). Disponibilidade medida (`#56`): o *gateway* e o consumo da fila do catálogo foram revistos. Transitam: *gateway* replicado, escala e elasticidade (Iteração 3) |
 | 3 — `ASR-ELAST` | Por fazer (`#34`) | — |
 
 ## 6. Pendentes
@@ -95,5 +96,5 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
 - `#38`, `#39`, `#40`: RF2, `lms-lendings` e RF3.
 - `#41`: contratos CDC de RF2 em `lms-readers` (`#38`) e do `lms-lendings` (`#39`).
-- `#54`–`#56`: experiências de carga, elasticidade e disponibilidade.
+- `#54`, `#55`: experiências de carga e elasticidade.
 - `#58`: revisão crítica das decisões ADD com os resultados.

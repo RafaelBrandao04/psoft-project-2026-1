@@ -605,7 +605,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Implementar mecanismo de segmentação de audiência (ex.: claim JWT/role ou header/lista de utilizadores beta) que expõe uma nova funcionalidade/variante apenas a utilizadores internos/beta.
   - [x] Validar autonomamente **inclusão** (utilizadores beta acedem) e **exclusão** (utilizadores públicos não acedem).
   - [x] Recolher métricas de uso/erro da audiência beta, definir critérios objetivos de progressão para público geral e analisar riscos de exposição e enviesamento de amostra.
-- **Estado:** feito com os livros relacionados do `lms-books` (`GET /api/books/{isbn}/related`): listas de utilizadores em vez de *role*, estágios `OFF`/`INTERNAL`/`BETA`/`GENERAL` mudados sem *deploy* e progressão automática em [`infra/release/beta`](../../infra/release/beta/). Documentado em [beta-release.md](../ODSOFT/rollout-release/beta-release.md), com seis execuções medidas em `campaigns/rollout-release/beta/results/`. Falta correr o job `lms-books-beta` no Jenkins e nos ambientes da `ISSUE-14`/`ISSUE-16`.
+- **Estado:** feito com os livros relacionados do `lms-books` (`GET /api/books/{isbn}/related`): listas de utilizadores em vez de *role*, estágios `OFF`/`INTERNAL`/`BETA`/`GENERAL` mudados sem *deploy* e progressão automática em [`infra/release/beta`](../../infra/release/beta/). Documentado em [beta-release.md](../ODSOFT/rollout-release/beta-release.md), com seis execuções medidas em `campaigns/rollout-release/beta/results/` e duas no Jenkins (`lms-books-beta` #4 `SUCCESS` e #5 `UNSTABLE`). Falta correr nos ambientes da `ISSUE-14`/`ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Evidência reproduzível de inclusão/exclusão, métricas recolhidas, comparação com release gradual e A/B testing e análise crítica de limitações.
 
 #### `ISSUE-23` ([#52](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/52)) `[ODSOFT]` — Release Individual (Daniel): Release Gradual (Gradual Release) + Exposição Progressiva Sem Interrupção Observável
@@ -659,13 +659,14 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT NFR 6–7` + `ARQSOFT 2.4` (`ASR-AVAIL`)
 - **Dependências:** `ISSUE-16`, `ISSUE-18`, `ISSUE-20`
 - **Tarefas:**
-  - [ ] Automatizar em `Projeto_2/campaigns/availability/` cenários repetíveis com escopo e duração definidos:
+  - [x] Automatizar em `Projeto_2/campaigns/availability/` cenários repetíveis com escopo e duração definidos:
     - Atualização de serviço durante tráfego ativo.
     - Queda forçada de 1 de 2 réplicas sob carga.
     - Falha induzida de health check em produção disparando rollback automático.
     - Indisponibilidade temporária controlada de um serviço dependente/broker (verificando degradação controlada, Outbox e recuperação após regresso).
-  - [ ] Recolher taxa de erro, disponibilidade observada, tempo de deteção e tempo de recuperação.
-  - [ ] Produzir **interpretação arquitetural** (propagação de falhas, isolamento, redundância, revisão ADD — `ARQSOFT`) e **interpretação operacional** (continuidade de serviço, fiabilidade do rollback — `ODSOFT`).
+  - [x] Recolher taxa de erro, disponibilidade observada, tempo de deteção e tempo de recuperação ([resumo](../../campaigns/availability/results/campaign-summary.md)).
+  - [x] Produzir **interpretação arquitetural** (propagação de falhas, isolamento, redundância, revisão ADD — `ARQSOFT`) e **interpretação operacional** (continuidade de serviço, fiabilidade do rollback — `ODSOFT`): [ARQSOFT](../ARQSOFT/evaluation/availability-experiments.md) e [ODSOFT](../ODSOFT/measurement/availability-campaign.md).
+  - [ ] Repetir depois do congelamento do protocolo (`#47`) e nos ambientes da `#43`/`#45`, já com o `lms-lendings` no stack.
 - **Critérios de Aceitação (Nível 5):** Campanhas automatizadas, resultados brutos/resumidos e análise crítica das falhas detetadas e não detetadas.
 
 #### `ISSUE-28` ([#57](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/57)) `[ODSOFT]` — Scripts de Escalabilidade Fundamentados nos Testes de Carga
