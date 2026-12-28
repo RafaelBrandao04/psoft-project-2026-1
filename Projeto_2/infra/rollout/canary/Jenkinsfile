@@ -7,6 +7,9 @@
 //   Script Path      Projeto_2/infra/rollout/canary/Jenkinsfile
 // Needs Docker (Swarm is initialised if needed) and Git Bash on Windows agents (GIT_BASH); Python is optional
 // (without it there is no summary.md).
+// Build result: SUCCESS when the release was promoted; UNSTABLE when the canary revoked it or aborted it before any
+// exposure (the stage says why); FAILURE when the outcome was not the expected one for the scenario or the run broke.
+// Only the evidence of this run is archived.
 
 pipeline {
     agent any
@@ -31,6 +34,7 @@ pipeline {
 
     environment {
         GIT_BASH = "${env.GIT_BASH ?: 'C:\\Program Files\\Git\\bin\\bash.exe'}"
+        OUTCOME_FILE = ".canary/outcome-${BUILD_NUMBER}.properties"   // written by run-canary.sh, relative to Projeto_2
     }
 
     stages {
@@ -64,6 +68,10 @@ pipeline {
                             bat "\"%GIT_BASH%\" -c \"${cmd}\""
                         }
                     }
+                    def outcome = readOutcome()
+                    if (outcome['outcome'] && outcome['outcome'] != 'promoted') {
+                        unstable "Release ${env.CANDIDATE} ${outcome['outcome']} by the canary: ${outcome['reason']}"
+                    }
                 }
             }
         }
@@ -71,7 +79,28 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'Projeto_2/campaigns/rollout-release/canary/results/**', allowEmptyArchive: true
+            script {
+                def outcome = readOutcome()
+                if (outcome['run_dir']) {
+                    archiveArtifacts artifacts: "Projeto_2/${outcome['run_dir']}/**", allowEmptyArchive: true
+                    currentBuild.description = "${params.SCENARIO}: ${outcome['outcome']}" +
+                        (outcome['reason'] ? " (${outcome['reason']})" : '') +
+                        (outcome['expected'] == 'yes' ? '' : ' - UNEXPECTED')
+                }
+            }
         }
     }
+}
+
+// key=value lines of the OUTCOME_FILE of the last run, or an empty map when the run did not get that far
+def readOutcome() {
+    def outcome = [:]
+    String path = "Projeto_2/${env.OUTCOME_FILE}"
+    if (fileExists(path)) {
+        for (String line : readFile(path).readLines()) {
+            int i = line.indexOf('=')
+            if (i > 0) { outcome[line.substring(0, i)] = line.substring(i + 1) }
+        }
+    }
+    return outcome
 }

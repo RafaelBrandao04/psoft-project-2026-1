@@ -1,0 +1,11 @@
+[validate] target http://localhost:8100
+[validate] PASS book 9789720706386 (200, 9 ms)
+[validate] PASS book 9789723716160 (200, 15 ms)
+[validate] PASS book 9789895612864 (200, 12 ms)
+[validate] PASS search by title (200, 10 ms)
+[validate] PASS authors by name (200, 10 ms)
+[validate] PASS unknown book (404, 13 ms)
+[validate] PASS add a copy to the probe book (201, 24 ms)
+[validate] PASS read without a token (401, 11 ms)
+[validate] PASS write as READER (403, 9 ms)
+[validate] RESULT: all checks passed

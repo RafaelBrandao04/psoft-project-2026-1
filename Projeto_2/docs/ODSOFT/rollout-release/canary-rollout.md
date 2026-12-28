@@ -10,6 +10,7 @@
 | [`validate-release.sh`](../../../infra/rollout/canary/validate-release.sh) | Testes de validação da *release* (substituível pela suite da `#46` com `VALIDATION_CMD`) |
 | [`routes.yml`](../../../infra/rollout/canary/routes.yml), [`lib.sh`](../../../infra/rollout/canary/lib.sh) | Rotas do Traefik e funções comuns (pesos, estado das *slots*, métricas) |
 | [`campaigns/rollout-release/canary/`](../../../campaigns/rollout-release/canary/) | Tráfego contínuo k6 e `run-canary.sh` (uma execução medida); resultados em `results/` |
+| [`Jenkinsfile`](../../../infra/rollout/canary/Jenkinsfile) | Job `lms-books-canary`: a execução medida sobre a imagem do último `lms-books-ci` (por *digest*), com a evidência arquivada no *build* |
 
 ## 1. Mecanismo
 
@@ -79,6 +80,13 @@ Cada execução medida recria o stack quando a *release* viva não é a estável
 
 É exatamente a falha que os *health checks* não apanham e os testes de validação apanham. O cenário `not-ready` põe o lado *command* a autenticar-se no PostgreSQL com um utilizador que não existe.
 
+**No Jenkins** (`lms-books-canary`, parâmetros `SCENARIO` e `CANDIDATE_IMAGE`), o resultado do *build* diz o que aconteceu à *release*:
+- `SUCCESS`: promovida;
+- `UNSTABLE`: revogada ou abortada antes da exposição, com o motivo na etapa e na descrição do *build*;
+- `FAILURE`: resultado diferente do esperado para o cenário, ou a execução partiu-se.
+
+Só a evidência dessa execução é arquivada.
+
 ## 3. Resultados
 
 Candidata `2.0.2-3dd2b43` (inclui o *timeout* de 3 s do MongoDB no lado *query*) sobre a estável `2.0.2-d9afa3b`. Stack Swarm de um nó em Docker Desktop (16 CPUs, 7 GB para o Docker).
@@ -114,6 +122,15 @@ A deteção é a validação da etapa de 10 %: 8 das 10 verificações deram `40
 | 100 % | 270 · 271 (viva da etapa anterior: 136 · 135) | 8,8 / 5,3 · 7,6 / 4,2 | 30 · 30 |
 
 Todas as etapas passaram, com 0 `4xx` e 0 `5xx` nas duas versões. A repartição bate com o peso pedido (9,9 %, 25,0 %, 50,0 %), porque o Traefik reparte por *round-robin* ponderado e não ao acaso.
+
+**No Jenkins**, com a imagem publicada pelo `lms-books-ci` #8 (`lms-books@sha256:3ddd7191b4d5…`):
+
+| *Build* | Cenário | Resultado | Pedidos k6 | `4xx` / `5xx` | Tempos |
+|---|---|---|---:|---:|---|
+| `lms-books-canary` #1 | `success` | promovida | 2827 | 0 / 0 | rollout de 3 min 42 s |
+| `lms-books-canary` #2 | `induced-failure` | revogada a 10 % | 1268 | 6 / 0 | TTD 4,1 s; retirada 0,9 s; último pedido na candidata 3 s; estado seguro 11,0 s; TTR 15,1 s |
+
+Os dois *builds* correram antes de o resultado do *build* distinguir a revogação (`UNSTABLE`). O agente Jenkins não tem Python, por isso não há `summary.md`: os números vêm do `k6-summary.json` e do `events.csv` arquivados.
 
 ## 4. Análise
 

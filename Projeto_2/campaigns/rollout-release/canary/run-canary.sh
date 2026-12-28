@@ -10,7 +10,8 @@
 #   not-ready        the command side of the candidate logs in to PostgreSQL with a user that does not exist, so it
 #                    never gets ready; expected: aborted before any exposure (exit 1, READY_TIMEOUT 120 s by default)
 # Env:   STABLE_IMAGE (release live before each run; the stack is recreated when another one is live),
-#        RATE (10 req/s), PRE_SECONDS (30), POST_SECONDS (30), FAULT_ENV, K6_IMAGE, the variables of canary.sh.
+#        RATE (10 req/s), PRE_SECONDS (30), POST_SECONDS (30), FAULT_ENV, K6_IMAGE, the variables of canary.sh,
+#        OUTCOME_FILE (written at the end: run_dir, scenario, expected, outcome, reason; used by the Jenkinsfile).
 # Exit:  0 when the outcome is the expected one.
 set -euo pipefail
 
@@ -35,6 +36,7 @@ PRE_SECONDS="${PRE_SECONDS:-30}"
 POST_SECONDS="${POST_SECONDS:-30}"
 K6_IMAGE="${K6_IMAGE:-grafana/k6:0.54.0}"
 PY="$(command -v python3 || command -v python || true)"
+if [[ -n "${OUTCOME_FILE:-}" ]]; then rm -f "$OUTCOME_FILE"; fi
 
 # Same starting point in every repetition: the stable release live and nothing else
 live="$(live_slot || true)"
@@ -90,6 +92,19 @@ fi
 if [[ -f "$RUN_DIR/k6-timeseries.csv" ]]; then
   awk -F, 'NR == 1 || $1 == "http_reqs"' "$RUN_DIR/k6-timeseries.csv" > "$RUN_DIR/k6-timeseries.tmp" \
     && mv "$RUN_DIR/k6-timeseries.tmp" "$RUN_DIR/k6-timeseries.csv"
+fi
+
+# For a pipeline (OUTCOME_FILE): where the evidence is and what happened to the candidate
+if [[ -n "${OUTCOME_FILE:-}" ]]; then
+  ev="$RUN_DIR/events.csv"; outcome="failed before the rollout"
+  if grep -qs ',promoted,' "$ev"; then outcome=promoted
+  elif grep -qs ',exposure_withdrawn,' "$ev"; then outcome=revoked
+  elif grep -qs ',candidate_not_ready,' "$ev"; then outcome="aborted (not ready)"; fi
+  reason="$(grep -s -m1 -E ',(fault_detected|candidate_not_ready),' "$ev" | cut -d, -f3- | tr -d '"' || true)"
+  mkdir -p "$(dirname "$OUTCOME_FILE")"
+  printf 'run_dir=%s\nscenario=%s\nexpected=%s\noutcome=%s\nreason=%s\n' \
+    "campaigns/rollout-release/canary/results/$RUN_ID" "$SCENARIO" \
+    "$([[ $rc -eq $expected ]] && echo yes || echo no)" "$outcome" "$reason" > "$OUTCOME_FILE"
 fi
 
 if [[ "$rc" -eq "$expected" ]]; then

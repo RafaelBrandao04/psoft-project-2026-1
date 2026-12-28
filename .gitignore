@@ -15,6 +15,8 @@ dist/
 
 # Log files
 *.log
+# ...except the evidence of the measurement campaigns (rollout, validation and k6 logs)
+!Projeto_2/campaigns/**/results/**/*.log
 
 # Package files
 *.jar

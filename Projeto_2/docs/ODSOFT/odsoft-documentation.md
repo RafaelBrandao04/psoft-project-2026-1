@@ -71,7 +71,7 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | | 3.7 *Health checks* e *rollback* em produção | Gonçalo (`#45`) | — | 🔴 |
 | | 3.8 Rollout por estudante | Daniel *blue/green* (`#48`), Rafael *canary* (`#49`), Gonçalo *rolling* (`#50`) | [canary-rollout](rollout-release/canary-rollout.md) (Rafael) | 🟡 Canary feito em Swarm local; *blue/green* e *rolling* por fazer |
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | — | 🔴 |
-| | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente; falta nos ambientes da `#43` |
+| | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente, localmente e no Jenkins (`lms-books-canary` #2); falta nos ambientes da `#43` |
 | | 4.3 *Dark launch* e *kill switch* | Gonçalo (`#50`) | — | 🔴 |
 | | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | — | 🔴 |
 

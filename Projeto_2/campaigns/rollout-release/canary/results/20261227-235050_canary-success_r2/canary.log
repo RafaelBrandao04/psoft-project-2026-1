@@ -1,0 +1,95 @@
+[canary] 2026-12-27T23:51:25Z Canary of 2.0.2-3dd2b43 on slot green; live slot blue (2.0.2-d9afa3b); steps 10 25 50 100 %
+[canary] 2026-12-27T23:51:25Z event canary_started: 2.0.2-3dd2b43 on green, live 2.0.2-d9afa3b
+[canary] 2026-12-27T23:51:26Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2026-12-27T23:52:14Z event candidate_ready: 2 replicas per role UP in Traefik
+[canary] 2026-12-27T23:52:14Z Step 10 %: blue 90 % / green 10 %
+[canary] 2026-12-27T23:52:18Z event step_10: 10 % of the requests on green
+[canary] 2026-12-27T23:52:18Z Validating the candidate at 10 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 2.0.2-3dd2b43
+    [validate] PASS release of the query side (200, 61 ms)
+    [validate] PASS release of the command side (200, 59 ms)
+    [validate] PASS book 9789720706386 (200, 175 ms)
+    [validate] PASS book 9789723716160 (200, 23 ms)
+    [validate] PASS book 9789895612864 (200, 21 ms)
+    [validate] PASS search by title (200, 183 ms)
+    [validate] PASS authors by name (200, 19 ms)
+    [validate] PASS unknown book (404, 37 ms)
+    [validate] PASS add a copy to the probe book (201, 311 ms)
+    [validate] PASS read without a token (401, 13 ms)
+    [validate] PASS write as READER (403, 113 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-27T23:52:53Z Guardrails after 30 s at 10 %
+[canary] 2026-12-27T23:52:54Z   query: live 244 req (5xx 0.0000, 4xx 0.0000, 4.2 ms) | candidate 27 req (5xx 0.0000, 4xx 0.0000, 19.2 ms) -> PASS
+[canary] 2026-12-27T23:52:55Z   command: candidate got 3 requests (< 5): not judged
+[canary] 2026-12-27T23:52:55Z Step 25 %: blue 75 % / green 25 %
+[canary] 2026-12-27T23:52:58Z event step_25: 25 % of the requests on green
+[canary] 2026-12-27T23:52:58Z Validating the candidate at 25 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 2.0.2-3dd2b43
+    [validate] PASS release of the query side (200, 14 ms)
+    [validate] PASS release of the command side (200, 27 ms)
+    [validate] PASS book 9789720706386 (200, 13 ms)
+    [validate] PASS book 9789723716160 (200, 14 ms)
+    [validate] PASS book 9789895612864 (200, 15 ms)
+    [validate] PASS search by title (200, 16 ms)
+    [validate] PASS authors by name (200, 13 ms)
+    [validate] PASS unknown book (404, 37 ms)
+    [validate] PASS add a copy to the probe book (201, 34 ms)
+    [validate] PASS read without a token (401, 7 ms)
+    [validate] PASS write as READER (403, 15 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-27T23:53:32Z Guardrails after 30 s at 25 %
+[canary] 2026-12-27T23:53:33Z   query: live 203 req (5xx 0.0000, 4xx 0.0000, 4.2 ms) | candidate 68 req (5xx 0.0000, 4xx 0.0000, 11.1 ms) -> PASS
+[canary] 2026-12-27T23:53:34Z   command: live 22 req (5xx 0.0000, 4xx 0.0000, 14.4 ms) | candidate 8 req (5xx 0.0000, 4xx 0.0000, 30.1 ms) -> PASS
+[canary] 2026-12-27T23:53:35Z Step 50 %: blue 50 % / green 50 %
+[canary] 2026-12-27T23:53:38Z event step_50: 50 % of the requests on green
+[canary] 2026-12-27T23:53:38Z Validating the candidate at 50 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 2.0.2-3dd2b43
+    [validate] PASS release of the query side (200, 9 ms)
+    [validate] PASS release of the command side (200, 16 ms)
+    [validate] PASS book 9789720706386 (200, 14 ms)
+    [validate] PASS book 9789723716160 (200, 16 ms)
+    [validate] PASS book 9789895612864 (200, 15 ms)
+    [validate] PASS search by title (200, 18 ms)
+    [validate] PASS authors by name (200, 13 ms)
+    [validate] PASS unknown book (404, 13 ms)
+    [validate] PASS add a copy to the probe book (201, 45 ms)
+    [validate] PASS read without a token (401, 7 ms)
+    [validate] PASS write as READER (403, 24 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-27T23:54:12Z Guardrails after 30 s at 50 %
+[canary] 2026-12-27T23:54:13Z   query: live 135 req (5xx 0.0000, 4xx 0.0000, 4.2 ms) | candidate 136 req (5xx 0.0000, 4xx 0.0000, 9.5 ms) -> PASS
+[canary] 2026-12-27T23:54:14Z   command: live 15 req (5xx 0.0000, 4xx 0.0000, 13.0 ms) | candidate 15 req (5xx 0.0000, 4xx 0.0000, 29.0 ms) -> PASS
+[canary] 2026-12-27T23:54:14Z Step 100 %: blue 0 % / green 100 %
+[canary] 2026-12-27T23:54:17Z event step_100: 100 % of the requests on green
+[canary] 2026-12-27T23:54:17Z Validating the candidate at 100 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 2.0.2-3dd2b43
+    [validate] PASS release of the query side (200, 9 ms)
+    [validate] PASS release of the command side (200, 35 ms)
+    [validate] PASS book 9789720706386 (200, 10 ms)
+    [validate] PASS book 9789723716160 (200, 14 ms)
+    [validate] PASS book 9789895612864 (200, 16 ms)
+    [validate] PASS search by title (200, 16 ms)
+    [validate] PASS authors by name (200, 15 ms)
+    [validate] PASS unknown book (404, 33 ms)
+    [validate] PASS add a copy to the probe book (201, 30 ms)
+    [validate] PASS read without a token (401, 12 ms)
+    [validate] PASS write as READER (403, 10 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-27T23:54:52Z Guardrails after 30 s at 100 %
+[canary] 2026-12-27T23:54:53Z   query: live (previous step) 135 req (5xx 0.0000, 4xx 0.0000, 4.2 ms) | candidate 271 req (5xx 0.0000, 4xx 0.0000, 7.6 ms) -> PASS
+[canary] 2026-12-27T23:54:54Z   command: live (previous step) 15 req (5xx 0.0000, 4xx 0.0000, 13.0 ms) | candidate 30 req (5xx 0.0000, 4xx 0.0000, 21.7 ms) -> PASS
+[canary] 2026-12-27T23:54:54Z Promoting 2.0.2-3dd2b43: slot green becomes live
+    [validate] target http://localhost:8100
+    [validate] PASS book 9789720706386 (200, 11 ms)
+    [validate] PASS book 9789723716160 (200, 9 ms)
+    [validate] PASS book 9789895612864 (200, 9 ms)
+    [validate] PASS search by title (200, 11 ms)
+    [validate] PASS authors by name (200, 9 ms)
+    [validate] PASS unknown book (404, 14 ms)
+    [validate] PASS add a copy to the probe book (201, 34 ms)
+    [validate] PASS read without a token (401, 5 ms)
+    [validate] PASS write as READER (403, 10 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-27T23:54:59Z Draining blue (2.0.2-d9afa3b) for 10 s
+[canary] 2026-12-27T23:55:10Z event promoted: 2.0.2-3dd2b43 live on green; 2.0.2-d9afa3b scaled to 0
+[canary] 2026-12-27T23:55:10Z Release 2.0.2-3dd2b43 live on slot green
