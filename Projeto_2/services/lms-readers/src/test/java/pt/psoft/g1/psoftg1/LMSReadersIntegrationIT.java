@@ -113,6 +113,7 @@ class LMSReadersIntegrationIT {
 
     @BeforeEach
     void cleanState() {
+        jdbcTemplate.update("DELETE FROM reader_closure_sagas");
         auditRepository.deleteAll();
         processedEventRepository.deleteAll();
         outboxEventRepository.deleteAll();

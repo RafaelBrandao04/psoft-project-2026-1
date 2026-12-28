@@ -24,6 +24,7 @@ import pt.psoft.g1.psoftg1.shared.outbox.ProcessedEventRepository;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +112,29 @@ class ReaderLendingQueriesIT {
         mockMvc.perform(get("/api/readers/" + ana + "/lendings").with(librarian()))
                 .andExpect(status().isBadRequest());
         lendings("1999/9", librarian()).andExpect(status().isNotFound());
+    }
+
+    /** RF3: the reported loss ends the lending in the copy; its cancellation brings it back. */
+    @Test
+    void aLostCopyEndsTheLendingUntilTheSagaIsCancelled() throws Exception {
+        create("2026/1", ana, "Romance", TODAY.minusDays(20), TODAY.minusDays(5));
+        lendings(ana, librarian()).andExpect(jsonPath("$[0].lostDate").doesNotExist())
+                .andExpect(jsonPath("$[0].daysOverdue").value(5));
+        Map<String, Object> loss = Map.of("sagaId", UUID.randomUUID(), "lendingNumber", "2026/1", "readerNumber", ana);
+
+        domainConsumer.onSagaEventMessage(event("BookCopyLossReported", loss,
+                TODAY.minusDays(3).atTime(12, 0).toInstant(ZoneOffset.UTC)));
+
+        lendings(ana, librarian()).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lostDate").value(TODAY.minusDays(3).toString()))
+                .andExpect(jsonPath("$[0].returnedDate").value(nullValue()))
+                .andExpect(jsonPath("$[0].daysOverdue").value(2))
+                .andExpect(jsonPath("$[0].fineValueInCents").value(100));
+
+        domainConsumer.onSagaEventMessage(event("BookCopyLossCancelled", loss));
+
+        lendings(ana, librarian()).andExpect(jsonPath("$[0].lostDate").doesNotExist())
+                .andExpect(jsonPath("$[0].daysOverdue").value(5));
     }
 
     @Test
@@ -206,8 +230,12 @@ class ReaderLendingQueriesIT {
     }
 
     private String event(String type, Map<String, ?> payload) throws Exception {
+        return event(type, payload, Instant.now());
+    }
+
+    private String event(String type, Map<String, ?> payload, Instant occurredAt) throws Exception {
         return objectMapper.writeValueAsString(Map.of("eventId", UUID.randomUUID(), "eventType", type,
-                "eventVersion", 1, "occurredAt", Instant.now(), "producer", "test", "payload", payload));
+                "eventVersion", 1, "occurredAt", occurredAt, "producer", "test", "payload", payload));
     }
 
     private ResultActions lendings(String readerNumber, JwtRequestPostProcessor user) throws Exception {

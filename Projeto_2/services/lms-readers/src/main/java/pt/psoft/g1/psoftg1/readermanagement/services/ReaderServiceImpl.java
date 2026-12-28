@@ -252,7 +252,9 @@ public class ReaderServiceImpl implements ReaderService {
         ReaderDetails reader = opt.get();
         boolean changed = reader.unblockIfBlockedBySaga(sagaId);
         if (changed) {
-            readerRepo.save(reader);
+            // lms-lendings may have copied blockedForLending=true from an event published while the Saga was open
+            enqueueReaderEvent(readerRepo.save(reader), "ReaderUpdated",
+                    rabbitmqProperties.getRoutingKeys().getReaderUpdated());
         }
         return changed;
     }
@@ -262,7 +264,7 @@ public class ReaderServiceImpl implements ReaderService {
                 buildReaderProjectionPayload(reader));
     }
 
-    private Map<String, Object> buildReaderProjectionPayload(ReaderDetails reader) {
+    static Map<String, Object> buildReaderProjectionPayload(ReaderDetails reader) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("readerNumber", reader.getReaderNumber());
         payload.put("username", reader.getUsername());

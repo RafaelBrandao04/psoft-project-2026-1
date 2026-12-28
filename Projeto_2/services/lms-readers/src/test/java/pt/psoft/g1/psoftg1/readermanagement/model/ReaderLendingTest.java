@@ -3,6 +3,7 @@ package pt.psoft.g1.psoftg1.readermanagement.model;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -34,6 +35,25 @@ class ReaderLendingTest {
         assertNull(lending.daysUntilReturn(START));
         assertEquals(2, lending.daysOverdue(LIMIT.plusDays(30)));
         assertEquals(100, lending.fineValueInCents(LIMIT.plusDays(30)));
+    }
+
+    @Test
+    void lossFreezesTheDelayAndItsCompensationResumesTheLending() {
+        ReaderLending lending = created(50);
+        UUID sagaId = UUID.randomUUID();
+        lending.registerLoss(sagaId, LIMIT.plusDays(2));
+
+        assertEquals(sagaId, lending.getLossSagaId());
+        assertNull(lending.daysUntilReturn(START));
+        assertEquals(2, lending.daysOverdue(LIMIT.plusDays(30)));
+        assertEquals(100, lending.fineValueInCents(LIMIT.plusDays(30)));
+
+        lending.revertLoss();
+
+        assertNull(lending.getLossSagaId());
+        assertNull(lending.getLostDate());
+        assertEquals(14, lending.daysUntilReturn(START));
+        assertEquals(30, lending.daysOverdue(LIMIT.plusDays(30)));
     }
 
     @Test

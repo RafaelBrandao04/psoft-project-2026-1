@@ -20,6 +20,7 @@ import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderRepository;
 import pt.psoft.g1.psoftg1.readermanagement.services.CreateReaderRequest;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderAccountClient;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderService;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderSnapshotService;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxEvent;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxEventRepository;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxHousekeeping;
@@ -59,6 +60,8 @@ class ReaderResilienceIT {
     private MockMvc mockMvc;
     @Autowired
     private ReaderService readerService;
+    @Autowired
+    private ReaderSnapshotService snapshotService;
     @Autowired
     private ReaderRepository readerRepository;
     @Autowired
@@ -131,8 +134,10 @@ class ReaderResilienceIT {
 
         cancelLoss(sagaA, reader);
         assertTrue(readerRepository.findByUsername("ana@mail.com").orElseThrow().isBlockedForLending());
+        assertLastReaderUpdatedSaysBlocked(true, 1);
 
         cancelLoss(sagaB, reader);
+        assertLastReaderUpdatedSaysBlocked(false, 2);
         assertFalse(readerRepository.findByUsername("ana@mail.com").orElseThrow().isBlockedForLending());
         assertEquals(2, events("ReaderBlocked").size());
     }
@@ -212,6 +217,25 @@ class ReaderResilienceIT {
         assertEquals(0, events("ReaderRegistered").size());
     }
 
+    /** More readers than one page (100). The date makes any real event of the reader win over the snapshot. */
+    @Test
+    void snapshotRepublishesEveryReaderAsOlderThanAnyRealEvent() throws Exception {
+        int readers = 101;
+        for (int i = 1; i <= readers; i++) {
+            saveReader(i, "reader" + i + "@mail.com", "Reader " + i);
+        }
+
+        assertEquals(readers, snapshotService.republishAll());
+
+        List<OutboxEvent> updated = events("ReaderUpdated");
+        assertEquals(readers, updated.size());
+        assertEquals(readers, updated.stream().map(OutboxEvent::getAggregateId).distinct().count());
+        assertEquals("readers.reader.updated", updated.get(0).getRoutingKey());
+        var event = objectMapper.readTree(updated.get(0).getPayload());
+        assertEquals("1970-01-01T00:00:00Z", event.path("occurredAt").asText());
+        assertEquals("ACTIVE", event.path("payload").path("membershipStatus").asText());
+    }
+
     @Test
     void retentionPurgesOnlyOldPublishedRows() {
         readerService.create(request("a@mail.com"), null);
@@ -224,6 +248,16 @@ class ReaderResilienceIT {
         outboxHousekeeping.purgeOldRows();
 
         assertEquals(1, outboxEventRepository.count());
+    }
+
+    /** What lms-lendings copies after a cancelled loss. */
+    private void assertLastReaderUpdatedSaysBlocked(boolean blocked, int expectedEvents) throws Exception {
+        List<OutboxEvent> updated = events("ReaderUpdated");
+        assertEquals(expectedEvents, updated.size());
+        OutboxEvent last = updated.get(updated.size() - 1);
+        assertEquals("readers.reader.updated", last.getRoutingKey());
+        assertEquals(blocked, objectMapper.readTree(last.getPayload())
+                .path("payload").path("blockedForLending").asBoolean(!blocked));
     }
 
     private void cancelLoss(UUID sagaId, ReaderDetails reader) throws Exception {

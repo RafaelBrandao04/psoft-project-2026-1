@@ -113,9 +113,15 @@ class ReaderDetailsTest {
     void rf2TransitionsMembershipLifecycleAndPreventsInvalidTransitions() {
         ReaderDetails reader = newSampleReader(List.of("Romance"));
 
+        UpdateReaderRequest patch = new UpdateReaderRequest();
+        patch.setFullName("New Name");
+
+        assertThrows(ConflictException.class, reader::completeClosure);
+
         reader.requestClosure();
         assertEquals(ReaderMembershipStatus.PENDING_CLOSURE, reader.getMembershipStatus());
         assertThrows(ConflictException.class, reader::requestClosure);
+        assertThrows(ConflictException.class, () -> reader.applyPatch(0L, patch, null, null, 12));
 
         reader.cancelClosure();
         assertEquals(ReaderMembershipStatus.ACTIVE, reader.getMembershipStatus());
@@ -124,9 +130,6 @@ class ReaderDetailsTest {
         reader.completeClosure();
         assertEquals(ReaderMembershipStatus.CLOSED, reader.getMembershipStatus());
         assertThrows(ConflictException.class, reader::requestClosure);
-
-        UpdateReaderRequest patch = new UpdateReaderRequest();
-        patch.setFullName("New Name");
         assertThrows(ConflictException.class, () -> reader.applyPatch(0L, patch, null, null, 12));
     }
 

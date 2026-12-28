@@ -30,15 +30,27 @@ public class OutboxWriter {
             String routingKey,
             UUID correlationId,
             Object payload) {
+        return enqueue(aggregateType, aggregateId, eventType, routingKey, correlationId, payload, Instant.now());
+    }
+
+    /** For events whose occurredAt is not the moment they are written (snapshots). */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public OutboxEvent enqueue(
+            String aggregateType,
+            String aggregateId,
+            String eventType,
+            String routingKey,
+            UUID correlationId,
+            Object payload,
+            Instant occurredAt) {
         UUID eventId = UUID.randomUUID();
         UUID effectiveCorrelationId = correlationId != null ? correlationId : eventId;
-        Instant now = Instant.now();
 
         DomainEventEnvelope<Object> envelope = DomainEventEnvelope.builder()
                 .eventId(eventId)
                 .eventType(eventType)
                 .eventVersion(1)
-                .occurredAt(now)
+                .occurredAt(occurredAt)
                 .producer(PRODUCER_NAME)
                 .correlationId(effectiveCorrelationId)
                 .payload(payload)
@@ -55,7 +67,7 @@ public class OutboxWriter {
                 routingKey,
                 effectiveCorrelationId,
                 jsonPayload,
-                now);
+                Instant.now());
 
         return outboxEventRepository.save(outboxEvent);
     }

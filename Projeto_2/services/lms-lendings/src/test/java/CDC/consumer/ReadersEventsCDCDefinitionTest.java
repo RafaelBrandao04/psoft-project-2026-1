@@ -21,6 +21,7 @@ import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static CDC.consumer.MessageContracts.LMS_LENDINGS;
@@ -33,14 +34,16 @@ import static CDC.consumer.MessageContracts.passThroughProcessor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Consumer-driven contract of lms-lendings with the reader events of lms-readers, which feed the local replica of
- * readers (who may borrow), and with its replies to the RF3 Saga. occurredAt orders the events of a reader. lms-readers verifies it against
- * ReadersMessageProviders. Running this test writes target/pacts/lms-lendings-lms-readers.json.
+ * readers (who may borrow), with its RF2 Saga events (closure of a membership) and with its replies to the RF3 Saga.
+ * occurredAt orders the events of a reader. lms-readers verifies it against ReadersMessageProviders. Running this test writes target/pacts/lms-lendings-lms-readers.json.
  */
 @ExtendWith(PactConsumerTestExt.class)
 @PactConsumerTest
@@ -54,6 +57,8 @@ class ReadersEventsCDCDefinitionTest {
 
     private final ReplicaService replicaService = mock(ReplicaService.class);
     private final BookCopyLossService lossService = mock(BookCopyLossService.class);
+    private final ReaderClosureService closureService = mock(ReaderClosureService.class);
+    private final OutboxWriter outboxWriter = mock(OutboxWriter.class);
 
     @Pact(consumer = LMS_LENDINGS)
     V4Pact readerRegistered(MessagePactBuilder builder) {
@@ -133,10 +138,68 @@ class ReadersEventsCDCDefinitionTest {
         verify(lossService).participantFailed(UUID.fromString(SAGA_ID), "lms-readers", "Reader not found: 2026/4");
     }
 
+    /** username goes back in the answer: lms-authnusers disables the account with it. */
+    @Pact(consumer = LMS_LENDINGS)
+    V4Pact readerClosureRequested(MessagePactBuilder builder) {
+        return builder.expectsToReceive("a ReaderClosureRequested event")
+                .withMetadata(metadata("readers.reader.closure.requested"))
+                .withContent(envelope("ReaderClosureRequested", payload -> payload
+                        .uuid("sagaId", UUID.fromString(SAGA_ID))
+                        .stringType("readerNumber", READER_NUMBER)
+                        .stringType("username", USERNAME)))
+                .toPact();
+    }
+
+    @Pact(consumer = LMS_LENDINGS)
+    V4Pact readerMembershipClosed(MessagePactBuilder builder) {
+        return closureOutcome(builder, "ReaderMembershipClosed", "readers.reader.membership.closed");
+    }
+
+    @Pact(consumer = LMS_LENDINGS)
+    V4Pact readerClosureCancelled(MessagePactBuilder builder) {
+        return closureOutcome(builder, "ReaderClosureCancelled", "readers.reader.closure.cancelled");
+    }
+
+    private static V4Pact closureOutcome(MessagePactBuilder builder, String eventType, String routingKey) {
+        return builder.expectsToReceive("a " + eventType + " event")
+                .withMetadata(metadata(routingKey))
+                .withContent(envelope(eventType, payload -> payload
+                        .uuid("sagaId", UUID.fromString(SAGA_ID))
+                        .stringType("readerNumber", READER_NUMBER)))
+                .toPact();
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "readerClosureRequested")
+    void answersTheClosureRequestWithTheUsernameOfTheReader(List<V4Interaction.AsynchronousMessage> messages) {
+        when(closureService.verifyNoActiveLoans(UUID.fromString(SAGA_ID), READER_NUMBER))
+                .thenReturn(new ReaderClosureService.LoansVerification(true, 0, null));
+
+        receiveSagaReply(messages);
+
+        verify(outboxWriter).enqueue(eq("Reader"), eq(READER_NUMBER), eq("ReaderLoansVerified"),
+                eq("lendings.reader.loans.verified"), eq(UUID.fromString(SAGA_ID)),
+                argThat(payload -> USERNAME.equals(((Map<?, ?>) payload).get("username"))));
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "readerMembershipClosed")
+    void closesTheMembershipOfTheReplica(List<V4Interaction.AsynchronousMessage> messages) {
+        receiveSagaReply(messages);
+        verify(closureService).membershipClosed(UUID.fromString(SAGA_ID), READER_NUMBER);
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "readerClosureCancelled")
+    void releasesTheReaderWhenTheClosureIsCancelled(List<V4Interaction.AsynchronousMessage> messages) {
+        receiveSagaReply(messages);
+        verify(closureService).closureCancelled(UUID.fromString(SAGA_ID), READER_NUMBER);
+    }
+
     private void receiveSagaReply(List<V4Interaction.AsynchronousMessage> messages) {
         assertThat(messages).hasSize(1);
-        new LendingSagaEventsConsumer(passThroughProcessor(), parser(), mock(ReaderClosureService.class), lossService,
-                replicaService, mock(OutboxWriter.class), new RabbitmqProperties())
+        new LendingSagaEventsConsumer(passThroughProcessor(), parser(), closureService, lossService,
+                replicaService, outboxWriter, new RabbitmqProperties())
                 .onSagaMessage(messages.get(0).contentsAsString());
     }
 

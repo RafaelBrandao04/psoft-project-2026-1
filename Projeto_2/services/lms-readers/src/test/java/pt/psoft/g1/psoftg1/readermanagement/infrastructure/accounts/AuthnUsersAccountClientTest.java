@@ -36,10 +36,15 @@ class AuthnUsersAccountClientTest {
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.start();
+        // Long enough for a busy build machine: only the slow answer test needs a short timeout
+        client = clientWithReadTimeout(Duration.ofSeconds(10));
+    }
+
+    private AuthnUsersAccountClient clientWithReadTimeout(Duration readTimeout) {
         JwtDecoder decoder = token -> Jwt.withTokenValue(token).header("alg", "none").claim("roles", roles).build();
-        client = new AuthnUsersAccountClient(
+        return new AuthnUsersAccountClient(
                 "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort(),
-                Duration.ofSeconds(1), Duration.ofMillis(500), decoder, new ObjectMapper());
+                Duration.ofSeconds(10), readTimeout, decoder, new ObjectMapper());
     }
 
     @AfterEach
@@ -102,7 +107,9 @@ class AuthnUsersAccountClientTest {
             }
             exchange.close();
         });
-        assertThrows(ServiceUnavailableException.class, () -> client.updateOwnAccount("t", "n@mail.com", null, null));
+        AuthnUsersAccountClient impatient = clientWithReadTimeout(Duration.ofMillis(300));
+        assertThrows(ServiceUnavailableException.class,
+                () -> impatient.updateOwnAccount("t", "n@mail.com", null, null));
 
         server.stop(0);
         assertThrows(ServiceUnavailableException.class, () -> client.registerReader("a@mail.com", "p", "Ana"));

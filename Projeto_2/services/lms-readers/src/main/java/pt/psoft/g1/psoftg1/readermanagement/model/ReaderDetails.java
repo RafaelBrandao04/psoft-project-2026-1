@@ -184,6 +184,9 @@ public class ReaderDetails {
         if (this.membershipStatus == ReaderMembershipStatus.CLOSED) {
             throw new ConflictException("Cannot update a closed reader membership");
         }
+        if (this.membershipStatus == ReaderMembershipStatus.PENDING_CLOSURE) {
+            throw new ConflictException("Cannot update a reader with a pending closure");
+        }
 
         if (request.getUsername() != null && !request.getUsername().isBlank()) {
             this.username = request.getUsername().trim();

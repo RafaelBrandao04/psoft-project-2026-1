@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 import pt.psoft.g1.psoftg1.readermanagement.infrastructure.messaging.ReaderDomainEventsConsumer;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderLendingService;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderService;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
@@ -94,7 +95,9 @@ class BooksEventsCDCDefinitionTest {
 
     private void receiveGenreEvent(List<V4Interaction.AsynchronousMessage> messages) {
         assertThat(messages).hasSize(1);
-        new ReaderDomainEventsConsumer(readerService, passThroughProcessor(), parser(), outboxWriter,
+        new ReaderDomainEventsConsumer(readerService,
+                mock(pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService.class),
+                mock(ReaderLendingService.class), passThroughProcessor(), parser(), outboxWriter,
                 new RabbitmqProperties())
                 .onGenreEventMessage(messages.get(0).contentsAsString());
     }

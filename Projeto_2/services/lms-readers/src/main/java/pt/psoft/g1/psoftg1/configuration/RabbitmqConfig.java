@@ -161,6 +161,30 @@ public class RabbitmqConfig {
                 .with(props.getRoutingKeys().getBookCopyLossCancelled());
     }
 
+    @Bean
+    public Binding bindReaderLoansVerified(TopicExchange lmsEventsExchange, Queue readersSagasQueue) {
+        return BindingBuilder.bind(readersSagasQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getReaderLoansVerified());
+    }
+
+    @Bean
+    public Binding bindReaderHasActiveLoans(TopicExchange lmsEventsExchange, Queue readersSagasQueue) {
+        return BindingBuilder.bind(readersSagasQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getReaderHasActiveLoans());
+    }
+
+    @Bean
+    public Binding bindUserAccountDisabled(TopicExchange lmsEventsExchange, Queue readersSagasQueue) {
+        return BindingBuilder.bind(readersSagasQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getUserAccountDisabled());
+    }
+
+    @Bean
+    public Binding bindUserAccountDisableFailed(TopicExchange lmsEventsExchange, Queue readersSagasQueue) {
+        return BindingBuilder.bind(readersSagasQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getUserAccountDisableFailed());
+    }
+
     // --- DLQ Bindings ---
 
     @Bean

@@ -9,6 +9,7 @@ import lombok.Getter;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 
 /**
  * Local read model of a lending, fed by the lms-lendings events (CQRS, TM-05). lms-lendings owns the lending; this copy
@@ -47,6 +48,13 @@ public class ReaderLending {
     @Column(name = "returned_date")
     private LocalDate returnedDate;
 
+    /** RF3: when the copy was reported lost; null again if the Saga that reported it is cancelled. */
+    @Column(name = "lost_date")
+    private LocalDate lostDate;
+
+    @Column(name = "loss_saga_id")
+    private UUID lossSagaId;
+
     @Column(name = "fine_per_day_in_cents")
     private Integer finePerDayInCents;
 
@@ -82,6 +90,18 @@ public class ReaderLending {
         this.returnedDate = returned;
     }
 
+    /** RF3: the lending ends on this date, so the delay and the fine stop growing, as in lms-lendings. */
+    public void registerLoss(UUID sagaId, LocalDate lost) {
+        this.lossSagaId = sagaId;
+        this.lostDate = lost;
+    }
+
+    /** RF3 compensation: the lending goes on as before. */
+    public void revertLoss() {
+        this.lossSagaId = null;
+        this.lostDate = null;
+    }
+
     /** The daily fine is optional in LendingCreated: it can also be worked out from a fine that was already charged. */
     public void learnDailyFine(int fineInCents, int days) {
         if (this.finePerDayInCents == null && fineInCents > 0 && days > 0) {
@@ -97,17 +117,22 @@ public class ReaderLending {
         return returnedDate != null;
     }
 
-    /** As in P1: null once returned or past the limit date. */
+    /** As in P1: null once returned or past the limit date; also null for a lost copy. */
     public Integer daysUntilReturn(LocalDate today) {
-        if (isReturned() || limitDate == null || today.isAfter(limitDate)) {
+        if (isReturned() || lostDate != null || limitDate == null || today.isAfter(limitDate)) {
             return null;
         }
         return (int) ChronoUnit.DAYS.between(today, limitDate);
     }
 
-    /** As in P1: null when there is no delay; a returned lending keeps the delay it had on its return date. */
+    /** As in P1: null when there is no delay; an ended lending keeps the delay it had on its return or loss date. */
     public Integer daysOverdue(LocalDate today) {
-        LocalDate end = isReturned() ? returnedDate : today;
+        LocalDate end = today;
+        if (isReturned()) {
+            end = returnedDate;
+        } else if (lostDate != null) {
+            end = lostDate;
+        }
         if (limitDate == null || !end.isAfter(limitDate)) {
             return null;
         }

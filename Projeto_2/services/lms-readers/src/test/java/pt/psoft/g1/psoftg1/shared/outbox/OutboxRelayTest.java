@@ -10,6 +10,7 @@ import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 
 import java.net.ConnectException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -101,9 +103,9 @@ class OutboxRelayTest {
 
         OutboxEvent event = samplePendingEvent();
         when(repo.findReadyForPublishLocked(any(Instant.class), anyInt())).thenReturn(List.of(event));
-        org.mockito.Mockito.doAnswer(inv -> {
+        doAnswer(inv -> {
             CorrelationData cd = inv.getArgument(3);
-            cd.getFuture().complete(new CorrelationData.Confirm(false, "broker-nack"));
+            cd.getFuture().complete(new CorrelationData.Confirm(false, null));
             return null;
         }).when(rabbitTemplate).send(any(), any(), any(Message.class), any(CorrelationData.class));
 
@@ -113,7 +115,7 @@ class OutboxRelayTest {
         assertEquals(0, published);
         assertEquals(OutboxStatus.PENDING, event.getStatus());
         assertEquals(1, event.getRetryCount());
-        assertTrue(event.getLastError().contains("broker-nack"));
+        assertTrue(event.getLastError().contains("NACK"));
     }
 
     @Test
@@ -153,5 +155,61 @@ class OutboxRelayTest {
         assertEquals(0, relay.relayPendingEvents());
         assertEquals(OutboxStatus.PENDING, event.getStatus());
         assertEquals(0, event.getRetryCount());
+    }
+
+    @Test
+    void connectionLostBeforeTheConfirmConsumesNoAttempt() {
+        OutboxEventRepository repo = mock(OutboxEventRepository.class);
+        RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
+        OutboxEvent event = samplePendingEvent();
+        when(repo.findReadyForPublishLocked(any(Instant.class), anyInt())).thenReturn(List.of(event));
+        doAnswer(call -> call.<CorrelationData>getArgument(3).getFuture()
+                .complete(new CorrelationData.Confirm(false, "channel closed")))
+                .when(rabbitTemplate).send(any(), any(), any(Message.class), any(CorrelationData.class));
+        OutboxRelay relay = new OutboxRelay(repo, rabbitTemplate, new RabbitmqProperties(), new SimpleMeterRegistry(),
+                true, 10, 3, 2, 1000L);
+
+        assertEquals(0, relay.relayPendingEvents());
+        assertEquals(OutboxStatus.PENDING, event.getStatus());
+        assertEquals(0, event.getRetryCount());
+    }
+
+    @Test
+    void theBatchIsSentBeforeTheFirstConfirmIsAwaited() {
+        OutboxEventRepository repo = mock(OutboxEventRepository.class);
+        RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
+        when(repo.findReadyForPublishLocked(any(Instant.class), anyInt()))
+                .thenReturn(List.of(samplePendingEvent(), samplePendingEvent()));
+        List<CorrelationData> sent = new ArrayList<>();
+        doAnswer(call -> {
+            sent.add(call.getArgument(3));
+            if (sent.size() == 2) {
+                sent.forEach(correlation -> correlation.getFuture().complete(new CorrelationData.Confirm(true, null)));
+            }
+            return null;
+        }).when(rabbitTemplate).send(any(), any(), any(Message.class), any(CorrelationData.class));
+        OutboxRelay relay = new OutboxRelay(repo, rabbitTemplate, new RabbitmqProperties(), new SimpleMeterRegistry(),
+                true, 10, 3, 2, 200L);
+
+        assertEquals(2, relay.relayPendingEvents());
+    }
+
+    @Test
+    void oneRunPublishesFullBatchesUpToALimit() {
+        OutboxEventRepository repo = mock(OutboxEventRepository.class);
+        when(repo.findReadyForPublishLocked(any(Instant.class), anyInt()))
+                .thenAnswer(call -> List.of(samplePendingEvent()))
+                .thenAnswer(call -> List.of(samplePendingEvent()))
+                .thenReturn(List.of());
+        new OutboxRelay(repo, mock(RabbitTemplate.class), new RabbitmqProperties(), new SimpleMeterRegistry(),
+                true, 1, 3, 2).scheduledRelay();
+        verify(repo, times(3)).findReadyForPublishLocked(any(Instant.class), anyInt());
+
+        OutboxEventRepository endless = mock(OutboxEventRepository.class);
+        when(endless.findReadyForPublishLocked(any(Instant.class), anyInt()))
+                .thenAnswer(call -> List.of(samplePendingEvent()));
+        new OutboxRelay(endless, mock(RabbitTemplate.class), new RabbitmqProperties(), new SimpleMeterRegistry(),
+                true, 1, 3, 2).scheduledRelay();
+        verify(endless, times(OutboxRelay.MAX_BATCHES_PER_RUN)).findReadyForPublishLocked(any(Instant.class), anyInt());
     }
 }

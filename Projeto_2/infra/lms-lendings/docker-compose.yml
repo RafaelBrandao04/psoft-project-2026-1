@@ -1,7 +1,7 @@
 # lms-lendings (ISSUE-10 / #39): duas réplicas que partilham a BD lendings_1 (Database-per-Service).
 # A concorrência entre réplicas é resolvida na BD: bloqueio da linha do leitor e do livro ao criar um empréstimo,
 # da sequência do ano ao numerar e @Version no empréstimo. O alias lms-lendings resolve para as duas réplicas
-# (round-robin do DNS do Docker), para o gateway as usar quando a rota /api/lendings sair do monólito.
+# (round-robin do DNS do Docker). O gateway encaminha /api/lendings para elas.
 x-lendings: &lendings
     image: lmslendings:${LMSLENDINGS_TAG:-0.0.1-SNAPSHOT}
     build:

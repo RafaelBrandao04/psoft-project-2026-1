@@ -19,6 +19,7 @@ import pt.psoft.g1.psoftg1.readermanagement.model.ReaderLending;
 import pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderRepository;
 import pt.psoft.g1.psoftg1.readermanagement.services.NotificationRequest;
 import pt.psoft.g1.psoftg1.readermanagement.services.NotificationSender;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderLendingService;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderService;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
@@ -49,6 +50,7 @@ import static org.mockito.Mockito.when;
 /**
  * Consumer-driven contract of lms-readers with the events emitted by lms-lendings:
  * - P1 reader notifications and CQRS lending projection (LendingCreated, LendingRenewed, LendingReturned, LendingOverdue)
+ * - RF2 closure Saga (ReaderLoansVerified, ReaderHasActiveLoans)
  * - RF3 lost-copy Saga (BookCopyLossReported, BookCopyLossCancelled)
  * lms-lendings verifies this pact once implemented (#39 / #40).
  * Running this test writes target/pacts/lms-readers-lms-lendings.json.
@@ -59,6 +61,7 @@ import static org.mockito.Mockito.when;
 class LendingsEventsCDCDefinitionTest {
 
     static final String SAGA_ID = "9999cccc-8888-4777-8666-555544443333";
+    static final String RF2_SAGA_ID = "f9e8d7c6-b5a4-4321-9876-543210fedcba";
     static final String LENDING_NUMBER = "2026/15";
     static final String READER_NUMBER = "2026/4";
     static final String BOOK_TITLE = "Os Maias";
@@ -70,6 +73,7 @@ class LendingsEventsCDCDefinitionTest {
     private final ReaderRepository readerRepository = mock(ReaderRepository.class);
     private final ReaderLendingService readerLendingService = mock(ReaderLendingService.class);
     private final ReaderService readerService = mock(ReaderService.class);
+    private final ReaderClosureSagaService closureSagaService = mock(ReaderClosureSagaService.class);
     private final OutboxWriter outboxWriter = mock(OutboxWriter.class);
 
     /** genre is required: without it the lending would silently not count in top5ByGenre. */
@@ -123,6 +127,28 @@ class LendingsEventsCDCDefinitionTest {
                         .stringMatcher("limitDate", ISO_DATE_REGEX, "2027-01-06")
                         .integerType("daysOverdue", 2)
                         .integerType("fineValueInCents", 100)))
+                .toPact();
+    }
+
+    @Pact(consumer = LMS_READERS)
+    V4Pact readerLoansVerified(MessagePactBuilder builder) {
+        return builder.expectsToReceive("a ReaderLoansVerified event")
+                .withMetadata(metadata("lendings.reader.loans.verified"))
+                .withContent(envelope("ReaderLoansVerified", payload -> payload
+                        .uuid("sagaId", UUID.fromString(RF2_SAGA_ID))
+                        .stringType("readerNumber", READER_NUMBER)
+                        .stringType("username", "reader4@mail.com")))
+                .toPact();
+    }
+
+    @Pact(consumer = LMS_READERS)
+    V4Pact readerHasActiveLoans(MessagePactBuilder builder) {
+        return builder.expectsToReceive("a ReaderHasActiveLoans event")
+                .withMetadata(metadata("lendings.reader.has.active.loans"))
+                .withContent(envelope("ReaderHasActiveLoans", payload -> payload
+                        .uuid("sagaId", UUID.fromString(RF2_SAGA_ID))
+                        .stringType("readerNumber", READER_NUMBER)
+                        .stringType("reason", "Reader still has active loans")))
                 .toPact();
     }
 
@@ -205,6 +231,23 @@ class LendingsEventsCDCDefinitionTest {
     }
 
     @Test
+    @PactTestFor(pactMethod = "readerLoansVerified")
+    void recordsLoansVerifiedInClosureSaga(List<V4Interaction.AsynchronousMessage> messages) {
+        receiveSagaEvent(messages);
+
+        verify(closureSagaService).onLoansVerified(UUID.fromString(RF2_SAGA_ID));
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "readerHasActiveLoans")
+    void rejectsClosureSagaWhenReaderHasActiveLoans(List<V4Interaction.AsynchronousMessage> messages) {
+        receiveSagaEvent(messages);
+
+        verify(closureSagaService).onReaderHasActiveLoans(
+                UUID.fromString(RF2_SAGA_ID), "Reader still has active loans");
+    }
+
+    @Test
     @PactTestFor(pactMethod = "bookCopyLossReported")
     void blocksReaderAndEnqueuesReplyOnLossReported(List<V4Interaction.AsynchronousMessage> messages) {
         receiveSagaEvent(messages);
@@ -244,8 +287,9 @@ class LendingsEventsCDCDefinitionTest {
 
     private void receiveSagaEvent(List<V4Interaction.AsynchronousMessage> messages) {
         assertThat(messages).hasSize(1);
-        new ReaderDomainEventsConsumer(readerService, passThroughProcessor(), parser(), outboxWriter,
-                new RabbitmqProperties())
+        new ReaderDomainEventsConsumer(readerService, closureSagaService, mock(ReaderLendingService.class),
+                passThroughProcessor(), parser(),
+                outboxWriter, new RabbitmqProperties())
                 .onSagaEventMessage(messages.get(0).contentsAsString());
     }
 }

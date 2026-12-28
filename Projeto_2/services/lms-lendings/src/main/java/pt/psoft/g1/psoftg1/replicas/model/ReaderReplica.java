@@ -62,7 +62,10 @@ public class ReaderReplica {
         this.readerNumber = readerNumber;
     }
 
-    /** Applies the state published by lms-readers; returns false when the event is older than the one applied. */
+    /**
+     * Applies the state published by lms-readers; returns false when the event is older than the one applied. A closed
+     * membership never reopens: ReaderMembershipClosed comes on another queue, so an older event may arrive after it.
+     */
     public boolean apply(String username, String fullName, String membershipStatus, boolean blockedForLending,
             Instant occurredAt) {
         if (occurredAt != null && lastEventAt != null && occurredAt.isBefore(lastEventAt)) {
@@ -70,7 +73,9 @@ public class ReaderReplica {
         }
         this.username = username;
         this.fullName = fullName;
-        this.membershipStatus = membershipStatus;
+        if (!CLOSED.equals(this.membershipStatus)) {
+            this.membershipStatus = membershipStatus;
+        }
         this.blockedForLending = blockedForLending;
         if (occurredAt != null) {
             this.lastEventAt = occurredAt;

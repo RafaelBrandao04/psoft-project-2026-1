@@ -43,5 +43,12 @@ public class RabbitmqProperties {
         private String bookCopyLossCancelled = "lendings.bookcopy.loss.cancelled";
         private String readerBlocked = "readers.reader.blocked";
         private String readerBlockFailed = "readers.reader.block.failed";
+        private String readerClosureRequested = "readers.reader.closure.requested";
+        private String readerMembershipClosed = "readers.reader.membership.closed";
+        private String readerClosureCancelled = "readers.reader.closure.cancelled";
+        private String readerLoansVerified = "lendings.reader.loans.verified";
+        private String readerHasActiveLoans = "lendings.reader.has.active.loans";
+        private String userAccountDisabled = "users.account.disabled";
+        private String userAccountDisableFailed = "users.account.disable.failed";
     }
 }

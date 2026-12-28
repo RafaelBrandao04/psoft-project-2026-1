@@ -389,6 +389,15 @@ class LMSLendingsIntegrationIT {
         }
 
         @Test
+        void aSnapshotOnlyFillsInTheMissingReaders() {
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", true, Instant.EPOCH);
+            readerEvent("ReaderUpdated", "2025/9", "old@mail.com", "ACTIVE", false, Instant.EPOCH);
+
+            assertThat(readerRepository.findById(READER).orElseThrow().isBlockedForLending()).isFalse();
+            assertThat(readerRepository.findById("2025/9").orElseThrow().getMembershipStatus()).isEqualTo("ACTIVE");
+        }
+
+        @Test
         void anOlderReaderEventIsIgnored() {
             readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", true, Instant.parse("2026-12-10T10:00:00Z"));
             readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", false, Instant.parse("2026-12-05T10:00:00Z"));
@@ -453,6 +462,16 @@ class LMSLendingsIntegrationIT {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
                     .andExpect(status().isForbidden());
+        }
+
+        @Test
+        void aReaderEventArrivingAfterTheClosureDoesNotReopenTheMembership() {
+            sagaEvent("ReaderClosureRequested", READER);
+            sagaEvent("ReaderMembershipClosed", READER);
+
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", false, Instant.parse("2026-12-15T09:59:59Z"));
+
+            assertThat(readerRepository.findById(READER).orElseThrow().getMembershipStatus()).isEqualTo("CLOSED");
         }
 
         @Test

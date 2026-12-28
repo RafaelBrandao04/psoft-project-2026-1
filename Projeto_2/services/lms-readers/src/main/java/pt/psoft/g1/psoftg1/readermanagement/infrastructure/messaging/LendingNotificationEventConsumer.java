@@ -27,7 +27,7 @@ import java.util.function.Consumer;
  * Consumes LendingCreated, LendingReturned, and LendingOverdue idempotently via processed_events
  * and resolves reader contact info locally from readers_1 (Database-per-Service). The same events, plus LendingRenewed,
  * keep the local copy of the lendings that answers top5, top5ByGenre and {year}/{seq}/lendings (TM-05).
- * [TODO(#39)] Validate live integration once lms-lendings (ISSUE-10) publishes these events.
+ * All four were checked with the real lms-lendings.
  */
 @Component
 @RequiredArgsConstructor

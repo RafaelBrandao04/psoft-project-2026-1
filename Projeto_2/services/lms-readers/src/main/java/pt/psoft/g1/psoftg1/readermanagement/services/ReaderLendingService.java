@@ -39,6 +39,20 @@ public class ReaderLendingService {
         change.accept(lendingRepo.findForUpdate(lendingNumber).orElseThrow());
     }
 
+    /**
+     * RF3: the copy ends when the loss is reported and goes on again if the Saga is cancelled. lms-lendings publishes
+     * no event when the Saga completes, and none is needed: a reported loss that is not cancelled is a lost copy.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void registerLoss(UUID sagaId, String lendingNumber, String readerNumber, LocalDate lostDate) {
+        apply(lendingNumber, readerNumber, lending -> lending.registerLoss(sagaId, lostDate));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void revertLoss(UUID sagaId) {
+        lendingRepo.findByLossSagaForUpdate(sagaId).ifPresent(ReaderLending::revertLoss);
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public void consolidateGenre(UUID sagaId, String sourceGenre, String targetGenre) {
         for (ReaderLending lending : lendingRepo.findByGenreForUpdate(sourceGenre)) {

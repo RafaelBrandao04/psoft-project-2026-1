@@ -138,9 +138,88 @@ public class ReadersMessageProviders {
         });
     }
 
+    // RF2 Saga events (initiator in lms-readers, #38)
+
+    @PactVerifyProvider("a ReaderClosureRequested event")
+    public MessageAndMetadata readerClosureRequested() {
+        return OutboxCapture.single(writer -> {
+            ReaderRepository repo = mock(ReaderRepository.class);
+            pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository sagaRepo =
+                    mock(pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository.class);
+            ReaderDetails existing = new ReaderDetails(4, "reader4@mail.com", "Ana Silva", "2000-05-10",
+                    "912345678", true, false, false, null, List.of("Romance"), 12);
+            when(repo.findByReaderNumberForUpdate(existing.getReaderNumber())).thenReturn(Optional.of(existing));
+            when(sagaRepo.existsByReaderNumberAndStatus(existing.getReaderNumber(),
+                    pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSagaStatus.PENDING)).thenReturn(false);
+            when(repo.save(any(ReaderDetails.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(sagaRepo.save(any(pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            closureService(repo, sagaRepo, writer).start(existing.getReaderNumber());
+        });
+    }
+
+    @PactVerifyProvider("a ReaderMembershipClosed event")
+    public MessageAndMetadata readerMembershipClosed() {
+        return OutboxCapture.single(writer -> {
+            ReaderRepository repo = mock(ReaderRepository.class);
+            pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository sagaRepo =
+                    mock(pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository.class);
+            ReaderDetails existing = new ReaderDetails(4, "reader4@mail.com", "Ana Silva", "2000-05-10",
+                    "912345678", true, false, false, null, List.of("Romance"), 12);
+            existing.requestClosure();
+            UUID sagaId = UUID.fromString("f9e8d7c6-b5a4-4321-9876-543210fedcba");
+            pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga saga =
+                    new pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga(
+                            sagaId, existing.getReaderNumber(), existing.getUsername(),
+                            Instant.parse("2026-12-28T12:00:00Z"), java.time.Duration.ofSeconds(60));
+            saga.markLoansVerified();
+            when(sagaRepo.findBySagaIdForUpdate(sagaId)).thenReturn(Optional.of(saga));
+            when(repo.findByReaderNumberForUpdate(existing.getReaderNumber())).thenReturn(Optional.of(existing));
+            when(repo.save(any(ReaderDetails.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(sagaRepo.save(any(pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            closureService(repo, sagaRepo, writer).onUserAccountDisabled(sagaId);
+        });
+    }
+
+    @PactVerifyProvider("a ReaderClosureCancelled event")
+    public MessageAndMetadata readerClosureCancelled() {
+        return OutboxCapture.ofType("ReaderClosureCancelled", writer -> {
+            ReaderRepository repo = mock(ReaderRepository.class);
+            pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository sagaRepo =
+                    mock(pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository.class);
+            ReaderDetails existing = new ReaderDetails(4, "reader4@mail.com", "Ana Silva", "2000-05-10",
+                    "912345678", true, false, false, null, List.of("Romance"), 12);
+            existing.requestClosure();
+            UUID sagaId = UUID.fromString("f9e8d7c6-b5a4-4321-9876-543210fedcba");
+            pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga saga =
+                    new pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga(
+                            sagaId, existing.getReaderNumber(), existing.getUsername(),
+                            Instant.parse("2026-12-28T12:00:00Z"), java.time.Duration.ofSeconds(60));
+            when(sagaRepo.findBySagaIdForUpdate(sagaId)).thenReturn(Optional.of(saga));
+            when(repo.findByReaderNumberForUpdate(existing.getReaderNumber())).thenReturn(Optional.of(existing));
+            when(repo.save(any(ReaderDetails.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(sagaRepo.save(any(pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            closureService(repo, sagaRepo, writer).onUserAccountDisableFailed(sagaId, "User not found");
+        });
+    }
+
+    private static pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService closureService(
+            ReaderRepository repo,
+            pt.psoft.g1.psoftg1.readermanagement.repositories.ReaderClosureSagaRepository sagaRepo,
+            OutboxWriter writer) {
+        return new pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService(
+                repo, sagaRepo, writer, new RabbitmqProperties(), java.time.Duration.ofSeconds(60), 20);
+    }
+
     private static ReaderDomainEventsConsumer consumer(ReaderService service, OutboxWriter writer) {
-        return new ReaderDomainEventsConsumer(service, processor(),
-                new DomainEventParser(OutboxCapture.objectMapper()), writer, new RabbitmqProperties());
+        return new ReaderDomainEventsConsumer(service,
+                mock(pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService.class),
+                mock(ReaderLendingService.class), processor(), new DomainEventParser(OutboxCapture.objectMapper()), writer, new RabbitmqProperties());
     }
 
     private static ReaderServiceImpl readerService(ReaderRepository repo, ReaderNumberAllocator allocator,

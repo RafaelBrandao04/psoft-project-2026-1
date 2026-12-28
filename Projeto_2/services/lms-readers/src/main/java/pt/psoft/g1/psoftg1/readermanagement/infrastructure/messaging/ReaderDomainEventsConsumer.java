@@ -7,12 +7,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService;
+import pt.psoft.g1.psoftg1.readermanagement.services.ReaderLendingService;
 import pt.psoft.g1.psoftg1.readermanagement.services.ReaderService;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser;
 import pt.psoft.g1.psoftg1.shared.outbox.IdempotentEventProcessor;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -20,6 +25,7 @@ import java.util.UUID;
 /**
  * Idempotent RabbitMQ consumers for user identity sync (UserUpdated),
  * RF1 genre consolidation (GenreConsolidationRequested/Cancelled),
+ * RF2 reader closure Saga replies (ReaderLoansVerified, ReaderHasActiveLoans, UserAccountDisabled/DisableFailed),
  * and RF3 reader blocking (BookCopyLossReported/Cancelled).
  * Transactions are owned by IdempotentEventProcessor, so a rejected Saga step still publishes its failure event.
  * [TODO(#34)] Confirm final event names/routing keys once ISSUE-05 is finalized.
@@ -31,6 +37,8 @@ public class ReaderDomainEventsConsumer {
     private static final Logger log = LoggerFactory.getLogger(ReaderDomainEventsConsumer.class);
 
     private final ReaderService readerService;
+    private final ReaderClosureSagaService closureSagaService;
+    private final ReaderLendingService readerLendingService;
     private final IdempotentEventProcessor eventProcessor;
     private final DomainEventParser eventParser;
     private final OutboxWriter outboxWriter;
@@ -84,7 +92,33 @@ public class ReaderDomainEventsConsumer {
 
     @RabbitListener(queues = "${lms.rabbitmq.queues.sagas:lms.readers.sagas.queue}")
     public void onSagaEventMessage(String rawJson) {
-        handleLossSagaEvent(eventParser.parse(rawJson));
+        handleSagaEvent(eventParser.parse(rawJson));
+    }
+
+    public boolean handleSagaEvent(DomainEventEnvelope<JsonNode> envelope) {
+        String eventType = envelope.getEventType();
+        if ("ReaderLoansVerified".equals(eventType)
+                || "ReaderHasActiveLoans".equals(eventType)
+                || "UserAccountDisabled".equals(eventType)
+                || "UserAccountDisableFailed".equals(eventType)) {
+            return handleClosureSagaEvent(envelope);
+        }
+        return handleLossSagaEvent(envelope);
+    }
+
+    private boolean handleClosureSagaEvent(DomainEventEnvelope<JsonNode> envelope) {
+        JsonNode payload = envelope.getPayload();
+        UUID sagaId = eventParser.sagaIdOf(envelope);
+        return eventProcessor.process(envelope, "lms-readers.sagas", () -> {
+            switch (envelope.getEventType()) {
+                case "ReaderLoansVerified" -> closureSagaService.onLoansVerified(sagaId);
+                case "ReaderHasActiveLoans" -> closureSagaService.onReaderHasActiveLoans(sagaId, text(payload, "reason"));
+                case "UserAccountDisabled" -> closureSagaService.onUserAccountDisabled(sagaId);
+                case "UserAccountDisableFailed" ->
+                        closureSagaService.onUserAccountDisableFailed(sagaId, text(payload, "errorReason"));
+                default -> log.info("[READERS-RF2] Event type '{}' ignored", envelope.getEventType());
+            }
+        });
     }
 
     public boolean handleLossSagaEvent(DomainEventEnvelope<JsonNode> envelope) {
@@ -96,9 +130,13 @@ public class ReaderDomainEventsConsumer {
             if ("BookCopyLossReported".equals(envelope.getEventType())) {
                 readerService.blockReaderForLoss(sagaId, readerNumber,
                         "Lost copy on lending " + text(payload, "lendingNumber"));
+                readerLendingService.registerLoss(sagaId, text(payload, "lendingNumber"), readerNumber,
+                        LocalDate.ofInstant(envelope.getOccurredAt() != null ? envelope.getOccurredAt()
+                                : Instant.now(), ZoneOffset.UTC));
                 enqueueBlockResult(sagaId, readerNumber, true, null);
             } else if ("BookCopyLossCancelled".equals(envelope.getEventType())) {
                 boolean reverted = readerService.unblockReaderForLossCompensation(sagaId, readerNumber);
+                readerLendingService.revertLoss(sagaId);
                 log.info("[READERS-RF3] Compensation for saga {} on reader '{}' reverted={}",
                         sagaId, readerNumber, reverted);
             }

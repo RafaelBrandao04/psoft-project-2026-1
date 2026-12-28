@@ -13,6 +13,7 @@ import pt.psoft.g1.psoftg1.readermanagement.services.ReaderLendingCount;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface ReaderLendingRepository extends JpaRepository<ReaderLending, String> {
 
@@ -25,6 +26,10 @@ public interface ReaderLendingRepository extends JpaRepository<ReaderLending, St
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT l FROM ReaderLending l WHERE l.lendingNumber = :lendingNumber")
     Optional<ReaderLending> findForUpdate(@Param("lendingNumber") String lendingNumber);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT l FROM ReaderLending l WHERE l.lossSagaId = :sagaId")
+    Optional<ReaderLending> findByLossSagaForUpdate(@Param("sagaId") UUID sagaId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT l FROM ReaderLending l WHERE LOWER(l.genre) = LOWER(:genre) ORDER BY l.lendingNumber")
