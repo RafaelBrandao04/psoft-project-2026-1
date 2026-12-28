@@ -6,3 +6,4 @@ SELECT 'CREATE DATABASE books_1' WHERE NOT EXISTS (SELECT FROM pg_database WHERE
 SELECT 'CREATE DATABASE books_2' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'books_2')\gexec
 SELECT 'CREATE DATABASE users_1' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'users_1')\gexec
 SELECT 'CREATE DATABASE readers_1' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'readers_1')\gexec
+SELECT 'CREATE DATABASE lendings_1' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'lendings_1')\gexec
