@@ -1,0 +1,22 @@
+@startuml VP_ReportLostCopy_States
+title Process View - Report Lost Copy (RF3) - BookCopyLoss states (lms-lendings)
+
+skinparam shadowing false
+
+[*] --> PENDING : POST accepted (202) /\npublish BookCopyLossReported
+PENDING : first confirmation (BookCopyMarkedLost or ReaderBlocked) /\nrecord it and wait for the other
+PENDING --> COMPLETED : second confirmation /\nclose the lending as LOST
+PENDING --> FAILED : BookCopyMarkLostFailed or ReaderBlockFailed /\nrelease the lending, publish BookCopyLossCancelled
+PENDING --> CANCELLED : deadline passed /\nrelease the lending, publish BookCopyLossCancelled
+FAILED --> FAILED : late confirmation /\npublish BookCopyLossCancelled again
+CANCELLED --> CANCELLED : late confirmation /\npublish BookCopyLossCancelled again
+COMPLETED --> [*]
+FAILED --> [*]
+CANCELLED --> [*]
+
+note left of PENDING
+  lending still active, but it cannot be
+  returned, renewed or reported again
+end note
+
+@enduml

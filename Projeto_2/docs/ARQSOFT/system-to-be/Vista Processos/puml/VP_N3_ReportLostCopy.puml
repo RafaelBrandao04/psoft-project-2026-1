@@ -1,0 +1,89 @@
+@startuml VP_N3_ReportLostCopy
+title Process View (Level 3) - Report Lost Copy (RF3) - lms-lendings
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":BookCopyLossController" as Controller
+participant ":BookCopyLossService" as Service
+participant ":LendingRepository" as LendingRepo
+participant ":BookCopyLossRepository" as SagaRepo
+participant ":ReaderReplicaRepository" as ReaderRepo
+participant ":LendingEventPublisher" as Publisher
+participant ":OutboxRelay" as Relay
+participant ":MessageBroker" as Broker
+participant ":LendingSagaEventsConsumer" as Consumer
+participant ":IdempotentEventProcessor" as Idem
+participant ":ReplicaService" as Replicas
+participant ":BookCopyLossTimeoutScheduler" as Timeout
+
+== Request: one local transaction ==
+Client -> Controller : POST /api/lendings/{year}/{seq}/loss
+activate Controller
+Controller -> Service : report(lendingNumber)
+activate Service
+Service -> LendingRepo : findForUpdate(lendingNumber)
+note right of LendingRepo : row lock: of two simultaneous\nreports only one starts a Saga
+LendingRepo --> Service : lending (otherwise 404)
+Service -> Service : lending.reportLoss(sagaId)\n(ended or already reported: 409)
+Service -> SagaRepo : save(BookCopyLoss(PENDING))
+Service -> Publisher : bookCopyLossReported(loss)
+note right of Publisher : OutboxWriter saves OutboxEvent(PENDING)
+Service --> Controller : loss (PENDING)
+deactivate Service
+Controller --> Client : 202 Accepted (Location, Retry-After)
+deactivate Controller
+
+== Publication: Transactional Outbox ==
+Relay -> Broker : send(«event» BookCopyLossReported) with publisher confirm
+note right of Relay : no ACK: retried later (backoff);\nconsumers are idempotent
+
+== Replies from lms-books and lms-readers ==
+Broker -> Consumer : onSagaMessage(rawJson)
+activate Consumer
+Consumer -> Idem : process(envelope, consumer, action)
+activate Idem
+Idem -> Idem : insert ProcessedEvent(eventId)\n(duplicate: skip)
+alt BookCopyMarkedLost
+    Idem -> Replicas : applyCopy(copyId, isbn, status, version)
+    Idem -> Service : copyMarkedLost(sagaId)
+else ReaderBlocked
+    Idem -> Service : readerBlocked(sagaId, occurredAt)
+else BookCopyMarkLostFailed or ReaderBlockFailed
+    Idem -> Service : participantFailed(sagaId, participant, reason)
+end
+activate Service
+Service -> SagaRepo : findForUpdate(sagaId)
+note right of SagaRepo : row lock: the two replies may arrive\ntogether at different replicas
+alt PENDING and both confirmed
+    Service -> ReaderRepo : findForUpdate(readerNumber)\nreader.blockForLoss(blockedAt)
+    Service -> LendingRepo : findForUpdate(lendingNumber)\nlending.closeAsLost(sagaId, reportedDate)
+    Service -> Service : loss.complete() (PENDING → COMPLETED)
+else PENDING and one reply still missing
+    Service -> SagaRepo : save(loss)
+else PENDING and a participant failed
+    Service -> Service : loss.fail(reason) (PENDING → FAILED)
+    Service -> LendingRepo : findForUpdate(lendingNumber)\nlending.releaseLoss(sagaId)
+    Service -> Publisher : <color:#D35400>bookCopyLossCancelled(loss, PARTICIPANT_FAILURE)</color>
+else FAILED or CANCELLED (late confirmation)
+    Service -> Publisher : <color:#D35400>bookCopyLossCancelled(loss, LATE_CONFIRMATION)</color>
+end
+deactivate Service
+deactivate Idem
+deactivate Consumer
+
+== Timeout: the waiting service compensates ==
+Timeout -> Service : cancelOverdue(now)
+activate Timeout
+activate Service
+Service -> SagaRepo : findOverdueLocked(now, batchSize) (SKIP LOCKED)
+loop each overdue loss
+    Service -> Service : loss.cancel() (PENDING → CANCELLED)
+    Service -> LendingRepo : findForUpdate(lendingNumber)\nlending.releaseLoss(sagaId)
+    Service -> Publisher : <color:#D35400>bookCopyLossCancelled(loss, SAGA_TIMEOUT)</color>
+end
+deactivate Service
+deactivate Timeout
+
+@enduml

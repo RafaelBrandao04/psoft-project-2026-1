@@ -1,0 +1,89 @@
+@startuml VP_N2_ReportLostCopy
+title Process View (Level 2) - Report Lost Copy (RF3) - choreographed Saga
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":Lendings" as Lendings
+participant ":MessageBroker" as Broker
+participant ":BooksCmd" as Books
+participant ":Readers" as Readers
+
+ref over Lendings, Broker, Books, Readers : Event subscriptions (durable queues, one per service)
+
+Client -> Lendings : POST /api/lendings/{year}/{seq}/loss
+activate Lendings
+Lendings -> Lendings : Lending: loss pending (still active)\ncreate BookCopyLoss(PENDING)\n+ outbox «event» BookCopyLossReported\n(same local transaction)
+Lendings --> Client : 202 Accepted {sagaId}\nLocation: /api/lendings/losses/{sagaId}
+deactivate Lendings
+
+Lendings -> Broker : «event» BookCopyLossReported\n{sagaId, lendingNumber, isbn, copyId, readerNumber}
+
+par fan-out: copy
+    Broker -> Books : «event» BookCopyLossReported
+    activate Books
+    Books -> Books : attempt to mark the copy as LOST
+    Books -> Broker : «event» BookCopyMarkedLost {sagaId, copyId, status, version}\n<color:#D35400>or «event» BookCopyMarkLostFailed {sagaId, errorReason}</color>
+    deactivate Books
+else fan-out: reader
+    Broker -> Readers : «event» BookCopyLossReported
+    activate Readers
+    Readers -> Readers : attempt to block the reader\nfor new lendings
+    Readers -> Broker : «event» ReaderBlocked {sagaId, readerNumber}\n<color:#D35400>or «event» ReaderBlockFailed {sagaId, errorReason}</color>
+    deactivate Readers
+end
+
+alt both confirmed (fan-in, any order)
+    Broker -> Lendings : «event» BookCopyMarkedLost, «event» ReaderBlocked
+    activate Lendings
+    Lendings -> Lendings : close Lending as LOST (history kept)\nblock the reader replica\nBookCopyLoss(PENDING → COMPLETED)
+    |||
+    deactivate Lendings
+else a participant refused its step
+    Broker -> Lendings : <color:#D35400>«event» BookCopyMarkLostFailed or ReaderBlockFailed</color>
+    activate Lendings
+    Lendings -> Lendings : Lending goes on as before\nBookCopyLoss(PENDING → FAILED)
+    Lendings -> Broker : <color:#D35400>«event» BookCopyLossCancelled {reason: PARTICIPANT_FAILURE}</color>
+    deactivate Lendings
+else a reply is missing at the deadline (participant unavailable)
+    Lendings -> Lendings : timeout: Lending goes on as before\nBookCopyLoss(PENDING → CANCELLED)
+    activate Lendings
+    Lendings -> Broker : <color:#D35400>«event» BookCopyLossCancelled {reason: SAGA_TIMEOUT}</color>
+    deactivate Lendings
+end
+
+opt BookCopyLossCancelled was published
+    par
+        Broker -> Books : <color:#D35400>«event» BookCopyLossCancelled</color>
+        activate Books
+        opt the copy was lost by this saga
+            Books -> Books : compensate: copy back to its previous state
+            Books -> Broker : «event» BookCopyStatusChanged {copyId, status, version}
+        end
+        deactivate Books
+    else
+        Broker -> Readers : <color:#D35400>«event» BookCopyLossCancelled</color>
+        activate Readers
+        opt the reader was blocked by this saga
+            Readers -> Readers : compensate: remove the block of this saga
+        end
+        deactivate Readers
+    end
+end
+
+opt confirmation arrives after FAILED or CANCELLED
+    Broker -> Lendings : «event» BookCopyMarkedLost or ReaderBlocked (late)
+    activate Lendings
+    Lendings -> Broker : <color:#D35400>«event» BookCopyLossCancelled {reason: LATE_CONFIRMATION}</color>
+    deactivate Lendings
+end
+
+legend right
+  **Parallel choreography (fan-out / fan-in)**
+  Lendings → (BooksCmd ∥ Readers) → Lendings
+  No orchestrator: each service reacts to events
+  and decides about the entities it owns.
+endlegend
+
+@enduml

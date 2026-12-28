@@ -209,6 +209,19 @@ Saga coreografada *fan-out/fan-in* entre `lms-readers`, `lms-lendings` e `lms-au
 - **Estados da Saga:**
   ![VP_CloseReader_States.png](Vista%20Processos/png/VP_CloseReader_States.png)
 
+### 6.4 RF3 — Registar Perda de Exemplar
+
+Saga coreografada entre `lms-lendings`, `lms-books` e `lms-readers`, com os dois participantes em paralelo; regras e decisões em [RF3](functional-requirements/rf3-perda-exemplar.md).
+
+- **Nível 1:**
+  ![VP_N1_ReportLostCopy.png](Vista%20Processos/png/VP_N1_ReportLostCopy.png)
+- **Nível 2:**
+  ![VP_N2_ReportLostCopy.png](Vista%20Processos/png/VP_N2_ReportLostCopy.png)
+- **Nível 3:**
+  ![VP_N3_ReportLostCopy.png](Vista%20Processos/png/VP_N3_ReportLostCopy.png)
+- **Estados da Saga:**
+  ![VP_ReportLostCopy_States.png](Vista%20Processos/png/VP_ReportLostCopy_States.png)
+
 ---
 
 ## 7. Alternativas de desenho

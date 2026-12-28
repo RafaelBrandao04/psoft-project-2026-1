@@ -1,0 +1,26 @@
+@startuml VP_N1_ReportLostCopy
+title Process View (Level 1) - Report Lost Copy (RF3)
+
+autonumber
+skinparam shadowing false
+
+actor "Librarian" as Librarian
+participant ":LMS" as LMS
+
+Librarian -> LMS : POST /api/lendings/{year}/{seq}/loss
+activate LMS
+LMS --> Librarian : 202 Accepted {sagaId}\nLocation: /api/lendings/losses/{sagaId}
+deactivate LMS
+
+note over LMS
+  The loss stays PENDING: the lending is still active, but it
+  cannot be returned, renewed or reported again
+  until every service involved confirms.
+end note
+
+Librarian -> LMS : GET /api/lendings/losses/{sagaId}
+activate LMS
+LMS --> Librarian : 200 OK {status: PENDING | COMPLETED | FAILED | CANCELLED}
+deactivate LMS
+
+@enduml

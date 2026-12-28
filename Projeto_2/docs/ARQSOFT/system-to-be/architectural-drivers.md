@@ -10,7 +10,7 @@ Requisitos do [enunciado](../../enunciado/ARQSOFT%202026-2027%20Project%202%20fo
 |---|---|---|---|---|---|
 | RF1 | Consolidar um género redundante noutro, num só pedido, mantendo coerentes o catálogo e os interesses dos leitores | `lms-books`, `lms-readers` | Rafael (`#36`) | [rf1-consolidacao-genero.md](functional-requirements/rf1-consolidacao-genero.md) | ✅ Implementado e verificado |
 | RF2 | Fechar a filiação de um leitor e desativar a conta, num só pedido, se não tiver empréstimos ativos | `lms-readers`, `lms-lendings`, `lms-authnusers` | Daniel (`#38`) | [rf2-encerramento-leitor.md](functional-requirements/rf2-encerramento-leitor.md) | 🟢 Implementado nos 3 serviços e ensaiado pelo *gateway*; falta confirmar os nomes (`#34`) |
-| RF3 | Registar a perda de um exemplar de um empréstimo ativo: fechar o empréstimo, marcar o exemplar e bloquear o leitor | `lms-lendings`, `lms-books`, `lms-readers` | Gonçalo (`#40`) | — | 🟡 Implementado e verificado com os 3 serviços; faltam os diagramas da Saga |
+| RF3 | Registar a perda de um exemplar de um empréstimo ativo: fechar o empréstimo, marcar o exemplar e bloquear o leitor | `lms-lendings`, `lms-books`, `lms-readers` | Gonçalo (`#40`) | [rf3-perda-exemplar.md](functional-requirements/rf3-perda-exemplar.md) | ✅ Implementado e verificado |
 
 Os três atravessam serviços, por isso são Sagas coreografadas que cumprem as regras dadas nas aulas (ver o [planeamento](../../PSOFT/planeamento.md), Fase 1, ponto 5). As capacidades do P1 (fontes bibliográficas, notificações, políticas de empréstimo) mantêm-se, cada uma no serviço que a detém.
 

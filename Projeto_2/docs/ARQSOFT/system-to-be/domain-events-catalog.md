@@ -516,6 +516,8 @@ No `lms-books` (`BookInventoryEventsConsumer`, fila `lms.books.inventory.queue`)
 }
 ```
 
+> **Implementação (`ISSUE-11`):** `lms-lendings` publica `Reported` e `Cancelled` pela Outbox e consome as quatro respostas na fila durável `lms.lendings.sagas.queue` (DLQ `lms.lendings.sagas.queue.dlq`). Os motivos de cancelamento usados são `PARTICIPANT_FAILURE`, `SAGA_TIMEOUT` e `LATE_CONFIRMATION`. O `occurredAt` de `ReaderBlocked` é obrigatório: ordena o bloqueio em relação aos eventos do leitor. Detalhe em [rf3-perda-exemplar.md](functional-requirements/rf3-perda-exemplar.md).
+
 ---
 
 ## 4. Alinhamento com os Contratos CDC / Pact (`ISSUE-12`)

@@ -48,7 +48,8 @@ Projeto_2/docs/
 │   │   ├── domain-events-catalog.md    Eventos, esquemas JSON, routing keys
 │   │   ├── functional-requirements/
 │   │   │   ├── rf1-consolidacao-genero.md       RF1: Saga, decisões, testes e execução real (Rafael)
-│   │   │   └── rf2-encerramento-leitor.md       RF2: Saga fan-out/fan-in, decisões, testes e Pact (Daniel)
+│   │   │   ├── rf2-encerramento-leitor.md       RF2: Saga fan-out/fan-in, decisões, testes e Pact (Daniel)
+│   │   │   └── rf3-perda-exemplar.md            RF3: Saga em paralelo, decisões, testes e execução real (Gonçalo)
 │   └── evaluation/
 │       ├── experimental-evaluation-design.md   Experiências delimitadas por decisão (baseline vs. alterada)
 │       └── availability-experiments.md         EXP-AVAIL-01..03: resultados e revisão das decisões (Rafael)
@@ -64,7 +65,7 @@ Projeto_2/docs/
 | **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` atrás do *gateway* (`#39`) |
-| **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), [RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟢 RF2 ensaiada com os 4 serviços pelo *gateway*; [limites](system-to-be/functional-requirements/rf2-encerramento-leitor.md#6-limites-conhecidos) · 🟡 RF3 (faltam os diagramas) |
+| **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), [RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), [RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟢 RF2 ensaiada com os 4 serviços pelo *gateway*; [limites](system-to-be/functional-requirements/rf2-encerramento-leitor.md#6-limites-conhecidos) · 🟢 RF3 |
 | **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 11 *pacts* (43 interações) entre os 4 serviços, todos verificados num Broker de ensaio local, 2 falhas *breaking* e análise crítica; no Jenkins falta correr os *builds* com a RF2 e um *build* bloqueado na etapa `Contracts` |
 | **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga contra o monólito (`#54`) e elasticidade (`#55`) por correr |
 
@@ -79,7 +80,7 @@ Projeto_2/docs/
 | `ASR-ELAST` | Iteração 3 (`#34`) | Messaging | — | Réplicas *stateless*, scripts de escala | `EXP-ELAST-01` (`#55`) | 🔴 |
 | RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | VP N1–N3 e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
 | RF2 | Saga coreografada *fan-out/fan-in* (`#38`), JWT *stateless* (`D5`) | Saga, Outbox, Domain Events | VP N1–N3 e estados RF2 | `ReaderClosureSagaService` em `lms-readers` + `ReaderClosureService` em `lms-lendings` + `UserSagaEventConsumer` em `lms-authnusers` | 22 testes RF2/domínio, contratos e ensaio com os 4 serviços pelo *gateway* ([RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), secção 7) | 🟢 Falta confirmar os nomes (`#34`) |
-| RF3 | Saga coreografada (`#40`) | Saga, Outbox, Domain Events | — | `BookCopyLossService` no `lms-lendings`; participantes em `lms-books` e `lms-readers` | Testes do serviço e execução real pelo *gateway* (28/12): concluída em 0,6 s, com a perda registada na cópia de empréstimos do `lms-readers`; com o `lms-readers` parado, cancelada no prazo, com o exemplar de volta a `LENT` e o leitor por bloquear | 🟡 Faltam os diagramas |
+| RF3 | Saga coreografada em paralelo (`#40`), empréstimo só fecha com as duas confirmações | Saga, Outbox, Domain Events | VP N1–N3 e estados RF3 | `BookCopyLossService` no `lms-lendings`; participantes em `lms-books` e `lms-readers` | 26+ testes do serviço e execução real pelo *gateway* ([RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md), secção 7) | 🟢 |
 
 ## 5. Síntese entre iterações
 
@@ -88,14 +89,14 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 | Iteração | Decisão | Avaliação / transita |
 |---|---|---|
 | 1 — `ASR-PERF`, `ASR-API-LED` | `TM-01` CQRS no `lms-books`; `TM-02` MongoDB no lado *query*; `TM-03` camadas API-led lógicas com Strangler Fig no Traefik | Implementadas (`#35`); ganho por verificar em `EXP-PERF-01`. Transitam: disponibilidade do *gateway* e do MongoDB e compatibilidade dos eventos de catálogo (Iteração 2); regras de escala do lado *query* (Iteração 3) |
-| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1/RF2; CDC feito entre os 4 serviços, com 2 falhas *breaking* bloqueadas. Disponibilidade medida (`#56`): o *gateway* e o consumo da fila do catálogo foram revistos. Transitam: *gateway* replicado, escala e elasticidade (Iteração 3) |
+| 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1/RF2/RF3; CDC feito entre os 4 serviços, com 2 falhas *breaking* bloqueadas. Disponibilidade medida (`#56`): o *gateway* e o consumo da fila do catálogo foram revistos. Transitam: *gateway* replicado, escala e elasticidade (Iteração 3) |
 | 3 — `ASR-ELAST` | Por fazer (`#34`) | — |
 
 ## 6. Pendentes
 
 - `#31`: cenários acordados com o PO, a substituir os valores `[PROVISÓRIO #31]`.
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
-- `#38`: confirmação dos nomes de eventos (`#34`). `#40`: diagramas da Saga da RF3.
+- `#38`: confirmação dos nomes de eventos (`#34`).
 - `#39`: o que fazer aos empréstimos ativos que ficaram no monólito quando `/api/lendings` passou para o `lms-lendings`, que não os conhece.
 - `#41`: etapa `Contracts` no Jenkins com os contratos da RF2 e do `lms-lendings`, e um *build* bloqueado por ela.
 - `#54`, `#55`: experiências de carga e elasticidade.
