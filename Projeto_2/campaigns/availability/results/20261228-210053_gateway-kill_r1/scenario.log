@@ -1,0 +1,6 @@
+[avail] 2026-12-28T21:02:02.735Z event fault_injected: docker kill of the only Traefik instance
+[avail] 2026-12-28T21:02:07.117Z event redundancy_restored: Traefik back with every replica UP
+[avail] 84 of 201 requests failed in 18.5 s (41.79 %); criteria met: 3/3
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

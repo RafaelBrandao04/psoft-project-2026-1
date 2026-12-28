@@ -1,0 +1,32 @@
+time="2026-12-28T18:14:09Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/public/login\": request timeout"
+time="2026-12-28T18:14:10Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/public/login\": request timeout"
+time="2026-12-28T18:14:11Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/public/login\": request timeout"
+
+     ✗ status 2xx
+      ↳  96% — ✓ 1393 / ✗ 58
+
+     checks.........................: 96.00% 1393 out of 1451
+     data_received..................: 1.9 MB 16 kB/s
+     data_sent......................: 1.4 MB 12 kB/s
+     http_req_blocked...............: avg=111.76µs min=2.48µs  med=6.34µs  max=11.51ms  p(90)=11.09µs  p(95)=47.91µs  p(99)=2.4ms   
+     http_req_connecting............: avg=95.19µs  min=0s      med=0s      max=11.34ms  p(90)=0s       p(95)=0s       p(99)=2.2ms   
+     http_req_duration..............: avg=37.2ms   min=1.66ms  med=8.58ms  max=10s      p(90)=20.23ms  p(95)=42.51ms  p(99)=146.93ms
+       { expected_response:true }...: avg=17.13ms  min=5.65ms  med=8.73ms  max=487.58ms p(90)=20.29ms  p(95)=42.43ms  p(99)=144.21ms
+     ✓ { phase:measure }............: avg=37.02ms  min=1.66ms  med=8.58ms  max=10s      p(90)=20.17ms  p(95)=40.08ms  p(99)=144.41ms
+     http_req_failed................: 3.99%  58 out of 1453
+     ✓ { phase:measure }............: 3.99%  58 out of 1451
+     http_req_receiving.............: avg=220.73µs min=0s      med=144.4µs max=13.83ms  p(90)=401.89µs p(95)=546.36µs p(99)=896.84µs
+     http_req_sending...............: avg=52.18µs  min=10.41µs med=44.98µs max=2.58ms   p(90)=73.84µs  p(95)=102.86µs p(99)=166.23µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=36.93ms  min=1.5ms   med=8.38ms  max=10s      p(90)=19.92ms  p(95)=41.51ms  p(99)=146.7ms 
+     http_reqs......................: 1453   11.9889/s
+     ✓ { phase:measure }............: 1451   11.972398/s
+     http_status_2xx................: 1393   11.493832/s
+     http_status_4xx................: 55     0.453812/s
+     http_status_transport..........: 3      0.024753/s
+     iteration_duration.............: avg=37.52ms  min=1.89ms  med=8.97ms  max=10s      p(90)=20.69ms  p(95)=42.23ms  p(99)=144.74ms
+     iterations.....................: 1451   11.972398/s
+     vus............................: 0      min=0            max=3 
+     vus_max........................: 60     min=60           max=60
+
+time="2026-12-28T18:15:27Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

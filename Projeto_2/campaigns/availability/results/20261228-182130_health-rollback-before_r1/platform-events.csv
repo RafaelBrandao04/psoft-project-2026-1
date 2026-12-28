@@ -1,0 +1,11 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T18:22:38.178Z,service,update,lmsavail_books-query,
+2026-12-28T18:22:38.181Z,service,update,lmsavail_books-query,updatestate.new=updating
+2026-12-28T18:22:38.972Z,container,create,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,
+2026-12-28T18:22:39.274Z,container,start,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,
+2026-12-28T18:24:20.946Z,container,health_status: unhealthy,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,
+2026-12-28T18:24:22.958Z,container,kill,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,signal=15
+2026-12-28T18:24:27.496Z,container,stop,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,
+2026-12-28T18:24:27.500Z,container,die,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,exitCode=143
+2026-12-28T18:24:27.579Z,service,update,lmsavail_books-query,updatestate.new=rollback_started; updatestate.old=updating
+2026-12-28T18:24:32.586Z,service,update,lmsavail_books-query,updatestate.new=rollback_completed; updatestate.old=rollback_started

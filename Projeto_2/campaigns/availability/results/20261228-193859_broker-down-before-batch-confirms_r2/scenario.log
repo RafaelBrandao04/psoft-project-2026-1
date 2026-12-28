@@ -1,0 +1,12 @@
+[avail] 2026-12-28T19:40:07.323Z event fault_injected: RabbitMQ killed and kept down for 40 s
+[avail] 2026-12-28T19:40:12.966Z event saga_requested: RF1 consolidation accepted without broker: HTTP 202
+[avail] 2026-12-28T19:40:47.256Z event dependency_returning: rabbitmq started again (1 replica(s))
+[avail] 2026-12-28T19:41:01.722Z event dependency_back: rabbitmq healthy
+[avail] 2026-12-28T19:41:02.760Z event saga_finished: RF1 consolidation COMPLETED
+[avail] 0 of 652 requests failed in 54.4 s (0.0 %); criteria met: 6/6
+[avail]   ok  failed requests: 0 (limit 0)
+[avail]   ok  backlog published after the broker is back (s): 0.5 (limit <= 15)
+[avail]   ok  RF1 Saga ends in a consistent state: COMPLETED (limit COMPLETED or FAILED)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

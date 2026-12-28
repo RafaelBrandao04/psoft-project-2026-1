@@ -1,0 +1,8 @@
+[avail] 2026-12-28T18:39:04.802Z event update_started: rolling update of books-command and books-query to lms-books-local:2.0.2-gate
+[avail] 2026-12-28T18:39:54.474Z event update_finished: books-command: completed, books-query: completed
+[avail] 0 of 597 requests failed in 49.7 s (0.0 %); criteria met: 5/5
+[avail]   ok  failed requests: 0 (limit 0)
+[avail]   ok  update completed: {'books-command': 'completed', 'books-query': 'completed'} (limit completed)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

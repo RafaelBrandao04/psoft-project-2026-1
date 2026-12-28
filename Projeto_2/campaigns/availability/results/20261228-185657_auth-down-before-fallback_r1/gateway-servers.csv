@@ -1,0 +1,5 @@
+timestamp_utc,gateway_api,authnusers_up,authnusers_known,readers_up,readers_known,books-command_up,books-command_known,books-query_up,books-query_known
+2026-12-28T18:57:34.690Z,ok,2,2,2,2,2,2,2,2
+2026-12-28T18:58:05.497Z,ok,1,2,2,2,2,2,2,2
+2026-12-28T18:58:06.032Z,ok,0,0,2,2,2,2,2,2
+2026-12-28T18:59:06.234Z,ok,2,2,2,2,2,2,2,2

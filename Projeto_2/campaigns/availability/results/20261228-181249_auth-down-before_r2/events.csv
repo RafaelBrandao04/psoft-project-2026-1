@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2026-12-28T18:13:59.369Z,fault_injected,all replicas of lms-authnusers killed and kept down for 40 s
+2026-12-28T18:14:39.289Z,dependency_returning,authnusers started again (2 replica(s))
+2026-12-28T18:14:57.366Z,dependency_back,authnusers healthy

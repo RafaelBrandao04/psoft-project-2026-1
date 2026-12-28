@@ -1,0 +1,113 @@
+{
+  "scenario": "broker-down",
+  "target": "",
+  "replicas": 2,
+  "resilience": "on",
+  "repetition": 2,
+  "measures": {
+    "window_s": 54.6,
+    "requests": 653,
+    "failed": 0,
+    "error_pct": 0.0,
+    "error_pct_m4": 0.0,
+    "since_injection_s": {
+      "saga_requested": 5.5,
+      "dependency_returning": 39.9,
+      "dependency_back": 54.6,
+      "saga_finished": 57.2
+    },
+    "http_503": 0,
+    "http_503_retry_after": 0
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 436,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 6.7,
+      "max_ms": 14.0,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 54,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 15.5,
+      "max_ms": 28.5,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 109,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 8.4,
+      "max_ms": 13.5,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 54,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 123.5,
+      "max_ms": 155.2,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    }
+  },
+  "facts": {
+    "already_out_of_date": [
+      "9784820900474",
+      "9784820900528",
+      "9784820900573",
+      "9784824500458",
+      "9784824500489",
+      "9784824500519",
+      "9784824501585",
+      "9784824501592",
+      "9784824501622",
+      "9784824501639"
+    ],
+    "already_dead_letters": {},
+    "saga_request_http": 202,
+    "saga_status": "COMPLETED"
+  },
+  "data": {
+    "writes_confirmed": 120,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 1836,
+    "books_in_read_model": 1826,
+    "outbox": {
+      "PUBLISHED": "3271"
+    },
+    "dead_letters": {},
+    "events_in_dlq": 0
+  },
+  "outbox_during": {
+    "events": 90,
+    "max_delay_s": 56.08,
+    "reconciled_after_broker_s": 2.2
+  },
+  "criteria_met": "6/6"
+}

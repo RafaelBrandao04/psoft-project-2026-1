@@ -1,0 +1,6 @@
+timestamp_utc,event,detail
+2026-12-28T21:06:33.092Z,fault_injected,RabbitMQ killed and kept down for 40 s
+2026-12-28T21:06:39.021Z,saga_requested,RF1 consolidation accepted without broker: HTTP 202
+2026-12-28T21:07:13.297Z,dependency_returning,rabbitmq started again (1 replica(s))
+2026-12-28T21:07:30.114Z,dependency_back,rabbitmq healthy
+2026-12-28T21:07:30.660Z,saga_finished,RF1 consolidation COMPLETED

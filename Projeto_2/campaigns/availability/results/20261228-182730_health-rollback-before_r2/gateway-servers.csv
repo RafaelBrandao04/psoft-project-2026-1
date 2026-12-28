@@ -1,0 +1,10 @@
+timestamp_utc,gateway_api,authnusers_up,authnusers_known,readers_up,readers_known,books-command_up,books-command_known,books-query_up,books-query_known
+2026-12-28T18:28:08.437Z,ok,2,2,2,2,2,2,2,2
+2026-12-28T18:28:51.325Z,no answer,,,,,,,,
+2026-12-28T18:28:51.593Z,ok,2,2,2,2,2,2,2,2
+2026-12-28T18:30:42.171Z,no answer,,,,,,,,
+2026-12-28T18:30:42.440Z,ok,2,2,2,2,2,2,2,2
+2026-12-28T18:30:53.816Z,no answer,,,,,,,,
+2026-12-28T18:30:54.083Z,ok,2,2,2,2,2,2,2,2
+2026-12-28T18:30:59.511Z,no answer,,,,,,,,
+2026-12-28T18:30:59.772Z,ok,2,2,2,2,2,2,2,2

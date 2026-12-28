@@ -1,0 +1,10 @@
+[avail] 2026-12-28T17:10:55.866Z event fault_injected: docker kill of 1 of 1 replicas of books-query
+[avail] 2026-12-28T17:10:57.872Z event fault_detected: the gateway stopped using the dead replica of books-query
+[avail] 2026-12-28T17:11:18.135Z event redundancy_restored: 1 replicas of books-query in the gateway again
+[avail] 130 of 269 requests failed in 22.3 s (48.33 %); criteria met: 5/6
+[avail]   NOT error rate of catalog_read (%): 73.03 (limit <= 1)
+[avail]   ok  replica replaced (s): 22.3 (limit <= 30)
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

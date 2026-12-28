@@ -1,0 +1,14 @@
+# A service with no task left disappears from the Swarm provider, and with it its routes: its requests would get a 404,
+# as if the resource did not exist. This route has no server on purpose, so Traefik answers 503.
+{{ if eq (env "FALLBACK_ROUTE") "true" }}
+http:
+  routers:
+    unavailable:
+      rule: PathPrefix(`/api`)
+      priority: 1
+      service: unavailable
+  services:
+    unavailable:
+      loadBalancer:
+        servers: []
+{{ end }}

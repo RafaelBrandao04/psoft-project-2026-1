@@ -1,0 +1,3 @@
+timestamp_utc,event,detail
+2026-12-28T21:04:14.839Z,fault_injected,docker kill of the only Traefik instance
+2026-12-28T21:04:19.174Z,redundancy_restored,Traefik back with every replica UP

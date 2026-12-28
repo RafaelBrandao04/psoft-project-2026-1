@@ -1,0 +1,13 @@
+operation,window,requests,failed,wrong_404,error_pct,p50_ms,max_ms,first_failure_s,last_failure_s,codes
+catalog_read,before,254,0,0,0.0,6.9,15.9,,,
+catalog_read,during,431,389,49,90.26,8.4,2927.9,3.2,53.8,404:49 503:340
+catalog_read,after,413,0,0,0.0,7.5,36.3,,,
+book_create,before,32,0,0,0.0,14.8,22.4,,,
+book_create,during,54,0,0,0.0,14.9,45.6,,,
+book_create,after,52,0,0,0.0,17.2,54.7,,,
+readers_read,before,64,0,0,0.0,7.5,15.0,,,
+readers_read,during,108,0,0,0.0,7.4,28.6,,,
+readers_read,after,103,0,0,0.0,8.6,42.6,,,
+login,before,32,0,0,0.0,121.5,164.9,,,
+login,during,54,0,0,0.0,123.4,176.0,,,
+login,after,51,0,0,0.0,136.5,230.9,,,

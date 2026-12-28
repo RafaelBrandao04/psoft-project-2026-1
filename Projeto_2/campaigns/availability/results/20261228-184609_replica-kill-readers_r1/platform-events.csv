@@ -1,0 +1,6 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T18:47:17.656Z,container,kill,lmsavail_readers.1.qvkdcbo6knfdxo0e0cowk94ad,signal=9
+2026-12-28T18:47:17.964Z,container,die,lmsavail_readers.1.qvkdcbo6knfdxo0e0cowk94ad,exitCode=137
+2026-12-28T18:47:18.878Z,container,create,lmsavail_readers.1.6rmrm20wp7xvzqo8sakiay5fo,
+2026-12-28T18:47:19.372Z,container,start,lmsavail_readers.1.6rmrm20wp7xvzqo8sakiay5fo,
+2026-12-28T18:47:29.725Z,container,health_status: healthy,lmsavail_readers.1.6rmrm20wp7xvzqo8sakiay5fo,

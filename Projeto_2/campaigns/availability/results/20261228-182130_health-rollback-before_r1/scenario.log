@@ -1,0 +1,9 @@
+[avail] 2026-12-28T18:22:38.132Z event fault_injected: update of books-query to a version that cannot reach MongoDB and reports it in its readiness
+[avail] 2026-12-28T18:24:28.025Z event fault_detected: Swarm failed the health check policy and started the rollback
+[avail] 2026-12-28T18:24:33.143Z event recovered: rollback_completed, previous version on every replica
+[avail] 0 of 1380 requests failed in 115.0 s (0.0 %); criteria met: 3/5
+[avail]   ok  failed requests: 0 (limit 0)
+[avail]   ok  previous version restored without intervention: True (limit true)
+[avail]   NOT confirmed writes lost: 3 (limit 0)
+[avail]   NOT books out of date in the read model at the end: 3 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

@@ -1,0 +1,31 @@
+{
+  "scenario": "broker-down-dual-write",
+  "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-16fae28",
+  "image_id": "sha256:bfd38054b467377a0eec45466b6735843a2424706637733cbe976db14e3ec975",
+  "repetition": 2,
+  "commit": "c0c29b8edfd98870ef7f03330a7f73697b2ed28f",
+  "broker_down_s": 51.4,
+  "windows": {
+    "before": {
+      "writes": 15,
+      "confirmed": 15,
+      "confirmed_missing_in_books_2": 0,
+      "failed_but_committed": 0,
+      "max_ms": 371.1
+    },
+    "during": {
+      "writes": 52,
+      "confirmed": 21,
+      "confirmed_missing_in_books_2": 0,
+      "failed_but_committed": 10,
+      "max_ms": 30035.8
+    },
+    "after": {
+      "writes": 30,
+      "confirmed": 30,
+      "confirmed_missing_in_books_2": 0,
+      "failed_but_committed": 0,
+      "max_ms": 9168.8
+    }
+  }
+}

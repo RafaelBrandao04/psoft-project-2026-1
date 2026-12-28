@@ -1,0 +1,7 @@
+criterion,value,limit,met
+failed requests of the other operations,0,0,yes
+failed reads that were not a 503,10,0,no
+503 answers with Retry-After,340/340,all,yes
+confirmed writes lost,0,0,yes
+books out of date in the read model at the end,0,0,yes
+events left in the Outbox (PENDING/FAILED),0,0,yes

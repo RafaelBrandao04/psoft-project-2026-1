@@ -1,0 +1,14 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T19:43:09.301Z,container,kill,lmsavail_authnusers.1.z6mg7bx4kw36jtbgoggsgw2ld,signal=9
+2026-12-28T19:43:09.302Z,container,kill,lmsavail_authnusers.2.m2ml1ft40fsuczmqcxid160kk,signal=9
+2026-12-28T19:43:09.739Z,container,die,lmsavail_authnusers.1.z6mg7bx4kw36jtbgoggsgw2ld,exitCode=137
+2026-12-28T19:43:09.783Z,container,die,lmsavail_authnusers.2.m2ml1ft40fsuczmqcxid160kk,exitCode=137
+2026-12-28T19:43:09.835Z,service,update,lmsavail_authnusers,replicas.new=0; replicas.old=2
+2026-12-28T19:43:12.174Z,container,destroy,lmsavail_authnusers.2.m2ml1ft40fsuczmqcxid160kk,
+2026-12-28T19:43:49.223Z,service,update,lmsavail_authnusers,replicas.new=2; replicas.old=0
+2026-12-28T19:43:50.280Z,container,create,lmsavail_authnusers.2.kd8kdhn9kch2tcpc10uwbvf7e,
+2026-12-28T19:43:50.286Z,container,create,lmsavail_authnusers.1.u2h6oz85jzasmm6ynh3urkhe7,
+2026-12-28T19:43:50.749Z,container,start,lmsavail_authnusers.2.kd8kdhn9kch2tcpc10uwbvf7e,
+2026-12-28T19:43:50.794Z,container,start,lmsavail_authnusers.1.u2h6oz85jzasmm6ynh3urkhe7,
+2026-12-28T19:44:06.085Z,container,health_status: healthy,lmsavail_authnusers.2.kd8kdhn9kch2tcpc10uwbvf7e,
+2026-12-28T19:44:06.139Z,container,health_status: healthy,lmsavail_authnusers.1.u2h6oz85jzasmm6ynh3urkhe7,

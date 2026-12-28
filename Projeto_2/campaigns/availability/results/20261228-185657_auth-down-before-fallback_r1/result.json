@@ -1,0 +1,108 @@
+{
+  "scenario": "auth-down",
+  "target": "",
+  "replicas": 2,
+  "resilience": "on",
+  "repetition": 1,
+  "measures": {
+    "window_s": 61.5,
+    "requests": 740,
+    "failed": 62,
+    "error_pct": 8.38,
+    "error_pct_m4": 0.27,
+    "since_injection_s": {
+      "dependency_returning": 39.9,
+      "dependency_back": 61.5
+    },
+    "http_503": 1,
+    "http_503_retry_after": 0
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 493,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 6.9,
+      "max_ms": 18.9,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 62,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 13.8,
+      "max_ms": 24.0,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 123,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 7.8,
+      "max_ms": 14.8,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 62,
+      "failed": 62,
+      "wrong_404": 60,
+      "error_pct": 100.0,
+      "p50_ms": "",
+      "max_ms": "",
+      "first_failure_s": 0.8,
+      "last_failure_s": 61.3,
+      "codes": "404:60 503:1 504:1"
+    }
+  },
+  "facts": {
+    "already_out_of_date": [
+      "9784820900474",
+      "9784820900528",
+      "9784820900573",
+      "9784824500458",
+      "9784824500489",
+      "9784824500519",
+      "9784824501585",
+      "9784824501592",
+      "9784824501622",
+      "9784824501639"
+    ],
+    "already_dead_letters": {}
+  },
+  "data": {
+    "writes_confirmed": 124,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 1991,
+    "books_in_read_model": 1981,
+    "outbox": {
+      "PUBLISHED": "3426"
+    },
+    "dead_letters": {},
+    "events_in_dlq": 0
+  },
+  "outbox_during": {
+    "events": 93,
+    "max_delay_s": 0.5
+  },
+  "criteria_met": "4/4"
+}

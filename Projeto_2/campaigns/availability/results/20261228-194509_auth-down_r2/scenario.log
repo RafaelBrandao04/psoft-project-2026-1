@@ -1,0 +1,9 @@
+[avail] 2026-12-28T19:46:17.500Z event fault_injected: all replicas of lms-authnusers killed and kept down for 40 s
+[avail] 2026-12-28T19:46:57.418Z event dependency_returning: authnusers started again (2 replica(s))
+[avail] 2026-12-28T19:47:14.936Z event dependency_back: authnusers healthy
+[avail] 58 of 690 requests failed in 57.4 s (8.41 %); criteria met: 5/5
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  failed logins answered as if the resource did not exist (404): 0 (limit 0)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

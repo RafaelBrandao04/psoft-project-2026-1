@@ -1,0 +1,100 @@
+{
+  "scenario": "mongo-down",
+  "target": "",
+  "replicas": 2,
+  "resilience": "off",
+  "repetition": 2,
+  "measures": {
+    "window_s": 46.1,
+    "requests": 544,
+    "failed": 339,
+    "error_pct": 62.32,
+    "error_pct_m4": 62.32,
+    "since_injection_s": {
+      "dependency_returning": 39.9,
+      "dependency_back": 44.1
+    },
+    "http_503": 339,
+    "http_503_retry_after": 339,
+    "catalogue_complete_after_mongo_s": 2.0
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 358,
+      "failed": 339,
+      "wrong_404": 0,
+      "error_pct": 94.69,
+      "p50_ms": 649.8,
+      "max_ms": 2899.7,
+      "first_failure_s": 3.1,
+      "last_failure_s": 46.1,
+      "codes": "503:339"
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 47,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 16.9,
+      "max_ms": 175.1,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 93,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 8.3,
+      "max_ms": 17.6,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 46,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 124.6,
+      "max_ms": 162.2,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    }
+  },
+  "facts": {
+    "already_out_of_date": [],
+    "already_dead_letters": {}
+  },
+  "data": {
+    "writes_confirmed": 107,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 437,
+    "books_in_read_model": 437,
+    "outbox": {
+      "PUBLISHED": "1868"
+    },
+    "dead_letters": {
+      "lms.books.query.catalog.queue.dlq": 2
+    },
+    "events_in_dlq": 2
+  },
+  "outbox_during": {
+    "events": 918,
+    "max_delay_s": 6.37
+  },
+  "criteria_met": "7/7"
+}

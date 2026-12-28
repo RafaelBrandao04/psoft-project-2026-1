@@ -1,0 +1,3 @@
+timestamp_utc,event,detail
+2026-12-28T20:30:15.412Z,fault_injected,RabbitMQ killed and kept down for 40 s
+2026-12-28T20:31:06.804Z,dependency_back,RabbitMQ accepts connections again

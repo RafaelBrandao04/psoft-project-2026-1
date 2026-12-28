@@ -1,0 +1,247 @@
+# Environment of the availability campaign (ISSUE-27 / #56, C-AVAIL): the services behind Traefik in Docker Swarm,
+# with 2 replicas each, as in Production. Only for the campaign: own ports, network and volumes, so it can run next to
+# other stacks. Deployed by env-up.sh, which also seeds the databases once.
+#
+# The variables of the resilient configuration (off = what the services and the gateway had before the campaign):
+#   READ_ATTEMPTS    attempts of the gateway for a catalogue or readers read that gets no answer (1 = no retry)
+#   DIAL_TIMEOUT     how long the gateway waits to connect to a replica (Traefik's default: 30s)
+#   HEALTH_INTERVAL  interval of the gateway's health checks
+#   FALLBACK_ROUTE   whether the gateway answers 503 for a service with no replica left, instead of 404
+#   MONGO_OPTIONS    connection options of the read model (connectTimeoutMS; driver default: 10 s)
+#   DRAIN_DELAY      how long a replica of lms-books keeps answering after SIGTERM (0s = closes at once)
+#
+# RabbitMQ and MongoDB keep their data in volumes (a restart is not a data loss) and RabbitMQ has a fixed host name,
+# because the name is part of the node's data directory.
+x-health: &health
+    test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+    interval: 5s
+    timeout: 3s
+    # Failure policy: unhealthy after 5 failed checks (25 s), and failures only count after start_period
+    retries: 5
+    start_period: 60s
+
+x-deploy: &deploy
+    replicas: 0
+    restart_policy:
+        condition: any
+        delay: 1s
+    # Update policy (ODSOFT NFR 6): one replica at a time, the new one healthy before the old one stops, and
+    # automatic rollback when a new replica fails its health check
+    update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        max_failure_ratio: 0
+        monitor: 15s
+    rollback_config:
+        parallelism: 1
+        order: start-first
+    resources:
+        limits:
+            memory: 512M
+
+x-java-env: &java-env
+    SERVER_PORT: "8080"
+    SPRING_RABBITMQ_HOST: rabbitmq
+    # Small JVMs so that 8 replicas plus the extra one of an update fit in one machine
+    JAVA_TOOL_OPTIONS: -Xmx200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+
+services:
+    traefik:
+        image: traefik:v3.6.2
+        command:
+            - --entrypoints.web.address=:80
+            - --entrypoints.traefik.address=:8080
+            - --providers.swarm=true
+            # The services are chosen by lms.stack and have no traefik.enable label, so the Traefik of another stack on
+            # the same Swarm (the canary one) does not pick up these routes
+            - --providers.swarm.exposedbydefault=true
+            - --providers.swarm.network=${AVAIL_STACK:-lmsavail}_net
+            - --providers.swarm.constraints=Label(`lms.stack`, `${AVAIL_STACK:-lmsavail}`)
+            - --providers.swarm.refreshseconds=5
+            - --providers.file.filename=/etc/traefik/fallback.yml
+            - --serverstransport.forwardingtimeouts.dialtimeout=${DIAL_TIMEOUT:-30s}
+            - --api.insecure=true
+            - --ping=true
+            - --accesslog=true
+        environment:
+            FALLBACK_ROUTE: "${FALLBACK_ROUTE:-false}"
+        configs:
+            - source: gateway_fallback
+              target: /etc/traefik/fallback.yml
+        ports:
+            - "${AVAIL_GATEWAY_PORT:-8110}:80"
+            - "${AVAIL_TRAEFIK_PORT:-8210}:8080"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 3
+        deploy:
+            replicas: 1
+            restart_policy: { condition: any, delay: 1s }
+            placement:
+                constraints: ["node.role == manager"]
+        networks: [net]
+
+    postgres:
+        image: postgres:16.6
+        # Swarm forgets a connection to a service after 15 min without traffic, and PostgreSQL would keep it open: with
+        # the connection pools of the services that reaches max_connections (100). A probe per minute keeps it known
+        command: ["-c", "tcp_keepalives_idle=60", "-c", "tcp_keepalives_interval=10", "-c", "tcp_keepalives_count=3"]
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: password
+        configs:
+            - source: pg_init
+              target: /docker-entrypoint-initdb.d/01-create-databases.sql
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres"]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+        networks: [net]
+
+    rabbitmq:
+        image: rabbitmq:3.13.7-management
+        hostname: rabbitmq
+        volumes:
+            - rabbitmq_data:/var/lib/rabbitmq
+        healthcheck:
+            test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/5672"]
+            interval: 2s
+            timeout: 2s
+            retries: 60
+        networks: [net]
+
+    mongo:
+        image: mongo:7.0.14
+        volumes:
+            - mongo_data:/data/db
+        healthcheck:
+            test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/27017"]
+            interval: 2s
+            timeout: 2s
+            retries: 60
+        networks: [net]
+
+    # No bootstrap profile in the replicas: it recreates the schema at every start, so a restarted replica would
+    # delete the users of the other one. env-up.sh seeds each database once with a one-off container.
+    authnusers:
+        image: ${AUTHN_IMAGE}
+        environment:
+            <<: *java-env
+            SPRING_PROFILES_ACTIVE: instance1
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/users_1
+        healthcheck: *health
+        deploy:
+            <<: *deploy
+            labels:
+                lms.stack: ${AVAIL_STACK:-lmsavail}
+                traefik.http.services.authnusers.loadbalancer.server.port: "8080"
+                traefik.http.services.authnusers.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.authnusers.loadbalancer.healthcheck.interval: ${HEALTH_INTERVAL:-5s}
+                traefik.http.routers.authnusers.rule: PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`)
+                traefik.http.routers.authnusers.service: authnusers
+        networks:
+            net:
+                aliases: [lms-authnusers]
+
+    readers:
+        image: ${READERS_IMAGE}
+        environment:
+            <<: *java-env
+            SPRING_PROFILES_ACTIVE: instance1
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/readers_1
+            LMS_AUTHNUSERS_BASE_URL: http://lms-authnusers:8080
+        healthcheck: *health
+        deploy:
+            <<: *deploy
+            labels:
+                lms.stack: ${AVAIL_STACK:-lmsavail}
+                traefik.http.services.readers.loadbalancer.server.port: "8080"
+                traefik.http.services.readers.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.readers.loadbalancer.healthcheck.interval: ${HEALTH_INTERVAL:-5s}
+                traefik.http.routers.readers-read.rule: PathPrefix(`/api/readers`) && Method(`GET`)
+                traefik.http.routers.readers-read.priority: "200"
+                traefik.http.routers.readers-read.service: readers
+                traefik.http.routers.readers-read.middlewares: readers-retry
+                traefik.http.middlewares.readers-retry.retry.attempts: "${READ_ATTEMPTS:-1}"
+                traefik.http.routers.readers.rule: PathPrefix(`/api/readers`)
+                traefik.http.routers.readers.priority: "100"
+                traefik.http.routers.readers.service: readers
+        networks: [net]
+
+    books-command:
+        image: ${BOOKS_IMAGE}
+        environment:
+            <<: *java-env
+            SPRING_PROFILES_ACTIVE: command,instance1
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/books_1
+            FILE_UPLOAD_DIR: /uploads
+            LMS_SHUTDOWN_DRAIN_DELAY: ${DRAIN_DELAY:-0s}
+        healthcheck: *health
+        # The drain and the graceful shutdown have to end before Swarm sends SIGKILL (10 s by default)
+        stop_grace_period: 40s
+        volumes:
+            - books_uploads:/uploads
+        deploy:
+            <<: *deploy
+            labels:
+                lms.stack: ${AVAIL_STACK:-lmsavail}
+                traefik.http.services.books-command.loadbalancer.server.port: "8080"
+                traefik.http.services.books-command.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-command.loadbalancer.healthcheck.interval: ${HEALTH_INTERVAL:-5s}
+                traefik.http.routers.books-command.rule: >-
+                    ((PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)) && !Method(`GET`) && !Path(`/api/books/search`))
+                    || PathPrefix(`/api/genres/consolidations`)
+                traefik.http.routers.books-command.priority: "100"
+                traefik.http.routers.books-command.service: books-command
+        networks: [net]
+
+    books-query:
+        image: ${BOOKS_IMAGE}
+        environment:
+            <<: *java-env
+            SPRING_PROFILES_ACTIVE: query
+            SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/books_query?serverSelectionTimeoutMS=3000${MONGO_OPTIONS}
+            LMS_SHUTDOWN_DRAIN_DELAY: ${DRAIN_DELAY:-0s}
+        healthcheck: *health
+        stop_grace_period: 40s
+        deploy:
+            <<: *deploy
+            labels:
+                lms.stack: ${AVAIL_STACK:-lmsavail}
+                traefik.http.services.books-query.loadbalancer.server.port: "8080"
+                traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.books-query.loadbalancer.healthcheck.interval: ${HEALTH_INTERVAL:-5s}
+                traefik.http.routers.books-query.rule: >-
+                    ((PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)) && Method(`GET`))
+                    || (Path(`/api/books/search`) && Method(`POST`))
+                traefik.http.routers.books-query.priority: "300"
+                traefik.http.routers.books-query.service: books-query
+                traefik.http.routers.books-query.middlewares: catalog-retry
+                traefik.http.middlewares.catalog-retry.retry.attempts: "${READ_ATTEMPTS:-1}"
+        networks: [net]
+
+configs:
+    gateway_fallback:
+        file: ./gateway-fallback.yml
+    pg_init:
+        file: ../../infra/postgres-init/01-create-databases.sql
+
+networks:
+    net:
+        name: ${AVAIL_STACK:-lmsavail}_net
+        driver: overlay
+        attachable: true
+
+volumes:
+    postgres_data:
+    rabbitmq_data:
+    mongo_data:
+    books_uploads:

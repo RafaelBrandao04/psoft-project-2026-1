@@ -1,0 +1,97 @@
+{
+  "scenario": "auth-down",
+  "target": "",
+  "replicas": 2,
+  "resilience": "off",
+  "repetition": 2,
+  "measures": {
+    "window_s": 58.0,
+    "requests": 697,
+    "failed": 58,
+    "error_pct": 8.32,
+    "error_pct_m4": 0.43,
+    "since_injection_s": {
+      "dependency_returning": 39.9,
+      "dependency_back": 58.0
+    },
+    "http_503": 0,
+    "http_503_retry_after": 0
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 464,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 7.9,
+      "max_ms": 169.1,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 58,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 19.2,
+      "max_ms": 42.2,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 117,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 10.5,
+      "max_ms": 185.6,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 58,
+      "failed": 58,
+      "wrong_404": 55,
+      "error_pct": 100.0,
+      "p50_ms": "",
+      "max_ms": "",
+      "first_failure_s": 3.3,
+      "last_failure_s": 57.3,
+      "codes": "404:55 transport 1050:3"
+    }
+  },
+  "facts": {
+    "already_out_of_date": [],
+    "already_dead_letters": {}
+  },
+  "data": {
+    "writes_confirmed": 121,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 162,
+    "books_in_read_model": 162,
+    "outbox": {
+      "PUBLISHED": "190"
+    },
+    "dead_letters": {},
+    "events_in_dlq": 0
+  },
+  "outbox_during": {
+    "events": 89,
+    "max_delay_s": 0.51
+  },
+  "criteria_met": "4/4"
+}

@@ -1,0 +1,98 @@
+{
+  "scenario": "mongo-empty",
+  "target": "",
+  "replicas": 2,
+  "resilience": "on",
+  "repetition": 1,
+  "measures": {
+    "window_s": 47.9,
+    "requests": 575,
+    "failed": 367,
+    "error_pct": 63.83,
+    "error_pct_m4": 59.65,
+    "since_injection_s": {
+      "dependency_returning": 39.9,
+      "dependency_back": 44.4
+    },
+    "http_503": 343,
+    "http_503_retry_after": 343,
+    "catalogue_complete_after_mongo_s": 3.5
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 383,
+      "failed": 367,
+      "wrong_404": 24,
+      "error_pct": 95.82,
+      "p50_ms": 1268.9,
+      "max_ms": 2142.3,
+      "first_failure_s": 3.1,
+      "last_failure_s": 47.9,
+      "codes": "404:24 503:343"
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 48,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 14.8,
+      "max_ms": 21.7,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 96,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 7.6,
+      "max_ms": 14.3,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 48,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 122.9,
+      "max_ms": 159.4,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    }
+  },
+  "facts": {
+    "already_out_of_date": [],
+    "already_dead_letters": {}
+  },
+  "data": {
+    "writes_confirmed": 107,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 4204,
+    "books_in_read_model": 4204,
+    "outbox": {
+      "PUBLISHED": "56121"
+    },
+    "dead_letters": {},
+    "events_in_dlq": 0
+  },
+  "outbox_during": {
+    "events": 8466,
+    "max_delay_s": 40.17
+  },
+  "criteria_met": "6/7"
+}

@@ -1,0 +1,8 @@
+criterion,value,limit,met
+failed requests of the other operations,0,0,yes
+catalogue complete after MongoDB is back (s),30.2,<= 25 (10 s to ask + 15 s to rebuild),no
+failed reads that were not a 503,145,0,no
+503 answers with Retry-After,338/338,all,yes
+confirmed writes lost,0,0,yes
+books out of date in the read model at the end,582,0,no
+events left in the Outbox (PENDING/FAILED),1113,0,no

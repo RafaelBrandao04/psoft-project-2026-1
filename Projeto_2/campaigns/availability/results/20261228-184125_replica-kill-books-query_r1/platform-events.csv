@@ -1,0 +1,6 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T18:42:33.982Z,container,kill,lmsavail_books-query.2.3axshhe0p1ou31d36sacsf14m,signal=9
+2026-12-28T18:42:34.293Z,container,die,lmsavail_books-query.2.3axshhe0p1ou31d36sacsf14m,exitCode=137
+2026-12-28T18:42:35.364Z,container,create,lmsavail_books-query.2.sn33jmhgrxwytndsnguvnzrxr,
+2026-12-28T18:42:35.847Z,container,start,lmsavail_books-query.2.sn33jmhgrxwytndsnguvnzrxr,
+2026-12-28T18:42:46.175Z,container,health_status: healthy,lmsavail_books-query.2.sn33jmhgrxwytndsnguvnzrxr,

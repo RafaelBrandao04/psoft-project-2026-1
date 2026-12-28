@@ -1,0 +1,8 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T19:37:02.552Z,container,kill,lmsavail_rabbitmq.1.75uw82k8x8z9y3h3wqnlw938f,signal=9
+2026-12-28T19:37:02.951Z,container,die,lmsavail_rabbitmq.1.75uw82k8x8z9y3h3wqnlw938f,exitCode=137
+2026-12-28T19:37:03.003Z,service,update,lmsavail_rabbitmq,replicas.new=0; replicas.old=1
+2026-12-28T19:37:42.472Z,service,update,lmsavail_rabbitmq,replicas.new=1; replicas.old=0
+2026-12-28T19:37:44.004Z,container,create,lmsavail_rabbitmq.1.0bigbh2uyn8rjo18mckqjcad2,
+2026-12-28T19:37:44.402Z,container,start,lmsavail_rabbitmq.1.0bigbh2uyn8rjo18mckqjcad2,
+2026-12-28T19:37:56.764Z,container,health_status: healthy,lmsavail_rabbitmq.1.0bigbh2uyn8rjo18mckqjcad2,

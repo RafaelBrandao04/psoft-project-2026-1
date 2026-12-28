@@ -1,0 +1,10 @@
+[avail] 2026-12-28T18:47:17.596Z event fault_injected: docker kill of 1 of 2 replicas of readers
+[avail] 2026-12-28T18:47:19.758Z event fault_detected: the gateway stopped using the dead replica of readers
+[avail] 2026-12-28T18:47:31.486Z event redundancy_restored: 2 replicas of readers in the gateway again
+[avail] 0 of 167 requests failed in 13.9 s (0.0 %); criteria met: 6/6
+[avail]   ok  error rate of readers_read (%): 0.0 (limit <= 1)
+[avail]   ok  replica replaced (s): 13.9 (limit <= 30)
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

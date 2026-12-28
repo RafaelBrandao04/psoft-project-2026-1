@@ -1,0 +1,10 @@
+[avail] 2026-12-28T20:17:08.173Z event fault_injected: update of books-query to a version that cannot reach MongoDB, with the normal readiness
+[avail] 2026-12-28T20:18:07.593Z event update_finished: Swarm: completed
+[avail] 2026-12-28T20:18:27.594Z event operator_rollback: docker service rollback, given by hand
+[avail] 2026-12-28T20:18:56.407Z event rollback_finished: previous version on every replica
+[avail] 518 of 1300 requests failed in 108.2 s (39.85 %); criteria met: 4/5
+[avail]   NOT Swarm detects the broken version: completed (limit rollback_completed)
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)

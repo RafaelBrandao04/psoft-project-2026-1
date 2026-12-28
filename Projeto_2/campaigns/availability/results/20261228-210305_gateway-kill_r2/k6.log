@@ -1,0 +1,114 @@
+time="2026-12-28T21:04:14Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789895702756\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:15Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:15Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800328\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:15Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789897776090\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:15Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:15Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896379636\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:15Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896378905\": dial tcp 10.0.2.10:80: connect: connection refused"
+time="2026-12-28T21:04:24Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789895612864\": dial tcp 10.0.2.10:80: connect: no route to host"
+time="2026-12-28T21:04:25Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896375225\": request timeout"
+time="2026-12-28T21:04:25Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:25Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789720706386\": request timeout"
+time="2026-12-28T21:04:25Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789723716160\": request timeout"
+time="2026-12-28T21:04:25Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:25Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800335\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=Freida\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=Manuel\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=J%20R%20R\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789720706386\": request timeout"
+time="2026-12-28T21:04:26Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789723716160\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789895612864\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800342\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9782722203402\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789722328296\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789895702756\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789897776090\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896379636\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896378905\": request timeout"
+time="2026-12-28T21:04:27Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896375225\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800359\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=J%20R%20R\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=Antoine\": request timeout"
+time="2026-12-28T21:04:28Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=Freida\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800366\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896378905\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896375225\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789720706386\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789723716160\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9782722203402\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789722328296\": request timeout"
+time="2026-12-28T21:04:29Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789895702756\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789897776090\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800373\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896379636\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:30Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:31Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:31Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:31Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/books/search\": request timeout"
+time="2026-12-28T21:04:31Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=Freida\": request timeout"
+time="2026-12-28T21:04:31Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=Manuel\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/authors?name=J%20R%20R\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Post \"http://10.0.2.10/api/public/login\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Put \"http://10.0.2.10/api/books/9784917800380\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789897776090\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896379636\": request timeout"
+time="2026-12-28T21:04:32Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896378905\": request timeout"
+time="2026-12-28T21:04:33Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/readers\": request timeout"
+time="2026-12-28T21:04:33Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789896375225\": request timeout"
+time="2026-12-28T21:04:33Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789720706386\": request timeout"
+time="2026-12-28T21:04:33Z" level=warning msg="Request Failed" error="Get \"http://10.0.2.10/api/books/9789723716160\": request timeout"
+
+     ✗ status 2xx
+      ↳  89% — ✓ 691 / ✗ 85
+
+     checks.........................: 89.04% 691 out of 776
+     data_received..................: 913 kB 14 kB/s
+     data_sent......................: 670 kB 10 kB/s
+     dropped_iterations.............: 22     0.330079/s
+     http_req_blocked...............: avg=114.42µs min=0s       med=6.25µs   max=15.16ms  p(90)=370.27µs p(95)=429.69µs p(99)=576.15µs
+     http_req_connecting............: avg=92.66µs  min=0s       med=0s       max=15.05ms  p(90)=286.81µs p(95)=336.95µs p(99)=446.93µs
+     http_req_duration..............: avg=16.42ms  min=0s       med=5.87ms   max=223.08ms p(90)=20.61ms  p(95)=122.58ms p(99)=146.04ms
+       { expected_response:true }...: avg=18.44ms  min=4.25ms   med=6.19ms   max=223.08ms p(90)=23.52ms  p(95)=123.31ms p(99)=146.8ms 
+     ✓ { phase:measure }............: avg=16.07ms  min=0s       med=5.86ms   max=223.08ms p(90)=20.38ms  p(95)=122.36ms p(99)=144.05ms
+     http_req_failed................: 10.92% 85 out of 778
+     ✓ { phase:measure }............: 10.95% 85 out of 776
+     http_req_receiving.............: avg=240.08µs min=0s       med=221.55µs max=1.22ms   p(90)=459.35µs p(95)=554.26µs p(99)=858µs   
+     http_req_sending...............: avg=40µs     min=0s       med=42.68µs  max=142.32µs p(90)=65.94µs  p(95)=79.93µs  p(99)=114.41µs
+     http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=16.14ms  min=0s       med=5.62ms   max=221.83ms p(90)=20.03ms  p(95)=122.44ms p(99)=145.88ms
+     http_reqs......................: 778    11.672807/s
+     ✓ { phase:measure }............: 776    11.6428/s
+     http_status_2xx................: 691    10.367493/s
+     http_status_transport..........: 85     1.275307/s
+     iteration_duration.............: avg=1.01s    min=514.18µs med=6.99ms   max=10s      p(90)=2.66s    p(95)=10s      p(99)=10s     
+     iterations.....................: 776    11.6428/s
+     vus............................: 0      min=0          max=78
+     vus_max........................: 82     min=60         max=82
+
+time="2026-12-28T21:04:49Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

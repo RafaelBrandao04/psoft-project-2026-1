@@ -9,7 +9,7 @@ Campanhas automatizadas e repetíveis (carga, falha controlada, update/rollback,
 | [`common/`](common/) | Scripts partilhados de metadados (`collect-meta.sh`), telemetria (`collect-metrics.sh`), registo de falhas (`mark-event.sh`), módulo `k6` (`k6-helpers.js`) e agregação (`summarize-run.py`) | `ISSUE-18` (`#47`) |
 | `load/` | Scripts `k6` e resultados brutos/resumidos de Staging e P1 vs. P2 | `ISSUE-25` (`#54`) |
 | `elasticity/` | Perfil variável (`base → >Y → base`) + scaling e resultados | `ISSUE-26` (`#55`) |
-| `availability/` | Cenários de update, queda de réplica, falha de health check/rollback e broker | `ISSUE-27` (`#56`) |
+| [`availability/`](availability/) | Atualização, queda de réplica, *rollback* por *health check*, RabbitMQ, MongoDB, `lms-authnusers` e *gateway* em baixo: `run-campaign.sh` corre tudo, `run-availability.sh` uma execução; [resultados](availability/results/campaign-summary.md) | `ISSUE-27` (`#56`) |
 | `rollout-release/` | Medições contínuas de zero-downtime em Blue/Green, Release Gradual (`4.1`) e estratégias `4.2–4.4`; [`canary/`](rollout-release/canary/): tráfego k6, `run-canary.sh` e resultados do Canary com revogação automática; [`beta/`](rollout-release/beta/): tráfego por *cohort*, `run-beta.sh` e resultados da *release* Beta | `ISSUE-19` (`#48`), `ISSUE-20` (`#49`), `ISSUE-22` (`#51`), `ISSUE-23` (`#52`) |
 
 ## Uso Rápido dos Scripts Partilhados (`common/`)

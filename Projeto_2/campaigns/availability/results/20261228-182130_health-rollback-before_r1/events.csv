@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2026-12-28T18:22:38.132Z,fault_injected,update of books-query to a version that cannot reach MongoDB and reports it in its readiness
+2026-12-28T18:24:28.025Z,fault_detected,Swarm failed the health check policy and started the rollback
+2026-12-28T18:24:33.143Z,recovered,"rollback_completed, previous version on every replica"

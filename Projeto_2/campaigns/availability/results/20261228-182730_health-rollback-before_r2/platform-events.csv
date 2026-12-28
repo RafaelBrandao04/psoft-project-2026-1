@@ -1,0 +1,24 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T18:28:38.490Z,service,update,lmsavail_books-query,
+2026-12-28T18:28:38.492Z,service,update,lmsavail_books-query,updatestate.new=updating
+2026-12-28T18:28:39.288Z,container,create,lmsavail_books-query.1.ugg7diq1hqvt74fodxvfj8vmo,
+2026-12-28T18:28:39.589Z,container,start,lmsavail_books-query.1.ugg7diq1hqvt74fodxvfj8vmo,
+2026-12-28T18:30:21.355Z,container,health_status: unhealthy,lmsavail_books-query.1.ugg7diq1hqvt74fodxvfj8vmo,
+2026-12-28T18:30:23.373Z,container,kill,lmsavail_books-query.1.ugg7diq1hqvt74fodxvfj8vmo,signal=15
+2026-12-28T18:30:29.979Z,container,stop,lmsavail_books-query.1.ugg7diq1hqvt74fodxvfj8vmo,
+2026-12-28T18:30:29.989Z,container,die,lmsavail_books-query.1.ugg7diq1hqvt74fodxvfj8vmo,exitCode=143
+2026-12-28T18:30:31.006Z,container,create,lmsavail_books-query.2.uh83tq7vrncvx5ed8c28ueo64,
+2026-12-28T18:30:31.016Z,container,create,lmsavail_books-query.1.v77y4u8vaqgk5az8m5oh09598,
+2026-12-28T18:30:31.484Z,container,start,lmsavail_books-query.2.uh83tq7vrncvx5ed8c28ueo64,
+2026-12-28T18:30:31.537Z,container,start,lmsavail_books-query.1.v77y4u8vaqgk5az8m5oh09598,
+2026-12-28T18:32:06.311Z,container,health_status: unhealthy,lmsavail_books-query.2.uh83tq7vrncvx5ed8c28ueo64,
+2026-12-28T18:32:06.394Z,container,health_status: unhealthy,lmsavail_books-query.1.v77y4u8vaqgk5az8m5oh09598,
+2026-12-28T18:32:08.329Z,container,kill,lmsavail_books-query.2.uh83tq7vrncvx5ed8c28ueo64,signal=15
+2026-12-28T18:32:08.413Z,container,kill,lmsavail_books-query.1.v77y4u8vaqgk5az8m5oh09598,signal=15
+2026-12-28T18:32:13.918Z,container,stop,lmsavail_books-query.2.uh83tq7vrncvx5ed8c28ueo64,
+2026-12-28T18:32:13.928Z,container,die,lmsavail_books-query.2.uh83tq7vrncvx5ed8c28ueo64,exitCode=143
+2026-12-28T18:32:13.943Z,container,stop,lmsavail_books-query.1.v77y4u8vaqgk5az8m5oh09598,
+2026-12-28T18:32:13.953Z,container,die,lmsavail_books-query.1.v77y4u8vaqgk5az8m5oh09598,exitCode=143
+2026-12-28T18:32:13.990Z,service,update,lmsavail_books-query,updatestate.new=rollback_started; updatestate.old=updating
+2026-12-28T18:32:16.393Z,container,destroy,lmsavail_books-query.1.2t1x6yft675iv28wswdm272r7,
+2026-12-28T18:32:19.010Z,service,update,lmsavail_books-query,updatestate.new=rollback_completed; updatestate.old=rollback_started

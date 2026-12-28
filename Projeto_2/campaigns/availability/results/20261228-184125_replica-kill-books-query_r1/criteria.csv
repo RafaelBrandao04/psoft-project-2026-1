@@ -1,0 +1,7 @@
+criterion,value,limit,met
+error rate of catalog_read (%),0.0,<= 1,yes
+replica replaced (s),17.2,<= 30,yes
+failed requests of the other operations,0,0,yes
+confirmed writes lost,0,0,yes
+books out of date in the read model at the end,0,0,yes
+events left in the Outbox (PENDING/FAILED),0,0,yes

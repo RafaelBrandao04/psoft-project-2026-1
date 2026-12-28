@@ -1,0 +1,7 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T21:02:02.816Z,container,kill,lmsavail_traefik.1.v1w0wq56zs6luy7a9b3cg7yvu,signal=9
+2026-12-28T21:02:03.540Z,container,die,lmsavail_traefik.1.v1w0wq56zs6luy7a9b3cg7yvu,exitCode=137
+2026-12-28T21:02:05.866Z,container,create,lmsavail_traefik.1.jzyaucwn3n8tafs3d0g99op7z,
+2026-12-28T21:02:06.054Z,container,destroy,lmsavail_traefik.1.cg6rgy6gt16w0lnpwble3cqct,
+2026-12-28T21:02:06.292Z,container,start,lmsavail_traefik.1.jzyaucwn3n8tafs3d0g99op7z,
+2026-12-28T21:02:11.378Z,container,health_status: healthy,lmsavail_traefik.1.jzyaucwn3n8tafs3d0g99op7z,

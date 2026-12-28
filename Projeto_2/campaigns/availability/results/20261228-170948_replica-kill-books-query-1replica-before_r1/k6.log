@@ -1,0 +1,45 @@
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789896379636\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789896378905\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789896375225\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789720706386\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789723716160\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/books/search\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/books/search\": request timeout"
+time="2026-12-28T17:11:06Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/books/search\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/books/search\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8110/api/books/search\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/authors?name=Freida\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/authors?name=Manuel\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/authors?name=J%20R%20R\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789720706386\": request timeout"
+time="2026-12-28T17:11:07Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8110/api/books/9789723716160\": request timeout"
+
+     ✗ status 2xx
+      ↳  82% — ✓ 840 / ✗ 175
+
+     checks.........................: 82.75%  840 out of 1015
+     data_received..................: 1.2 MB  14 kB/s
+     data_sent......................: 1000 kB 12 kB/s
+     http_req_blocked...............: avg=187.31µs min=3.01µs  med=6.58µs   max=15.48ms  p(90)=12.7µs   p(95)=1.98ms   p(99)=2.65ms  
+     http_req_connecting............: avg=171.02µs min=0s      med=0s       max=15.36ms  p(90)=0s       p(95)=1.86ms   p(99)=2.53ms  
+     http_req_duration..............: avg=169.98ms min=1.49ms  med=10.13ms  max=10s      p(90)=126.22ms p(95)=139.76ms p(99)=10s     
+       { expected_response:true }...: avg=26.34ms  min=6.34ms  med=10.69ms  max=281.49ms p(90)=127.39ms p(95)=138.65ms p(99)=161.15ms
+     ✓ { phase:measure }............: avg=169.85ms min=1.49ms  med=10.13ms  max=10s      p(90)=124.73ms p(95)=139.45ms p(99)=10s     
+     http_req_failed................: 17.20%  175 out of 1017
+     ✓ { phase:measure }............: 17.24%  175 out of 1015
+     http_req_receiving.............: avg=227.56µs min=0s      med=150.53µs max=7.05ms   p(90)=462.14µs p(95)=626.61µs p(99)=1.02ms  
+     http_req_sending...............: avg=49.85µs  min=10.24µs med=46.61µs  max=255.69µs p(90)=78.67µs  p(95)=110.83µs p(99)=170.77µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=169.7ms  min=1.36ms  med=9.83ms   max=10s      p(90)=126.08ms p(95)=139.64ms p(99)=10s     
+     http_reqs......................: 1017    11.982993/s
+     ✓ { phase:measure }............: 1015    11.959428/s
+     http_status_2xx................: 840     9.897457/s
+     http_status_4xx................: 159     1.873447/s
+     http_status_5xx................: 1       0.011783/s
+     http_status_transport..........: 15      0.17674/s
+     iteration_duration.............: avg=170.4ms  min=1.72ms  med=10.57ms  max=10s      p(90)=124.95ms p(95)=139.88ms p(99)=10s     
+     iterations.....................: 1015    11.959428/s
+     vus............................: 0       min=0           max=15
+     vus_max........................: 60      min=60          max=60
+
+time="2026-12-28T17:11:48Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

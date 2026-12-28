@@ -1,0 +1,11 @@
+timestamp_utc,type,action,name,detail
+2026-12-28T20:49:55.924Z,container,kill,lmsavail_mongo.1.pa0y0fj5089qz4sc4fyh3djec,signal=9
+2026-12-28T20:49:56.233Z,container,die,lmsavail_mongo.1.pa0y0fj5089qz4sc4fyh3djec,exitCode=137
+2026-12-28T20:49:56.282Z,service,update,lmsavail_mongo,replicas.new=0; replicas.old=1
+2026-12-28T20:49:56.587Z,container,destroy,lmsavail_mongo.1.pa0y0fj5089qz4sc4fyh3djec,
+2026-12-28T20:49:56.722Z,container,destroy,lmsavail_mongo.1.clhjirio9k519a84sajq0ebj8,
+2026-12-28T20:49:56.897Z,container,destroy,lmsavail_mongo.1.w0tq6nrcxfxgh5wg2sii2gg10,
+2026-12-28T20:50:35.832Z,service,update,lmsavail_mongo,replicas.new=1; replicas.old=0
+2026-12-28T20:50:37.643Z,container,create,lmsavail_mongo.1.332fe1fux3d3e0hl2cw6w477s,
+2026-12-28T20:50:38.035Z,container,start,lmsavail_mongo.1.332fe1fux3d3e0hl2cw6w477s,
+2026-12-28T20:50:40.087Z,container,health_status: healthy,lmsavail_mongo.1.332fe1fux3d3e0hl2cw6w477s,

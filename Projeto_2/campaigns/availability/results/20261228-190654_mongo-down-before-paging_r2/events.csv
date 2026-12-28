@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2026-12-28T19:08:01.992Z,fault_injected,MongoDB killed and kept down for 40 s
+2026-12-28T19:08:41.921Z,dependency_returning,mongo started again (1 replica(s))
+2026-12-28T19:08:46.146Z,dependency_back,mongo healthy
