@@ -1,0 +1,321 @@
+{
+  "meta": {
+    "run_id": "20261228-220114_gradual-release_r1",
+    "campaign": "rollout-release",
+    "scenario": "gradual-release",
+    "environment": "swarm-local",
+    "repetition": 1,
+    "timestamp_utc": "2026-12-28T22:01:14Z",
+    "protocol_version": "v0.10-pre-freeze",
+    "author": "Daniel Silva",
+    "notes": "",
+    "git": {
+      "commit": "fac533ac05fb64770b43c2ebbbbb1bded9ee667b",
+      "branch": "main",
+      "dirty": true
+    },
+    "orchestrator": "swarm",
+    "host": {
+      "hostname": "LAPTOP-DNOG4F6T",
+      "os": "Windows 11",
+      "arch": "AMD64",
+      "cpu_cores": 8,
+      "ram_mb": 20259.3
+    },
+    "tools": {
+      "k6_version": "k6.exe v1.8.1 (commit/73b044f9f9, go1.26.5, windows/amd64)",
+      "python_version": "3.12.10"
+    },
+    "docker": {
+      "available": true,
+      "server_version": "29.1.2",
+      "swarm_state": "active"
+    },
+    "targets": {
+      "filter": "lms|users|postgres|rabbitmq|traefik",
+      "containers_count": 6,
+      "containers": [
+        {
+          "name": "lmsgradual-probe",
+          "image": "traefik:v3.6.2",
+          "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+          "repo_digests": [
+            "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+          ],
+          "container_id": "ca90062db5b0",
+          "status": "Up 11 minutes",
+          "health": "none",
+          "ports": "127.0.0.1:9121-9122->9121-9122/tcp"
+        },
+        {
+          "name": "lmsgradual_authnusers.1.l63guxl1w7h9mwzj5ou2i5emc",
+          "image": "lms-authnusers:gradual-local",
+          "image_id": "sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0",
+          "repo_digests": [
+            "lms-authnusers@sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0"
+          ],
+          "container_id": "31d58c24e251",
+          "status": "Up 12 minutes (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lmsgradual_authnusers.2.szzsly081s4sy9mvi8kb2o7zu",
+          "image": "lms-authnusers:gradual-local",
+          "image_id": "sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0",
+          "repo_digests": [
+            "lms-authnusers@sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0"
+          ],
+          "container_id": "adecb7781016",
+          "status": "Up 12 minutes (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lmsgradual_postgres.1.ncodjtuut8sal89275fpup8w3",
+          "image": "postgres:16.6",
+          "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "repo_digests": [
+            "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+          ],
+          "container_id": "f8e355e3c4e6",
+          "status": "Up 13 minutes (healthy)",
+          "health": "healthy",
+          "ports": "5432/tcp"
+        },
+        {
+          "name": "lmsgradual_rabbitmq.1.jwykjc5yhha4507emcd8c2jiv",
+          "image": "rabbitmq:3.13.7-management",
+          "image_id": "sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+          "repo_digests": [
+            "rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69"
+          ],
+          "container_id": "14c5985bdd3c",
+          "status": "Up 13 minutes (healthy)",
+          "health": "healthy",
+          "ports": "4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp"
+        },
+        {
+          "name": "lmsgradual_traefik.1.3hl7ffki8u8jlw9ux3vvzissm",
+          "image": "traefik:v3.6.2",
+          "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+          "repo_digests": [
+            "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+          ],
+          "container_id": "44e761cfbd73",
+          "status": "Up 13 minutes (healthy)",
+          "health": "healthy",
+          "ports": "80/tcp"
+        }
+      ],
+      "swarm_services_count": 4,
+      "swarm_services": [
+        {
+          "name": "lmsgradual_authnusers",
+          "image": "lms-authnusers:gradual-local",
+          "replicas": "2/2",
+          "mode": "replicated"
+        },
+        {
+          "name": "lmsgradual_postgres",
+          "image": "postgres:16.6",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lmsgradual_rabbitmq",
+          "image": "rabbitmq:3.13.7-management",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lmsgradual_traefik",
+          "image": "traefik:v3.6.2",
+          "replicas": "1/1",
+          "mode": "replicated"
+        }
+      ]
+    }
+  },
+  "k6": {
+    "requests_scope": "phase:measure",
+    "total_requests": 1351,
+    "throughput_rps": 9.55562748312679,
+    "latency_avg_ms": 10.25075388601035,
+    "latency_p50_ms": 9.3191,
+    "latency_p90_ms": 14.3539,
+    "latency_p95_ms": 17.677,
+    "latency_p99_ms": 30.017049999999998,
+    "latency_max_ms": 43.7662,
+    "error_rate_pct": 0.0,
+    "status_2xx": 1351,
+    "status_4xx": null,
+    "status_5xx": 0,
+    "status_transport": 0,
+    "status_unexpected_4xx": 0,
+    "observed_availability_pct": 100.0,
+    "useful_availability_pct": 100.0,
+    "availability_basis": "5xx+transport",
+    "checks_pass_pct": 100.0,
+    "dropped_iterations": 0,
+    "vus_max": 20
+  },
+  "availability_per_second": {
+    "seconds": 136,
+    "seconds_available": 136,
+    "availability_pct": 100.0,
+    "longest_outage_s": 0
+  },
+  "recovery": null,
+  "events": [
+    {
+      "instant": 1798495345.965,
+      "event": "stage_changed",
+      "detail": "pct=0",
+      "timestamp_utc": "2026-12-28T22:02:25.965Z"
+    },
+    {
+      "instant": 1798495376.975,
+      "event": "stage_changed",
+      "detail": "pct=10",
+      "timestamp_utc": "2026-12-28T22:02:56.975Z"
+    },
+    {
+      "instant": 1798495407.899,
+      "event": "stage_changed",
+      "detail": "pct=25",
+      "timestamp_utc": "2026-12-28T22:03:27.899Z"
+    },
+    {
+      "instant": 1798495438.543,
+      "event": "rollback_triggered",
+      "detail": "gate_breach_at_25",
+      "timestamp_utc": "2026-12-28T22:03:58.543Z"
+    },
+    {
+      "instant": 1798495439.884,
+      "event": "rollback_applied",
+      "detail": "enabled=false pct=0",
+      "timestamp_utc": "2026-12-28T22:03:59.884Z"
+    },
+    {
+      "instant": 1798495443.158,
+      "event": "rollback_verified",
+      "detail": "cohort=100",
+      "timestamp_utc": "2026-12-28T22:04:03.158Z"
+    }
+  ],
+  "telemetry": {
+    "duration_observed_s": 152.25,
+    "containers": {
+      "lmsgradual-probe": {
+        "samples": 66,
+        "cpu_avg_pct": 0.39651515151515154,
+        "cpu_p95_pct": 1.075,
+        "cpu_max_pct": 2.14,
+        "mem_avg_mib": 18.91090909090909,
+        "mem_max_mib": 19.9,
+        "net_rx_max_mb": 15.2,
+        "net_tx_max_mb": 15.2
+      },
+      "lmsgradual_authnusers.1.l63guxl1w7h9mwzj5ou2i5emc": {
+        "samples": 66,
+        "cpu_avg_pct": 7.742272727272727,
+        "cpu_p95_pct": 25.560000000000002,
+        "cpu_max_pct": 46.59,
+        "mem_avg_mib": 277.8515151515152,
+        "mem_max_mib": 278.8,
+        "net_rx_max_mb": 9.37,
+        "net_tx_max_mb": 14.6
+      },
+      "lmsgradual_authnusers.2.szzsly081s4sy9mvi8kb2o7zu": {
+        "samples": 66,
+        "cpu_avg_pct": 8.167424242424241,
+        "cpu_p95_pct": 25.665,
+        "cpu_max_pct": 55.96,
+        "mem_avg_mib": 277.7227272727273,
+        "mem_max_mib": 279.2,
+        "net_rx_max_mb": 9.38,
+        "net_tx_max_mb": 14.4
+      },
+      "lmsgradual_postgres.1.ncodjtuut8sal89275fpup8w3": {
+        "samples": 66,
+        "cpu_avg_pct": 2.512121212121212,
+        "cpu_p95_pct": 8.865,
+        "cpu_max_pct": 14.45,
+        "mem_avg_mib": 72.14,
+        "mem_max_mib": 72.82,
+        "net_rx_max_mb": 6.87,
+        "net_tx_max_mb": 7.45
+      },
+      "lmsgradual_rabbitmq.1.jwykjc5yhha4507emcd8c2jiv": {
+        "samples": 66,
+        "cpu_avg_pct": 1.8954545454545453,
+        "cpu_p95_pct": 5.4375,
+        "cpu_max_pct": 10.36,
+        "mem_avg_mib": 133.6378787878788,
+        "mem_max_mib": 135.2,
+        "net_rx_max_mb": 0.031,
+        "net_tx_max_mb": 0.03
+      },
+      "lmsgradual_traefik.1.3hl7ffki8u8jlw9ux3vvzissm": {
+        "samples": 66,
+        "cpu_avg_pct": 4.802424242424242,
+        "cpu_p95_pct": 15.635000000000002,
+        "cpu_max_pct": 25.27,
+        "mem_avg_mib": 25.675454545454546,
+        "mem_max_mib": 27.0,
+        "net_rx_max_mb": 17.1,
+        "net_tx_max_mb": 18.4
+      }
+    },
+    "swarm_services": {
+      "lmsgradual_authnusers": {
+        "samples": 66,
+        "replicas_running_min": 2,
+        "replicas_running_max": 2,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      },
+      "lmsgradual_postgres": {
+        "samples": 66,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lmsgradual_rabbitmq": {
+        "samples": 66,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lmsgradual_traefik": {
+        "samples": 66,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      }
+    },
+    "http_probes": {
+      "users_1": {
+        "url": "http://localhost:9121/actuator/health/readiness",
+        "samples": 67,
+        "ok_2xx": 67,
+        "availability_pct": 100.0,
+        "latency_avg_ms": 2027.0597014925372,
+        "latency_p95_ms": 2032.0
+      },
+      "users_2": {
+        "url": "http://localhost:9122/actuator/health/readiness",
+        "samples": 67,
+        "ok_2xx": 67,
+        "availability_pct": 100.0,
+        "latency_avg_ms": 2029.6268656716418,
+        "latency_p95_ms": 2047.0
+      }
+    }
+  }
+}

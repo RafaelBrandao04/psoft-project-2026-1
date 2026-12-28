@@ -5,6 +5,7 @@
  *  - Exportação obrigatória de `p(99)` em `--summary-export` (`SUMMARY_TREND_STATS`);
  *  - Discriminação de respostas HTTP por classe (`2xx`, `4xx`, `5xx`, transporte `status=0`)
  *    para cálculo rigoroso de disponibilidade (M3/M4) em `summarize-run.py`;
+ *  - Contagem à parte dos `4xx` inesperados (ex.: `404`/`405` do gateway sem réplicas), para a disponibilidade útil (M4u);
  *  - Exclusão dos pedidos do `setup()` (login) das métricas de medição (`measurementOptions`);
  *  - Dataset de bootstrap comum entre o monólito Projeto_1 e os microserviços Projeto_2;
  *  - Helper de autenticação JWT reutilizável no `setup()` do k6.
@@ -61,13 +62,20 @@ export const httpStatus2xx = new Counter('http_status_2xx');
 export const httpStatus4xx = new Counter('http_status_4xx');
 export const httpStatus5xx = new Counter('http_status_5xx');
 export const httpStatusTransport = new Counter('http_status_transport');
+export const httpStatusUnexpected4xx = new Counter('http_status_unexpected_4xx');
 
 /**
  * Classifica o código HTTP devolvido por uma resposta k6 nos contadores canónicos do protocolo.
+ *
+ * O tráfego das campanhas só pede recursos que existem, com credenciais válidas. Por isso qualquer `4xx` conta como
+ * resposta errada (M4u), exceto os códigos que o cenário declara como esperados.
  * @param {import('k6/http').RefinedResponse} res
+ * @param {number[]} [expected4xx] Ex.: [404] numa funcionalidade ainda escondida para aquele utilizador
  */
-export function recordStatusClass(res) {
+export function recordStatusClass(res, expected4xx = []) {
   const status = res && typeof res.status === 'number' ? res.status : 0;
+  // Soma 0 quando não há erro: o k6 só exporta contadores usados, e "0 inesperados" tem de se distinguir de "não medido"
+  httpStatusUnexpected4xx.add(status >= 400 && status < 500 && !expected4xx.includes(status) ? 1 : 0);
   if (status === 0) {
     httpStatusTransport.add(1);
   } else if (status >= 200 && status < 300) {

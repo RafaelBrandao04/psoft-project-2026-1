@@ -11,7 +11,7 @@ REPETITION=1
 ORCHESTRATOR="auto"
 FILTER=""
 AUTHOR="${USER:-${USERNAME:-unknown}}"
-PROTOCOL_VERSION="v0.9-pre-freeze"
+PROTOCOL_VERSION="v0.10-pre-freeze"
 NOTES=""
 OUTPUT="run-meta.json"
 
@@ -27,7 +27,7 @@ Opções:
   --orchestrator <modo>      auto | compose | swarm | host [default: auto]
   --filter <regex>           Regex para filtrar contentores/serviços Docker (opcional)
   --author <nome>            Autor da execução [default: $USER]
-  --protocol-version <ver>   Versão do protocolo [default: v0.9-pre-freeze]
+  --protocol-version <ver>   Versão do protocolo [default: v0.10-pre-freeze]
   --notes <texto>            Notas livres sobre condições experimentais
   --output <ficheiro>        Caminho de saída JSON [default: run-meta.json]
   -h, --help                 Mostra esta ajuda

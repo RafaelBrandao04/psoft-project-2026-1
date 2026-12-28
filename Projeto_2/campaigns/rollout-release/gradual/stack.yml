@@ -1,0 +1,95 @@
+# Environment of the Gradual Release campaign (ISSUE-23 / #52, C-ROLLOUT-REL): 2 replicas of lms-authnusers behind
+# Traefik in Docker Swarm, as in Production. Only for the campaign: own ports, network and volumes, so it can run next
+# to other stacks. Deployed by env-up.sh, which also seeds the database once.
+services:
+    traefik:
+        image: traefik:v3.6.2
+        command:
+            - --entrypoints.web.address=:80
+            - --providers.swarm=true
+            # Routes are chosen by lms.stack, so the Traefik of another stack on the same Swarm does not pick them up
+            - --providers.swarm.exposedbydefault=true
+            - --providers.swarm.network=${GRADUAL_STACK:-lmsgradual}_net
+            - --providers.swarm.constraints=Label(`lms.stack`, `${GRADUAL_STACK:-lmsgradual}`)
+            - --providers.swarm.refreshseconds=5
+            - --ping=true
+        ports:
+            - "${GRADUAL_GATEWAY_PORT:-8120}:80"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 3
+        deploy:
+            placement:
+                constraints: ["node.role == manager"]
+        networks: [net]
+
+    postgres:
+        image: postgres:16.6
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: password
+            POSTGRES_DB: users_1
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres", "-d", "users_1"]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+        networks: [net]
+
+    rabbitmq:
+        image: rabbitmq:3.13.7-management
+        hostname: rabbitmq
+        healthcheck:
+            test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/5672"]
+            interval: 2s
+            timeout: 2s
+            retries: 60
+        networks: [net]
+
+    # No bootstrap profile in the replicas: it recreates the schema at every start, so one replica would delete the users
+    # of the other. env-up.sh seeds the database once with a one-off container.
+    authnusers:
+        image: ${AUTHN_IMAGE}
+        # The replica name in X-Served-By
+        hostname: "authnusers-{{.Task.Slot}}"
+        environment:
+            SERVER_PORT: "8080"
+            SPRING_PROFILES_ACTIVE: instance1
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/users_1
+            SPRING_RABBITMQ_HOST: rabbitmq
+            JAVA_TOOL_OPTIONS: -Xmx200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+        healthcheck:
+            test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness | grep -q UP"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+            start_period: 60s
+        deploy:
+            replicas: 0
+            resources:
+                limits:
+                    memory: 512M
+            labels:
+                lms.stack: ${GRADUAL_STACK:-lmsgradual}
+                traefik.http.services.authnusers.loadbalancer.server.port: "8080"
+                traefik.http.services.authnusers.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.authnusers.loadbalancer.healthcheck.interval: 2s
+                traefik.http.routers.authnusers.rule: >-
+                    PathPrefix(`/api/public`) || PathPrefix(`/api/users/me`) || PathPrefix(`/api/admin/feature-flags`)
+                traefik.http.routers.authnusers.service: authnusers
+        networks: [net]
+
+networks:
+    net:
+        name: ${GRADUAL_STACK:-lmsgradual}_net
+        driver: overlay
+        attachable: true
+
+volumes:
+    postgres_data:

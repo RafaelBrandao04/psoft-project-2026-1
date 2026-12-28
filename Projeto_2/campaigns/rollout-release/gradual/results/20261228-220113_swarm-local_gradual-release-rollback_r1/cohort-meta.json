@@ -1,0 +1,614 @@
+{
+  "flagKey": "enhanced-account-profile",
+  "size": 100,
+  "created": 0,
+  "existing": 100,
+  "bucketDistribution": {
+    "0_9": 8,
+    "10_24": 18,
+    "25_49": 28,
+    "50_99": 46
+  },
+  "users": [
+    {
+      "index": 1,
+      "userId": "52",
+      "username": "gradual-user-001@lms.test",
+      "bucket": 15
+    },
+    {
+      "index": 2,
+      "userId": "102",
+      "username": "gradual-user-002@lms.test",
+      "bucket": 22
+    },
+    {
+      "index": 3,
+      "userId": "53",
+      "username": "gradual-user-003@lms.test",
+      "bucket": 72
+    },
+    {
+      "index": 4,
+      "userId": "103",
+      "username": "gradual-user-004@lms.test",
+      "bucket": 19
+    },
+    {
+      "index": 5,
+      "userId": "54",
+      "username": "gradual-user-005@lms.test",
+      "bucket": 42
+    },
+    {
+      "index": 6,
+      "userId": "104",
+      "username": "gradual-user-006@lms.test",
+      "bucket": 46
+    },
+    {
+      "index": 7,
+      "userId": "55",
+      "username": "gradual-user-007@lms.test",
+      "bucket": 40
+    },
+    {
+      "index": 8,
+      "userId": "105",
+      "username": "gradual-user-008@lms.test",
+      "bucket": 29
+    },
+    {
+      "index": 9,
+      "userId": "56",
+      "username": "gradual-user-009@lms.test",
+      "bucket": 2
+    },
+    {
+      "index": 10,
+      "userId": "106",
+      "username": "gradual-user-010@lms.test",
+      "bucket": 12
+    },
+    {
+      "index": 11,
+      "userId": "57",
+      "username": "gradual-user-011@lms.test",
+      "bucket": 72
+    },
+    {
+      "index": 12,
+      "userId": "107",
+      "username": "gradual-user-012@lms.test",
+      "bucket": 36
+    },
+    {
+      "index": 13,
+      "userId": "58",
+      "username": "gradual-user-013@lms.test",
+      "bucket": 2
+    },
+    {
+      "index": 14,
+      "userId": "108",
+      "username": "gradual-user-014@lms.test",
+      "bucket": 68
+    },
+    {
+      "index": 15,
+      "userId": "59",
+      "username": "gradual-user-015@lms.test",
+      "bucket": 68
+    },
+    {
+      "index": 16,
+      "userId": "109",
+      "username": "gradual-user-016@lms.test",
+      "bucket": 8
+    },
+    {
+      "index": 17,
+      "userId": "60",
+      "username": "gradual-user-017@lms.test",
+      "bucket": 41
+    },
+    {
+      "index": 18,
+      "userId": "110",
+      "username": "gradual-user-018@lms.test",
+      "bucket": 93
+    },
+    {
+      "index": 19,
+      "userId": "61",
+      "username": "gradual-user-019@lms.test",
+      "bucket": 45
+    },
+    {
+      "index": 20,
+      "userId": "111",
+      "username": "gradual-user-020@lms.test",
+      "bucket": 10
+    },
+    {
+      "index": 21,
+      "userId": "112",
+      "username": "gradual-user-021@lms.test",
+      "bucket": 98
+    },
+    {
+      "index": 22,
+      "userId": "62",
+      "username": "gradual-user-022@lms.test",
+      "bucket": 74
+    },
+    {
+      "index": 23,
+      "userId": "113",
+      "username": "gradual-user-023@lms.test",
+      "bucket": 46
+    },
+    {
+      "index": 24,
+      "userId": "63",
+      "username": "gradual-user-024@lms.test",
+      "bucket": 34
+    },
+    {
+      "index": 25,
+      "userId": "114",
+      "username": "gradual-user-025@lms.test",
+      "bucket": 59
+    },
+    {
+      "index": 26,
+      "userId": "64",
+      "username": "gradual-user-026@lms.test",
+      "bucket": 41
+    },
+    {
+      "index": 27,
+      "userId": "115",
+      "username": "gradual-user-027@lms.test",
+      "bucket": 30
+    },
+    {
+      "index": 28,
+      "userId": "65",
+      "username": "gradual-user-028@lms.test",
+      "bucket": 91
+    },
+    {
+      "index": 29,
+      "userId": "116",
+      "username": "gradual-user-029@lms.test",
+      "bucket": 12
+    },
+    {
+      "index": 30,
+      "userId": "66",
+      "username": "gradual-user-030@lms.test",
+      "bucket": 60
+    },
+    {
+      "index": 31,
+      "userId": "117",
+      "username": "gradual-user-031@lms.test",
+      "bucket": 4
+    },
+    {
+      "index": 32,
+      "userId": "67",
+      "username": "gradual-user-032@lms.test",
+      "bucket": 89
+    },
+    {
+      "index": 33,
+      "userId": "118",
+      "username": "gradual-user-033@lms.test",
+      "bucket": 80
+    },
+    {
+      "index": 34,
+      "userId": "68",
+      "username": "gradual-user-034@lms.test",
+      "bucket": 28
+    },
+    {
+      "index": 35,
+      "userId": "119",
+      "username": "gradual-user-035@lms.test",
+      "bucket": 69
+    },
+    {
+      "index": 36,
+      "userId": "69",
+      "username": "gradual-user-036@lms.test",
+      "bucket": 85
+    },
+    {
+      "index": 37,
+      "userId": "120",
+      "username": "gradual-user-037@lms.test",
+      "bucket": 27
+    },
+    {
+      "index": 38,
+      "userId": "70",
+      "username": "gradual-user-038@lms.test",
+      "bucket": 63
+    },
+    {
+      "index": 39,
+      "userId": "121",
+      "username": "gradual-user-039@lms.test",
+      "bucket": 59
+    },
+    {
+      "index": 40,
+      "userId": "71",
+      "username": "gradual-user-040@lms.test",
+      "bucket": 47
+    },
+    {
+      "index": 41,
+      "userId": "122",
+      "username": "gradual-user-041@lms.test",
+      "bucket": 12
+    },
+    {
+      "index": 42,
+      "userId": "72",
+      "username": "gradual-user-042@lms.test",
+      "bucket": 78
+    },
+    {
+      "index": 43,
+      "userId": "123",
+      "username": "gradual-user-043@lms.test",
+      "bucket": 54
+    },
+    {
+      "index": 44,
+      "userId": "73",
+      "username": "gradual-user-044@lms.test",
+      "bucket": 90
+    },
+    {
+      "index": 45,
+      "userId": "124",
+      "username": "gradual-user-045@lms.test",
+      "bucket": 19
+    },
+    {
+      "index": 46,
+      "userId": "74",
+      "username": "gradual-user-046@lms.test",
+      "bucket": 40
+    },
+    {
+      "index": 47,
+      "userId": "125",
+      "username": "gradual-user-047@lms.test",
+      "bucket": 93
+    },
+    {
+      "index": 48,
+      "userId": "75",
+      "username": "gradual-user-048@lms.test",
+      "bucket": 43
+    },
+    {
+      "index": 49,
+      "userId": "126",
+      "username": "gradual-user-049@lms.test",
+      "bucket": 28
+    },
+    {
+      "index": 50,
+      "userId": "76",
+      "username": "gradual-user-050@lms.test",
+      "bucket": 67
+    },
+    {
+      "index": 51,
+      "userId": "127",
+      "username": "gradual-user-051@lms.test",
+      "bucket": 50
+    },
+    {
+      "index": 52,
+      "userId": "77",
+      "username": "gradual-user-052@lms.test",
+      "bucket": 53
+    },
+    {
+      "index": 53,
+      "userId": "128",
+      "username": "gradual-user-053@lms.test",
+      "bucket": 15
+    },
+    {
+      "index": 54,
+      "userId": "78",
+      "username": "gradual-user-054@lms.test",
+      "bucket": 83
+    },
+    {
+      "index": 55,
+      "userId": "129",
+      "username": "gradual-user-055@lms.test",
+      "bucket": 8
+    },
+    {
+      "index": 56,
+      "userId": "79",
+      "username": "gradual-user-056@lms.test",
+      "bucket": 45
+    },
+    {
+      "index": 57,
+      "userId": "130",
+      "username": "gradual-user-057@lms.test",
+      "bucket": 12
+    },
+    {
+      "index": 58,
+      "userId": "80",
+      "username": "gradual-user-058@lms.test",
+      "bucket": 75
+    },
+    {
+      "index": 59,
+      "userId": "131",
+      "username": "gradual-user-059@lms.test",
+      "bucket": 29
+    },
+    {
+      "index": 60,
+      "userId": "81",
+      "username": "gradual-user-060@lms.test",
+      "bucket": 86
+    },
+    {
+      "index": 61,
+      "userId": "132",
+      "username": "gradual-user-061@lms.test",
+      "bucket": 70
+    },
+    {
+      "index": 62,
+      "userId": "82",
+      "username": "gradual-user-062@lms.test",
+      "bucket": 56
+    },
+    {
+      "index": 63,
+      "userId": "133",
+      "username": "gradual-user-063@lms.test",
+      "bucket": 13
+    },
+    {
+      "index": 64,
+      "userId": "83",
+      "username": "gradual-user-064@lms.test",
+      "bucket": 15
+    },
+    {
+      "index": 65,
+      "userId": "134",
+      "username": "gradual-user-065@lms.test",
+      "bucket": 60
+    },
+    {
+      "index": 66,
+      "userId": "84",
+      "username": "gradual-user-066@lms.test",
+      "bucket": 66
+    },
+    {
+      "index": 67,
+      "userId": "135",
+      "username": "gradual-user-067@lms.test",
+      "bucket": 26
+    },
+    {
+      "index": 68,
+      "userId": "85",
+      "username": "gradual-user-068@lms.test",
+      "bucket": 72
+    },
+    {
+      "index": 69,
+      "userId": "136",
+      "username": "gradual-user-069@lms.test",
+      "bucket": 76
+    },
+    {
+      "index": 70,
+      "userId": "86",
+      "username": "gradual-user-070@lms.test",
+      "bucket": 64
+    },
+    {
+      "index": 71,
+      "userId": "137",
+      "username": "gradual-user-071@lms.test",
+      "bucket": 7
+    },
+    {
+      "index": 72,
+      "userId": "87",
+      "username": "gradual-user-072@lms.test",
+      "bucket": 2
+    },
+    {
+      "index": 73,
+      "userId": "138",
+      "username": "gradual-user-073@lms.test",
+      "bucket": 15
+    },
+    {
+      "index": 74,
+      "userId": "88",
+      "username": "gradual-user-074@lms.test",
+      "bucket": 35
+    },
+    {
+      "index": 75,
+      "userId": "139",
+      "username": "gradual-user-075@lms.test",
+      "bucket": 84
+    },
+    {
+      "index": 76,
+      "userId": "89",
+      "username": "gradual-user-076@lms.test",
+      "bucket": 71
+    },
+    {
+      "index": 77,
+      "userId": "140",
+      "username": "gradual-user-077@lms.test",
+      "bucket": 73
+    },
+    {
+      "index": 78,
+      "userId": "90",
+      "username": "gradual-user-078@lms.test",
+      "bucket": 19
+    },
+    {
+      "index": 79,
+      "userId": "141",
+      "username": "gradual-user-079@lms.test",
+      "bucket": 28
+    },
+    {
+      "index": 80,
+      "userId": "91",
+      "username": "gradual-user-080@lms.test",
+      "bucket": 93
+    },
+    {
+      "index": 81,
+      "userId": "142",
+      "username": "gradual-user-081@lms.test",
+      "bucket": 43
+    },
+    {
+      "index": 82,
+      "userId": "92",
+      "username": "gradual-user-082@lms.test",
+      "bucket": 11
+    },
+    {
+      "index": 83,
+      "userId": "143",
+      "username": "gradual-user-083@lms.test",
+      "bucket": 45
+    },
+    {
+      "index": 84,
+      "userId": "93",
+      "username": "gradual-user-084@lms.test",
+      "bucket": 40
+    },
+    {
+      "index": 85,
+      "userId": "144",
+      "username": "gradual-user-085@lms.test",
+      "bucket": 62
+    },
+    {
+      "index": 86,
+      "userId": "94",
+      "username": "gradual-user-086@lms.test",
+      "bucket": 20
+    },
+    {
+      "index": 87,
+      "userId": "145",
+      "username": "gradual-user-087@lms.test",
+      "bucket": 64
+    },
+    {
+      "index": 88,
+      "userId": "95",
+      "username": "gradual-user-088@lms.test",
+      "bucket": 60
+    },
+    {
+      "index": 89,
+      "userId": "146",
+      "username": "gradual-user-089@lms.test",
+      "bucket": 35
+    },
+    {
+      "index": 90,
+      "userId": "96",
+      "username": "gradual-user-090@lms.test",
+      "bucket": 28
+    },
+    {
+      "index": 91,
+      "userId": "147",
+      "username": "gradual-user-091@lms.test",
+      "bucket": 69
+    },
+    {
+      "index": 92,
+      "userId": "97",
+      "username": "gradual-user-092@lms.test",
+      "bucket": 10
+    },
+    {
+      "index": 93,
+      "userId": "148",
+      "username": "gradual-user-093@lms.test",
+      "bucket": 64
+    },
+    {
+      "index": 94,
+      "userId": "98",
+      "username": "gradual-user-094@lms.test",
+      "bucket": 55
+    },
+    {
+      "index": 95,
+      "userId": "149",
+      "username": "gradual-user-095@lms.test",
+      "bucket": 9
+    },
+    {
+      "index": 96,
+      "userId": "99",
+      "username": "gradual-user-096@lms.test",
+      "bucket": 43
+    },
+    {
+      "index": 97,
+      "userId": "150",
+      "username": "gradual-user-097@lms.test",
+      "bucket": 50
+    },
+    {
+      "index": 98,
+      "userId": "100",
+      "username": "gradual-user-098@lms.test",
+      "bucket": 67
+    },
+    {
+      "index": 99,
+      "userId": "151",
+      "username": "gradual-user-099@lms.test",
+      "bucket": 72
+    },
+    {
+      "index": 100,
+      "userId": "101",
+      "username": "gradual-user-100@lms.test",
+      "bucket": 23
+    }
+  ]
+}

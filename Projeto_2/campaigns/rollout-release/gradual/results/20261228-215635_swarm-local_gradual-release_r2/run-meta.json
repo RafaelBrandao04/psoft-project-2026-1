@@ -1,0 +1,138 @@
+{
+  "run_id": "20261228-215636_gradual-release_r2",
+  "campaign": "rollout-release",
+  "scenario": "gradual-release",
+  "environment": "swarm-local",
+  "repetition": 2,
+  "timestamp_utc": "2026-12-28T21:56:36Z",
+  "protocol_version": "v0.10-pre-freeze",
+  "author": "Daniel Silva",
+  "notes": "",
+  "git": {
+    "commit": "fac533ac05fb64770b43c2ebbbbb1bded9ee667b",
+    "branch": "main",
+    "dirty": true
+  },
+  "orchestrator": "swarm",
+  "host": {
+    "hostname": "LAPTOP-DNOG4F6T",
+    "os": "Windows 11",
+    "arch": "AMD64",
+    "cpu_cores": 8,
+    "ram_mb": 20259.3
+  },
+  "tools": {
+    "k6_version": "k6.exe v1.8.1 (commit/73b044f9f9, go1.26.5, windows/amd64)",
+    "python_version": "3.12.10"
+  },
+  "docker": {
+    "available": true,
+    "server_version": "29.1.2",
+    "swarm_state": "active"
+  },
+  "targets": {
+    "filter": "lms|users|postgres|rabbitmq|traefik",
+    "containers_count": 6,
+    "containers": [
+      {
+        "name": "lmsgradual-probe",
+        "image": "traefik:v3.6.2",
+        "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+        "repo_digests": [
+          "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+        ],
+        "container_id": "ca90062db5b0",
+        "status": "Up 7 minutes",
+        "health": "none",
+        "ports": "127.0.0.1:9121-9122->9121-9122/tcp"
+      },
+      {
+        "name": "lmsgradual_authnusers.1.l63guxl1w7h9mwzj5ou2i5emc",
+        "image": "lms-authnusers:gradual-local",
+        "image_id": "sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0",
+        "repo_digests": [
+          "lms-authnusers@sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0"
+        ],
+        "container_id": "31d58c24e251",
+        "status": "Up 7 minutes (healthy)",
+        "health": "healthy",
+        "ports": ""
+      },
+      {
+        "name": "lmsgradual_authnusers.2.szzsly081s4sy9mvi8kb2o7zu",
+        "image": "lms-authnusers:gradual-local",
+        "image_id": "sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0",
+        "repo_digests": [
+          "lms-authnusers@sha256:819781829e4206a0bbe8082b93dd0175f8c5f3a0d363a6fec416df95a914bac0"
+        ],
+        "container_id": "adecb7781016",
+        "status": "Up 7 minutes (healthy)",
+        "health": "healthy",
+        "ports": ""
+      },
+      {
+        "name": "lmsgradual_postgres.1.ncodjtuut8sal89275fpup8w3",
+        "image": "postgres:16.6",
+        "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+        "repo_digests": [
+          "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+        ],
+        "container_id": "f8e355e3c4e6",
+        "status": "Up 8 minutes (healthy)",
+        "health": "healthy",
+        "ports": "5432/tcp"
+      },
+      {
+        "name": "lmsgradual_rabbitmq.1.jwykjc5yhha4507emcd8c2jiv",
+        "image": "rabbitmq:3.13.7-management",
+        "image_id": "sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+        "repo_digests": [
+          "rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69"
+        ],
+        "container_id": "14c5985bdd3c",
+        "status": "Up 8 minutes (healthy)",
+        "health": "healthy",
+        "ports": "4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp"
+      },
+      {
+        "name": "lmsgradual_traefik.1.3hl7ffki8u8jlw9ux3vvzissm",
+        "image": "traefik:v3.6.2",
+        "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+        "repo_digests": [
+          "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+        ],
+        "container_id": "44e761cfbd73",
+        "status": "Up 8 minutes (healthy)",
+        "health": "healthy",
+        "ports": "80/tcp"
+      }
+    ],
+    "swarm_services_count": 4,
+    "swarm_services": [
+      {
+        "name": "lmsgradual_authnusers",
+        "image": "lms-authnusers:gradual-local",
+        "replicas": "2/2",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsgradual_postgres",
+        "image": "postgres:16.6",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsgradual_rabbitmq",
+        "image": "rabbitmq:3.13.7-management",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsgradual_traefik",
+        "image": "traefik:v3.6.2",
+        "replicas": "1/1",
+        "mode": "replicated"
+      }
+    ]
+  }
+}

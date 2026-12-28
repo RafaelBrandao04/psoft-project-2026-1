@@ -91,6 +91,8 @@ def parse_k6_summary(path: Path) -> dict[str, Any] | None:
     c_4xx = mval("http_status_4xx", "count")
     c_5xx = mval("http_status_5xx", "count")
     c_transport = mval("http_status_transport", "count")
+    # Ausente nas execuções anteriores a este contador: M4u fica por calcular, em vez de repetir a M4
+    c_unexpected = mval("http_status_unexpected_4xx", "count")
     has_status_classes = any(v is not None for v in (c_2xx, c_4xx, c_5xx, c_transport))
 
     if has_status_classes and total_reqs and total_reqs > 0:
@@ -100,6 +102,11 @@ def parse_k6_summary(path: Path) -> dict[str, Any] | None:
     else:
         availability_pct = (100.0 - error_rate_pct) if error_rate_pct is not None else None
         availability_basis = "http_req_failed"
+
+    useful_pct = None
+    if c_unexpected is not None and total_reqs:
+        wrong = (c_5xx or 0.0) + (c_transport or 0.0) + c_unexpected
+        useful_pct = (1.0 - wrong / total_reqs) * 100.0
 
     checks_rate = mval("checks", "rate")
     if checks_rate is None:
@@ -121,7 +128,9 @@ def parse_k6_summary(path: Path) -> dict[str, Any] | None:
         "status_4xx": int(c_4xx) if c_4xx is not None else None,
         "status_5xx": int(c_5xx) if c_5xx is not None else None,
         "status_transport": int(c_transport) if c_transport is not None else None,
+        "status_unexpected_4xx": int(c_unexpected) if c_unexpected is not None else None,
         "observed_availability_pct": availability_pct,
+        "useful_availability_pct": useful_pct,
         "availability_basis": availability_basis,
         "checks_pass_pct": checks_pass_pct,
         "dropped_iterations": int(mval("dropped_iterations", "count") or 0),
@@ -403,6 +412,18 @@ def render_single_markdown(summary: dict[str, Any]) -> str:
                 f"`5xx={k6['status_5xx'] or 0}`, `transporte/timeout={k6['status_transport'] or 0}`.",
                 "",
             ]
+        if k6.get("useful_availability_pct") is not None:
+            lines += [
+                f"*Disponibilidade útil (M4u, conta também os `4xx` inesperados):* "
+                f"{fmt(k6['useful_availability_pct'], 3)} % (`4xx inesperados={k6['status_unexpected_4xx']}`).",
+                "",
+            ]
+        elif k6.get("status_4xx"):
+            lines += [
+                f"> **Aviso:** houve {k6['status_4xx']} respostas `4xx` e esta execução não distingue as inesperadas. "
+                "A disponibilidade (M4) não as conta como falha.",
+                "",
+            ]
 
     if k6:
         lines += [f"*Âmbito dos pedidos:* {k6['requests_scope']}.", ""]
@@ -532,7 +553,7 @@ def render_warnings(warnings: list[str]) -> list[str]:
 def summarize_before_after(baseline: list[Path], candidate: list[Path]) -> tuple[dict[str, Any], str]:
     before, _ = summarize_comparison(baseline)
     after, _ = summarize_comparison(candidate)
-    higher_is_better = {"throughput_rps", "observed_availability_pct"}
+    higher_is_better = {"throughput_rps", "observed_availability_pct", "useful_availability_pct"}
     warnings = group_warnings(before["runs"], "Baseline") + group_warnings(after["runs"], "Candidato")
     rows = {}
     lines = []
@@ -574,6 +595,7 @@ METRIC_KEYS = [
     ("latency_p99_ms", "Latência p99 (ms)"),
     ("error_rate_pct", "Taxa de Erro (%)"),
     ("observed_availability_pct", "Disponibilidade (%)"),
+    ("useful_availability_pct", "Disponibilidade útil M4u (%)"),
 ]
 
 

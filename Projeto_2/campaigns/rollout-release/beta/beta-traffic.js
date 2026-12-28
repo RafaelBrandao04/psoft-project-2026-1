@@ -80,7 +80,7 @@ function visit(cohort, tokens) {
   const isbn = pickBootstrapIsbn(i + Math.floor(i / tokens.length));
   const res = http.get(`${BASE}/api/books/${isbn}/related?limit=5`,
     { headers: authHeaders(token), tags: { operation: 'related', cohort } });
-  recordStatusClass(res);
+  recordStatusClass(res, [404]); // 404 is the expected answer while the feature is hidden from this user
   exposed.add(res.status === 200, { cohort });
   check(res, { 'shown (200) or hidden (404)': (r) => r.status === 200 || r.status === 404 });
   if (res.status === 200 && fraction(i, FEEDBACK_HASH) < FEEDBACK_PROB) {

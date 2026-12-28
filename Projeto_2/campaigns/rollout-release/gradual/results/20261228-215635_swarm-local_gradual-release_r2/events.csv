@@ -1,0 +1,6 @@
+timestamp_utc,event,detail
+2026-12-28T21:57:52.163Z,stage_changed,"pct=0"
+2026-12-28T21:58:24.144Z,stage_changed,"pct=10"
+2026-12-28T21:58:56.400Z,stage_changed,"pct=25"
+2026-12-28T21:59:28.420Z,stage_changed,"pct=50"
+2026-12-28T22:00:00.475Z,stage_changed,"pct=100"

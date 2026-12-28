@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-28T21:58:27.374756+00:00",
+  "flagKey": "enhanced-account-profile",
+  "enabled": true,
+  "targetPercentage": 10,
+  "cohortSize": 100,
+  "expectedIncludedCount": 8,
+  "actualIncludedCount": 8,
+  "actualExcludedCount": 92,
+  "adoptionPercentage": 8.0,
+  "mismatchCount": 0,
+  "mismatches": [],
+  "httpStatusCounts": {
+    "200": 100
+  },
+  "servedByDistribution": {
+    "authnusers-1": 49,
+    "authnusers-2": 51
+  },
+  "includedSample": [
+    "56",
+    "58",
+    "109",
+    "117",
+    "129",
+    "137",
+    "87",
+    "149"
+  ],
+  "excludedSample": [
+    "52",
+    "102",
+    "53",
+    "103",
+    "54",
+    "104",
+    "55",
+    "105",
+    "106",
+    "57"
+  ],
+  "passed": true
+}
