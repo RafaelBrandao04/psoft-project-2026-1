@@ -62,8 +62,8 @@ Projeto_2/docs/
 | **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1 | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
 | **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
-| **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` por criar |
-| **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟡 RF2 · 🔴 RF3 |
+| **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` atrás do *gateway* (`#39`) |
+| **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟡 RF2 · 🟡 RF3 (faltam os diagramas) |
 | **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 9 *pacts* nos 3 serviços existentes (5 verificados no Broker: `books ↔ query`, `books ↔ readers`, `readers → authnusers`), 2 falhas *breaking* e análise crítica; faltam RF2 (`#38`) e `lms-lendings` (`#39`) |
 | **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga contra o monólito (`#54`) e elasticidade (`#55`) por correr |
 
@@ -78,7 +78,7 @@ Projeto_2/docs/
 | `ASR-ELAST` | Iteração 3 (`#34`) | Messaging | — | Réplicas *stateless*, scripts de escala | `EXP-ELAST-01` (`#55`) | 🔴 |
 | RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | VP N1–N3 e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
 | RF2 | Saga coreografada (`#38`) | Saga | — | Participantes em `lms-readers`/`lms-authnusers` | — | 🟡 |
-| RF3 | Saga coreografada (`#40`) | Saga | — | `lms-lendings` (`#39`) | — | 🔴 |
+| RF3 | Saga coreografada (`#40`) | Saga, Outbox, Domain Events | — | `BookCopyLossService` no `lms-lendings`; participantes em `lms-books` e `lms-readers` | Testes do serviço e execução real pelo *gateway* (28/12): concluída em 0,6 s; com o `lms-readers` parado, cancelada no prazo, com o exemplar de volta a `LENT` e o leitor por bloquear | 🟡 Faltam os diagramas |
 
 ## 5. Síntese entre iterações
 
@@ -94,7 +94,8 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 
 - `#31`: cenários acordados com o PO, a substituir os valores `[PROVISÓRIO #31]`.
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
-- `#38`, `#39`, `#40`: RF2, `lms-lendings` e RF3.
+- `#38`: RF2. `#40`: diagramas da Saga da RF3.
+- `#37`, `#39`: o `lms-lendings` não conhece os leitores registados antes de ele existir (`404` ao criar o empréstimo). Falta um *snapshot* de leitores, como o do catálogo.
 - `#41`: contratos CDC de RF2 em `lms-readers` (`#38`) e do `lms-lendings` (`#39`).
 - `#54`, `#55`: experiências de carga e elasticidade.
 - `#58`: revisão crítica das decisões ADD com os resultados.

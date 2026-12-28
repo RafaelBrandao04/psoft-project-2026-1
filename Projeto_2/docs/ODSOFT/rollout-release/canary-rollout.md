@@ -123,15 +123,16 @@ A deteção é a validação da etapa de 10 %: 8 das 10 verificações deram `40
 
 Todas as etapas passaram, com 0 `4xx` e 0 `5xx` nas duas versões. A repartição bate com o peso pedido (9,9 %, 25,0 %, 50,0 %), porque o Traefik reparte por *round-robin* ponderado e não ao acaso.
 
-**No Jenkins**, com a imagem publicada pelo `lms-books-ci` #8 (`lms-books@sha256:3ddd7191b4d5…`):
+**No Jenkins**, com a imagem publicada pelo `lms-books-ci`, por *digest* (#8, `sha256:3ddd7191b4d5…`, nos *builds* #1 a #3; #12, `sha256:93788c34ee9c…`, no #4):
 
 | *Build* | Cenário | Resultado | Pedidos k6 | `4xx` / `5xx` | Tempos |
 |---|---|---|---:|---:|---|
 | `lms-books-canary` #1 | `success` | promovida | 2827 | 0 / 0 | rollout de 3 min 42 s |
 | `lms-books-canary` #2 | `induced-failure` | revogada a 10 % | 1268 | 6 / 0 | TTD 4,1 s; retirada 0,9 s; último pedido na candidata 3 s; estado seguro 11,0 s; TTR 15,1 s |
 | `lms-books-canary` #3 | `induced-failure` | revogada a 10 %, *build* `UNSTABLE` | 1254 | 6 / 0 | TTD 4,1 s; retirada 0,8 s; último pedido na candidata 2 s; estado seguro 10,6 s; TTR 14,7 s |
+| `lms-books-canary` #4 | `success` | promovida | 2667 | 0 / 0 | rollout de 3 min 26 s; p95 29,7 ms |
 
-Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revogação. O #3 fica `UNSTABLE`, com a descrição "induced-failure: revoked (release validation failed at 10 %)" e só a evidência dessa execução arquivada. O agente Jenkins não tem Python, por isso não há `summary.md`: os números vêm do `k6-summary.json` e do `events.csv` arquivados.
+Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revogação. O #3 fica `UNSTABLE`, com a descrição "induced-failure: revoked (release validation failed at 10 %)" e só a evidência dessa execução arquivada. O #4 é a primeira execução com o *keepalive* do PostgreSQL: 36 ligações no fim, em vez das 100 em que o stack estava esgotado. Nos três primeiros o agente Jenkins não tinha Python, por isso não há `summary.md`: os números vêm do `k6-summary.json` e do `events.csv` arquivados.
 
 ## 4. Análise
 

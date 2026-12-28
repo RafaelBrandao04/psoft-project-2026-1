@@ -12,7 +12,7 @@ Issue [#42](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/42) (
 | `services/<serviço>/spotbugs-exclude.xml` | Regras versionadas do SpotBugs (exclusões justificadas). |
 | `services/<serviço>/.dockerignore` | O contexto da imagem leva só o JAR. |
 
-Um job por serviço: `lms-books-ci`, `lms-authnusers-ci` e `lms-readers-ci`. Cada um só corre quando há alterações na pasta do serviço ou em `Projeto_2/ci/`: as *Included Regions* do job filtram o push e a etapa `Prepare` volta a confirmar pelo changelog. Um *build* manual, ou o que se segue a um que falhou, corre sempre. Um *build* saltado fica `NOT_BUILT`, para que o último `SUCCESS` do job tenha sempre uma imagem publicada.
+Um job por serviço: `lms-books-ci`, `lms-authnusers-ci`, `lms-readers-ci` e `lms-lendings-ci`. Cada um só corre quando há alterações na pasta do serviço ou em `Projeto_2/ci/`: as *Included Regions* do job filtram o push e a etapa `Prepare` volta a confirmar pelo changelog. Um *build* manual, ou o que se segue a um que falhou, corre sempre. Um *build* saltado fica `NOT_BUILT`, para que o último `SUCCESS` do job tenha sempre uma imagem publicada.
 
 ## Etapas
 
@@ -30,11 +30,11 @@ O `image.properties` (serviço, imagem, tag, digest, commit, build) é o que os 
 
 O pipeline pára na primeira condição que falhe; nada é publicado.
 
-| Verificação | Condição | Valor atual (27/12) |
+| Verificação | Condição | Valor atual (28/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 167 + 20 (+1 desativado, o caso de falha controlada), authnusers 23, readers 37 + 20 |
-| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 % | books 73 %, authnusers 86 %, readers 83 % |
-| Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos três |
+| Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 23, readers 37 + 20, lendings 103 + 36 |
+| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 76 %, authnusers 86 %, readers 83 %, lendings 98 % |
+| Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
 | Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 9 *pacts* publicados (13 interações verificadas: `books ↔ query`, `books ↔ readers` RF1, `readers → authnusers`) |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
@@ -145,6 +145,7 @@ GitHub Container Registry: `ghcr.io/rafaelbrandao04/<serviço>`. Escolhido por e
    | `lms-books-ci` | `Projeto_2/services/lms-books/Jenkinsfile` | `Projeto_2/services/lms-books/.*` e `Projeto_2/ci/.*` |
    | `lms-authnusers-ci` | `Projeto_2/services/lms-authnusers/Jenkinsfile` | `Projeto_2/services/lms-authnusers/.*` e `Projeto_2/ci/.*` |
    | `lms-readers-ci` | `Projeto_2/services/lms-readers/Jenkinsfile` | `Projeto_2/services/lms-readers/.*` e `Projeto_2/ci/.*` |
+   | `lms-lendings-ci` | `Projeto_2/services/lms-lendings/Jenkinsfile` | `Projeto_2/services/lms-lendings/.*` e `Projeto_2/ci/.*` |
 
    Com *GitHub hook trigger for GITScm polling* ativo, como o `lms-dev` do P1.
 4. **Pact Broker:** sobe com `docker compose -p pact-broker -f infra/PactDockerCompose.yml up -d --wait` (a partir de `Projeto_2/`) e os ambientes criam-se com `./infra/pact/create-environments.sh`, que pode correr várias vezes. Volta a subir com o Docker; se estiver parado, a etapa *Contracts* falha e a imagem não é publicada. Depois, em **Credentials → System → Global → Add**: *Username with password*, ID `pact-broker-credentials`, com o utilizador e a *password* do Broker. Se o Broker não estiver em `http://localhost:9292`, define-se `PACT_BROKER_URL` nas variáveis globais.
