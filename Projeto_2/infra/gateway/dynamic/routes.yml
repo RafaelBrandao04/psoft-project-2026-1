@@ -14,7 +14,7 @@ http:
       priority: 100
       service: readers
     authnusers:
-      rule: PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/users/me`)
+      rule: PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/admin/feature-flags`) || PathPrefix(`/api/users/me`)
       priority: 100
       service: authnusers
     lendings:

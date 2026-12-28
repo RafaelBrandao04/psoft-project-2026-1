@@ -115,7 +115,9 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/readers").permitAll() // unregistered should be able to register
                 // Our private endpoints
+                .requestMatchers(HttpMethod.GET, "/api/users/me").hasAnyRole(Role.READER, Role.LIBRARIAN, Role.ADMIN)
                 .requestMatchers(HttpMethod.PATCH, "/api/users/me").hasAnyRole(Role.READER, Role.LIBRARIAN, Role.ADMIN)
+                .requestMatchers("/api/admin/feature-flags/**").hasAnyRole(Role.ADMIN, Role.LIBRARIAN)
 
                 // Admin has access to all endpoints
                 .requestMatchers("/**").hasRole(Role.ADMIN).anyRequest().authenticated()

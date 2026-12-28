@@ -293,10 +293,12 @@
 					<targetClasses>
 						<param>pt.psoft.g1.psoftg1.usermanagement.model.*</param>
 						<param>pt.psoft.g1.psoftg1.shared.model.*</param>
+						<param>pt.psoft.g1.psoftg1.featureflags.model.*</param>
 					</targetClasses>
 					<targetTests>
 						<param>pt.psoft.g1.psoftg1.usermanagement.model.*</param>
 						<param>pt.psoft.g1.psoftg1.shared.model.*</param>
+						<param>pt.psoft.g1.psoftg1.featureflags.model.*</param>
 					</targetTests>
 					<outputFormats>
 						<outputFormat>XML</outputFormat>

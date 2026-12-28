@@ -1,9 +1,11 @@
 package pt.psoft.g1.psoftg1.configuration;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.core.AnonymousQueue;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
@@ -12,6 +14,7 @@ import org.springframework.boot.autoconfigure.amqp.RabbitRetryTemplateCustomizer
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.policy.SimpleRetryPolicy;
+import pt.psoft.g1.psoftg1.featureflags.services.FeatureFlagProperties;
 
 import java.util.Map;
 
@@ -24,6 +27,7 @@ import java.util.Map;
 public class RabbitmqConfig {
 
     private final RabbitmqProperties props;
+    private final FeatureFlagProperties featureFlagProperties;
 
     /**
      * Retrying cannot fix a malformed event, so it goes straight to the DLQ instead of holding the queue.
@@ -79,5 +83,22 @@ public class RabbitmqConfig {
     public Binding bindUsersSagasDlq(DirectExchange lmsDeadLetterExchange, Queue usersSagasDlq) {
         return BindingBuilder.bind(usersSagasDlq).to(lmsDeadLetterExchange)
                 .with(props.getQueues().getSagas() + ".dlq");
+    }
+
+    @Bean
+    public FanoutExchange featureFlagsFanoutExchange() {
+        return new FanoutExchange(featureFlagProperties.getInvalidationExchange(), true, false);
+    }
+
+    @Bean
+    public Queue featureFlagsInvalidationQueue() {
+        return new AnonymousQueue();
+    }
+
+    @Bean
+    public Binding bindFeatureFlagsInvalidation(
+            FanoutExchange featureFlagsFanoutExchange,
+            Queue featureFlagsInvalidationQueue) {
+        return BindingBuilder.bind(featureFlagsInvalidationQueue).to(featureFlagsFanoutExchange);
     }
 }

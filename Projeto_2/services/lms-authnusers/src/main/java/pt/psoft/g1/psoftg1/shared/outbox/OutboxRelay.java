@@ -23,6 +23,7 @@ import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -45,6 +46,8 @@ public class OutboxRelay {
     private static final Logger log = LoggerFactory.getLogger(OutboxRelay.class);
 
     private static final long MAX_BROKER_BACKOFF_MS = 10_000L;
+    /** Limit of one run: the scheduler thread is shared with the Saga timeouts and the housekeeping. */
+    static final int MAX_BATCHES_PER_RUN = 20;
 
     private final OutboxEventRepository outboxEventRepository;
     private final RabbitTemplate rabbitTemplate;
@@ -127,16 +130,27 @@ public class OutboxRelay {
         }
     }
 
+    /**
+     * Publishes batches, each in its own transaction, until one is not full. With a single batch per interval a backlog
+     * (e.g. after a broker outage) left at 50 events/s and held back every new event behind it.
+     */
     @Scheduled(fixedDelayString = "${outbox.relay.interval-ms:500}")
     public void scheduledRelay() {
         if (!enabled || Instant.now().isBefore(brokerRetryAt)) {
             return;
         }
-        if (transactionTemplate != null) {
-            transactionTemplate.executeWithoutResult(status -> relayPendingEvents());
-        } else {
-            relayPendingEvents();
+        int batches = 0;
+        while (relayBatch() == batchSize && ++batches < MAX_BATCHES_PER_RUN) {
+            log.debug("[OUTBOX-RELAY] Full batch published: there may be more events waiting");
         }
+    }
+
+    private int relayBatch() {
+        if (transactionTemplate == null) {
+            return relayPendingEvents();
+        }
+        Integer published = transactionTemplate.execute(status -> relayPendingEvents());
+        return published == null ? 0 : published;
     }
 
     @Transactional
@@ -145,9 +159,29 @@ public class OutboxRelay {
         List<OutboxEvent> pending = outboxEventRepository.findReadyForPublishLocked(now, batchSize);
         int publishedCount = 0;
 
+        // The whole batch is sent before the first confirm is awaited: one round trip per batch instead of one per event
+        List<Sent> sent = new ArrayList<>(pending.size());
+        RuntimeException unreachable = null;
         for (OutboxEvent event : pending) {
             try {
-                publishToBroker(event);
+                sent.add(new Sent(event, send(event), null));
+            } catch (AmqpConnectException | AmqpIOException | AmqpTimeoutException ex) {
+                unreachable = ex;
+                break;
+            } catch (RuntimeException ex) {
+                sent.add(new Sent(event, null, ex));
+            }
+        }
+
+        for (Sent message : sent) {
+            OutboxEvent event = message.event();
+            try {
+                if (message.failure() != null) {
+                    throw message.failure();
+                }
+                if (confirmTimeoutMs > 0) {
+                    awaitBrokerConfirm(event, message.correlation());
+                }
                 event.markPublished(Instant.now());
                 outboxEventRepository.save(event);
                 publishedCount++;
@@ -155,8 +189,8 @@ public class OutboxRelay {
                 if (publishedCounter != null) {
                     publishedCounter.increment();
                 }
-            } catch (AmqpConnectException | AmqpIOException | AmqpTimeoutException ex) {
-                postponeUntilBrokerReturns(ex);
+            } catch (AmqpTimeoutException ex) {
+                unreachable = ex;
                 break;
             } catch (RuntimeException ex) {
                 boolean escalated = event.recordFailure(ex.getMessage(), maxRetries, baseBackoffSeconds, Instant.now());
@@ -174,6 +208,9 @@ public class OutboxRelay {
                 }
             }
         }
+        if (unreachable != null) {
+            postponeUntilBrokerReturns(unreachable);
+        }
         return publishedCount;
     }
 
@@ -184,7 +221,11 @@ public class OutboxRelay {
                 brokerBackoffMs, cause.getMessage());
     }
 
-    private void publishToBroker(OutboxEvent event) {
+    /** An event of the batch with the confirm to wait for, or the reason why it could not be sent. */
+    private record Sent(OutboxEvent event, CorrelationData correlation, RuntimeException failure) {
+    }
+
+    private CorrelationData send(OutboxEvent event) {
         MessageProperties properties = new MessageProperties();
         properties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
         properties.setContentEncoding(StandardCharsets.UTF_8.name());
@@ -195,21 +236,22 @@ public class OutboxRelay {
             properties.setCorrelationId(event.getCorrelationId().toString());
         }
         Message message = new Message(event.getPayload().getBytes(StandardCharsets.UTF_8), properties);
-        CorrelationData correlationData = new CorrelationData(event.getId().toString());
-        rabbitTemplate.send(rabbitmqProperties.getExchange(), event.getRoutingKey(), message, correlationData);
-
-        if (confirmTimeoutMs > 0) {
-            awaitBrokerConfirm(event, correlationData);
-        }
+        CorrelationData correlation = new CorrelationData(event.getId().toString());
+        rabbitTemplate.send(rabbitmqProperties.getExchange(), event.getRoutingKey(), message, correlation);
+        return correlation;
     }
 
     private void awaitBrokerConfirm(OutboxEvent event, CorrelationData correlationData) {
         try {
             CorrelationData.Confirm confirm = correlationData.getFuture()
                     .get(confirmTimeoutMs, TimeUnit.MILLISECONDS);
+            if (confirm != null && !confirm.isAck() && confirm.getReason() != null) {
+                // Spring gives a reason only when the channel closed before the confirm: the broker refused nothing
+                throw new AmqpTimeoutException("No RabbitMQ confirm for event " + event.getId() + ": "
+                        + confirm.getReason(), null);
+            }
             if (confirm == null || !confirm.isAck()) {
-                String reason = confirm != null ? confirm.getReason() : "null confirm";
-                throw new IllegalStateException("RabbitMQ NACK for event " + event.getId() + ": " + reason);
+                throw new IllegalStateException("RabbitMQ NACK for event " + event.getId());
             }
             if (correlationData.getReturned() != null) {
                 log.info("[OUTBOX-RELAY] No queue is bound to '{}': event '{}' ({}) has no consumer yet",
