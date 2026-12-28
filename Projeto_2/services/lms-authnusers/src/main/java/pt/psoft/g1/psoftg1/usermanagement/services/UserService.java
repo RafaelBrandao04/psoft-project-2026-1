@@ -75,6 +75,15 @@ public class UserService implements UserDetailsService {
         return this.userRepo.findByNameNameContains(name);
     }
 
+    /** Public sign-up: anyone can call it, so it only opens reader accounts. Other roles need an administrator. */
+    @Transactional
+    public User registerReader(final CreateUserRequest request) {
+        if (!Role.READER.equals(request.getRole())) {
+            throw new IllegalArgumentException("Public registration only accepts the role " + Role.READER);
+        }
+        return create(request);
+    }
+
     @Transactional
     public User create(final CreateUserRequest request) {
         if (userRepo.findByUsername(request.getUsername()).isPresent()) {

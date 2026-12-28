@@ -106,7 +106,7 @@ public class AuthApi {
      */
     @PostMapping("register")
     public UserView register(@RequestBody @Valid final CreateUserRequest request) {
-        final var user = userService.create(request);
+        final var user = userService.registerReader(request);
         return userViewMapper.toUserView(user);
     }
 

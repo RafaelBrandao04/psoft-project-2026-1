@@ -21,7 +21,7 @@ A funcionalidade nova são os **livros relacionados** (`GET /api/books/{isbn}/re
 *Fonte: [`diagrams/beta-stages.puml`](diagrams/beta-stages.puml).*
 
 - **Estágios** (`ReleaseStage`): `OFF` (ninguém), `INTERNAL` (só a equipa), `BETA` (equipa e leitores convidados) e `GENERAL` (todos). `OFF` é também o *kill switch*.
-- **Audiência por listas explícitas de utilizadores**, não por *role*. O `lms-authnusers` aceita o *role* no registo público (`POST /api/public/register`), por isso qualquer pessoa se pode registar como `LIBRARIAN` e um *role* não é uma audiência fiável (secção 4, riscos). As listas estão em `audience.env` e são enviadas em cada mudança: quem vê a funcionalidade é sempre o que está no Git.
+- **Audiência por listas explícitas de utilizadores**, não por *role*. Quando a *release* foi desenhada, o registo público do `lms-authnusers` aceitava qualquer *role*, por isso um *role* não era uma audiência fiável (já corrigido, secção 4, riscos). As listas estão em `audience.env` e são enviadas em cada mudança: quem vê a funcionalidade é sempre o que está no Git.
   - `INTERNAL_USERS`: a bibliotecária que gere a *release* e dois utilizadores da equipa (*dogfooding*).
   - `BETA_USERS`: cinco leitores convidados (*opt-in*), que também respondem no canal de *feedback*.
   - `PUBLIC_USERS`: cinco leitores fora das listas, o grupo de controlo da exclusão.
@@ -153,7 +153,7 @@ Uma primeira execução da `success` foi repetida e retirada: o gerador de tráf
 - **A `guardrail-breach` testa o controlador, não uma avaria.** O limite foi forçado a 1 ms; prova que um *guardrail* partido leva à redução e que a exclusão volta a ser verificada. A deteção só acontece no fim da janela (90 s em `BETA`): uma avaria logo no início ficaria exposta esse tempo. **Melhoria:** avaliar os *guardrails* a meio da janela e deixar a amostra para o fim.
 - **Riscos de exposição.**
   - *Janela de propagação:* uma mudança chega às réplicas em segundos, não de imediato (Outbox, RabbitMQ, projeção e *cache* de 2 s). Ao alargar é inofensivo. Ao reduzir, alguns pedidos ainda veem a funcionalidade (secção 3). Para uma funcionalidade com risco de segurança seria pouco, e a decisão teria de ler a *release* sem *cache*.
-  - *Registo com role* (herdado do `lms-authnusers` fornecido): `POST /api/public/register` aceita `LIBRARIAN`. As audiências não dependem do *role*, mas a **API de administração da *release* depende**: quem se registe assim pode alargar a audiência. Tem de ser corrigido no `lms-authnusers` (`#37`) antes de um ambiente público.
+  - *Registo com role* (herdado do `lms-authnusers` fornecido): `POST /api/public/register` aceitava `LIBRARIAN`, e quem se registasse assim podia alargar a audiência pela API de administração da *release*. **Corrigido no `lms-authnusers` (`#37`):** o registo público só aceita `READER` (`400` nos outros casos) e só um `ADMIN` cria bibliotecários (`POST /api/admin/users`). As contas criadas antes da correção mantêm o *role*.
   - *Conta em vez de pessoa:* a lista é de *usernames*. Uma conta partilhada partilha o acesso.
   - *Falha do MongoDB:* usa-se a última *release* lida. Uma redução feita durante a falha só tem efeito nessa réplica quando ele voltar.
 - **Comparação com as alternativas.**

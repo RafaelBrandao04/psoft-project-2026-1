@@ -29,6 +29,7 @@
 | **Transactional Outbox & Idempotência** | `shared/outbox/*`, `configuration/RabbitmqProperties.java`, `configuration/RabbitmqConfig.java` | Mesma arquitetura Outbox (`FOR UPDATE SKIP LOCKED`, *publisher confirms* ACK/NACK, retry limitado, `FAILED` + métrica) e `processed_events` com filas duráveis + DLQ externalizadas (`lms.rabbitmq.*`). |
 | **Desativação RF2 Preservando Histórico** | `User.java`, `UserService.java`, `AuthApi.java`, `UserSagaEventConsumer.java` | Desativação lógica por chave de negócio (`username`) mantendo o registo histórico em `T_USER` (`enabled = false`, login devolve `401 Unauthorized`), publicação atómica de `UserUpdated` e `UserAccountDisabled`/`UserAccountDisableFailed` via Outbox, e compensação condicional (`reactivateIfDisabledBySaga` — Regra #5 das Sagas). |
 | **Gestão da Própria Conta** | `OwnAccountApi.java`, `UpdateOwnAccountRequest.java`, `UserService.java` | Novo `PATCH /api/users/me`, usado por `lms-readers` com o token do leitor. `UserUpdated` inclui `previousUsername`, para o leitor continuar a ser encontrado depois de mudar de email. Corrigida a password que era cifrada mais do que uma vez no registo (o login deixava de funcionar). |
+| **Papéis no Registo** | `AuthApi.java`, `UserService.java`, `AccountRolesTest.java` | O registo público só aceita `READER` (`400` nos outros casos); no código fornecido, qualquer pessoa se registava como `LIBRARIAN`. |
 
 ---
 
