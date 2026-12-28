@@ -1,0 +1,221 @@
+# Smoke Tests e Validação Pós-Deploy (`ISSUE-17` / `#46`)
+
+> **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46))  
+> **Responsável:** Daniel Silva (`1231046`)  
+> **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (*Deployment automático Serviço A*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
+> **Estado atual:** 🟡 **Parte A concluída e revista** (scripts multi-réplica para os 4 serviços, helpers Groovy endurecidos, 18/18 auto-testes, validação real local contra `./infra/dev-up.sh` + 4 falhas controladas e análise crítica). Faltam as execuções em Jenkins nos ambientes separados **Dev e Staging** (`TODO(#43)`, `TODO(#44)`) e a confirmação de reutilização em pelo menos dois fluxos (`#44`, `#48`/`#49`).
+
+---
+
+## 1. Âmbito e separação face a outras suites de teste
+
+| Camada | Ferramenta / Local | Objetivo | Quando corre | Custo típico |
+|---|---|---|---|---|
+| **Testes unitários e mutação** (`1.2`, `1.3`) | Surefire / PITest (`pom.xml`) | Lógica de domínio isolada | CI (antes da imagem) | ~15–60 s / serviço |
+| **Contratos CDC** (`1.4`, `ARQ 2.3`) | Pact / Pact Broker ([`cdc-contracts.md`](cdc-contracts.md)) | Compatibilidade assíncrona de eventos e `can-i-deploy` | CI + gate pré-deploy | ~10–30 s / serviço |
+| **Smoke tests** (`3.6`) | [`ci/validation/smoke_test.py`](../../../ci/validation/smoke_test.py) | Confirmar arranque saudável, commit exato em **cada réplica**, autenticação e caminhos essenciais *read-only* atrás do gateway | Pós-deploy imediato em **Dev** e **Staging** (bloqueia progressão) | **~0,3–0,7 s** (warm; ~2,5 s no 1.º pedido) |
+| **Validação pós-deploy / pós-exposição** (`3.1`, `3.8`, `4.2`) | [`ci/validation/post_deploy_validation.py`](../../../ci/validation/post_deploy_validation.py) | Validar contratos HTTP, headers `ETag`, RBAC (`401`/`403`), rotas *command*/*query* e orçamento de latência (repetível entre réplicas) | Produção Serviço A (`#44`), cor *dark* Blue/Green (`#48`) e passos Canary / *auto-revoke* (`#49`) | **~2–8 s** (`probe-count=2`; 8,1 s logo após o arranque dos 4 serviços) |
+| **Campanhas de carga / falha / elasticidade** (`3.4`, `3.5`) | `k6` + coletores ([`measurement-protocol.md`](../measurement/measurement-protocol.md)) | Desempenho sob procura (`>Y`), escalabilidade e recuperação | Staging / campanhas dedicadas | Minutos |
+
+As duas suites são implementadas em **Python 3 (apenas biblioteca padrão — *stdlib*)**, seguindo o padrão de [`campaigns/common/summarize-run.py`](../../../campaigns/common/summarize-run.py), para correrem de forma idêntica em agentes Jenkins **Windows (`bat`)** e **Linux (`sh`)** sem dependências adicionais.
+
+Ambas as suites são ***read-only* por omissão**, para poderem correr repetidamente em Dev, Staging, Dark e Produção sem poluir bases de dados nem emitir eventos RabbitMQ/Outbox espúrios. A única escrita é opcional e só existe na pós-deploy: `--write-probe-isbn` acrescenta uma cópia a um livro reservado para testes. O Canary (`#49`) usa-a para exercitar a base de dados e o Outbox do lado *command* da versão candidata.
+
+---
+
+## 2. Arquitetura e verificações implementadas
+
+### Separação entre URL do Gateway e URLs diretos multi-réplica
+
+No gateway Traefik ([`routes.yml`](../../../infra/gateway/dynamic/routes.yml)), `/actuator/**` cai na regra `PathPrefix('/')` e é encaminhado para o monólito P1. Por isso, ambos os scripts aceitam:
+
+- `--gateway-url` (omissão: `http://localhost:8000`): usado para todas as rotas `/api/...`, exercitando o roteamento real Strangler Fig e CQRS (*command* vs. *query*).
+- `--service-url <serviço>=<url>` (repetível; ou URL simples quando `--service != all`): preserva **todas** as URLs por serviço (deduplicando apenas entradas idênticas), permitindo verificar individualmente **cada réplica** (`readiness#1`, `readiness#2`, `actuator_info#1`, `actuator_info#2`). Por omissão local, `lms-books` verifica ambas as réplicas *command* (`http://localhost:8087` e `http://localhost:8088`), `lms-authnusers` verifica `8084`, `lms-readers` verifica `8085` e `lms-lendings` verifica `8089` e `8091`. Também permite validar a cor inativa (*dark*) no Blue/Green (`#48`).
+- **`lms-lendings` é verificado pelo *gateway* e diretamente em cada réplica** (`@gateway`, `#1`, `#2`). A sonda `GET /api/lendings/losses/{uuid-zero}` também prova que a rota chega ao serviço certo: o `lms-lendings` responde `404` e o monólito `400`.
+- **Fail-closed:** se `--expected-commit` (ou `--inject-failure health-down`) for pedido sem `--service-url` para um serviço-alvo, o check falha explicitamente em vez de ser ignorado silenciosamente.
+- Cabeçalho `Host: localhost` automático sempre que o *hostname* contém `_` (evitando HTTP `400` do Tomcat em nomes de contentores Docker).
+
+### Cobertura por serviço
+
+| Serviço | `smoke_test.py` (rápido, *read-only*) | `post_deploy_validation.py` (*read-only* por omissão) |
+|---|---|---|
+| **Comum / Gateway** | Login JWT `LIBRARIAN` (`POST /api/public/login` → `200`), rejeição sem token (`401` em `/api/books`, `/api/readers` ou `PATCH /api/users/me`) | Login `LIBRARIAN` e `READER`, verificação estrutural do JWT (3 segmentos + `sub`/`roles`), suporte a `--probe-count` e `--max-latency-ms` |
+| **`lms-authnusers`** | `readiness` `UP`, `/actuator/info` (commit), `PATCH /api/users/me` sem token (`401`), password inválida (`401`), `/api/admin/users/search` sem token (`401`) | + `/api/admin/users/search` como `LIBRARIAN` (`403`) e `READER` (`403`) |
+| **`lms-books`** | `readiness#1/#2` `UP`, `/actuator/info#1/#2` (commit nas 2 réplicas), `GET /api/books?title=` (`200`, `items` não vazio, *query*/MongoDB), `GET /api/books/{isbn}` (`200`), `GET /api/genres/consolidations/{uuid-zero}` (`404`, confirma rota `books-command`/PostgreSQL sem mutar estado) | + validação de campos (`isbn`, `title`, `genre`), `ETag` no detalhe, `POST /api/books/search` (`200`), `GET /api/authors?name=` (`200`), RBAC em `/api/books/{isbn}/copies` (`200` `LIBRARIAN`, `403` `READER`) e escrita recusada a `READER` no lado *command* (`403`, com um ISBN que não existe) |
+| **`lms-readers`** | `readiness` `UP`, `/actuator/info` (commit), `GET /api/readers` como `LIBRARIAN` (`200`, lista JSON não vazia) | + `GET /api/readers` como `READER` (`200`, objeto próprio + `ETag`), `POST /api/readers/search` (`200` `LIBRARIAN`, `403` `READER`), `GET /api/readers/closure-requests/{uuid-zero}` (`404`, confirma rota RF2/BD sem mutar estado) |
+| **`lms-lendings`** (pelo *gateway* e em cada réplica) | `readiness#1/#2` `UP`, `/actuator/info#1/#2` (commit), `GET /api/lendings/overdue` sem token (`401`), `POST /api/lendings/search` como `LIBRARIAN` (`200`, a lista pode estar vazia), `GET /api/lendings/losses/{uuid-zero}` (`404`, confirma a tabela da RF3 sem mutar estado) | + `POST /api/lendings/search` e `GET /api/lendings/losses/{uuid-zero}` como `READER` (`403`) |
+
+> **Nota de contrato descoberta na execução real contra Docker:** em `lms-books` (`CatalogQueryService` / `AuthorQueryController`), `GET /api/books` sem filtros devolve `404` e `GET /api/authors` sem `?name=` devolve `400`. Os scripts usam `GET /api/books?title=` e `GET /api/authors?name=` (respeitando fielmente o contrato herdado do monólito P1).
+
+### Higiene de credenciais e relatórios
+
+- Credenciais entram por variáveis de ambiente (`LMS_LIBRARIAN_USER`/`LMS_LIBRARIAN_PASS`, `LMS_READER_USER`/`LMS_READER_PASS`, com *defaults* apenas das contas de *bootstrap* locais). No Jenkins usam `withCredentials` via `LMS_LIBRARIAN_CRED_ID` / `LMS_READER_CRED_ID` — nunca na linha de comando.
+- Nenhum token JWT nem password é escrito em `stdout`, JUnit XML ou JSON.
+- Em [`service-pipeline.groovy`](../../../ci/service-pipeline.groovy), os helpers validam `injectFailure` contra *allowlist*, sanitizam o nome dos relatórios, removem relatórios antigos antes de cada corrida (evitando falsos resultados residuais) e executam `junit` + `archiveArtifacts` dentro de `finally` (preserva a evidência mesmo quando a falha bloqueia o pipeline).
+
+---
+
+## 3. Contrato de utilização (CLI e Jenkins Groovy)
+
+### Via CLI
+
+```bash
+# Smoke tests de todos os serviços contra o stack local (dev-up.sh; verifica 8087 e 8088 em lms-books)
+python3 Projeto_2/ci/validation/smoke_test.py \
+  --env dev --service all \
+  --gateway-url http://localhost:8000 \
+  --expected-commit local \
+  --junit-xml validation-reports/smoke-dev.xml \
+  --json-report validation-reports/smoke-dev.json
+
+# Validação pós-deploy (read-only, segura para Prod/Dark) com múltiplas réplicas
+python3 Projeto_2/ci/validation/post_deploy_validation.py \
+  --env staging --service lms-books \
+  --gateway-url http://localhost:8000 \
+  --service-url lms-books=http://localhost:8087 \
+  --service-url lms-books=http://localhost:8088 \
+  --expected-commit <git-sha> \
+  --probe-count 2 --max-latency-ms 2000
+
+# Falhas controladas (retornam exit 1 sem alterar código aplicacional)
+#   smoke_test.py:             --inject-failure commit-mismatch | health-down | functional-404
+#   post_deploy_validation.py: --inject-failure commit-mismatch | latency-breach | functional-mismatch
+```
+
+Códigos de saída da pós-deploy: `0` passou, `1` uma verificação falhou, `2` a suite não conseguiu correr (os utilizadores de teste não entraram, ou argumentos inválidos). Se o alvo for o `lms-authnusers`, ou `all`, uma falha de login é uma falha do alvo e devolve `1`.
+
+### Via `canary.sh` (`#49`)
+
+O [`canary.sh`](../../../infra/rollout/canary/canary.sh) chama por omissão [`canary-validation.sh`](../../../ci/validation/canary-validation.sh) em cada etapa e depois de uma revogação ou promoção. Este adaptador traduz as variáveis do `canary.sh` para argumentos da suite:
+
+| Variável do `canary.sh` | Argumento | Efeito |
+|---|---|---|
+| `TARGET_URL` | `--gateway-url` | *Gateway* do Canary |
+| `CANARY_HEADER` | `--header` | O cabeçalho vai em todos os pedidos, por isso é a candidata que responde. A rota da RF1 não é encaminhada por ele e poderia ser respondida pela versão estável, por isso essa verificação não corre |
+| `EXPECTED_RELEASE` | `--expected-release` | Confirma em `/actuator/info` que os lados *query* e *command* respondem com a versão candidata |
+| `PROBE_ISBN` | `--write-probe-isbn` | Uma cópia acrescentada ao livro de teste (`201`) |
+
+O `canary.sh` só repete a validação com o código `2`. Com `1`, revoga logo. Sem Python 3.8+ na máquina, o adaptador corre o [`validate-release.sh`](../../../infra/rollout/canary/validate-release.sh), que cumpre o mesmo contrato, e diz isso no registo.
+
+### Via [`service-pipeline.groovy`](../../../ci/service-pipeline.groovy) (reutilização em `#44`, `#48`, `#49`)
+
+```groovy
+// Dev / Staging (#44 — Serviço A e Serviço B)
+ci.smokeTest(
+    environment: 'staging',
+    service: env.SERVICE,
+    gatewayUrl: env.STAGING_GATEWAY_URL,
+    serviceUrl: ["${env.SERVICE}=${env.STAGING_REPLICA1_URL}", "${env.SERVICE}=${env.STAGING_REPLICA2_URL}"],
+    expectedCommit: env.DEPLOY_COMMIT,
+    hostHeader: 'localhost' // opcional
+)
+
+// Pós-deploy em Produção (#44 — Serviço A), Dark Blue/Green (#48) ou passo Canary (#49)
+ci.postDeployValidation(
+    environment: 'prod',
+    service: 'lms-books',
+    gatewayUrl: env.PROD_GATEWAY_URL,
+    serviceUrl: ["lms-books=${env.PROD_BOOKS_R1_URL}", "lms-books=${env.PROD_BOOKS_R2_URL}"],
+    expectedCommit: env.DEPLOY_COMMIT,
+    probeCount: 4,
+    maxLatencyMs: 2000
+)
+```
+
+---
+
+## 4. Evidências de validação local após revisão (`2026-12-28`)
+
+### Auto-testes (*mock* HTTP *stdlib*)
+
+- Comando: `python3 -m py_compile ... && python3 -m unittest discover -s Projeto_2/ci/validation -p 'test_*.py' -v`
+- Resultado: **18/18 testes OK** (caminho feliz *smoke* e *post-deploy* com `--probe-count 3`, validação de JUnit XML, ausência de segredos no JSON, *commit mismatch*, `readiness DOWN`, falha injetada, **multi-réplica com deteção de mismatch na réplica #2**, falha explícita quando `--expected-commit` ou `health-down` não recebem `--service-url`, e, no `lms-lendings`, verificação pelo *gateway* e em cada réplica, deteção de uma pesquisa avariada e de uma rota que ainda vá para o monólito; para o Canary, cabeçalho em todos os pedidos, versão errada, escrita avariada, ausência de escritas por omissão e código `2` só quando a suite não correu).
+
+### Execução real contra as imagens de `./infra/dev-up.sh` (11 contentores *healthy*, Traefik `v3.6.2`)
+
+| Cenário executado | Alvo | Resultado | Tempo total | Exit code |
+|---|---|---|---|---|
+| Smoke tests (todos os serviços, 2 réplicas `lms-books` `8087`+`8088`) | `all` | **16/16 PASS** | `2517,0 ms` *(1.ª corrida)* | `0` |
+| Smoke tests por serviço | `lms-books` | **9/9 PASS** | `699,0 ms` | `0` |
+| Smoke tests por serviço | `lms-authnusers` | **6/6 PASS** | `399,8 ms` | `0` |
+| Smoke tests por serviço | `lms-readers` | **5/5 PASS** | `251,7 ms` | `0` |
+| Validação pós-deploy (`probe-count=2`, `max-latency-ms=2000`) | `all` | **30/30 PASS** | `2065,6 ms` | `0` |
+| **Falha 1:** *Commit mismatch* (`--expected-commit deadbeef`) | `lms-books` | **7/9 (2 FAIL: `actuator_info#1`, `actuator_info#2`)** | `340,6 ms` | **`1`** |
+| **Falha 2:** Réplica #2 incontactável (`8087` + `19999`, `--retries 2`) | `lms-books` | **7/9 (2 FAIL: `readiness#2`, `actuator_info#2`)** | `1257,1 ms` | **`1`** |
+| **Falha 3:** Falha funcional injetada (`--inject-failure functional-404`) | `all` | **16/17 (1 FAIL: `injected_functional_probe`)** | `542,8 ms` | **`1`** |
+| **Falha 4:** Violação de latência injetada (`--inject-failure latency-breach`) | `lms-books` | **6/14 (8 FAIL: `Latency breach`)** | `472,8 ms` | **`1`** |
+
+**Repetição com o `lms-lendings` (`2026-12-28`, 13 contentores, antes de a rota mudar no *gateway*):**
+
+| Cenário executado | Alvo | Resultado | Tempo total | Exit code |
+|---|---|---|---|---|
+| Smoke tests | `all` | **26/26 PASS** | `6204,0 ms` *(após arranque)* | `0` |
+| Smoke tests por serviço | `lms-lendings` | **11/11 PASS** | `1750,0 ms` | `0` |
+| Validação pós-deploy (`probe-count=2`, `max-latency-ms=2000`) | `all` | **44/44 PASS** | `8125,0 ms` *(após arranque)* | `0` |
+| Validação pós-deploy (`probe-count=2`, `max-latency-ms=2000`) | `lms-lendings` | **16/16 PASS** | `1766,0 ms` | `0` |
+| **Falha 5:** réplica #2 do `lms-lendings` parada (`--retries 2`) | `lms-lendings` | **6/11 (5 FAIL, todas na réplica #2)** | `27718,0 ms` | **`1`** |
+
+**Com a rota `/api/lendings` já no `lms-lendings` (`2026-12-28`, 13 contentores, verificação pelo *gateway* e por réplica):**
+
+| Cenário executado | Alvo | Resultado | Tempo total | Exit code |
+|---|---|---|---|---|
+| Smoke tests | `all` | **29/29 PASS** | `2297,0 ms` | `0` |
+| Smoke tests por serviço | `lms-lendings` | **14/14 PASS** | `500,0 ms` | `0` |
+| Validação pós-deploy (`probe-count=2`, `max-latency-ms=2000`) | `all` | **50/50 PASS** | `3937,0 ms` | `0` |
+| Validação pós-deploy (`probe-count=1`) | `lms-lendings` | **21/21 PASS** | `735,0 ms` | `0` |
+
+**Como validação do Canary (`2026-12-28`, stack Swarm local do `canary.sh`, estável e candidata com a mesma imagem, tráfego sintético, etapas de 50 % e 100 %):**
+
+| Cenário executado | Validação da candidata | Resultado do `canary.sh` | Exit code |
+|---|---|---|---|
+| *Release* sem falha | **13/13 PASS** a 50 % e a 100 % | Promovida, com 2648 pedidos e 0 erros | `0` |
+| **Falha 6:** cabeçalhos limitados a 768 B (`CANARY_ENV`) | **5/13 (8 FAIL, HTTP `400`)** a 50 % | Revogada 3 s após a exposição; versão estável validada (12/12) | `1` |
+| **Falha 7:** utilizador de teste não entra (*password* errada) | Código `2`, repetida 2 vezes | Revogada à terceira tentativa | `1` |
+
+Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer eyJ` nos ficheiros XML/JSON → **0 ocorrências** (`NO_SECRETS_IN_REPORTS`).
+
+*(As execuções acima validam os scripts contra o stack local `dev-up.sh`. **Não substituem** as execuções em Jenkins nos ambientes Dev e Staging separados exigidas pela rubrica `3.6` — pendentes abaixo.)*
+
+---
+
+## 5. Análise crítica (cobertura, riscos, alternativas e manutenção)
+
+### Falsos positivos e mitigações
+
+| Risco | Causa típica | Mitigação implementada |
+|---|---|---|
+| Arranque lento (*cold start* JVM/Spring) | Sondagem antes de o contexto estar pronto | *Polling* de `/actuator/health/readiness` com `--retries 15` e `--retry-interval 2` |
+| HTTP `400` inesperado em URLs internas | Contentores Docker com `_` no *hostname* rejeitados pelo Tomcat | Envio automático de `Host: localhost` quando o *hostname* contém `_` (e `--host-header` explícito) |
+| Dados de *bootstrap* ausentes | Base de dados limpa sem o perfil `bootstrap` | ISBN configurável via `--bootstrap-isbn` e falha explícita no check afetado |
+| Picos transitórios de latência em *runners* partilhados | Garbage collection / contenção de CPU no Jenkins | `--max-latency-ms` é opcional e parametrizável (desligado nos *smoke tests*, ativo só como *gate* de SLA/Canary) |
+| Relatórios antigos reutilizados por engano | Workspace Jenkins persistente entre builds | Limpeza explícita dos ficheiros XML/JSON antes de executar o script |
+
+### Falsos negativos e limites de cobertura
+
+- **Validação *read-only* por omissão:** exceto a cópia opcional de `--write-probe-isbn`, não executa escritas nem Sagas completas (RF1/RF2/RF3) para não poluir dados reais nem disparar eventos Outbox — logo regressões exclusivas de escrita/RabbitMQ/Outbox são apanhadas pelos testes de integração e contratos CDC (`#41`).
+- **Cópias locais do `lms-lendings`:** a suite não deteta cópias de leitores ou de livros vazias, porque nenhum endpoint de leitura as expõe. Num ambiente limpo, passou com o serviço incapaz de criar empréstimos (`404`, leitor desconhecido). O *snapshot* de leitores do `lms-readers` corrige essa causa, mas a suite continua a não a detetar.
+- **Múltiplas réplicas atrás do load balancer (≥2 em Staging/Prod):** a suite já verifica `/actuator/health/readiness` e `/actuator/info` em **todas as URLs de réplica** passadas via `--service-url`. Porém, nos pedidos HTTP via gateway, o load balancer pode encaminhar apenas para 1 réplica saudável — mitigado com `--probe-count > 1` (mas sem garantia determinística de *hit* em todas as réplicas).
+- **Latência e concorrência:** poucos probes sequenciais não detetam gargalos sob carga (`>Y`), que ficam cobertos pelas campanhas `k6` (`#54`).
+- **Contas de teste:** não existe conta `ADMIN` no *bootstrap*; rotas `/api/admin/users/**` são validadas apenas quanto à rejeição (`401`/`403`).
+
+### Alternativas avaliadas
+
+| Alternativa | Prós | Contras | Decisão |
+|---|---|---|---|
+| **Bash + `curl` + `jq`** (estilo P1 [`smoke-test.sh`](../../../../Projeto_1/deploy/smoke-test.sh)) | Simples para 2 URLs | Frágil em Jenkins Windows (`bat`), sem JUnit XML nativo, difícil estruturar validações JSON complexas | Rejeitada para P2 |
+| **Python 3 (*stdlib*) + JUnit XML/JSON** | Zero dependências, idêntico em Windows/Linux, gera *Test Result* no Jenkins, fácil testar com `unittest` | Exige Python 3 no agente (já necessário para `campaigns/common/summarize-run.py`) | **Adotada** |
+| **Postman / Newman** | Coleções visuais | Mais uma dependência Node/npm e ficheiros JSON difíceis de rever em *diff* | Rejeitada |
+| **k6 também para smoke** | Reutiliza a ferramenta de carga | Vocacionado para carga/métricas agregadas, menos claro para asserções RBAC/contrato e sem JUnit nativo | Rejeitada (reservado a `#54`/`#55`/`#56`) |
+
+### Custo e manutenção
+
+- **Execução:** `~0,5 s` (warm) a `~2,5 s` (1.ª corrida com *warm-up* do gateway/serviços), impacto negligenciável no tempo total do pipeline.
+- **Manutenção:** quando um contrato REST mudar ou um novo serviço for adicionado, basta estender `ALL_SERVICES` em [`common.py`](../../../ci/validation/common.py), os *checks* respetivos e o *mock* em [`test_validation_scripts.py`](../../../ci/validation/test_validation_scripts.py).
+
+---
+
+## 6. Pendências para fechar a `ISSUE-17` a 100% (Parte B)
+
+- **`TODO(#43)` (`ISSUE-14`, Gonçalo):** validar `smoke_test.py` e `post_deploy_validation.py` contra os ambientes oficiais **Dev** e **Staging** (≥2 réplicas em Staging, passando `--service-url` para cada réplica).
+- **`TODO(#44)` (`ISSUE-15`, Rafael):** ligar `ci.smokeTest(...)` nas etapas CD de **Dev** e **Staging** e `ci.postDeployValidation(...)` na verificação pós-deploy do Serviço A (`lms-books`), arquivando os números dos builds no Jenkins para **sucesso em Dev+Staging** e **falha induzida a bloquear progressão**.
+- **`TODO(#48/#49)`:** confirmar a reutilização efetiva de `postDeployValidation` em pelo menos dois fluxos reais (ex.: pós-deploy Serviço A `#44` + validação *dark* Blue/Green `#48` + *auto-revoke* Canary `#49`). O Canary já usa esta suite, ensaiado em Swarm local; no Jenkins falta repetir o job, porque os *builds* #1 a #4 correram com o `validate-release.sh`.

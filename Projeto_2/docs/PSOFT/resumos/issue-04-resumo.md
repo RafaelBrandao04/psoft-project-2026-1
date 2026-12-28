@@ -2,7 +2,7 @@
 
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) — `[ARQSOFT] ADD Iteração 2: Disponibilidade, Compatibilidade, Database-per-Service, Outbox e Domain Events`  
 > **Responsável:** Daniel Silva (`1231046`)  
-> **Data de atualização:** `2026-12-27`  
+> **Data de atualização:** `2026-12-28`  
 > **Progresso atual:** **~95% concluído** *(100% da parte autónoma e alinhamento com `#32` concluídos — memos no formato das aulas, cenários transitados da Iteração 1 e vistas UML N3 + EventFlow em `drawio/` + PNG; faltam apenas as 2 sincronizações com `#31` e `#34` do Gonçalo)*
 
 ---
@@ -36,7 +36,10 @@
    - **Domain Events:** envelope canónico com `UUID` gerado no backend (regra #9), entrega *at-least-once*, esquema SQL DDL de `processed_events` (idempotência — regra #8), política *Tolerant Reader* e catálogo completo com esquemas JSON (incluindo `ReaderMembershipClosed` no fecho da Saga RF2 e compensações das 3 Sagas).
 4. **Modelos Visuais (`ARQSOFT 1.2`):**
    - Vistas UML N3 (`VA_N3`, `VI_N3`, `VA_to_VI_N3`) de `lms-readers` e `lms-authnusers`, fluxo de eventos (`VA_N2_EventFlow` com `Publish API`/`Notify API`) e diagrama comparativo de alternativas (`ALT_TM04_Outbox`), todos em `drawio/` + PNG na notação das aulas e integrados em [`architectural-views.md`](../../ARQSOFT/system-to-be/architectural-views.md) (rascunhos PlantUML iniciais removidos).
-5. **Validação técnica efetuada:**
+5. **Atualização com as medições e o código atual (`2026-12-28`):**
+   - `VA_N2_EventFlow` deixou de mostrar o `lms-lendings` e o início da RF2 como planeados, e ganhou os eventos que faltavam (`FeatureReleaseChanged`; `BookCopy*` consumido pelo `lms-lendings`).
+   - Secção 3.6 do ADD: o que as medições da `#56` confirmaram, refutaram e mudaram no `TM-04`.
+6. **Validação técnica efetuada:**
    - Todos os blocos JSON validados sintaticamente (`json.loads`).
    - Todos os links relativos entre documentação e código verificados (`0` links partidos).
    - Consistência cruzada validada entre matriz de eventos, esquemas JSON, `VA_N2_EventFlow`, vistas N3 e código real.
@@ -45,7 +48,7 @@
 
 ## 2. Tudo o que falta para concluir a `ISSUE-04` a 100%
 
-A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **2 sincronizações com issues ainda abertas do Gonçalo** (sem commits no repositório a `2026-12-27`):
+A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **2 sincronizações com issues ainda abertas do Gonçalo** (sem commits no repositório a `2026-12-28`):
 
 | # | Marcador nos Docs | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|

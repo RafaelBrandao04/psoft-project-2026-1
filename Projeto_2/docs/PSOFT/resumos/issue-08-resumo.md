@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-08` ([#37](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/37)) — `[ARQSOFT] Novo Microserviço lms-readers (DB-per-Service, Outbox, Notificações P1) e Evolução de lms-authnusers`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-AVAIL`, `ASR-COMPAT`)  
-> **Data de atualização:** `2026-12-27`  
-> **Progresso atual:** **~90% concluído** *(100% da implementação autónoma, integração real com `lms-books` na RF1, pipelines CI/SpotBugs/PITest e melhorias de testes de mutação concluídos; faltam apenas as sincronizações com `#34` e `#39` do Gonçalo)*
+> **Data de atualização:** `2026-12-28`  
+> **Progresso atual:** **~95% concluído** *(implementação, integração real com `lms-books` e `lms-lendings`, pipelines CI/SpotBugs/PITest e testes de mutação concluídos; falta apenas a sincronização de nomes com a `#34` do Gonçalo)*
 
 ---
 
@@ -42,13 +42,18 @@
   - Suite existente + `UserDeactivationAndOutboxTest` + `UserModelTest` (estado de `User`/`Reader`/`Librarian`, `Password.validate`, `Role`) + `AuthnUsersEvolutionTest` + `AccountLifecycleTest` — **21/21 a passar**, com [`lombok.config`](../../../services/lms-authnusers/lombok.config).
   - **PITest (classes de domínio):** **86% de mutantes mortos (`38/44`)**, **0 mutantes sobreviventes**, **100% de *test strength*** (subiu de 34% para 86%, dos quais 34% → 45% se devem ao `lombok.config`, que exclui código gerado; limiar subido de `30%` para `75%`).
   - **SpotBugs:** **`0` bugs / `0` warnings** (`failOnError=true`).
+- **Relay mais rápido (`2026-12-28`):** a campanha de disponibilidade (`#56`) mostrou que o *relay* do `lms-books`, igual a este, atrasava eventos quando havia muitos por enviar. A correção do Rafael foi aplicada nos dois serviços: envia o lote inteiro (100) antes de esperar pelas confirmações, continua enquanto os lotes vierem cheios (até 20) e uma ligação perdida a meio não gasta tentativas. Suites atuais: `lms-readers` **50 unitários + 30 de integração**, PITest 182/213 (85%); `lms-authnusers` **58/58**, PITest 73/79 (92%); SpotBugs sem erros. O `lms-lendings` tem ainda a versão antiga (`#39`).
+- **Ensaio com o `lms-lendings` real, pelo *gateway* (`2026-12-28`):**
+  - `LendingCreated`, `LendingRenewed`, `LendingReturned` e `LendingOverdue` chegaram à cópia local; os três eventos do P1 notificaram o leitor uma vez cada pelos 3 canais (em modo de simulação, sem servidor de email nem *webhook*). Para o atraso, a data limite foi mudada à mão na BD.
+  - *Snapshot* de leitores (`ReaderSnapshotService`): o `lms-lendings`, instalado depois, tinha 0 leitores; reiniciado o `lms-readers`, passou a ter os 3 e a aceitar empréstimos.
+  - Perda de exemplar (RF3): o empréstimo passa a ter `lostDate` na cópia e deixa de contar atraso e multa.
 - **Ensaio fim-a-fim em Docker** (2 réplicas de `lms-readers`, 1 de `lms-authnusers`, PostgreSQL 16.6, RabbitMQ 3.13.7, servidor de email e recetor de webhooks de teste), executado manualmente e sem script no repositório — tudo passou:
   - registo → login, alteração de username/password e retoma de um registo interrompido;
   - 24 registos simultâneos em 2 réplicas, com números consecutivos e sem repetições;
   - RabbitMQ parado 48 s: nenhum evento perdido, *readiness* sempre `200`;
   - `lms-authnusers` parado: registo devolve `503` em ~3 s sem deixar leitor órfão, e as leituras continuam;
   - 60 empréstimos com 180 eventos em ordem aleatória, repartidos por 2 réplicas: os três endpoints deram o resultado certo;
-  - mensagens malformadas na DLQ e notificações reais por email, SMS e webhook (eventos publicados à mão, porque `lms-lendings` ainda não existe).
+  - mensagens malformadas na DLQ e notificações reais por email, SMS e webhook (eventos publicados à mão, porque `lms-lendings` ainda não existia).
 - **Infraestrutura e scripts:**
   - `docker compose -f Projeto_2/infra/lms-readers/docker-compose.yml config` validado sem erros.
   - `bash -n Projeto_2/infra/dev-up.sh` validado sem erros e permissões `+x` garantidas em `dev-up.sh` e `services/lms-readers/mvnw`.
@@ -57,23 +62,22 @@
 
 ## 3. Tudo o que falta para concluir a `ISSUE-08` a 100%
 
-A `ISSUE-08` (`#37`) **não pode ser fechada a 100% agora** porque depende de **2 sincronizações/validações com issues ainda abertas do Gonçalo** (sem commits no repositório a `2026-12-27`):
+A `ISSUE-08` (`#37`) **não pode ser fechada a 100% agora** porque depende da `#34` do Gonçalo, sem *commits* a `2026-12-28`:
 
 | # | Marcador no Código | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|
 | 1 | `TODO(#34)` | **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | Confirmar ou ajustar os nomes definitivos de *exchanges*, *queues*, DLQs, *routing keys* e nomes de eventos nas propriedades `lms.rabbitmq.*` de `lms-readers` e `lms-authnusers`. | A `ISSUE-05` fixa a convenção oficial RabbitMQ de toda a equipa; toda a topologia já está externalizada em propriedades para que o ajuste seja cirúrgico. |
-| 2 | `TODO(#39)` | **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | Validar integração real fim-a-fim dos 3 eventos de notificação P1 (`LendingCreated`, `LendingReturned`, `LendingOverdue`) publicados por `lms-lendings` → `lms-readers` e do consumo de `ReaderRegistered`/`ReaderUpdated` por `lms-lendings`. | Os consumidores já estão validados com eventos simulados, mas falta o produtor real (`lms-lendings`) para confirmar payloads e entrega real via RabbitMQ. |
+| 2 | ~~`TODO(#39)`~~ ✅ | **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | **Concluído (`2026-12-28`):** os 3 eventos de notificação P1 e `LendingRenewed`, publicados pelo `lms-lendings` real, foram tratados pelo `lms-readers`, e `ReaderRegistered`/`ReaderUpdated` foram consumidos pelo `lms-lendings`. | — |
 | 3 | ~~`TODO(#35)`~~ ✅ | **`ISSUE-06` (`#35`) / `#36`** — `lms-books` + RF1 | **Rafael** | **Concluído (2026-12-26):** RF1 testado ponta-a-ponta contra `lms-readers` com RabbitMQ real (caminho feliz e *timeout*/compensação). | — |
 | 4 | ✅ | **`ISSUE-13` (`#42`)** — Pipelines Jenkins | **Rafael** | **Concluído (2026-12-26/27):** `Jenkinsfile`, SpotBugs, JaCoCo e PITest alinhados nos dois serviços; mutantes sobreviventes corrigidos e limiares atualizados (`75%` / `70%`). | — |
 
 > **Nota operacional (ambiente Docker local):** `Projeto_2/infra/postgres-init/01-create-databases.sql` é agora idempotente e aplicado automaticamente em cada `./infra/dev-up.sh` (criando `readers_1` se faltar). Apenas quem tiver corrido uma versão anterior de `lms-readers` deve recriar `readers_1`: o bloqueio passou da coluna `blocked_by_saga_id` para a tabela `reader_lending_blocks`, e o Hibernate (`ddl-auto=update`) não remove a coluna antiga.
 
-**Limites conhecidos:** depois de mudar o username é preciso novo login (o JWT antigo mantém o nome antigo); `top5`, `top5ByGenre` e `{year}/{seq}/lendings` só têm dados quando `lms-lendings` (`ISSUE-10`) publicar os eventos, com `genre` em `LendingCreated` e o evento novo `LendingRenewed`; falta definir com a `ISSUE-11` o evento que fecha um empréstimo por perda (RF3), que até lá aparece como ativo; um evento sem fila associada conta como publicado e só aparece na métrica `outbox_events_unroutable_total`.
+**Limites conhecidos:** depois de mudar o username é preciso novo login (o JWT antigo mantém o nome antigo); `top5`, `top5ByGenre` e `{year}/{seq}/lendings` só têm os empréstimos criados no `lms-lendings`, não os que ficaram no monólito; se o `lms-lendings` for instalado com o `lms-readers` já a correr, é preciso reiniciar o `lms-readers` para ele receber os leitores existentes; um evento sem fila associada conta como publicado e só aparece na métrica `outbox_events_unroutable_total`; com o PostgreSQL em baixo mais de cerca de 15 s, os eventos recebidos vão para a DLQ e têm de ser reenviados à mão (ver [ADD, secção 3.6](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)).
 
 ---
 
-## 4. Como fechar os últimos ~10% assim que `#34` e `#39` avançarem
+## 4. Como fechar assim que a `#34` avançar
 
 1. Alinhar as propriedades `lms.rabbitmq.*` em `lms-readers` e `lms-authnusers` com a convenção fechada na `ISSUE-05` (`#34`) e remover os marcadores `TODO(#34)`.
-2. Subir os 4 microserviços + Postgres + RabbitMQ em conjunto (`./infra/dev-up.sh`), criar um leitor e um empréstimo real em `lms-lendings` (`#39`) e comprovar o disparo real das notificações P1, removendo `TODO(#39)`.
-3. Marcar este resumo como `✅ Concluído (100%)` e fechar a issue `#37`.
+2. Marcar este resumo como `✅ Concluído (100%)` e fechar a issue `#37`.

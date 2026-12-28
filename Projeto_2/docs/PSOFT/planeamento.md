@@ -441,12 +441,12 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2`
 - **Dependências:** `ISSUE-05`, `ISSUE-08`, `ISSUE-10`
 - **Tarefas:**
-  - [ ] Implementar endpoint único (para bibliotecário) que inicia o encerramento de filiação de leitor e desativação da respetiva conta.
-  - [ ] Implementar a **Saga** envolvendo `lms-lendings` (verificar ausência de empréstimos ativos), `lms-readers` (encerrar filiação) e `lms-authnusers` (desativar conta de utilizador).
-  - [ ] Desenhar os diagramas UML (sequência/estados) da Saga do RF2, incluindo o caminho de rejeição e a compensação.
-  - [ ] Cumprir as regras obrigatórias das Sagas (Fase 1, ponto 5): resposta `202 Accepted`, estado `PENDING` até à confirmação, compensação por timeout e consumidores idempotentes.
-  - [ ] Garantir preservação integral do histórico de empréstimos e impedir encerramento caso existam empréstimos ativos.
-  - [ ] Implementar compensação caso a desativação da conta em `lms-authnusers` falhe após fecho da filiação, com testes automatizados de sucesso, rejeição e compensação.
+  - [x] Implementar endpoint único (para bibliotecário) que inicia o encerramento de filiação de leitor e desativação da respetiva conta (`POST /api/readers/{year}/{seq}/closure-requests` → `202 Accepted` + `GET /api/readers/closure-requests/{sagaId}`).
+  - [x] Implementar a **Saga** envolvendo `lms-lendings` (verificar ausência de empréstimos ativos), `lms-readers` (encerrar filiação) e `lms-authnusers` (desativar conta de utilizador). *(Ensaiada com os 4 serviços reais, pelo gateway: sucesso, rejeição, falha na conta e timeout com compensação.)*
+  - [x] Desenhar os diagramas UML (`VP_N1..N3_CloseReader` e `VP_CloseReader_States`, `.puml` + `.png`) da Saga do RF2, incluindo o caminho de rejeição e a compensação.
+  - [x] Cumprir as regras obrigatórias das Sagas (Fase 1, ponto 5): resposta `202 Accepted`, estado `PENDING` até à confirmação, *fan-out/fan-in*, compensação por timeout e consumidores idempotentes.
+  - [x] Garantir preservação integral do histórico de empréstimos e impedir encerramento caso existam empréstimos ativos. *(Confirmado pelo gateway com os 4 serviços. Limite: os empréstimos ativos que ficaram no monólito antes da troca da rota não são vistos, `#39`.)*
+  - [x] Implementar compensação caso a desativação da conta em `lms-authnusers` falhe (ou *timeout*), com testes automatizados de sucesso (ambas as ordens *fan-in*), rejeição e compensação (`ReaderClosureSagaIT`, `ReaderClosureSagaTest`).
 - **Critérios de Aceitação (Nível 5):** Fluxo único validado para leitor sem empréstimos ativos, rejeição correta para leitor com empréstimo ativo, histórico preservado e compensação demonstrável.
 
 #### `ISSUE-10` ([#39](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/39)) `[ARQSOFT]` — Novo Microserviço `lms-lendings` (DB-per-Service, CQRS, Outbox, Políticas P1 e Topologia RabbitMQ)
@@ -484,10 +484,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [ ] Estender os testes Pact existentes (`lms-books/src/test/java/CDC/`) para cobrir os contratos de produção/consumo de eventos (e chamadas REST críticas) entre todos os microserviços.
     - [x] `lms-books` (Rafael): consumidor de `lms-readers` (RF1), `lms-lendings` (RF3 e empréstimos) e do próprio lado *query* (*snapshot*); fornecedor dos eventos de catálogo, RF1 e RF3, verificado contra os *pacts* do *build* e do Broker. *Routing key* nos metadados de todos os contratos.
-    - [x] `lms-readers` e `lms-authnusers` (Daniel): 5 *pacts* consumidor (`readers → books` RF1, `readers → authnusers` `UserUpdated`, `readers → lendings` notificações/CQRS/RF3, `authnusers → lendings` RF2, `authnusers → readers` RF2 compensação) + verificadores de fornecedor (`ReadersMessageProviders`/`UsersMessageProviders` + `*FromPactBrokerCDCIT`); falta apenas RF2 em `lms-readers` (`#38`).
-    - [ ] `lms-lendings` (Gonçalo): verificar os *pacts* publicados contra `lms-lendings` e escrever os *pacts* consumidor de `lms-lendings` (`#39`/`#40`).
+    - [x] `lms-readers` e `lms-authnusers` (Daniel): 5 *pacts* consumidor (`readers → books` RF1, `readers → authnusers` `UserUpdated` + RF2, `readers → lendings` notificações/CQRS/RF2/RF3, `authnusers → lendings` RF2, `authnusers → readers` RF2 compensação) + verificadores de fornecedor (`ReadersMessageProviders`/`UsersMessageProviders` + `*FromPactBrokerCDCIT`); todos os contratos mútuos `books ↔ readers` e `readers ↔ authnusers` verificados e `can-i-deploy` verde nos 3 serviços.
+    - [ ] `lms-lendings` (Gonçalo): verificar os *pacts* publicados contra `lms-lendings` e escrever os *pacts* consumidor de `lms-lendings` (`#39`/`#40`). *(Verificador e 2 *pacts* feitos, já com os 3 eventos da RF2, e verificados num Broker de ensaio local; falta a verificação no Broker do projeto, pela etapa `Contracts` do Jenkins.)*
   - [x] Configurar publicação automática de pacts para o **Pact Broker** com versão ligada ao commit Git e verificação automática do fornecedor sem levantar o sistema inteiro: etapa *Contracts* do [`service-pipeline.groovy`](../../ci/service-pipeline.groovy) (Rafael), usada pelos três serviços; ambientes do Broker em `infra/pact/create-environments.sh`.
-  - [ ] Executar e documentar um **cenário de incompatibilidade real** (alteração *breaking* no payload de `GenreConsolidationReadersUpdated` em `lms-readers` e na `routingKey` de `UserUpdated` em `lms-authnusers`) comprovando a deteção e o bloqueio de progressão na CI (`docs/ODSOFT/pipelines/cdc-contracts.md`). *Demonstrado localmente contra o Broker; faltam os logs da etapa `Contracts` no Jenkins (um build que passa e um travado).*
+  - [ ] Executar e documentar um **cenário de incompatibilidade real** (alteração *breaking* no payload de `GenreConsolidationReadersUpdated` em `lms-readers` e na `routingKey` de `UserUpdated` em `lms-authnusers`) comprovando a deteção e o bloqueio de progressão na CI (`docs/ODSOFT/pipelines/cdc-contracts.md`). *Demonstrado localmente contra o Broker; no Jenkins, `lms-lendings-ci` #1 passa a etapa `Contracts`; falta um build travado por ela.*
   - [x] Redigir análise crítica sobre abrangência, gestão de versões (`can-i-deploy`), evolução de esquemas e limitações dos CDC (`docs/ODSOFT/pipelines/cdc-contracts.md`).
 - **Critérios de Aceitação (Nível 5):** Contratos versionados no Pact Broker, logs de verificação em CI para sucesso e falha (contrato incompatível bloqueado), e análise crítica documentada para ambas as cadeiras.
 
@@ -544,9 +544,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.6` *(5/150)*; base para as verificações pós-deploy de `3.1` e para a revogação automática de `4.2`
 - **Dependências:** `ISSUE-13`, `ISSUE-14`
 - **Tarefas:**
-  - [ ] Implementar suites de **smoke tests** automatizadas executadas em **Dev e Staging** no pipeline, demonstrando bloqueio da progressão quando uma verificação essencial falha (`ODSOFT 3.6`).
-  - [ ] Criar uma **suite de testes de validação pós-deploy/pós-exposição** (verificações funcionais essenciais por serviço), reutilizada nas verificações de produção do Serviço A (`ISSUE-15`) e na revogação automática do Canary (`ISSUE-20`).
-  - [ ] Documentar o âmbito de cada suite, falsos positivos/negativos e tempos de execução.
+  - [ ] Implementar suites de **smoke tests** automatizadas executadas em **Dev e Staging** no pipeline, demonstrando bloqueio da progressão quando uma verificação essencial falha (`ODSOFT 3.6`). *(Suite `ci/validation/smoke_test.py` e helper `smokeTest` em `ci/service-pipeline.groovy` concluídos e validados localmente contra `dev-up.sh` com 4 falhas controladas; falta execução em Dev/Staging no Jenkins após `#43` e `#44`.)*
+  - [ ] Criar uma **suite de testes de validação pós-deploy/pós-exposição** (verificações funcionais essenciais por serviço), reutilizada nas verificações de produção do Serviço A (`ISSUE-15`) e na revogação automática do Canary (`ISSUE-20`). *(Suite `ci/validation/post_deploy_validation.py` e helper `postDeployValidation` prontos e validados localmente; já ligada ao `canary.sh` da `#49`, ensaiado em Swarm local; falta ligação nos fluxos `#44` e `#48`.)*
+  - [x] Documentar o âmbito de cada suite, falsos positivos/negativos e tempos de execução (`docs/ODSOFT/pipelines/smoke-and-validation.md`).
 - **Critérios de Aceitação (Nível 5):** Smoke tests a proteger Dev e Staging com falha demonstrada; suite de validação usada por pelo menos dois fluxos do pipeline.
 
 #### `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) `[AMBOS]` — Protocolo de Medição Repetível e Instrumentação de Observabilidade para Campanhas
@@ -583,7 +583,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Acoplar **testes automatizados de validação da release** (suite da `ISSUE-17`) após cada passo canary.
   - [x] Implementar e demonstrar **revogação automática da release** (`ODSOFT 4.2`): induzir falha nos testes de validação e comprovar que o pipeline/script retira automaticamente o tráfego da versão problemática (peso canary → 0% / restauração da versão estável) e verifica o estado final seguro.
   - [x] Documentar autoria individual, tempos de deteção/revogação, análise de falsos alarmes e compromissos face a Blue/Green e Rolling Update.
-- **Estado:** feito em [`infra/rollout/canary`](../../infra/rollout/canary/) e documentado em [canary-rollout.md](../ODSOFT/rollout-release/canary-rollout.md), com execuções medidas em `campaigns/rollout-release/canary/results/` e no job Jenkins `lms-books-canary` (#1 e #4 promovidas; #2 e #3 revogadas a 10 %, o #3 com o *build* `UNSTABLE`). A validação usa uma suite própria (`validate-release.sh`) até existir a da `ISSUE-17` (`VALIDATION_CMD`); falta correr nos ambientes da `ISSUE-14`/`ISSUE-16`.
+- **Estado:** feito em [`infra/rollout/canary`](../../infra/rollout/canary/) e documentado em [canary-rollout.md](../ODSOFT/rollout-release/canary-rollout.md), com execuções medidas em `campaigns/rollout-release/canary/results/` e no job Jenkins `lms-books-canary` (#1 e #4 promovidas; #2 e #3 revogadas a 10 %, o #3 com o *build* `UNSTABLE`). Estas execuções usaram uma suite própria (`validate-release.sh`); o `canary.sh` usa agora por omissão a da `ISSUE-17`, exceto nas máquinas sem Python. Falta correr nos ambientes da `ISSUE-14`/`ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Canary reproduzível em sucesso e falha induzida, com revogação automática verificável em logs e métricas e explicação crítica do mecanismo.
 
 #### `ISSUE-21` ([#50](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/50)) `[ODSOFT]` — Rollout Individual (Gonçalo): Rolling Update + Dark Launch e Kill Switch
@@ -613,10 +613,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 4.4` *(individual — 30% de Release!)* + `ODSOFT 4.1` *(20% de Release!)*
 - **Dependências:** `ISSUE-14`, `ISSUE-18` *(desacoplada de `ISSUE-19` — controlo de exposição separado do deployment)*
 - **Tarefas:**
-  - [ ] Implementar estratégia de **Release Gradual** por anéis/percentagem de utilizadores ou tráfego controlada por feature flag/segmentação em runtime **com estado partilhado entre réplicas** (sem redeploy, ex.: `0% → 10% → 25% → 50% → 100%`).
-  - [ ] Validar inclusão/exclusão por grupo em cada etapa, monitorizar métricas por fase (latência, erros, adoção) e aplicar condições explícitas de progressão ou recuo.
-  - [ ] Executar tráfego contínuo medido ao longo de todas as etapas de progressão (recolhendo pedidos, erros HTTP = `0`, latência e disponibilidade antes, durante e depois de cada transição, com condições e limites de medição explicitados) para comprovar **exposição progressiva sem interrupção observável** (`ODSOFT 4.1`).
-  - [ ] Comparar alternativas (Beta, A/B), analisar riscos de exposição progressiva e limites/enviesamentos das métricas recolhidas.
+  - [x] Implementar estratégia de **Release Gradual** por anéis/percentagem de utilizadores ou tráfego controlada por feature flag/segmentação em runtime **com estado partilhado entre réplicas** (sem redeploy, ex.: `0% → 10% → 25% → 50% → 100%`). *(Motor `featureflags` + `enhanced-account-profile` em `lms-authnusers`, PostgreSQL + cache TTL `500 ms` + invalidação RabbitMQ fanout, hash SHA-256 determinístico e kill switch.)*
+  - [ ] Validar inclusão/exclusão por grupo em cada etapa, monitorizar métricas por fase (latência, erros, adoção) e aplicar condições explícitas de progressão ou recuo. *(Verificado em Swarm local com 2 réplicas, incluindo recuo automático; falta a validação oficial após `#43` e `#47`.)*
+  - [ ] Executar tráfego contínuo medido ao longo de todas as etapas de progressão (recolhendo pedidos, erros HTTP = `0`, latência e disponibilidade antes, durante e depois de cada transição, com condições e limites de medição explicitados) para comprovar **exposição progressiva sem interrupção observável** (`ODSOFT 4.1`). *(Medição preliminar em Swarm local: 0 erros em 6002 pedidos; execução oficial aguarda `#31`, `#43`, `#45` e freeze de `#47`.)*
+  - [x] Comparar alternativas (Beta, A/B), analisar riscos de exposição progressiva e limites/enviesamentos das métricas recolhidas. *([`docs/ODSOFT/rollout-release/gradual-release.md`](../ODSOFT/rollout-release/gradual-release.md); resultados preliminares na secção 6.)*
 - **Critérios de Aceitação (Nível 5):** Etapas graduais demonstráveis com zero erros observados sob tráfego contínuo (`4.1`), métricas comparáveis por fase, critérios de progressão justificados e análise crítica dos compromissos.
 
 #### `ISSUE-24` ([#53](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/53)) `[ODSOFT]` — Release Individual (Gonçalo): A/B Testing

@@ -4,7 +4,7 @@
 > **Equipa:** Daniel Silva, Rafael Brandão (`1220879`), Gonçalo Neto (`1260529`)  
 > **Prazo de entrega:** `2027-01-03` (ARQSOFT e ODSOFT — avaliações individuais e independentes)  
 > **Data da análise:** `2026-12-20` *(14 dias até à entrega — **atenção: atravessa Natal e Ano Novo**)*  
-> **Última atualização:** `2026-12-27` — Após pull dos commits do Rafael (`#32` ADD Iteração 1 + vistas 4+1×C4, `#35` `lms-books` CQRS/MongoDB/Gateway Traefik `v3.6.2`/Monólito P1 em Docker, `#36` RF1 testado contra `lms-readers`, `#42` CI/Jenkinsfiles/GHCR + etapa `Contracts` com Pact Broker e `canIDeploy`/`recordDeployment` nos 3 serviços, e parte do `lms-books` na `#41`) e fecho dos ajustes do Daniel em `#33` (ADD Iteração 2 no formato das aulas + vistas N3/EventFlow), `#37` (mutantes PITest: `lms-readers` 83%, `lms-authnusers` 86% com 0 sobreviventes) e `#47` (protocolo + scripts comuns). Faltam 7 dias para `2027-01-03`.  
+> **Última atualização:** `2026-12-28` — Implementada a **Parte A da `ISSUE-09` (`#38` — RF2)** em `lms-readers` (`202`, `PENDING_CLOSURE`, *fan-out/fan-in*, rejeição, compensação, *timeout*, bloqueio `PATCH` em `PENDING_CLOSURE`, 21 testes RF2/domínio, PITest 85.6%, diagramas `VP_N1..N3` + estados e [rf2-encerramento-leitor.md](../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md)) e fechados os contratos Pact mútuos `lms-readers ↔ lms-authnusers` (**`can-i-deploy` verde nos 3 serviços**). Com a entrada do `lms-lendings` (`#39`, Gonçalo), a RF2 foi ensaiada com os 4 serviços e as suites da `#46` passaram a cobri-lo. Faltam 6 dias para `2027-01-03`.  
 > **Regra de trabalho nas 6 issues `[AMBOS]` partilhadas:** cada uma tem um **Lead** designado — **o Lead executa e os outros dois revisam**.  
 > **Documentos base analisados:**
 > - [planeamento.md](planeamento.md)
@@ -14,10 +14,10 @@
 
 ---
 
-## 0. Ponto de Situação Atual do Repositório (`2026-12-27`)
+## 0. Ponto de Situação Atual do Repositório (`2026-12-28`)
 
-- **Serviços existentes em `Projeto_2/services/`:** 3 microserviços operacionais (`lms-books`, `lms-authnusers`, `lms-readers`), todos com `Jenkinsfile`, `.dockerignore`, SpotBugs (`failOnError=true`), JaCoCo e PITest ativos no `./mvnw -B clean verify` (`-Punit-only` para ciclos rápidos locais). Falta apenas **`lms-lendings`** (`#39`, Gonçalo).
-- **Ambiente base local:** `./infra/dev-up.sh` (a partir de `Projeto_2/`, Docker + JDK 21) compila os 3 serviços e o monólito P1 (`infra/lms-monolith/`) e sobe tudo atrás do **Gateway Traefik `v3.6.2`** em `http://localhost:8000` (dashboard `:8090`): PostgreSQL (`01-create-databases.sql` agora idempotente e aplicado em cada arranque), RabbitMQ (`:15672`), MongoDB, `lms-books` (2 réplicas *command* `:8087`/`:8088` + 2 *query*), `lms-authnusers` (`:8084`), `lms-readers` (`:8085`) e monólito P1 como fallback Strangler Fig.
+- **Serviços existentes em `Projeto_2/services/`:** 4 microserviços (`lms-books`, `lms-authnusers`, `lms-readers`, `lms-lendings`), todos com `Jenkinsfile`, `.dockerignore`, SpotBugs (`failOnError=true`), JaCoCo e PITest ativos no `./mvnw -B clean verify` (`-Punit-only` para ciclos rápidos locais). O *gateway* já envia `/api/lendings` para o `lms-lendings`.
+- **Ambiente base local:** `./infra/dev-up.sh` (a partir de `Projeto_2/`, Docker + JDK 21) compila os 4 serviços e o monólito P1 (`infra/lms-monolith/`) e sobe tudo atrás do **Gateway Traefik `v3.6.2`** em `http://localhost:8000` (dashboard `:8090`): PostgreSQL (`01-create-databases.sql` agora idempotente e aplicado em cada arranque), RabbitMQ (`:15672`), MongoDB, `lms-books` (2 réplicas *command* `:8087`/`:8088` + 2 *query*), `lms-authnusers` (`:8084`), `lms-readers` (`:8085`), `lms-lendings` (2 réplicas `:8089`/`:8091`) e monólito P1 como fallback Strangler Fig.
 - **Documentação consolidada:** índices mestres em [arqsoft-documentation.md](../ARQSOFT/arqsoft-documentation.md) e [odsoft-documentation.md](../ODSOFT/odsoft-documentation.md). Os teus artefactos foram movidos para:
   - ADD Iteração 2: [add-iteracao-2-avail-compat.md](../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md)
   - Catálogo de eventos: [domain-events-catalog.md](../ARQSOFT/system-to-be/domain-events-catalog.md)
@@ -28,7 +28,7 @@
 - **Estado do trabalho por colega:**
   - **Rafael:** fechou a parte técnica de `#30`, `#32`, `#35`, `#36` (RF1 validado ponta-a-ponta contra o teu `lms-readers`), `#42` (etapa `Contracts` + `canIDeploy`/`recordDeployment` prontos para a `#44`; falta só registar builds de falha controlada no Jenkins) e a sua parte da `#41` (4 *pacts* do `lms-books` + verificações de fornecedor).
   - **Daniel:** `#33`, `#37` e `#47` concluídos em tudo o que não depende do Gonçalo.
-  - **Gonçalo:** ainda sem commits em `Projeto_2/` — `#31` (PO/ASR), `#34` (ADD3/Sagas), `#39` (`lms-lendings`), `#40` (RF3) e **`#43` (`ISSUE-14` IaC Dev/Staging/Prod)** são o principal gargalo do grupo.
+  - **Gonçalo:** `lms-lendings` (`#39`) e RF3 (`#40`) com código no `main` desde `2026-12-28`; `#31` (PO/ASR), `#34` (ADD3/Sagas) e **`#43` (`ISSUE-14` IaC Dev/Staging/Prod)** são o principal gargalo do grupo.
 - **Armadilhas técnicas / pontos ainda em aberto:**
   - `postgres` continua com **`replicas: 2`** em [docker-compose-swarm.yml](../../infra/lms-books/docker-compose-swarm.yml) e **Traefik em Swarm** (`docker stack deploy`) ainda por validar — a fechar na `ISSUE-14` (`#43`, Gonçalo).
   - **Notas técnicas do Rafael a reutilizar em `ISSUE-19` (Blue/Green) e `ISSUE-17` (Smoke):**
@@ -36,7 +36,7 @@
     - Contentores com `_` no nome levam o Tomcat a devolver `400` nos *health checks* do Traefik sem `hostname: localhost`.
     - Em Windows, editar `infra/gateway/dynamic/routes.yml` requer `docker restart gateway_in_lms_network`.
     - Os scripts em `Projeto_2/infra/rollout/` ainda têm imagens hardcoded (`lmsbooks:1.3.0`/`2.0.2`, `postgres` sem tag), `activateService.sh` só com `/actuator` e typo em `100requests.sh` (a corrigir na `ISSUE-19`).
-  - **Pact (`ISSUE-12`):** **Fase A concluída nos 3 serviços existentes (`2026-12-27`)** — `lms-books` (Rafael, 4 *pacts*), `lms-readers` (Daniel, 3 *pacts*) e `lms-authnusers` (Daniel, 2 *pacts*) com publicação/verificação no Pact Broker (`13` interações verificadas: `books ↔ query`, `books ↔ readers` RF1 e `readers → authnusers`), ensaios de `can-i-deploy` (`lms-readers` já fora de `PACT_CAN_I_DEPLOY_IGNORE`), 2 demonstrações de falha *breaking* a bloquear a etapa `Contracts` e análise crítica em [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md). Faltam apenas os contratos RF2 em `lms-readers` (`#38`), os contratos de `lms-lendings` (`#39`, Gonçalo) e ligar `can-i-deploy` nos pipelines CD (`#44`).
+  - **Pact (`ISSUE-12`):** **Fase A concluída nos 3 serviços existentes (`2026-12-27`)** — `lms-books` (Rafael, 4 *pacts*), `lms-readers` (Daniel, 3 *pacts*) e `lms-authnusers` (Daniel, 2 *pacts*) com publicação/verificação no Pact Broker (`13` interações verificadas: `books ↔ query`, `books ↔ readers` RF1 e `readers → authnusers`), ensaios de `can-i-deploy` (`lms-readers` já fora de `PACT_CAN_I_DEPLOY_IGNORE`), 2 demonstrações de falha *breaking* a bloquear a etapa `Contracts` e análise crítica em [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md). Os contratos RF2 do `lms-readers` e os do `lms-lendings` foram feitos a `2026-12-28` (11 *pacts*, 43 interações). Falta ligar `can-i-deploy` nos pipelines CD (`#44`).
 
 ---
 
@@ -67,13 +67,13 @@
 |---:|---|---|---|---|---|---|
 | 1 | **`ISSUE-04` (`#33`)** | `[ARQSOFT]` | **Responsável** | `ARQ 1.1, 1.2, 1.3` (`ASR-AVAIL`, `ASR-COMPAT`) | `ISSUE-02` (Gonçalo), `ISSUE-05` (Gonçalo) | 🟢 **~95% feita** — Memos `TM-04..06` no formato das aulas, cenários da Iteração 1 (Traefik/MongoDB/catálogo) e vistas UML N3 + EventFlow concluídos; só faltam valores finais `#31` e confirmação `#34` |
 | 2 | **`ISSUE-18` (`#47`)** | `[AMBOS]` | **Lead** *(colegas revisam)* | `C1` Protocolo, `OD 3.4, 3.5, 4.1`, `ARQ 2.4` | `ISSUE-02` (Gonçalo), `ISSUE-14` (Gonçalo) | 🟡 **~75% feita** — Protocolo, desenho experimental e scripts comuns (`campaigns/common/`) feitos e adotados pelo Rafael (`Y=40 req/s`); falta validar contra os stacks de `#43` e fechar `#31` |
-| 3 | **`ISSUE-08` (`#37`)** | `[ARQSOFT]` | **Responsável** | `ARQ 2.1, 2.2` (`lms-readers` + `lms-authnusers`) | `ISSUE-05` (Gonçalo), `ISSUE-10` (Gonçalo) | 🟢 **~90% feita** — `lms-readers` + `lms-authnusers` completos com Outbox, Notificações P1, `TM-06`, CI verde, PITest 83%/86% (0 sobreviventes em users), RF1 verificado; falta só ligação real a `lms-lendings` (`#39`) |
-| 4 | **`ISSUE-12` (`#41`)** | `[AMBOS]` | **Coordenador** *(Coletiva)* | `ARQ 2.3` (12,5%–18%) + `OD 1.4` (**60% de C1!**) | **Fase A:** ✅ concluída · **Fase B:** `#38` (RF2) + `#39` (`lms-lendings`) + `#44` (CD) | 🟢 **~85% feita (Fase A concluída)** — 9 *pacts* nos 3 serviços, 13 interações verificadas no Broker (`books ↔ readers` RF1 + `readers → authnusers`), 2 falhas *breaking* comprovadas e [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md); faltam só RF2 (`#38`), `lms-lendings` (`#39`) e gate CD (`#44`) |
-| 5 | **`ISSUE-09` (`#38`)** | `[ARQSOFT]` | **Responsável** *(Individual)* | `ARQ 2.1, 2.2` (**RF2 Saga**) | `ISSUE-05` (Gonçalo), `ISSUE-10` (Gonçalo) | 🟡 **~75% adiantável já** — Usar [RF1](../ARQSOFT/system-to-be/functional-requirements/rf1-consolidacao-genero.md) como modelo: implementar já iniciador em `lms-readers` (`202`, `PENDING_CLOSURE`, *timeout*, compensação, testes com stub) + `VP_N1..N3` e estados; integração real após `#39` |
-| 6 | **`ISSUE-17` (`#46`)** | `[ODSOFT]` | **Responsável** | `OD 3.6` (**1,5%** = 5/150 de C3) + base de `3.1` e `4.2` | `ISSUE-13` ✅, `ISSUE-14` (Gonçalo) | 🟡 **Scripts locais já** — `./infra/dev-up.sh` já tem gateway `:8000` com os 3 serviços; criar já smoke tests + suite pós-deploy; integrar no Jenkins após `#43`/`#44` |
+| 3 | **`ISSUE-08` (`#37`)** | `[ARQSOFT]` | **Responsável** | `ARQ 2.1, 2.2` (`lms-readers` + `lms-authnusers`) | `ISSUE-05` (Gonçalo), `ISSUE-10` (Gonçalo) | 🟢 **~95% feita** — `lms-readers` + `lms-authnusers` completos com Outbox, Notificações P1, `TM-06`, CI verde, PITest 85%/92%, RF1 verificado; empréstimo, renovação, devolução, atraso e perda ensaiados com o `lms-lendings` real; falta confirmar os nomes da `#34` |
+| 4 | **`ISSUE-12` (`#41`)** | `[AMBOS]` | **Coordenador** *(Coletiva)* | `ARQ 2.3` (12,5%–18%) + `OD 1.4` (**60% de C1!**) | **Fase A:** ✅ concluída · **Fase B:** `#39` (`lms-lendings`) + `#44` (CD) | 🟢 **~90% feita** — 9 *pacts* nos 3 serviços, 16 interações verificadas no Broker (`books ↔ query`, `books ↔ readers` RF1, `readers ↔ authnusers` RF2), `can-i-deploy` verde nos 3 serviços (desbloqueando `#44`), 2 falhas *breaking* e [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md); 4 serviços verificados num Broker de ensaio (11 *pacts*, 43 interações); faltam as provas no Jenkins e o gate CD (`#44`) |
+| 5 | **`ISSUE-09` (`#38`)** | `[ARQSOFT]` | **Responsável** *(Individual)* | `ARQ 2.1, 2.2` (**RF2 Saga**) | `ISSUE-05` (Gonçalo), `ISSUE-10` (Gonçalo) | 🟢 **~95% feita** — Iniciador `lms-readers` (`202`, `PENDING_CLOSURE`, *fan-out/fan-in*, rejeição, compensação, *timeout*, bloqueio `PATCH` em `PENDING_CLOSURE`), 21 testes RF2/domínio, PITest 85.6% (`ReaderClosureSaga` 95.7%), Pact mútuo verde, `VP_N1..N3` + estados e [rf2-encerramento-leitor.md](../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md); ensaiada com os 4 serviços reais pelo *gateway*; faltam os nomes `#34` e a migração dos empréstimos ativos do monólito (`#39`) |
+| 6 | **`ISSUE-17` (`#46`)** | `[ODSOFT]` | **Responsável** | `OD 3.6` (**1,5%** = 5/150 de C3) + base de `3.1` e `4.2` | `ISSUE-13` ✅, `ISSUE-14` (Gonçalo) | 🟡 **~70% feita** — Suites Python *stdlib* multi-réplica (`ci/validation/`), helpers `smokeTest`/`postDeployValidation` endurecidos em `service-pipeline.groovy`, 18/18 auto-testes, validação real local contra `dev-up.sh` (29/29 smoke + 50/50 pós-deploy com os 4 serviços + falhas controladas) e [smoke-and-validation.md](../ODSOFT/pipelines/smoke-and-validation.md); falta ligar no Jenkins em Dev/Staging (`#43`, `#44`) e a reutilização num 2.º fluxo (`#44` ou `#48`), porque o Canary (`#49`) já usa a suite |
 | 7 | **`ISSUE-25` (`#54`)** | `[AMBOS]` | **Lead** *(colegas revisam)* | `OD 3.4` (9%) + `ARQ 2.4` (12,5%–18%) | **Bloco 1 (P1):** scripts já; execução após congelar o protocolo (`#31` + revisão) · **Bloco 2 (OD):** `#43` · **Bloco 3 (ARQ):** `+ #39` | 🟡 **Só scripts já** — Monólito P1 já em Docker (`infra/lms-monolith/`); escrever e ensaiar scripts k6 em `campaigns/load/`; a baseline P1 oficial só corre com o protocolo em `v1.0-frozen`; Staging após `#43` e P2 completo após `#39` |
 | 8 | **`ISSUE-19` (`#48`)** | `[ODSOFT]` | **Responsável** *(Individual)* | `OD 3.8` Blue/Green (9%) + apoio `OD 4.1` | `ISSUE-14` (Gonçalo), `ISSUE-17` (tu), `ISSUE-18` ✅ | 🔴 **Esperar `#43`** — Podes corrigir scripts em `infra/rollout/` já (usar `traefik:v3.6.2` e `hostname: localhost`); execução oficial sobre stack da `ISSUE-14` |
-| 9 | **`ISSUE-23` (`#52`)** | `[ODSOFT]` | **Responsável** *(Individual)* | `OD 4.4` Release Gradual (**13,5%**) + **`OD 4.1` (9%)** | `ISSUE-02` (feature alvo), `ISSUE-14` (Gonçalo), `ISSUE-18` ✅ | 🔴 **Esperar `#43`** — Preparar mecanismo de feature flag com estado partilhado entre réplicas; executar etapas graduais + medição contínua (`4.1`) após `#43` |
+| 9 | **`ISSUE-23` (`#52`)** | `[ODSOFT]` | **Responsável** *(Individual)* | `OD 4.4` Release Gradual (**13,5%**) + **`OD 4.1` (9%)** | `ISSUE-02` (feature alvo), `ISSUE-14` (Gonçalo), `ISSUE-18` ✅ | 🟡 **Medida em Swarm local** — *feature flags* com estado partilhado, etapas `0% → 100%` e recuo automático com 0 erros em 6002 pedidos (preliminar); repetir como campanha oficial após `#31`, `#43`, `#45` e `#47` |
 | 10 | **`ISSUE-28` (`#57`)** | `[ODSOFT]` | **Responsável** | `OD 3.5` Scaling (6%) | `ISSUE-14` (Gonçalo), `ISSUE-25` (tu) | 🔴 **Esperar `#43` + `#54`** — Limiares saem dos números reais em Staging *(bloqueia `ISSUE-26` do Gonçalo!)* |
 | 11 | **`ISSUE-29` (`#58`)** | `[ARQSOFT]` | Co-resp. *(Coletiva; coord. Rafael)* | `ARQ 1.1–2.4` + `C1` | `ISSUE-03` a `12`, `25` a `27` | 🔴 **Fase final** — Índice mestre já criado pelo Rafael; fechar as tuas secções (`#38`, `#41`, `#54`) + revisão cruzada + ensaio defesa |
 | 12 | **`ISSUE-30` (`#59`)** | `[ODSOFT]` | Co-resp. *(Coletiva; coord. Gonçalo)* | `OD 1.1–4.4` + `C1` | `ISSUE-12` a `28` | 🔴 **Fase final** — Índice mestre já criado pelo Rafael; preencher evidências das tuas issues + ensaio defesa |
@@ -95,8 +95,8 @@ Nestas 4 issues **não implementas** — o Lead faz e tu revisas o PR/entregáve
 
 Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas precisam de encaixe nos teus serviços:
 - [x] **`ISSUE-07` (`#36`, Rafael — RF1):** handler consumidor + compensação em `lms-readers` implementado e validado ponta-a-ponta com `lms-books` (2026-12-26).
-- [ ] **`ISSUE-10` (`#39`, Gonçalo — `lms-lendings`):** alinhar contratos dos **3 eventos de notificação do P1** (`LendingCreated`, `LendingReturned`, `LendingOverdue`) + `LendingRenewed` (cópia local CQRS) e o **bloqueio `PENDING_CLOSURE`** de leitor durante a Saga RF2.
-- [ ] **`ISSUE-11` (`#40`, Gonçalo — RF3):** consumidor + compensação em `lms-readers` já implementados (suporta múltiplos bloqueios por `sagaId`); falta integração real quando `lms-lendings` existir.
+- [x] **`ISSUE-10` (`#39`, Gonçalo — `lms-lendings`):** alinhar contratos dos **3 eventos de notificação do P1** (`LendingCreated`, `LendingReturned`, `LendingOverdue`) + `LendingRenewed` (cópia local CQRS) e o **bloqueio `PENDING_CLOSURE`** de leitor durante a Saga RF2.
+- [ ] **`ISSUE-11` (`#40`, Gonçalo — RF3):** consumidor + compensação em `lms-readers` já implementados (suporta múltiplos bloqueios por `sagaId`) e ensaiados com o `lms-lendings` real; a perda fecha também o empréstimo na cópia `reader_lendings`. Do lado do Gonçalo faltam os diagramas.
 - [x] **`ISSUE-13` (`#42`, Rafael — Pipelines Jenkins):** plugins QA/Actuator/SpotBugs/PITest e etapa `Contracts` (`publish`/`verify` + `canIDeploy`/`recordDeployment`) já integrados pelo Rafael nos 3 serviços ✅; assim que adicionares os testes Pact (`*CDCDefinitionTest` / `*FromPactBrokerCDCIT`) a `lms-readers` e `lms-authnusers`, o pipeline passa a publicá-los e verificá-los automaticamente.
 
 ---
@@ -126,7 +126,7 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [ ] *(Logo após `ISSUE-02` do Gonçalo)* Confirmar limiares finais e ambiente/hardware (`Swarm local` vs. remoto `#45`) e fechar revisão com Rafael e Gonçalo.
 - [ ] *(Após `ISSUE-14` do Gonçalo)* Validar os coletores contra o stack oficial da `ISSUE-14`.
 
-#### Passo 3: Arrancar `lms-readers` na `ISSUE-08` (`#37`) `[ARQSOFT]` — 🟢 ~90% feita
+#### Passo 3: Arrancar `lms-readers` na `ISSUE-08` (`#37`) `[ARQSOFT]` — 🟢 ~95% feita
 - **Alvo:** Nível 5 em `ARQSOFT 2.1, 2.2`.
 - [x] Criar `Projeto_2/services/lms-readers/` (Java 21, Spring Boot 3.2.5, PostgreSQL `readers_1`, `Dockerfile`, wrapper Maven, `infra/lms-readers/`, `dev-up.sh`, `01-create-databases.sql`).
 - [x] Portar notificações configuráveis do P1 (`email`, `sms`, `webhook`) com `LendingNotificationEventConsumer` + replicação local de `email`/`fullName` e projeção CQRS `reader_lendings` (`TM-05`).
@@ -150,7 +150,7 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 ### Onda 2 — Evolução `lms-authnusers` + Baseline P1 + Fase A de CDC & Smoke (Dias 3–6; `01` ✅ na `main` desde 21/12, `02` pendente)
 
-#### Passo 5: Completar `ISSUE-08` (`#37`) — Evolução de `lms-authnusers` `[ARQSOFT]` — 🟢 Feito (falta só integração real com `#39`)
+#### Passo 5: Completar `ISSUE-08` (`#37`) — Evolução de `lms-authnusers` `[ARQSOFT]` — 🟢 Feito
 - [x] Evoluir `Projeto_2/services/lms-authnusers/`:
   - [x] `spring-boot-starter-amqp`, `spring-boot-starter-actuator`, `micrometer-registry-prometheus` + plugins QA (JaCoCo, PITest, SpotBugs, `Jenkinsfile`) configurados. *(Dependências Pact entram na `ISSUE-12`.)*
   - [x] Outbox/eventos RabbitMQ, `OwnAccountApi` (`PATCH /api/users/me`), desativação de conta preservando histórico (`disableForSaga`/`reactivateIfDisabledBySaga`) e `UserSagaEventConsumer`.
@@ -171,42 +171,42 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
   - [x] `lms-readers` → `lms-authnusers` (`UserUpdated`, verificado no Broker) e `lms-authnusers` → `lms-readers` (`ReaderClosureCancelled`, publicado como `[PENDING]` até `#38`), mais *pacts* consumidor de `lms-readers` e `lms-authnusers` contra `lms-lendings`.
 - [x] Executar e documentar **2 cenários de incompatibilidade reais** (alteração *breaking* no payload em `lms-readers` e na `routingKey` em `lms-authnusers`) a bloquear a etapa `Contracts`, + análise crítica em [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md) (e `lms-readers` retirado de `PACT_CAN_I_DEPLOY_IGNORE`).
 
-#### Passo 8: Preparar `ISSUE-17` (`#46`) — Smoke Tests e Suite de Validação Pós-Deploy `[ODSOFT]` — 🟡 Scripts já / CI após `#43` e `#44`
+#### Passo 8: Preparar `ISSUE-17` (`#46`) — Smoke Tests e Suite de Validação Pós-Deploy `[ODSOFT]` — 🟡 ~70% feita (Parte A ✅ / CI após `#43` e `#44`)
 - **Nota C1:** ODSOFT corre já sobre os serviços existentes atrás do gateway (`http://localhost:8000`).
-- [ ] Escrever **smoke tests** automatizados (verificar `/actuator/health`, autenticação JWT e operações essenciais via gateway `:8000` e por serviço).
-- [ ] Escrever **suite de validação pós-deploy/pós-exposição** (reutilizada pelo Rafael em `ISSUE-15` Serviço A e `ISSUE-20` auto-revoke, e por ti em `ISSUE-19` Blue/Green).
-- [ ] *(Após `ISSUE-14` Gonçalo + `ISSUE-15` Rafael)* Integrar no pipeline Jenkins em **Dev e Staging**, gerar evidência de **sucesso e falha induzida a bloquear progressão**, e documentar âmbito, falsos positivos/negativos e tempos de execução (`ODSOFT 3.6`).
+- [x] Escrever **smoke tests** automatizados (`ci/validation/smoke_test.py`: `/actuator/health/readiness` e `/actuator/info` multi-réplica, autenticação JWT e operações essenciais via gateway `:8000` — 16/16 PASS em `2517,0 ms` na 1.ª corrida + 4 falhas controladas locais).
+- [x] Escrever **suite de validação pós-deploy/pós-exposição** (`ci/validation/post_deploy_validation.py` + helpers `smokeTest`/`postDeployValidation` endurecidos em `ci/service-pipeline.groovy`, reutilizável pelo Rafael em `ISSUE-15` Serviço A e `ISSUE-20` auto-revoke, e por ti em `ISSUE-19` Blue/Green — 30/30 PASS em `2065,6 ms`).
+- [ ] *(Após `ISSUE-14` Gonçalo + `ISSUE-15` Rafael)* Integrar no pipeline Jenkins em **Dev e Staging**, gerar evidência de **sucesso e falha induzida a bloquear progressão**, e fechar reutilização em ≥2 fluxos. *(Documentação, âmbito, falsos positivos/negativos e tempos já redigidos em [smoke-and-validation.md](../ODSOFT/pipelines/smoke-and-validation.md) e [issue-17-resumo.md](resumos/issue-17-resumo.md).)*
 
 ---
 
 ### Onda 3 — Saga RF2 + Fecho de Contratos CDC (`ARQSOFT` + `ODSOFT`) (Dias 6–9)
 
-#### Passo 9: Implementar `ISSUE-09` (`#38`) — RF2 (Student B*): Saga de Encerramento de Leitor `[ARQSOFT]` — 🔴 Esperar `05` e `10` (Gonçalo)
+#### Passo 9: Implementar `ISSUE-09` (`#38`) — RF2 (Student B*): Saga de Encerramento de Leitor `[ARQSOFT]` — 🟢 ~95% feita; esperar a `05` (Gonçalo)
 - **Exigência individual obrigatória** (`ARQSOFT 2.1, 2.2`).
-- [ ] *(Adiantar antes de `ISSUE-10`)* Desenhar diagramas **UML (sequência e estados)** cobrindo:
+- [x] *(Adiantar antes de `ISSUE-10`)* Desenhar diagramas **UML (`VP_N1..N3_CloseReader` e `VP_CloseReader_States`, `.puml` + `.png`)** cobrindo:
   1. **Caminho feliz:** `lms-readers` gera `sagaId` (UUID), marca leitor `PENDING_CLOSURE`, responde `202 Accepted` e publica `ReaderClosureRequested` (Outbox) → `lms-lendings` verifica ausência de empréstimos ativos, marca projeção local do leitor como `PENDING_CLOSURE` (bloqueando novos empréstimos durante a Saga!) e publica `ReaderLoansVerified` → **`lms-readers` (fechar filiação) e `lms-authnusers` (desativar conta) executam em paralelo (fan-out/fan-in)** → confirmação final.
   2. **Rejeição:** `lms-lendings` deteta empréstimo ativo e publica `ReaderHasActiveLoans` → `lms-readers` reverte `PENDING_CLOSURE` para `ACTIVE`.
   3. **Falha parcial + compensação:** se `lms-authnusers` falhar após fecho em `lms-readers`, evento de cancelamento compensa `lms-readers` e liberta o bloqueio `PENDING_CLOSURE` em `lms-lendings`.
   4. **Timeout:** scheduler periódico no serviço que espera deteta sagas `PENDING` expiradas e dispara compensação (nunca no RabbitMQ).
-- [ ] *(Adiantar antes de `ISSUE-10`)* Implementar lados de `lms-readers` e `lms-authnusers` cumprindo rigorosamente as **10 regras obrigatórias das Sagas**:
-  1. [ ] **Coreografia** via RabbitMQ (sem orquestrador central);
-  2. [ ] Resposta **`202 Accepted`** com `sagaId` (nunca `201`);
-  3. [ ] Estado **`PENDING`** até confirmação de todos os participantes;
-  4. [ ] **Passos em paralelo** (fan-out/fan-in) entre `lms-readers` e `lms-authnusers` após validação de `lms-lendings`;
-  5. [ ] **Compensação semântica só de quem alterou estado**;
-  6. [ ] **Timeout tratado pelo serviço que espera** (scheduler periódico — nunca no broker);
-  7. [ ] **Outbox em todos os passos** (com limite de tentativas e escalonamento);
-  8. [ ] **Consumidores idempotentes** (entrega *at-least-once*);
-  9. [ ] **IDs gerados no backend (UUID)**, não pela BD (`sagaId` + IDs de domínio em `lms-readers`);
-  10. [ ] **Sem compensação de compensações** (reenvio via Outbox até sucesso ou escalonamento).
-- [ ] *(Após `ISSUE-05` e `ISSUE-10` do Gonçalo)* Integrar verificação + bloqueio temporário com `lms-lendings`, garantir preservação integral do histórico, e executar testes automatizados completos (**sucesso, rejeição, compensação e timeout**).
+- [x] *(Adiantar antes de `ISSUE-10`)* Implementar lados de `lms-readers` e `lms-authnusers` cumprindo rigorosamente as **10 regras obrigatórias das Sagas**:
+  1. [x] **Coreografia** via RabbitMQ (sem orquestrador central);
+  2. [x] Resposta **`202 Accepted`** com `sagaId` (nunca `201`);
+  3. [x] Estado **`PENDING`** até confirmação de todos os participantes;
+  4. [x] **Passos em paralelo** (fan-out/fan-in) entre `lms-readers` e `lms-authnusers` após validação de `lms-lendings`;
+  5. [x] **Compensação semântica só de quem alterou estado**;
+  6. [x] **Timeout tratado pelo serviço que espera** (scheduler periódico — nunca no broker);
+  7. [x] **Outbox em todos os passos** (com limite de tentativas e escalonamento);
+  8. [x] **Consumidores idempotentes** (entrega *at-least-once*);
+  9. [x] **IDs gerados no backend (UUID)**, não pela BD (`sagaId` + IDs de domínio em `lms-readers`);
+  10. [x] **Sem compensação de compensações** (reenvio via Outbox até sucesso ou escalonamento).
+- [x] Integrar verificação + bloqueio temporário com `lms-lendings`, garantir preservação integral do histórico, e executar testes completos em execução real (**sucesso, rejeição, compensação e timeout**). *(Ensaio real pelo gateway a `2026-12-28`: sucesso, rejeição, `UserAccountDisableFailed` e timeout com compensação. Limite: os empréstimos ativos que ficaram no monólito, `#39`.)*
 
-#### Passo 10: Fechar Fase B da `ISSUE-12` (`#41`) — Contratos CDC Completos `[AMBOS]` *(Coordenador: Daniel)* — 🟡 Fase A feita; esperar `09` (RF2) e `10` (`lms-lendings`)
-- [ ] Adicionar os teus contratos CDC de `lms-readers` e `lms-authnusers` e coordenar os de `lms-books` (Rafael) e `lms-lendings` (Gonçalo), cobrindo **todas as interações reais de eventos**:
+#### Passo 10: Fechar Fase B da `ISSUE-12` (`#41`) — Contratos CDC Completos `[AMBOS]` *(Coordenador: Daniel)* — 🟡 ~90% feita
+- [x] Adicionar os teus contratos CDC de `lms-readers` e `lms-authnusers` e coordenar os de `lms-books` (Rafael) e `lms-lendings` (Gonçalo), cobrindo **todas as interações reais de eventos**:
   - [x] `lms-books` ↔ `lms-readers` (RF1: consolidação de género)
-  - [ ] `lms-books` ↔ `lms-lendings` (RF3: exemplar perdido; replicação de livros) — *pact* `books → lendings` publicado; falta o `lms-lendings` (`#39`)
-  - [ ] `lms-readers` ↔ `lms-lendings` (RF2: verificação/bloqueio de empréstimos; RF3: bloqueio de leitor; **Notificações P1: `LendingCreated`, `LendingReturned`, `LendingOverdue`**) — *pact* `readers → lendings` publicado (notificações e RF3); faltam RF2 (`#38`) e o `lms-lendings` (`#39`)
-  - [ ] `lms-readers` ↔ `lms-authnusers` (RF2: desativação de conta e compensação) — `UserUpdated` verificado e `ReaderClosureCancelled` publicado; falta o lado do `lms-readers` (`#38`)
+  - [x] `lms-books` ↔ `lms-lendings` (RF3: exemplar perdido; replicação de livros) — 4+6 interações verificadas num Broker de ensaio
+  - [x] `lms-readers` ↔ `lms-lendings` (RF2: verificação/bloqueio de empréstimos; RF3: bloqueio de leitor; **Notificações P1: `LendingCreated`, `LendingReturned`, `LendingOverdue`**) — 8+7 interações verificadas num Broker de ensaio
+  - [x] `lms-readers` ↔ `lms-authnusers` (RF2: desativação de conta e compensação — 3+1 interações verificadas no Broker; `can-i-deploy` verde nos 3 serviços)
 - [ ] Garantir evidência reproduzível (logs CI + Pact Broker) do **cenário de incompatibilidade a bloquear a CI** (obrigatório para Nível 5 em `ODSOFT 1.4` e `ARQSOFT 2.3`) — demonstrado localmente contra o Broker; falta registar os builds no Jenkins.
 - [x] Redigir análise crítica sobre abrangência, gestão de versões (`can-i-deploy`), evolução de esquemas e limitações dos CDC.
 
@@ -230,14 +230,14 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [ ] **Induzir falha controlada** na nova versão e demonstrar **switch-back imediato** para a cor estável.
 - [ ] Documentar autoria individual (Daniel), logs reproduzíveis, comparação com Canary/Rolling Update e compromissos de capacidade/custo.
 
-#### Passo 12: Executar `ISSUE-23` (`#52`) — Release Gradual + Evidência Principal de `ODSOFT 4.1` `[ODSOFT]` — 🔴 Esperar `14` (Gonçalo) e `18` (tu)
+#### Passo 12: Executar `ISSUE-23` (`#52`) — Release Gradual + Evidência Principal de `ODSOFT 4.1` `[ODSOFT]` — 🟡 medida em Swarm local / campanha oficial após `#31`, `#43`, `#45`, `#47`
 - **Critérios:** `ODSOFT 4.4` (Individual — **13,5%**) + **`ODSOFT 4.1` (9% — Exposição gradual sem interrupção observável)**.
 - **Regra da rubrica:** *Release* controla exposição aos utilizadores **separada do deployment** (o código já está implantado; não confundir com Canary Deployment!), e `4.1` exige **etapas progressivas de tráfego ou audiência** com medição contínua durante a transição.
-- [ ] Implementar a funcionalidade concreta definida na `ISSUE-02` atrás de **feature flag / segmentação determinística em runtime com estado partilhado entre réplicas (sem redeploy)** por anéis/percentagem de utilizadores ou tráfego (`0% → 10% → 25% → 50% → 100%`).
-- [ ] Validar explicitamente **inclusão** e **exclusão** por segmento/anel em cada etapa.
-- [ ] **Medir tráfego contínuo ao longo de todas as etapas de progressão** (pedidos, erros HTTP = `0`, latência e disponibilidade antes, durante e depois de cada transição, explicitando condições e limites de medição) — fechando **`ODSOFT 4.1` de forma blindada**.
-- [ ] Recolher métricas por etapa (latência, erros, adoção) e aplicar critérios objetivos de progressão ou recuo.
-- [ ] Documentar autoria individual (Daniel), comparar alternativas (Beta, A/B), analisar riscos de exposição progressiva e limites/enviesamentos das métricas.
+- [x] Implementar a funcionalidade concreta (`enhanced-account-profile` em `GET /api/users/me` de `lms-authnusers`) atrás de **feature flag / segmentação determinística em runtime com estado partilhado entre réplicas (sem redeploy)** por anéis/percentagem de utilizadores (`0% → 10% → 25% → 50% → 100%`).
+- [ ] Validar explicitamente **inclusão** e **exclusão** por segmento/anel em cada etapa. *(Verificado em Swarm local com 2 réplicas; falta corrida oficial após `#43`.)*
+- [ ] **Medir tráfego contínuo ao longo de todas as etapas de progressão** (pedidos, erros HTTP = `0`, latência e disponibilidade antes, durante e depois de cada transição, explicitando condições e limites de medição) — fechando **`ODSOFT 4.1` de forma blindada**. *(Medição preliminar: 0 erros em 6002 pedidos; a oficial aguarda `#31`, `#43`, `#45` e freeze `v1.0-frozen` de `#47`.)*
+- [ ] Recolher métricas por etapa (latência, erros, adoção) e aplicar critérios objetivos de progressão ou recuo. *(Recuo automático provado em 2 execuções preliminares; faltam os resultados oficiais.)*
+- [x] Documentar autoria individual (Daniel), comparar alternativas (Beta, A/B), analisar riscos de exposição progressiva e limites/enviesamentos das métricas ([gradual-release.md](../ODSOFT/rollout-release/gradual-release.md), [issue-23-resumo.md](resumos/issue-23-resumo.md)).
 
 ---
 
@@ -335,18 +335,19 @@ flowchart LR
 
 ---
 
-## 4. Resumo Executivo (`2026-12-27` — 7 dias até `2027-01-03`)
+## 4. Resumo Executivo (`2026-12-28` — 6 dias até `2027-01-03`)
 
 1. **Já concluído pelo Daniel (só aguardam fecho de dependências do Gonçalo):**
    - ✅ **`ISSUE-04` (`#33`):** ADD Iteração 2 no formato das aulas (`TM-04..06`, incluindo Traefik/MongoDB e catálogo), catálogo de eventos, vistas UML N3 (`lms-readers` e `lms-authnusers`) e fluxo de eventos (`VA_N2_EventFlow`).
-   - ✅ **`ISSUE-08` (`#37`):** `lms-readers` + `lms-authnusers` completos, RF1 validado ponta-a-ponta, CI/SpotBugs verdes, PITest **83%** (`lms-readers`) e **86% / 0 sobreviventes** (`lms-authnusers`).
+   - ✅ **`ISSUE-08` (`#37`):** `lms-readers` + `lms-authnusers` completos, RF1 validado ponta-a-ponta, CI/SpotBugs verdes, PITest **85%** (`lms-readers`) e **92%** (`lms-authnusers`); os 3 eventos de notificação P1 ensaiados com o `lms-lendings` real.
    - ✅ **`ISSUE-18` (`#47`):** protocolo de medição (`Y = 40 req/s`, pico `60 req/s`), desenho experimental e scripts comuns em `campaigns/common/`.
-   - ✅ **`ISSUE-12` Fase A (`#41` — CDC / Pact):** Pact integrado em `lms-readers` e `lms-authnusers`, 9 *pacts* publicados no Broker (13 interações verificadas: `books ↔ query`, `books ↔ readers` RF1, `readers → authnusers`), 2 falhas *breaking* comprovadas e análise crítica em [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md). Faltam só contratos RF2 (`#38`), `lms-lendings` (`#39`) e gate CD (`#44`).
-2. **Próximos passos imediatos (sem depender de ninguém):**
-   - **1.º — `ISSUE-09` (`#38` — RF2 individual):** implementar já o iniciador em `lms-readers` (`POST /api/readers/{year}/{seq}/closure-requests` → `202 Accepted`, `PENDING_CLOSURE`, *timeout scheduler*, compensação, testes de integração com stub de `lms-lendings` e fecho dos contratos Pact de RF2 entre `lms-readers` e `lms-authnusers`) + diagramas `VP_N1..N3` e estados no mesmo estilo do [RF1](../ARQSOFT/system-to-be/functional-requirements/rf1-consolidacao-genero.md).
-   - **2.º — `ISSUE-17` (`#46` — Smoke + Validação):** escrever e testar localmente contra o gateway `:8000` (`./infra/dev-up.sh`).
-   - **3.º — `ISSUE-25` Bloco 1 (`#54` — Baseline P1):** escrever scripts k6 em `campaigns/load/` e ensaiá-los contra o monólito P1 (já em Docker em `infra/lms-monolith/`). A baseline oficial só corre depois de congelar o protocolo (`#31` + revisão dos colegas).
+   - ✅ **`ISSUE-09` (`#38` — RF2 individual, ~95%):** iniciador em `lms-readers` (`POST /api/readers/{year}/{seq}/closure-requests` → `202 Accepted`, `PENDING_CLOSURE`, *fan-out/fan-in*, rejeição sem cancelamento, falha parcial com compensação, *timeout scheduler*, confirmações tardias, bloqueio `PATCH` em `PENDING_CLOSURE`), 21 testes RF2/domínio (`ReaderClosureSaga` 95.7% PITest), diagramas `VP_N1..N3_CloseReader` + `VP_CloseReader_States` (`.puml` + `.png`) e [rf2-encerramento-leitor.md](../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md) (incluindo decisão **D5** sobre JWT *stateless*).
+   - ✅ **`ISSUE-12` (`#41` — CDC / Pact, ~90%):** 9 *pacts* publicados no Broker (16 interações verificadas: `books ↔ query`, `books ↔ readers` RF1, **`readers ↔ authnusers` RF2**), **`can-i-deploy --ignore lms-lendings` verde (`exit 0`) nos 3 serviços**, 2 falhas *breaking* comprovadas e análise crítica em [cdc-contracts.md](../ODSOFT/pipelines/cdc-contracts.md). Os contratos do `lms-lendings` foram verificados num Broker de ensaio (11 *pacts*, 43 interações); faltam as provas no Jenkins e o gate CD (`#44`).
+   - ✅ **`ISSUE-17` Parte A (`#46` — Smoke + Validação, ~70%):** suites Python *stdlib* multi-réplica (`ci/validation/`), helpers `smokeTest`/`postDeployValidation` endurecidos em `ci/service-pipeline.groovy`, 18/18 auto-testes, execução real local contra `dev-up.sh` (29/29 smoke + 50/50 pós-deploy com os 4 serviços + falhas controladas com `exit 1` e 0 segredos), [smoke-and-validation.md](../ODSOFT/pipelines/smoke-and-validation.md) e [issue-17-resumo.md](resumos/issue-17-resumo.md). Falta ligar em Dev/Staging no Jenkins (`#43`, `#44`) e a reutilização num 2.º fluxo (`#44` ou `#48`), porque o Canary (`#49`) já usa a suite.
+   - ✅ **`ISSUE-23` (`#52` — Release Gradual + `4.1`):** motor `featureflags` partilhado em `lms-authnusers` (PostgreSQL `T_FEATURE_FLAG` + cache TTL `500 ms` + invalidação RabbitMQ *fanout* + hash SHA-256 determinístico + *kill switch* + métricas Prometheus), `GET /api/users/me` (`v1`/`v2`), campanha `campaigns/rollout-release/` (CLI *stdlib*, `k6` malha aberta, `--test-rollback`), [gradual-release.md](../ODSOFT/rollout-release/gradual-release.md) e [issue-23-resumo.md](resumos/issue-23-resumo.md). Medida em Swarm local com 2 réplicas (preliminar); falta a execução oficial após `#31`, `#43`, `#45` e *freeze* de `#47`.
+2. **Próximo passo imediato (sem depender de ninguém):**
+   - **`ISSUE-25` Bloco 1 (`#54` — Baseline P1):** escrever scripts k6 em `campaigns/load/` e ensaiá-los contra o monólito P1 (já em Docker em `infra/lms-monolith/`). A baseline oficial só corre depois de congelar o protocolo (`#31` + revisão dos colegas).
 3. **Bloqueio crítico a alinhar com o Gonçalo (urgente):**
    - **`#43` (`ISSUE-14`, IaC Dev/Staging/Prod com ≥2 réplicas):** bloqueia quase todo o ODSOFT da equipa (`#44`, `#45`, `#46`, `#48`, `#49`, `#50`, `#52`, `#54` Staging e `#57` Scaling).
-   - **`#31` (`ISSUE-02`), `#34` (`ISSUE-05`) e `#39` (`ISSUE-10` `lms-lendings`):** necessários para fechar `#33`/`#37`/`#38`/`#41` Fase B e comparação P1 vs. P2 em `#54`.
-   - **Notas para quando `#43` sair:** na `ISSUE-19` (Blue/Green) usar **`traefik:v3.6.2`** e `hostname: localhost` nos *health checks*; na `ISSUE-23` (Release Gradual + `4.1`) usar feature flag com **estado partilhado entre réplicas** (sem redeploy).
+   - **`#31` (`ISSUE-02`) e `#34` (`ISSUE-05`):** necessários para fechar `#33`/`#37`/`#38` e a comparação P1 vs. P2 em `#54`.
+   - **Nota para quando `#43` sair:** na `ISSUE-19` (Blue/Green) usar **`traefik:v3.6.2`** e `hostname: localhost` nos *health checks*.

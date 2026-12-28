@@ -2,7 +2,7 @@
 
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) — `[AMBOS] Protocolo de Medição Repetível e Instrumentação de Observabilidade para Campanhas`  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
-> **Data de atualização:** `2026-12-27`  
+> **Data de atualização:** `2026-12-28`  
 > **Progresso atual:** **~75% concluído** *(100% da Parte A autónoma concluída, revista e validada; faltam sincronizações com `ISSUE-02`, `ISSUE-14`, `ISSUE-16` e revisão/congelamento em PR pelos colegas para fechar a 100%)*
 
 ---
@@ -13,7 +13,7 @@
 
 | Ficheiro | Conteúdo |
 |---|---|
-| [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | Protocolo de Medição Repetível de ODSOFT (`v0.9-pre-freeze`): distinção `C2` (`[NEGÓCIO]`/`[EXPERIMENTAL]`/`[OPERACIONAL]`), mapa completo das campanhas dos 3 elementos (`C-LOAD-*`, `C-SCALE`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`, `C-REL-TEAM`), variáveis, catálogo de métricas `M1–M9`, justificação de ferramentas (`k6` + coletores leves), diagnóstico atual de Actuator/Micrometer nos serviços, *dataset* comum P1/P2 (10 ISBNs de *bootstrap*), procedimento (*warm-up* em pré-execução separada, exportação obrigatória de `p(99)`, duração, `n = 3` repetições, *cool-down*), critérios de aceitação provisórios, higiene de segredos, estrutura de `campaigns/` e ameaças à validade (incluindo âmbito por nó em Swarm). |
+| [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | Protocolo de Medição Repetível de ODSOFT (`v0.10-pre-freeze`): distinção `C2` (`[NEGÓCIO]`/`[EXPERIMENTAL]`/`[OPERACIONAL]`), mapa completo das campanhas dos 3 elementos (`C-LOAD-*`, `C-SCALE`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`, `C-REL-TEAM`), variáveis, catálogo de métricas `M1–M9` e `M4u`, justificação de ferramentas (`k6` + coletores leves), diagnóstico atual de Actuator/Micrometer nos serviços, *dataset* comum P1/P2 (10 ISBNs de *bootstrap*), procedimento (*warm-up* em pré-execução separada, exportação obrigatória de `p(99)`, duração, `n = 3` repetições, *cool-down*), critérios de aceitação provisórios, higiene de segredos, estrutura de `campaigns/` e ameaças à validade (incluindo âmbito por nó em Swarm). |
 | [`../ARQSOFT/experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md) | Desenho experimental delimitado de ARQSOFT (`C1`, `2.4`): matriz `EXP-PERF-01`, `EXP-AVAIL-01..03`, `EXP-ELAST-01` e `EXP-COMPAT-01`, regras de comparação justa P1 vs. P2 (1 instância vs. múltiplas instâncias), tabela de rastreabilidade de reutilização ODSOFT → ARQSOFT (versão/commit/autoria) e ligação à revisão crítica de ADD (`ISSUE-29`). |
 | [`../../campaigns/common/collect-meta.sh`](../../../campaigns/common/collect-meta.sh) | Coletor portável (Linux / macOS / Windows Git Bash) que gera `run-meta.json` com `run_id`, commit/branch Git, especificações CPU/RAM do host (incluindo `GlobalMemoryStatusEx` em Windows), versões de ferramentas (`k6`, Python), orquestrador (`compose`/`swarm`/`host`) e imagens/digests SHA256 (`RepoDigests`)/réplicas — sem nunca exportar segredos ou variáveis de ambiente. |
 | [`../../campaigns/common/collect-metrics.sh`](../../../campaigns/common/collect-metrics.sh) | Coletor leve e portável de séries temporais (`docker stats` normalizado para `MiB`/`MB` + `docker service ls` em Swarm + *probes* HTTP `/actuator/health` parametrizáveis) que exporta `container-metrics.csv`. Recolhe também métricas Prometheus (`--prometheus`), termina de forma limpa com `--stop-file` e conta as amostras perdidas; se o Docker não responder, falha com erro visível. |
@@ -35,6 +35,9 @@
 9. **Telemetria perdida sem aviso:** com o Docker lento, o coletor passava a recolher só *probes* sem o dizer. Agora falha com erro visível.
 10. **Paragem no Windows:** `kill -INT` não chega ao Python no Git Bash; substituído por `--stop-file`.
 
+11. **A disponibilidade (`M4`) não via os `404` do *gateway*:** a campanha da `#56` mostrou que, com a única réplica em baixo, metade dos pedidos falhava e a `M4` só contava 6 % e 16 %. Criada a `M4u` (disponibilidade útil), que conta também os `4xx` inesperados. Recalculados os 57 resultados já publicados: todas as métricas anteriores dão o mesmo valor.
+12. **Campanhas feitas antes do congelamento:** Canary, Beta, disponibilidade e Release Gradual já têm execuções com versões `v0.x`. A secção 1.3 do protocolo assume o desvio: são preliminares, não se misturam com as oficiais e não servem para ajustar limiares.
+
 ### Validação técnica efetuada
 
 - Verificação de sintaxe (`bash -n`, `python3 -m py_compile` e validação estrutural de `k6-helpers.js`) sem erros.
@@ -53,7 +56,7 @@ A `ISSUE-18` (`#47`) **não pode ser fechada a 100% ainda** porque depende de en
 | 1 | `TODO(#31)` | **`ISSUE-02` (`#31`)** — PO & Cenários *(dependência formal)* | **Gonçalo** *(Lead)* | Substituir os valores `[PROVISÓRIO #31]` em [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) e [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md) pelos valores oficiais de `Y` req/período, mix leitura/escrita, SLAs (`p95`/`p99`/erro), escopo/duração das falhas controladas e IDs dos cenários. | `C1`/`C2` exigem rastreabilidade aos cenários acordados com o PO / pressupostos oficiais do grupo antes do congelamento do protocolo. |
 | 2 | `TODO(#43)` | **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod + Traefik *(dependência formal)* | **Gonçalo** | Preencher os nomes finais dos stacks/serviços/redes de Staging e Production na Secção 4.1 e validar `collect-meta.sh` + `collect-metrics.sh` contra o stack Swarm real (`≥2` réplicas, sem o bug atual de `postgres` `replicas: 2`). | Garante que os coletores funcionam sem ajustes manuais nas campanhas oficiais (`ISSUE-25`, `26`, `27`, `19`, `23`). |
 | 3 | `TODO(#45)` | **`ISSUE-16` (`#45`)** — Servidor Docker Remoto *(alinhamento)* | **Gonçalo** | Confirmar na Secção 4.1 se as campanhas correm em Swarm local ou no servidor Docker remoto (e respetivas especificações de host/ligação Docker Context). | Impacta diretamente o hardware declarado e as ameaças à validade das medições. |
-| 4 | — | **Revisão e Freeze em PR** | **Rafael + Gonçalo** | Rever os documentos e scripts (confirmando cobertura de `ISSUE-25`, `26`, `27`, `19`, `23` e `20–24`), aprovar em PR no repositório do grupo e promover a versão para `v1.0-frozen` **antes** da primeira campanha. | Regra de equipa nas `[AMBOS]` (*Lead executa, colegas revisam*) e exigência de `C1` (*protocol before campaigns*). |
+| 4 | — | **Revisão e Freeze em PR** | **Rafael + Gonçalo** | Rever os documentos e scripts (confirmando cobertura de `ISSUE-25`, `26`, `27`, `19`, `23` e `20–24`), aprovar em PR no repositório do grupo e promover a versão para `v1.0-frozen` **antes** das campanhas oficiais (as já feitas são preliminares). | Regra de equipa nas `[AMBOS]` (*Lead executa, colegas revisam*) e exigência de `C1` (*protocol before campaigns*). |
 
 *(Nota complementar: a exposição de `/actuator/prometheus` em `lms-authnusers` já foi feita na `ISSUE-08`; a de `lms-books` será alinhada na `ISSUE-06`–`13`, não bloqueando o funcionamento base de `collect-metrics.sh` que opera ao nível de contentores e probes HTTP.)*
 

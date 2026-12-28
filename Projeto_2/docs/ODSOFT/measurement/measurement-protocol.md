@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ODSOFT *(reutilizado parcialmente em ARQSOFT via [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md))*  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
-> **Versão do protocolo:** `v0.9-pre-freeze` (`2026-12-26`)  
-> **Estado:** 🟡 **Parte A concluída (~75%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts locais concluídos; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** da execução de qualquer campanha.
+> **Versão do protocolo:** `v0.10-pre-freeze` (`2026-12-28`); histórico na secção 1.3  
+> **Estado:** 🟡 **Parte A concluída (~75%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts locais concluídos; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** das campanhas oficiais. As execuções já feitas são preliminares (secção 1.3).
 
 ---
 
@@ -32,6 +32,20 @@ Para evitar ambiguidades na avaliação, todos os parâmetros deste protocolo es
 | **C-ROLLOUT-REL** | Transição Zero-Downtime (Blue/Green e Release Gradual) | `ISSUE-19` & `ISSUE-23` (Daniel) | `ODSOFT 3.8`, `4.1`, `4.4` | Durante a comutação Blue→Green e durante as etapas progressivas da Release Gradual (`0% → 10% → 25% → 50% → 100%`), ocorrem erros HTTP ou quebras de disponibilidade sob tráfego contínuo? |
 | **C-REL-TEAM** | Rollout/Release dos Colegas (Canary+Auto-Revoke, Rolling+Dark/Kill, Beta e A/B) | `ISSUE-20`, `22` (Rafael) · `ISSUE-21`, `24` (Gonçalo) | `ODSOFT 3.8`, `4.2`, `4.3`, `4.4` | Qual o tempo de deteção/revogação automática no Canary (`4.2`), a continuidade no Rolling Update (`3.8`), a inclusão/exclusão em Beta e as métricas comparativas sem enviesamento em A/B Testing (`4.4`)? |
 
+### 1.3 Versões e execuções anteriores ao congelamento
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| `v0.9-pre-freeze` | `2026-12-26` | Primeira versão completa, usada nas campanhas Canary (`#49`), Beta (`#51`) e de disponibilidade (`#56`) |
+| `v0.10-pre-freeze` | `2026-12-28` | Acrescenta a disponibilidade útil (`M4u`), porque a `M4` não vê os `404`/`405` do *gateway* sem réplicas, e as regras desta secção. As fórmulas das outras métricas não mudaram: recalcular os resultados já publicados dá os mesmos valores |
+
+O [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) pede o protocolo **antes** das campanhas. Já há execuções feitas antes do congelamento, e o desvio fica assumido em vez de escondido:
+
+1. **As execuções com versão `v0.x` são preliminares.** Servem para validar os scripts, encontrar defeitos e comparar antes e depois da correção no mesmo ambiente. O relatório indica sempre a versão (`protocol_version` em `run-meta.json`).
+2. **Os resultados oficiais são os repetidos com a `v1.0-frozen`**, nos ambientes finais. Se não houver tempo para repetir alguma campanha, o relatório cita a execução preliminar com essa ressalva.
+3. **Os limiares não se ajustam aos resultados preliminares.** Vêm da `#31`. Se mudar um limiar ou uma fórmula, a razão fica escrita na tabela acima.
+4. **Não se juntam versões diferentes** na mesma mediana nem na mesma comparação antes/depois.
+
 ---
 
 ## 2. Variáveis Experimentais e Catálogo Formal de Métricas
@@ -55,6 +69,7 @@ Todas as campanhas devem reportar um subconjunto definido e consistente das mét
 | **M2** | **Débito (*Throughput*)** | `req/s` | Total de pedidos HTTP concluídos dividido pela duração efetiva da janela de medição. | k6 (`http_reqs.rate`) |
 | **M3** | **Taxa de Erro HTTP** | `%` | `(pedidos com status ≥ 400 ou timeout/erro de rede) / total de pedidos × 100`, discriminando `4xx`, `5xx` e falhas de transporte (`status = 0`). | k6 (`http_req_failed` + contadores por classe) |
 | **M4** | **Disponibilidade Observada** | `%` | `(1 − taxa_erro_5xx_ou_transporte) × 100` durante a janela de medição ativa; complementarmente, fração de intervalos de `1 s` com ≥1 resposta `2xx` e 0 erros `5xx` ou de transporte, calculada pelo `summarize-run.py`. | k6 (`k6-timeseries.csv`) + probes |
+| **M4u** | **Disponibilidade Útil** | `%` | `(1 − (5xx + transporte + 4xx inesperados) / total) × 100`. O tráfego das campanhas só pede recursos que existem, com credenciais válidas: um `4xx` é uma resposta errada, exceto os códigos que o cenário declara como esperados. **Reporta-se sempre ao lado da `M4`**, e os critérios de aceitação de continuidade aplicam-se à menor das duas. | k6 (`http_status_unexpected_4xx`) |
 | **M5** | **Consumo de CPU e Memória** | `% CPU`, `MiB` | Série temporal de CPU% e RSS/Working Set (`MemUsage`) por contentor aplicacional e de infraestrutura (Traefik, PostgreSQL, RabbitMQ). | `collect-metrics.sh` (`docker stats`) |
 | **M6** | **Contagem de Réplicas (Desejadas vs. Ativas/Saudáveis)** | `unidades` | Número de réplicas configuradas vs. em estado `running`/`healthy` ao longo do tempo. | `collect-metrics.sh` (`docker service ls` / `docker ps`) |
 | **M7** | **Tempo de Deteção (`TTD`) e Recuperação (`TTR`)** | `s` | `TTD = t_deteção − t_injeção_falha`; `TTR = t_serviço_saudável_e_erros_zero − t_injeção_falha`. | `events.csv` (`mark-event.sh`) + `container-metrics.csv` + `k6-timeseries.csv`. A origem de cada instante (marcado ou deduzido) fica no `summary.md` |
@@ -129,7 +144,7 @@ Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permiti
    - `summaryTrendStats: SUMMARY_TREND_STATS` (ou `--summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)"`), pois por omissão o `k6` **não exporta `p(99)`**;
    - `measurementOptions(cenários, thresholds)`, que marca os pedidos dos cenários com `phase:measure`. O `summarize-run.py` usa só esses pedidos: sem isto, o login do `setup()` entrava na contagem e na latência máxima;
    - `--out csv=<pasta>/k6-timeseries.csv` em `C-AVAIL`, `C-ELAST`, `C-ROLLOUT-REL` e `C-REL-TEAM`, para a disponibilidade por segundo, o `TTD` e o `TTR`;
-   - `recordStatusClass(res)` para emitir os contadores discriminados `http_status_2xx`, `http_status_4xx`, `http_status_5xx` e `http_status_transport`, permitindo ao `summarize-run.py` calcular a disponibilidade (`M4`) estritamente sobre falhas de servidor/transporte (`5xx + status=0`).
+   - `recordStatusClass(res)` para emitir os contadores discriminados `http_status_2xx`, `http_status_4xx`, `http_status_5xx` e `http_status_transport`, permitindo ao `summarize-run.py` calcular a disponibilidade (`M4`) sobre falhas de servidor/transporte (`5xx + status=0`). Emite também `http_status_unexpected_4xx`, para a `M4u`; se um `4xx` for a resposta certa, declara-se: `recordStatusClass(res, [404])`.
 4. **Janela de Medição Estável:**
    - Campanhas de carga (`C-LOAD-P1`, `C-LOAD-STG`, `C-SCALE`): mínimo **`120 s`** por nível de carga (nominal e pico `>Y`).
    - Campanha de elasticidade (`C-ELAST`): **`60 s` base → `180 s` pico (`>Y`) → `180 s` regresso à base** (garantindo tempo suficiente para observar *scale-up*, estabilização, *scale-down* e libertação de memória/CPU).
@@ -210,6 +225,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 |---|---|---|---|
 | **Validade Interna (Hardware Partilhado)** | Gerador de carga (`k6`), microserviços, PostgreSQL, RabbitMQ e Traefik a correr na mesma máquina (ou VM com recursos limitados). | Contenção de CPU/I/O distorce latências p95/p99 e mascara ganhos reais de escalabilidade horizontal. | Registar CPU/RAM do host em `run-meta.json`, correr `k6` a partir de host separado sempre que possível, e monitorizar CPU do próprio host/contentores durante o ensaio. |
 | **Validade de Medição (Granularidade de Amostragem)** | `docker stats` e *probes* de saúde amostrados a cada `1–2 s` podem não capturar picos sub-segundo de CPU ou micro-cortes `< 1 s`. | Disponibilidade aparente de `100%` nos *probes* mesmo com pequenas falhas transitórias. | A disponibilidade (`M4`) é medida primariamente pelo fluxo contínuo de pedidos do `k6` (todos os pedidos contam, via `http_status_5xx` + `http_status_transport`), usando `collect-metrics.sh` apenas para recursos e estado de réplicas. |
+| **Validade de Medição (Respostas Erradas sem `5xx`)** | Sem réplicas, o *gateway* pode responder `404`/`405`, que a `M4` não conta como falha. Medido na `#56`: com a única réplica em baixo falharam 48 % e 50 % dos pedidos, mas a `M4` só contou 6 % e 16 %. | Disponibilidade sobrestimada precisamente quando o serviço desaparece. | Reportar a `M4u` ao lado da `M4`. As execuções `v0.9` não têm este contador: a da `#56` corrige-o com a contagem própria de `404`, e nas outras o `summary.md` avisa se houve `4xx`. |
 | **Validade de Medição (Âmbito por Nó em Swarm)** | Em Docker Swarm, `docker stats --no-stream` reporta apenas os contentores em execução no nó Docker alvo (enquanto `docker service ls` vê a contagem global de réplicas). | Num cluster Swarm multi-nó, o consumo de CPU/RAM de réplicas noutros nós não apareceria num único `docker stats`. | Em Swarm single-node (Docker Desktop ou VM única ISEP) todas as réplicas correm no mesmo nó; se houver vários nós na `ISSUE-16`, recolher por nó ou documentar explicitamente a limitação. |
 | **Validade de Medição (*Coordinated Omission*)** | Em carga em malha fechada (VUs bloqueados à espera de resposta), um abrandamento do servidor reduz artificialmente a taxa de chegada de novos pedidos. | Latências de cauda (`p99`) ficam subestimadas durante falhas ou saturação. | Nas campanhas de taxa fixa (`C-LOAD-*`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`), usar executores de **taxa de chegada aberta** no k6 (`constant-arrival-rate` / `ramping-arrival-rate`), com `maxVUs` suficiente: o `summary.md` avisa se o k6 deixou pedidos por lançar. |
 | **Validade Interna (Estado da BD e Cache / JIT)** | Primeira execução com JVM fria ou crescimento acumulado da BD entre ensaios altera tempos de resposta. | Resultados não comparáveis entre a repetição 1 e a repetição 3. | *Warm-up* obrigatório de `30 s` corrido como pré-comando separado (excluído de `k6-summary.json`), `n = 3` repetições com mediana + IQR, e *dataset*/*bootstrap* controlado entre configurações. |
@@ -218,11 +234,11 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 
 ---
 
-## 8. Checklist de Congelamento do Protocolo (`v0.9 → v1.0-frozen`)
+## 8. Checklist de Congelamento do Protocolo (`v0.10 → v1.0-frozen`)
 
-Antes de correr a primeira campanha oficial (`ISSUE-25` Bloco 1), confirmar todos os pontos:
+Antes de correr a primeira campanha oficial, confirmar todos os pontos:
 
 - [ ] `TODO(#31)` — Preencher limiares oficiais (`Y`, SLA p95/p99, mix leitura/escrita, duração/escopo de falhas) e IDs dos cenários fechados na `ISSUE-02` (Gonçalo).
 - [ ] `TODO(#43)` — Atualizar Secção 4.1 com os nomes definitivos dos stacks/serviços/redes de Staging e Production e validar `collect-metrics.sh` em Docker Swarm (≥2 réplicas) após a `ISSUE-14` (Gonçalo).
 - [ ] `TODO(#45)` — Fixar na Secção 4.1 se as campanhas oficiais correm em Swarm local ou no servidor Docker remoto da `ISSUE-16` (Gonçalo).
-- [ ] Revisão e aprovação por **Rafael Brandão** e **Gonçalo Neto** em PR, registando o commit de congelamento (`v1.0-frozen`) com data anterior a todas as pastas `results/` em `Projeto_2/campaigns/`.
+- [ ] Revisão e aprovação por **Rafael Brandão** e **Gonçalo Neto** em PR, registando o commit de congelamento (`v1.0-frozen`) com data anterior a todas as execuções **oficiais**. As pastas `results/` mais antigas ficam como preliminares (secção 1.3).

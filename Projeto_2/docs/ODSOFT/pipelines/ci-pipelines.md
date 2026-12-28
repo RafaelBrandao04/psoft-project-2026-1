@@ -32,10 +32,10 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 
 | Verificação | Condição | Valor atual (28/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 23, readers 37 + 20, lendings 103 + 36 |
-| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 86 %, readers 83 %, lendings 98 % |
+| Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 58, readers 50 + 30, lendings 106 + 38 |
+| Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 92 %, readers 85 %, lendings 98 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
-| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 9 *pacts* publicados (13 interações verificadas: `books ↔ query`, `books ↔ readers` RF1, `readers → authnusers`) |
+| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 11 *pacts*, 43 interações verificadas num Broker de ensaio local; no Jenkins, `lms-lendings-ci` #1 verificou os *pacts* dos outros três |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 
@@ -124,7 +124,7 @@ As credenciais do Broker entram só por `withCredentials` (`PACT_BROKER_USERNAME
    - `can-i-deploy` de `lms-readers` e de `lms-authnusers` **recusado** enquanto a expectativa `lms-authnusers → lms-readers` (`ReaderClosureCancelled`, `#38`) estiver falhada.
 4. **Duas falhas *breaking* contra contratos já verificados na `main`:** renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` (`lms-readers`) e alterar a `routingKey` de `UserUpdated` (`lms-authnusers`) fizeram falhar a etapa `Contracts` (`BUILD FAILURE`), antes da construção de imagem.
 
-**O `lms-lendings` já verificou no Broker os *pacts* dos outros três (`lms-lendings-ci` #1).** Só é preciso `PACT_CAN_I_DEPLOY_IGNORE=lms-lendings` enquanto não estiver instalado no ambiente de destino; depois a lista fica vazia. Isto chega para o `lms-books`, mas não para o `lms-readers` nem para o `lms-authnusers`: com os dois no mesmo ambiente, são recusados até o `lms-readers` publicar `ReaderClosureCancelled` (`#38`). Por isso, a `#38` tem de estar feita antes de o *gate* ser ligado ao Serviço B (`lms-authnusers`) na `#44`. Acrescentar `lms-readers` à lista não é solução, porque esconderia também os contratos já verificados com o `lms-books`.
+**O `lms-lendings` já verificou no Broker os *pacts* dos outros três (`lms-lendings-ci` #1).** Só é preciso `PACT_CAN_I_DEPLOY_IGNORE=lms-lendings` enquanto não estiver instalado no ambiente de destino; depois a lista fica vazia. Para o `lms-readers` e o `lms-authnusers` é também preciso que o Broker tenha a verificação de `ReaderClosureCancelled`, já implementado na `#38`; até esse código passar pela etapa `Contracts`, os dois são recusados. Acrescentar `lms-readers` à lista não é solução, porque esconderia também os contratos já verificados com o `lms-books`.
 
 ## Registo de contentores
 

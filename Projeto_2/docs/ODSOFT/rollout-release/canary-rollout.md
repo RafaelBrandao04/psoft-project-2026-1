@@ -7,7 +7,7 @@
 | [`infra/rollout/canary/stack.yml`](../../../infra/rollout/canary/stack.yml) | Stack Swarm: Traefik, PostgreSQL, RabbitMQ, MongoDB, `lms-authnusers` e duas *slots* (`blue`, `green`) de cada papel CQRS do `lms-books` |
 | [`stack-up.sh`](../../../infra/rollout/canary/stack-up.sh) | Sobe o stack com a *release* estável na *slot* `blue` (2 réplicas por papel), semeia o *dataset* e valida-o |
 | [`canary.sh`](../../../infra/rollout/canary/canary.sh) | O rollout: *deploy* sem exposição, etapas de peso, validação, *guardrails*, revogação ou promoção |
-| [`validate-release.sh`](../../../infra/rollout/canary/validate-release.sh) | Testes de validação da *release* (substituível pela suite da `#46` com `VALIDATION_CMD`) |
+| [`validate-release.sh`](../../../infra/rollout/canary/validate-release.sh) | Testes de validação da *release* usados pelo `stack-up.sh` e nas máquinas sem Python. O `canary.sh` usa por omissão a suite da `#46` ([`canary-validation.sh`](../../../ci/validation/canary-validation.sh)); `VALIDATION_CMD` escolhe outra |
 | [`routes.yml`](../../../infra/rollout/canary/routes.yml), [`lib.sh`](../../../infra/rollout/canary/lib.sh) | Rotas do Traefik e funções comuns (pesos, estado das *slots*, métricas) |
 | [`campaigns/rollout-release/canary/`](../../../campaigns/rollout-release/canary/) | Tráfego contínuo k6 e `run-canary.sh` (uma execução medida); resultados em `results/` |
 | [`Jenkinsfile`](../../../infra/rollout/canary/Jenkinsfile) | Job `lms-books-canary`: a execução medida sobre a imagem do último `lms-books-ci` (por *digest*), com a evidência arquivada no *build* |
@@ -36,6 +36,8 @@
 - **Promoção:** a candidata fica com 100 % e passa a viva. A anterior é drenada (`DRAIN_SECONDS`) e escalada para 0.
 
 ### 1.1 Testes de validação da *release*
+
+Por omissão corre a [suite pós-deploy da `#46`](../pipelines/smoke-and-validation.md#via-canarysh-49), que cobre a versão candidata nos dois papéis, leituras, escrita de uma cópia e segurança (não inclui o caso do livro inexistente). O ensaio local está [registado com a suite](../pipelines/smoke-and-validation.md#4-evidências-de-validação-local-após-revisão-2026-12-28). A tabela descreve o `validate-release.sh`, que foi a suite das execuções da secção 3 e continua a correr nas máquinas sem Python.
 
 | Verificação | Lado | Esperado |
 |---|---|---|
@@ -175,5 +177,5 @@ Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revoga
 ## 5. Pendentes
 
 - Correr o mesmo `canary.sh` nos ambientes da `#43` (servidor remoto da `#45`) e chamá-lo na promoção para produção do serviço A (`#44`).
-- Trocar `validate-release.sh` pela suite da `#46` quando existir (`VALIDATION_CMD`).
+- Repetir o job `lms-books-canary` com a suite da `#46`: os *builds* #1 a #4 correram ainda com o `validate-release.sh`.
 - Repetir as execuções depois do congelamento do protocolo (`v1.0-frozen`, secção 8): estas correram com `v0.9-pre-freeze`.
