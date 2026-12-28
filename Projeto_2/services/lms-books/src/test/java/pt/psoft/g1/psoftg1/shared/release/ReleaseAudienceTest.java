@@ -42,6 +42,7 @@ class ReleaseAudienceTest {
         assertThat(Cohort.of("pedro@gmail.com", INTERNAL, BETA)).isEqualTo(Cohort.PUBLIC);
         assertThat(Cohort.of(null, INTERNAL, BETA)).isEqualTo(Cohort.PUBLIC);
         assertThat(Cohort.of(" ", INTERNAL, BETA)).isEqualTo(Cohort.PUBLIC);
+        assertThat(Cohort.normalise(" ")).as("a blank name is no user").isNull();
         assertThat(Cohort.of("maria@gmail.com", null, null)).isEqualTo(Cohort.PUBLIC);
         assertThat(Cohort.BETA.label()).isEqualTo("beta");
     }
@@ -75,6 +76,8 @@ class ReleaseAudienceTest {
         TestingAuthenticationToken plain = new TestingAuthenticationToken("joao@gmail.com", null, "ROLE_READER");
         assertThat(Features.userOf(plain)).isEqualTo("joao@gmail.com");
         assertThat(Features.userOf(null)).isNull();
+        TestingAuthenticationToken withoutId = new TestingAuthenticationToken(",joao@gmail.com", null, "ROLE_READER");
+        assertThat(Features.userOf(withoutId)).as("empty id").isEqualTo("joao@gmail.com");
         assertThat(Features.userOf(new UsernamePasswordAuthenticationToken("pedro@gmail.com", null))).as(
                 "not authenticated").isNull();
     }
