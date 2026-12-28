@@ -1,0 +1,563 @@
+package pt.psoft.g1.psoftg1;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import pt.psoft.g1.psoftg1.lendingmanagement.messaging.LendingSagaEventsConsumer;
+import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingRepository;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingService;
+import pt.psoft.g1.psoftg1.replicas.messaging.ReplicaEventsConsumer;
+import pt.psoft.g1.psoftg1.replicas.repositories.BookCopyReplicaRepository;
+import pt.psoft.g1.psoftg1.replicas.repositories.BookReplicaRepository;
+import pt.psoft.g1.psoftg1.replicas.repositories.ReaderReplicaRepository;
+import pt.psoft.g1.psoftg1.shared.outbox.OutboxEvent;
+import pt.psoft.g1.psoftg1.shared.outbox.OutboxEventRepository;
+import pt.psoft.g1.psoftg1.shared.outbox.ProcessedEventRepository;
+
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * lms-lendings end to end inside the service: the replicas are fed through the real consumers, the API is called with
+ * JWTs signed like lms-authnusers does, and the events are read from the outbox (no RabbitMQ needed).
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+class LMSLendingsIntegrationIT {
+
+    static final LocalDate TODAY = LocalDate.of(2026, 12, 15);
+    static final String ISBN = "9782826012092";
+    static final String COPY_1 = "COPY-9782826012092-01";
+    static final String COPY_2 = "COPY-9782826012092-02";
+    static final String READER = "2026/4";
+    static final String READER_USER = "reader4@mail.com";
+    static final String OTHER_READER = "2026/5";
+    static final String OTHER_USER = "reader5@mail.com";
+
+    @TestConfiguration
+    static class ClockConfig {
+        @Bean
+        @Primary
+        MutableClock testClock() {
+            return new MutableClock(TODAY);
+        }
+    }
+
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @Autowired
+    private MutableClock clock;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private ReplicaEventsConsumer replicaConsumer;
+    @Autowired
+    private LendingSagaEventsConsumer sagaConsumer;
+    @Autowired
+    private LendingService lendingService;
+    @Autowired
+    private LendingRepository lendingRepository;
+    @Autowired
+    private ReaderReplicaRepository readerRepository;
+    @Autowired
+    private BookReplicaRepository bookRepository;
+    @Autowired
+    private BookCopyReplicaRepository copyRepository;
+    @Autowired
+    private OutboxEventRepository outboxRepository;
+    @Autowired
+    private ProcessedEventRepository processedEventRepository;
+
+    @MockBean
+    private RabbitTemplate rabbitTemplate;
+
+    @Value("${jwt.public.key}")
+    private RSAPublicKey rsaPublicKey;
+    @Value("classpath:rsa.private.key")
+    private RSAPrivateKey rsaPrivateKey;
+
+    @BeforeEach
+    void setUp() {
+        clock.set(TODAY);
+        outboxRepository.deleteAll();
+        processedEventRepository.deleteAll();
+        lendingRepository.deleteAll();
+        copyRepository.deleteAll();
+        bookRepository.deleteAll();
+        readerRepository.deleteAll();
+        jdbcTemplate.update("DELETE FROM lending_number_sequences");
+
+        bookEvent("BOOK_CREATED", ISBN, "O Principezinho", "Infantil", 1);
+        copyEvent("BookCopyAdded", COPY_1, "AVAILABLE", 1);
+        copyEvent("BookCopyAdded", COPY_2, "AVAILABLE", 1);
+        readerEvent("ReaderRegistered", READER, READER_USER, "ACTIVE", false, Instant.parse("2026-12-01T10:00:00Z"));
+        readerEvent("ReaderRegistered", OTHER_READER, OTHER_USER, "ACTIVE", false,
+                Instant.parse("2026-12-01T10:00:00Z"));
+        outboxRepository.deleteAll();
+    }
+
+    // ---------------------------------------------------------------- API
+
+    @Test
+    void healthIsPublicAndTheApiNeedsAToken() throws Exception {
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/lendings/2026/1")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aLibrarianCreatesALendingWithTheP1Representation() throws Exception {
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/lendings/2026/1"))
+                .andExpect(header().string("ETag", "\"0\""))
+                .andExpect(header().string("Content-Type", "application/hal+json"))
+                .andExpect(jsonPath("$.lendingNumber").value("2026/1"))
+                .andExpect(jsonPath("$.bookTitle").value("O Principezinho"))
+                .andExpect(jsonPath("$.startDate").value("2026-12-15"))
+                .andExpect(jsonPath("$.limitDate").value("2026-12-30"))
+                .andExpect(jsonPath("$.daysUntilReturn").value(15))
+                .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/lendings/2026/1"))
+                .andExpect(jsonPath("$._links.book.href").value("http://localhost/api/books/" + ISBN))
+                .andExpect(jsonPath("$._links.reader.href").value("http://localhost/api/readers/" + READER));
+
+        OutboxEvent event = singleEvent("LendingCreated");
+        assertThat(event.getRoutingKey()).isEqualTo("lendings.lending.created");
+        JsonNode payload = payload(event);
+        assertThat(payload.path("copyId").asText()).isEqualTo(COPY_1);
+        assertThat(payload.path("readerNumber").asText()).isEqualTo(READER);
+        assertThat(payload.path("genre").asText()).isEqualTo("Infantil");
+        assertThat(payload.path("limitDate").asText()).isEqualTo("2026-12-30");
+    }
+
+    @Test
+    void aReaderCannotCreateLendings() throws Exception {
+        mockMvc.perform(post("/api/lendings").header("Authorization", reader(READER_USER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anInvalidBodyIsABadRequest() throws Exception {
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"isbn\":\"123\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void twoLendingsTakeDifferentCopiesAndAThirdHasNoCopy() throws Exception {
+        createLending(READER);
+        createLending(OTHER_READER);
+
+        assertThat(lendingRepository.findLentCopyIds(ISBN)).containsExactlyInAnyOrder(COPY_1, COPY_2);
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void aLostCopyIsNeverLent() throws Exception {
+        copyEvent("BookCopyStatusChanged", COPY_1, "LOST", 2);
+
+        createLending(READER);
+
+        assertThat(lendingRepository.findLentCopyIds(ISBN)).containsExactly(COPY_2);
+    }
+
+    @Test
+    void anUnknownBookOrReaderIsNotFound() throws Exception {
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"9780000000002\",\"readerNumber\":\"" + READER + "\"}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"2026/99\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aBlockedReaderIsRefused() throws Exception {
+        readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", true, Instant.parse("2026-12-10T10:00:00Z"));
+
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.details[0]").value("Reader " + READER + " is blocked for new lendings"));
+    }
+
+    @Test
+    void theStandardPolicyRefusesTheFourthLending() throws Exception {
+        for (int i = 3; i <= 5; i++) {
+            copyEvent("BookCopyAdded", "COPY-9782826012092-0" + i, "AVAILABLE", 1);
+        }
+        createLending(READER);
+        createLending(READER);
+        createLending(READER);
+
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void onlyTheOwnerOrALibrarianSeesALending() throws Exception {
+        createLending(READER);
+
+        mockMvc.perform(get("/api/lendings/2026/1").header("Authorization", reader(READER_USER)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.lendingNumber").value("2026/1"));
+        mockMvc.perform(get("/api/lendings/2026/1").header("Authorization", librarian()))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/lendings/2026/1").header("Authorization", reader(OTHER_USER)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/lendings/2026/9").header("Authorization", librarian()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theOwnerReturnsTheLendingWithIfMatch() throws Exception {
+        createLending(READER);
+        outboxRepository.deleteAll();
+        clock.set(TODAY.plusDays(17));
+
+        mockMvc.perform(patch("/api/lendings/2026/1").header("Authorization", reader(OTHER_USER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/lendings/2026/1").header("Authorization", reader(READER_USER))
+                        .header("If-Match", "\"7\"").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isConflict());
+        mockMvc.perform(patch("/api/lendings/2026/1").header("Authorization", reader(READER_USER))
+                        .header("If-Match", "\"0\"").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"commentary\":\"Lovely\"}"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"1\""))
+                .andExpect(jsonPath("$.returnedDate").value("2027-01-01"))
+                .andExpect(jsonPath("$.daysOverdue").value(2))
+                .andExpect(jsonPath("$.fineValueInCents").value(400));
+
+        JsonNode payload = payload(singleEvent("LendingReturned"));
+        assertThat(payload.path("copyId").asText()).isEqualTo(COPY_1);
+        assertThat(payload.path("daysDelayed").asInt()).isEqualTo(2);
+        assertThat(payload.path("fineValueInCents").asInt()).isEqualTo(400);
+
+        mockMvc.perform(patch("/api/lendings/2026/1").header("Authorization", reader(READER_USER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aReturnedCopyCanBeLentAgain() throws Exception {
+        createLending(READER);
+        createLending(OTHER_READER);
+        lendingService.setReturned("2026/1", null, 0);
+
+        createLending(OTHER_READER);
+
+        assertThat(lendingRepository.findLentCopyIds(ISBN)).containsExactlyInAnyOrder(COPY_1, COPY_2);
+    }
+
+    @Test
+    void renewingExtendsTheLimitDateUntilTheMaximumOfRenewals() throws Exception {
+        createLending(READER);
+        outboxRepository.deleteAll();
+
+        mockMvc.perform(post("/api/lendings/2026/1/renew").header("Authorization", reader(OTHER_USER)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/lendings/2026/1/renew").header("Authorization", reader(READER_USER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.limitDate").value("2027-01-14"));
+        mockMvc.perform(post("/api/lendings/2026/1/renew").header("Authorization", librarian())
+                        .header("If-Match", "\"1\""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.limitDate").value("2027-01-29"));
+        mockMvc.perform(post("/api/lendings/2026/1/renew").header("Authorization", librarian()))
+                .andExpect(status().isForbidden());
+
+        assertThat(outboxRepository.findAll()).extracting(OutboxEvent::getEventType)
+                .containsExactly("LendingRenewed", "LendingRenewed");
+    }
+
+    @Test
+    void overdueLendingsAreListedAndNotifiedOnce() throws Exception {
+        createLending(READER);
+        outboxRepository.deleteAll();
+
+        mockMvc.perform(get("/api/lendings/overdue").header("Authorization", librarian()))
+                .andExpect(status().isNotFound());
+
+        clock.set(TODAY.plusDays(18));
+        mockMvc.perform(get("/api/lendings/overdue").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"number\":1,\"limit\":10}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].lendingNumber").value("2026/1"))
+                .andExpect(jsonPath("$.items[0].daysOverdue").value(3));
+        mockMvc.perform(get("/api/lendings/overdue").header("Authorization", reader(READER_USER)))
+                .andExpect(status().isForbidden());
+
+        assertThat(lendingService.notifyOverdueLendings(50)).isEqualTo(1);
+        assertThat(lendingService.notifyOverdueLendings(50)).isZero();
+        JsonNode payload = payload(singleEvent("LendingOverdue"));
+        assertThat(payload.path("daysOverdue").asInt()).isEqualTo(3);
+        assertThat(payload.path("fineValueInCents").asInt()).isEqualTo(600);
+    }
+
+    @Test
+    void averageDurationAndSearchAreForLibrarians() throws Exception {
+        createLending(READER);
+        createLending(OTHER_READER);
+        clock.set(TODAY.plusDays(4));
+        lendingService.setReturned("2026/1", null, 0);
+
+        mockMvc.perform(get("/api/lendings/avgDuration").header("Authorization", librarian()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lendingsAverageDuration").value(4.0));
+        mockMvc.perform(post("/api/lendings/search").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"page\":{\"number\":1,\"limit\":10},\"query\":{\"returned\":false}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].lendingNumber").value("2026/2"));
+        mockMvc.perform(post("/api/lendings/search").header("Authorization", reader(READER_USER))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // ---------------------------------------------------------------- replicas
+
+    @Nested
+    class Replicas {
+
+        @Test
+        void anOlderBookVersionIsIgnored() {
+            bookEvent("BOOK_UPDATED", ISBN, "Le Petit Prince", "Infantil", 3);
+            bookEvent("BOOK_UPDATED", ISBN, "Old title", "Infantil", 2);
+
+            assertThat(bookRepository.findById(ISBN).orElseThrow().getTitle()).isEqualTo("Le Petit Prince");
+        }
+
+        @Test
+        void anOlderReaderEventIsIgnored() {
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", true, Instant.parse("2026-12-10T10:00:00Z"));
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", false, Instant.parse("2026-12-05T10:00:00Z"));
+
+            assertThat(readerRepository.findById(READER).orElseThrow().isBlockedForLending()).isTrue();
+        }
+
+        @Test
+        void aRedeliveredEventIsProcessedOnce() {
+            String raw = bookJson(UUID.randomUUID(), "BOOK_UPDATED", ISBN, "Le Petit Prince", "Infantil", 5);
+
+            assertThat(replicaConsumer.handleCatalogEvent(parse(raw))).isTrue();
+            assertThat(replicaConsumer.handleCatalogEvent(parse(raw))).isFalse();
+        }
+    }
+
+    // ---------------------------------------------------------------- RF2 Saga
+
+    @Nested
+    class CloseMembershipSaga {
+
+        private final UUID sagaId = UUID.fromString("4a2f2f3e-1d55-4d7c-9a51-2b3c4d5e6f70");
+
+        @Test
+        void aReaderWithActiveLoansCannotBeClosed() throws Exception {
+            createLending(READER);
+            outboxRepository.deleteAll();
+
+            sagaEvent("ReaderClosureRequested", READER);
+
+            OutboxEvent answer = singleEvent("ReaderHasActiveLoans");
+            assertThat(answer.getRoutingKey()).isEqualTo("lendings.reader.has.active.loans");
+            assertThat(answer.getCorrelationId()).isEqualTo(sagaId);
+            assertThat(payload(answer).path("activeLoansCount").asInt()).isEqualTo(1);
+        }
+
+        @Test
+        void aVerifiedReaderCannotBorrowUntilTheSagaIsCancelled() throws Exception {
+            sagaEvent("ReaderClosureRequested", READER);
+
+            OutboxEvent answer = singleEvent("ReaderLoansVerified");
+            assertThat(answer.getRoutingKey()).isEqualTo("lendings.reader.loans.verified");
+            assertThat(payload(answer).path("username").asText()).isEqualTo(READER_USER);
+            assertThat(payload(answer).path("sagaId").asText()).isEqualTo(sagaId.toString());
+
+            mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                    .andExpect(status().isForbidden());
+
+            sagaEvent("ReaderClosureCancelled", READER);
+            createLending(READER);
+        }
+
+        @Test
+        void aClosedMembershipCannotBorrow() throws Exception {
+            sagaEvent("ReaderClosureRequested", READER);
+            sagaEvent("ReaderMembershipClosed", READER);
+
+            assertThat(readerRepository.findById(READER).orElseThrow().getMembershipStatus()).isEqualTo("CLOSED");
+            mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + READER + "\"}"))
+                    .andExpect(status().isForbidden());
+        }
+
+        @Test
+        void aSecondSagaForTheSameReaderIsRefused() {
+            sagaEvent("ReaderClosureRequested", READER);
+            outboxRepository.deleteAll();
+
+            sagaConsumer.handleSagaEvent(parse(sagaJson(UUID.randomUUID(), UUID.randomUUID(),
+                    "ReaderClosureRequested", READER)));
+
+            assertThat(payload(singleEvent("ReaderHasActiveLoans")).path("reason").asText())
+                    .contains("already being closed");
+        }
+
+        @Test
+        void aReaderNotYetReplicatedIsVerifiedAndHeld() {
+            sagaEvent("ReaderClosureRequested", "2026/77");
+
+            singleEvent("ReaderLoansVerified");
+            assertThat(readerRepository.findById("2026/77").orElseThrow().getClosureSagaId()).isEqualTo(sagaId);
+        }
+
+        @Test
+        void aRequestWithoutReaderIsAnsweredWithAFailure() {
+            sagaEvent("ReaderClosureRequested", "");
+
+            assertThat(payload(singleEvent("ReaderHasActiveLoans")).path("reason").asText())
+                    .contains("readerNumber");
+        }
+
+        private void sagaEvent(String eventType, String readerNumber) {
+            sagaConsumer.handleSagaEvent(parse(sagaJson(UUID.randomUUID(), sagaId, eventType, readerNumber)));
+        }
+
+        private String sagaJson(UUID eventId, UUID saga, String eventType, String readerNumber) {
+            return String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+                    + "\"correlationId\":\"%s\",\"payload\":{\"sagaId\":\"%s\",\"readerNumber\":\"%s\","
+                    + "\"username\":\"%s\"}}", eventId, eventType, saga, saga, readerNumber, READER_USER);
+        }
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private void createLending(String readerNumber) throws Exception {
+        mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + readerNumber + "\"}"))
+                .andExpect(status().isCreated());
+    }
+
+    private OutboxEvent singleEvent(String eventType) {
+        List<OutboxEvent> events = outboxRepository.findAll();
+        assertThat(events).extracting(OutboxEvent::getEventType).containsExactly(eventType);
+        return events.get(0);
+    }
+
+    private JsonNode payload(OutboxEvent event) {
+        try {
+            return objectMapper.readTree(event.getPayload()).path("payload");
+        } catch (Exception ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    private pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope<JsonNode> parse(String raw) {
+        return new pt.psoft.g1.psoftg1.shared.outbox.DomainEventParser(objectMapper).parse(raw);
+    }
+
+    private void bookEvent(String type, String isbn, String title, String genre, long version) {
+        replicaConsumer.onCatalogMessage(bookJson(UUID.randomUUID(), type, isbn, title, genre, version));
+    }
+
+    private static String bookJson(UUID eventId, String type, String isbn, String title, String genre, long version) {
+        return String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"payload\":{\"isbn\":\"%s\",\"title\":\"%s\","
+                + "\"genre\":\"%s\",\"authorIds\":[1],\"version\":%d}}", eventId, type, isbn, title, genre, version);
+    }
+
+    private void copyEvent(String type, String copyId, String copyStatus, long version) {
+        replicaConsumer.onCatalogMessage(String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"payload\":{"
+                        + "\"isbn\":\"%s\",\"copyId\":\"%s\",\"status\":\"%s\",\"version\":%d}}",
+                UUID.randomUUID(), type, ISBN, copyId, copyStatus, version));
+    }
+
+    private void readerEvent(String type, String readerNumber, String username, String membership, boolean blocked,
+            Instant occurredAt) {
+        replicaConsumer.onReaderMessage(String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"occurredAt\":\"%s\","
+                        + "\"payload\":{\"readerNumber\":\"%s\",\"username\":\"%s\",\"fullName\":\"Ana Silva\","
+                        + "\"membershipStatus\":\"%s\",\"blockedForLending\":%s}}",
+                UUID.randomUUID(), type, occurredAt, readerNumber, username, membership, blocked));
+    }
+
+    private String librarian() {
+        return "Bearer " + jwt("1,maria@gmail.com", "LIBRARIAN");
+    }
+
+    private String reader(String username) {
+        return "Bearer " + jwt("2," + username, "READER");
+    }
+
+    private String jwt(String subject, String roles) {
+        JWK jwk = new RSAKey.Builder(rsaPublicKey).privateKey(rsaPrivateKey).build();
+        JWKSource<SecurityContext> jwks = new ImmutableJWKSet<>(new JWKSet(jwk));
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("example.io")
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(3600))
+                .subject(subject)
+                .claim("roles", roles)
+                .build();
+        return new NimbusJwtEncoder(jwks).encode(JwtEncoderParameters.from(claims)).getTokenValue();
+    }
+
+    @SuppressWarnings("unused")
+    private static String body(MvcResult result) throws Exception {
+        return result.getResponse().getContentAsString();
+    }
+}
