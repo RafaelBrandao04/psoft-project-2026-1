@@ -149,7 +149,8 @@ slot_loaded() {                                            # slot_loaded <live> 
     traefik_router "dark-authnusers-api@file" | grep -q "authnusers-${dark}@swarm" || return 1
     traefik_router "dark-authnusers-info@file" | grep -q "authnusers-${dark}@swarm" || return 1
   else
-    ! traefik_router "dark-authnusers-api@file" | grep -q "authnusers-" || return 1
+    # By the service field: the 404 body repeats the router name, which also contains "authnusers-"
+    ! traefik_router "dark-authnusers-api@file" | grep -q '"service":"authnusers-' || return 1
   fi
   return 0
 }

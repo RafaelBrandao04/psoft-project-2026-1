@@ -46,7 +46,10 @@ fake_curl() {
       [[ "${FAKE_NOT_READY:-}" == "$slot" ]] && return 0
       for (( i = 0; i < $(replicas "$slot"); i++ )); do printf '"http://10.0.0.%s:8084":"UP",' "$i"; done ;;
     */routers/dark-*)
-      n="${last##*/}"; grep -A4 "${n%@file}:" "$S/active-slot.yml" | grep service: || true ;;
+      n="${last##*/}"; slot="$(grep -A4 "${n%@file}:" "$S/active-slot.yml" | sed -n 's/.*service: //p')"
+      # Like the real API, the 404 repeats the router name
+      if [[ -n "$slot" ]]; then echo "{\"service\":\"$slot\",\"name\":\"$n\"}"
+      else echo "{\"message\":\"router not found: $n\"}"; fi ;;
     */metrics)                                             # every scrape finds 5 more requests on the live slot
       echo $(( $(cat "$S/requests.$live" 2>/dev/null || echo 0) + 5 )) > "$S/requests.$live"
       for slot in blue green; do
