@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf), Grelha P2 ARQSOFT (`2.4` — *Performance/load testing & avaliação experimental*), e Passo 7 da [`ADD Iteração 2`](../system-to-be/ADD/add-iteracao-2-avail-compat.md) (`ISSUE-04`)  
-> **Versão:** `v0.9-pre-freeze` (`2026-12-22`)  
-> **Estado:** 🟡 **Parte A concluída (~75%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md); aguarda sincronização de `TODO(#31)` (`ISSUE-02`) e revisão de Rafael e Gonçalo.
+> **Versão:** `v0.10-pre-freeze` (`2026-12-29`)  
+> **Estado:** 🟡 **Parte A concluída (~85%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v0.10-pre-freeze`, coletores validados em *Staging* `#43`); aguarda sincronização de `TODO(#31)` (`ISSUE-02`), `TODO(#45)` (`ISSUE-16`) e revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`).
 
 ---
 
@@ -50,12 +50,14 @@ Em cumprimento explícito de [`C1`](../../enunciado/C1%20Objectives%20and%20resp
 
 | Artefacto Reutilizado | Origem | Autor / Lead | Versão / Commit | Utilização em ARQSOFT |
 |---|---|---|---|---|
-| [`Projeto_2/docs/ODSOFT/measurement/measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.10-pre-freeze` *(atualizar para `v1.0-frozen` + SHA)* | Base metodológica de métricas, *warm-up*, repetições e ameaças à validade |
-| [`Projeto_2/campaigns/common/`](../../../campaigns/common/) (`collect-meta.sh`, `collect-metrics.sh`, `mark-event.sh`, `k6-helpers.js`, `summarize-run.py`) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.10-pre-freeze` *(atualizar SHA)* | Recolha uniforme de metadados, métricas `k6`, CPU/RAM/réplicas e sumarização |
-| Resultados brutos `Projeto_2/campaigns/load/results/` | `ISSUE-25` (`#54`) `[AMBOS]` | Daniel Silva (`1231046`) | *A preencher após execução* | Evidência de `EXP-PERF-01` (`ARQSOFT 2.4`) |
-| Resultados brutos `Projeto_2/campaigns/elasticity/results/` | `ISSUE-26` (`#55`) `[AMBOS]` | Gonçalo Neto (`1260529`) | *A preencher após execução* | Evidência de `EXP-ELAST-01` (`ARQSOFT 2.4`) |
-| Resultados brutos [`Projeto_2/campaigns/availability/results/`](../../../campaigns/availability/results/campaign-summary.md) | `ISSUE-27` (`#56`) `[AMBOS]` | Rafael Brandão (`1220879`) | Execuções de `2026-12-28`, protocolo `v0.9-pre-freeze`; *commit* e imagens no `run-meta.json` de cada uma | Evidência de `EXP-AVAIL-01..03` (`ARQSOFT 2.4`), interpretada em [availability-experiments](availability-experiments.md) |
-| Contratos Pact e evidência de falha `ISSUE-12` | `ISSUE-12` (`#41`) `[AMBOS]` | Daniel (coord.), Rafael, Gonçalo | *A preencher após execução* | Evidência de `EXP-COMPAT-01` (`ARQSOFT 2.3`) |
+| [`Projeto_2/docs/ODSOFT/measurement/measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.10-pre-freeze` (`2026-12-29`; *commit a preencher*, atualizar para `v1.0-frozen` + SHA) | Base metodológica de métricas, *warm-up*, repetições e ameaças à validade |
+| [`Projeto_2/campaigns/common/`](../../../campaigns/common/) (`collect-meta.sh`, `collect-metrics.sh`, `mark-event.sh`, `k6-helpers.js`, `summarize-run.py`) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.10-pre-freeze` (`2026-12-29`; *commit a preencher* no freeze) | Recolha uniforme de metadados, métricas `k6`, CPU/RAM/réplicas e sumarização |
+| [`Projeto_2/infra/environments/`](../../../infra/environments/) | `ISSUE-14` (`#43`) `[ODSOFT]` | Gonçalo Neto (`1260529`) | *commit a preencher* (`2026-12-29`, stacks `lms-staging` / `lms-production` validados localmente) | Ambiente alvo comum (`≥2` réplicas, BD por serviço) para `EXP-PERF-01`, `EXP-ELAST-01` e `EXP-AVAIL-01` |
+| [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e `results/` | `ISSUE-25` (`#54`) `[AMBOS]` | Daniel Silva (`1231046`) | Fase A (`2026-12-29`, `9/9` testes OK; *commit a preencher*); resultados brutos *a preencher após execução `v1.0-frozen`* | Evidência de `EXP-PERF-01` (`ARQSOFT 2.4`) |
+| [`Projeto_2/infra/scaling/`](../../../infra/scaling/README.md) e [`Projeto_2/campaigns/scaling/`](../../../campaigns/scaling/README.md) | `ISSUE-28` (`#57`) `[ODSOFT]` | Daniel Silva (`1231046`) | Fase A (`2026-12-29`, `17/17` testes OK; *commit a preencher*); resultados `C-SCALE` *a preencher após `#54` e `v1.0-frozen`* | Scripts e política de escala reutilizados como base da `EXP-ELAST-01` (`ARQSOFT 2.4`) |
+| Resultados brutos `Projeto_2/campaigns/elasticity/results/` | `ISSUE-26` (`#55`) `[AMBOS]` | Gonçalo Neto (`1260529`) | *A preencher após execução `v1.0-frozen`* | Evidência de `EXP-ELAST-01` (`ARQSOFT 2.4`) |
+| Resultados brutos [`Projeto_2/campaigns/availability/results/`](../../../campaigns/availability/results/campaign-summary.md) | `ISSUE-27` (`#56`) `[AMBOS]` | Rafael Brandão (`1220879`) | Execuções preliminares de `2026-12-28` (*commit a preencher*; protocolo `v0.9-pre-freeze`; *commit* do SUT e imagens no `run-meta.json` de cada corrida; a repetir em `v1.0-frozen`) | Evidência de `EXP-AVAIL-01..03` (`ARQSOFT 2.4`), interpretada em [availability-experiments](availability-experiments.md) |
+| Contratos Pact e evidência de falha `ISSUE-12` | `ISSUE-12` (`#41`) `[AMBOS]` | Daniel (coord.), Rafael, Gonçalo | [`cdc-contracts.md`](../../ODSOFT/pipelines/cdc-contracts.md) (`2026-12-29`, *commit a preencher*: 15 *pacts* / 51 interações verificadas em Broker local + 2 falhas *breaking* bloqueadas; o *gate* CD da `#44` está ligado e ensaiado, faltam os *builds* no Jenkins do grupo) | Evidência de `EXP-COMPAT-01` (`ARQSOFT 2.3`) |
 
 ---
 

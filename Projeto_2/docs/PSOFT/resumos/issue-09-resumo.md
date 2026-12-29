@@ -67,7 +67,7 @@
 ### 2.3 Limites resolvidos no `lms-lendings` e no `lms-readers` (`2026-12-28`)
 1. **Leitor encerrado que reabria:** `CLOSED` passou a ser final em `ReaderReplica`; um `ReaderUpdated` atrasado já não volta a permitir empréstimos.
 2. **Leitores desconhecidos:** o `lms-readers` publica todos os leitores ao arrancar (`ReaderSnapshotService`).
-3. **Contrato em falta:** `ReaderClosureRequested`, `ReaderMembershipClosed` e `ReaderClosureCancelled` estão no *pact* do `lms-lendings` (11 *pacts*, 43 interações verificadas).
+3. **Contrato em falta:** `ReaderClosureRequested`, `ReaderMembershipClosed` e `ReaderClosureCancelled` estão no *pact* do `lms-lendings` (a `2026-12-29`, 15 *pacts* e 51 interações verificadas no total).
 
 ---
 

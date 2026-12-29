@@ -40,20 +40,25 @@ Projeto_2/
 ├── services/<serviço>/pom.xml          Testes, cobertura, mutação e análise estática (limiares como propriedades)
 ├── infra/                              Compose/Swarm, Traefik, scripts de rollout, init das BD, dev-up.sh
 ├── infra/promotion/                    Promoção entre ambientes: lms-books automático, lms-authnusers com aprovação
+├── infra/rollout/blue-green/           Blue/Green do lms-authnusers: stack Swarm, blue-green.sh, validação #46, job Jenkins
 ├── infra/rollout/canary/               Canary do lms-books: stack Swarm, canary.sh, validação, job Jenkins
 ├── infra/release/beta/                 Release beta do lms-books: audiências, critérios, beta.sh, job Jenkins
+├── infra/scaling/                      Escalabilidade em Swarm: policy.json, evaluate-scaling.py, scale-service.sh, autoscale-loop.sh (#57)
 ├── campaigns/                          Scripts comuns de recolha e sumarização; tráfego e resultados das campanhas
 └── docs/ODSOFT/
     ├── odsoft-documentation.md         ÍNDICE MESTRE (este documento)
     ├── system-fixes/system-fixes.md    Correções aos serviços fornecidos e ao ambiente para a base funcionar
     ├── pipelines/ci-pipelines.md       Critério 1 (1.1, 1.2, 1.3, 1.5) e 2.2: CI, gates, falhas controladas, registo
     ├── pipelines/cdc-contracts.md      Critério 1.4 (e ARQSOFT 2.3): CDC / Pact Broker, falhas breaking, can-i-deploy e análise crítica
+    ├── rollout-release/blue-green-rollout.md  3.8 (blue/green, Daniel) e apoio 4.1: troca atómica, validação dark #46, switch-back
     ├── rollout-release/canary-rollout.md   3.8 (canary, Rafael) e 4.2: rollout, revogação automática, resultados
     ├── rollout-release/beta-release.md     4.4 (beta, Rafael): audiências, inclusão/exclusão, critérios de progressão
     ├── rollout-release/gradual-release.md  4.1 e 4.4 (gradual, Daniel): release gradual por feature flags partilhadas
     ├── pipelines/promotion.md          3.1 e 3.2 (Rafael): promoção Dev → Staging → Produção, notificação e aprovação
     ├── pipelines/smoke-and-validation.md  Critério 3.6 (base de 3.1, 3.8 e 4.2): smoke tests e validação pós-deploy
     ├── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
+    ├── measurement/load-testing-staging.md   Critério 3.4 (Daniel): testes de carga em Staging (Fase A pronta; resultados por correr)
+    ├── measurement/scaling-scripts.md        Critério 3.5 (Daniel): política declarativa, scripts Swarm e campanha C-SCALE (Fase A pronta)
     └── measurement/availability-campaign.md  NFR6 e NFR7 (Rafael): atualização, falhas parciais, rollback, resultados e análise
 ```
 
@@ -73,11 +78,11 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | **3. Rollout / deployment** (45%) | 3.1 Serviço A automático em produção | Rafael (`#44`) | [promotion](pipelines/promotion.md) | 🟡 Ensaiado de ponta a ponta num Jenkins temporário, com falhas induzidas em *staging* e em produção; faltam os *builds* no Jenkins do grupo |
 | | 3.2 Serviço B com notificação e aprovação | Rafael (`#44`) | [promotion](pipelines/promotion.md#3-aprovação-do-serviço-b) | 🟡 Aprovação, rejeição, expiração e tentativas indevidas ensaiadas num Jenkins temporário; faltam os *builds* no Jenkins do grupo |
 | | 3.3 Servidor Docker remoto | Gonçalo (`#45`) | [remote-and-rollback](provisioning/remote-and-rollback.md) | 🟡 Scripts prontos e ensaiados num servidor simulado; falta o servidor real |
-| | 3.4 Carga em *staging* | Daniel (`#54`) | [measurement-protocol](measurement/measurement-protocol.md) | 🟡 Protocolo; campanhas por correr |
-| | 3.5 Escala por scripts | Daniel (`#57`) | — | 🔴 |
-| | 3.6 *Smoke tests* em dev e *staging* | Daniel (`#46`) | [smoke-and-validation](pipelines/smoke-and-validation.md) | 🟡 Suites e *helpers* Groovy prontos, executados nos ambientes Dev e Staging da `#43`, em todas as réplicas, com falhas controladas a bloquear; faltam os *builds* CD (`#44`) |
+| | 3.4 Carga em *staging* | Daniel (`#54`) | [load-testing-staging](measurement/load-testing-staging.md), [measurement-protocol](measurement/measurement-protocol.md) | 🟡 Fase A pronta (`campaigns/load/`); campanhas por correr (`#31`, `#45`, `#47`) |
+| | 3.5 Escala por scripts | Daniel (`#57`) | [scaling-scripts](measurement/scaling-scripts.md) | 🟡 Fase A pronta (`infra/scaling/` e `campaigns/scaling/`); calibração e medições `C-SCALE` aguardam `#54`, `#31`, `#45` e `#47` |
+| | 3.6 *Smoke tests* em dev e *staging* | Daniel (`#46`) | [smoke-and-validation](pipelines/smoke-and-validation.md) | 🟡 Suites e *helpers* Groovy prontos, executados nos ambientes Dev e Staging da `#43`, em todas as réplicas, com falhas controladas a bloquear, reutilizados em `#48` (Blue/Green) e `#49` (Canary) e ligados à [promoção](pipelines/promotion.md) da `#44`, ensaiada num Jenkins temporário; faltam os *builds* no Jenkins do grupo |
 | | 3.7 *Health checks* e *rollback* em produção | Gonçalo (`#45`) | [remote-and-rollback](provisioning/remote-and-rollback.md) | 🟢 Política medida com falhas induzidas |
-| | 3.8 Rollout por estudante | Daniel *blue/green* (`#48`), Rafael *canary* (`#49`), Gonçalo *rolling* (`#50`) | [canary-rollout](rollout-release/canary-rollout.md) (Rafael) | 🟡 Canary feito em Swarm local; *blue/green* e *rolling* por fazer |
+| | 3.8 Rollout por estudante | Daniel *blue/green* (`#48`), Rafael *canary* (`#49`), Gonçalo *rolling* (`#50`) | [blue-green-rollout](rollout-release/blue-green-rollout.md) (Daniel), [canary-rollout](rollout-release/canary-rollout.md) (Rafael) | 🟡 Canary feito em Swarm local; *blue/green* implementado e testado em auto-testes (`21/21` + `8/8`, falta executar os 4 cenários em Docker Swarm e repetir com `v1.0-frozen`); *rolling* por fazer |
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | [gradual-release](rollout-release/gradual-release.md) | 🟡 Medida com 2 réplicas, em Swarm local e no Staging: 0 erros em 9004 pedidos, de `0%` a `100%` e no recuo; medições preliminares, campanha oficial aguarda `#31`, `#45` e `#47` |
 | | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente, localmente e no Jenkins (`lms-books-canary` #3, `UNSTABLE`); falta nos ambientes da `#43` |
 | | 4.3 *Dark launch* e *kill switch* | Gonçalo (`#50`) | — | 🔴 |
@@ -94,7 +99,7 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 | NFR4 deployment independente | Um pipeline por serviço, filtrado pela pasta, com imagem própria no GHCR; `can-i-deploy` como *gate* | [ci-pipelines](pipelines/ci-pipelines.md); contratos (`#41`) | 🟡 |
 | NFR5 dev / *staging* / prod | Um *stack* Swarm por ambiente, da mesma definição | [environments](provisioning/environments.md) | 🟢 |
 | NFR6 *rollback* automático | *Health checks* + política de *rollback* do Swarm | [remote-and-rollback](provisioning/remote-and-rollback.md), [availability-campaign](measurement/availability-campaign.md#32-atualização-e-rollback) | 🟢 Medido em Swarm local com falhas induzidas: no pior *rollback* falhou 1 pedido em 466. As falhas que o *health check* não vê ficam para a validação pós-deploy (`#46`); falta no servidor real (`#45`) |
-| NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52`; [canary-rollout](rollout-release/canary-rollout.md#3-resultados) | 🟡 Canary: 0 `5xx` e disponibilidade 100 % nas 5 execuções medidas; restantes estratégias por fazer |
+| NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52`; [canary-rollout](rollout-release/canary-rollout.md#3-resultados), [blue-green-rollout](rollout-release/blue-green-rollout.md), [gradual-release](rollout-release/gradual-release.md) | 🟡 Canary: 0 `5xx` e disponibilidade 100 % nas 5 execuções; Release Gradual: 0 erros em 9004 pedidos; Blue/Green pronto para correr em Swarm; Rolling por fazer |
 | NFR1 desempenho | Campanhas de carga em *staging* + escala por scripts | `#54`, `#57`, [protocolo](measurement/measurement-protocol.md) | 🟡 |
 | NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | `#55` | 🔴 |
 | NFR7 continuidade | Campanha de falha, atualização e recuperação | [availability-campaign](measurement/availability-campaign.md) (`#56`), [protocolo](measurement/measurement-protocol.md) | 🟢 9 cenários com 2 repetições em Swarm local; a repetir com o protocolo congelado |
@@ -106,5 +111,7 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 - **1.4:** correr no Jenkins os *builds* dos 4 serviços com os contratos da RF2, do `lms-lendings` e das estatísticas, registar um *build* bloqueado na etapa `Contracts`.
 - **2.1:** correr `infra/environments/Jenkinsfile` no Jenkins do grupo (`#43`) e ligar os ambientes ao servidor remoto (`#45`) e às campanhas.
 - **3.1 / 3.2:** criar os jobs `lms-environments`, `lms-books-cd` e `lms-authnusers-cd` ([configuração](pipelines/promotion.md#7-configuração-no-jenkins)) e registar os *builds* de cada desfecho.
-- **3.6:** ligar `ci.smokeTest` e `ci.postDeployValidation` (prontos e já executados à mão em Dev e Staging) nos pipelines da `#44`, com o `gatewayUrl` e os `serviceUrl` de cada ambiente, e registar *builds* de sucesso e de falha controlada.
+- **3.6:** `ci.smokeTest` e `ci.postDeployValidation` já estão ligados à promoção da `#44`; registar no Jenkins do grupo os *builds* de sucesso e de falha controlada.
+- **3.8 (Blue/Green — `#48`):** *stack*, `blue-green.sh`, adaptador `#46`, campanha `k6` e `Jenkinsfile` prontos (`21/21` + `8/8` auto-testes); correr os 4 cenários em Docker Swarm (preliminar local e oficial após `#31`, `#45` e `v1.0-frozen` de `#47`).
+- **3.5 (Escalabilidade por scripts — `#57`):** `infra/scaling/` (`policy.json`, `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh`) e `campaigns/scaling/run-scaling-campaign.sh` prontos; calibrar limiares após os números de `#54` e correr `C-SCALE` (`n = 3`) após `#31`, `#45` e `v1.0-frozen` de `#47`.
 - **4.1 / 4.4 (Release Gradual — `#52`):** motor `featureflags` partilhado em `lms-authnusers` pronto e campanha `campaigns/rollout-release/gradual/` já medida em Swarm local e no Staging; repetir como campanha oficial `n ≥ 2` (incluindo `--test-rollback`) após `#31`, `#45` e congelamento `v1.0-frozen` de `#47`.

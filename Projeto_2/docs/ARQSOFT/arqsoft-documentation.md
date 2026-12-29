@@ -24,6 +24,7 @@ No P1 o LMS ganhou fontes bibliográficas, notificações e políticas de empré
 - Testes de contrato orientados pelo consumidor e verificação dos fornecedores.
 - Uma experiência delimitada por cada decisão avaliada, com baseline e solução alterada, e a interpretação arquitetural dos resultados (revendo o ADD).
 - *"A rationale without implementation evidence is insufficient."*
+- **Reutilização ODSOFT → ARQSOFT (`C1`):** versões, *commits* e autoria registados em [experimental-evaluation-design.md §4](evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1).
 
 ## 2. Mapa da documentação
 
@@ -53,6 +54,7 @@ Projeto_2/docs/
 │   │   │   └── rf3-perda-exemplar.md            RF3: Saga em paralelo, decisões, testes e execução real (Gonçalo)
 │   └── evaluation/
 │       ├── experimental-evaluation-design.md   Experiências delimitadas por decisão (baseline vs. alterada)
+│       ├── performance-experiments.md          EXP-PERF-01: P1 vs. P2 (1 inst. vs. >=2 réplicas) e QA-PERF-01..03 (Daniel, #54)
 │       └── availability-experiments.md         EXP-AVAIL-01..03: resultados e revisão das decisões (Rafael)
 ├── ODSOFT/                             Ver odsoft-documentation.md
 └── PSOFT/                              Planeamento do grupo e resumos de trabalho por issue
@@ -68,7 +70,7 @@ Projeto_2/docs/
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` e as políticas do P1 (`#39`); [capacidades do P1](system-to-be/functional-requirements/p1-capacidades.md) todas nos serviços |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), [RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), [RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟢 RF2 ensaiada com os 4 serviços pelo *gateway*; [limites](system-to-be/functional-requirements/rf2-encerramento-leitor.md#6-limites-conhecidos) · 🟢 RF3 |
 | **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 15 *pacts* (51 interações) entre os 4 serviços, todos verificados num Broker de ensaio local, 2 falhas *breaking* e análise crítica; no Jenkins falta correr os *builds* com a RF2 e as estatísticas e um *build* bloqueado na etapa `Contracts` |
-| **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga contra o monólito (`#54`) e elasticidade (`#55`) por correr |
+| **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [performance-experiments](evaluation/performance-experiments.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; scripts de carga (`#54`) prontos (Fase A), medições e elasticidade (`#55`) por correr |
 
 ## 4. Matriz de rastreabilidade
 

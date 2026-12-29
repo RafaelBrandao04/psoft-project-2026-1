@@ -7,10 +7,11 @@ Campanhas automatizadas e repetíveis (carga, falha controlada, update/rollback,
 | Pasta | Conteúdo | Issue |
 |---|---|---|
 | [`common/`](common/) | Scripts partilhados de metadados (`collect-meta.sh`), telemetria (`collect-metrics.sh`), registo de falhas (`mark-event.sh`), módulo `k6` (`k6-helpers.js`) e agregação (`summarize-run.py`) | `ISSUE-18` (`#47`) |
-| `load/` | Scripts `k6` e resultados brutos/resumidos de Staging e P1 vs. P2 | `ISSUE-25` (`#54`) |
+| [`load/`](load/README.md) | Scripts `k6` (`load-mix.js`), benchmark P1 (`monolith-bench.yml`), sonda `QA-PERF-03` (`measure_propagation_lag.py`), runners (`run-load.sh`, `run-campaign.sh`) e testes unitários; resultados de Staging e P1 vs. P2 por correr | `ISSUE-25` (`#54`) |
+| [`scaling/`](scaling/README.md) | Orquestrador `C-SCALE` (`run-scaling-campaign.sh`: baseline → decisão → scale-up → medição pós-scaling → comparação → scale-down) sobre [`infra/scaling/`](../infra/scaling/README.md) | `ISSUE-28` (`#57`) |
 | `elasticity/` | Perfil variável (`base → >Y → base`) + scaling e resultados | `ISSUE-26` (`#55`) |
 | [`availability/`](availability/) | Atualização, queda de réplica, *rollback* por *health check*, RabbitMQ, MongoDB, `lms-authnusers` e *gateway* em baixo: `run-campaign.sh` corre tudo, `run-availability.sh` uma execução; [resultados](availability/results/campaign-summary.md) | `ISSUE-27` (`#56`) |
-| [`rollout-release/`](rollout-release/) | Medições contínuas de zero-downtime em Blue/Green, Release Gradual (`4.1`) e estratégias `4.2–4.4`; [`gradual/`](rollout-release/gradual/README.md): *release* gradual por *feature flags*; [`canary/`](rollout-release/canary/): tráfego k6, `run-canary.sh` e resultados do Canary com revogação automática; [`beta/`](rollout-release/beta/): tráfego por *cohort*, `run-beta.sh` e resultados da *release* Beta | `ISSUE-19` (`#48`), `ISSUE-20` (`#49`), `ISSUE-22` (`#51`), `ISSUE-23` (`#52`) |
+| [`rollout-release/`](rollout-release/) | Medições contínuas de zero-downtime em Blue/Green, Release Gradual (`4.1`) e estratégias `4.2–4.4`; [`blue-green/`](rollout-release/blue-green/README.md): Blue/Green Deployment do `lms-authnusers` com validação *dark* (`#46`) e *switch-back*; [`gradual/`](rollout-release/gradual/README.md): *release* gradual por *feature flags*; [`canary/`](rollout-release/canary/): tráfego k6, `run-canary.sh` e resultados do Canary com revogação automática; [`beta/`](rollout-release/beta/): tráfego por *cohort*, `run-beta.sh` e resultados da *release* Beta | `ISSUE-19` (`#48`), `ISSUE-20` (`#49`), `ISSUE-22` (`#51`), `ISSUE-23` (`#52`) |
 
 ## Uso Rápido dos Scripts Partilhados (`common/`)
 

@@ -545,8 +545,8 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.6` *(5/150)*; base para as verificações pós-deploy de `3.1` e para a revogação automática de `4.2`
 - **Dependências:** `ISSUE-13`, `ISSUE-14`
 - **Tarefas:**
-  - [ ] Implementar suites de **smoke tests** automatizadas executadas em **Dev e Staging** no pipeline, demonstrando bloqueio da progressão quando uma verificação essencial falha (`ODSOFT 3.6`). *(Suite `ci/validation/smoke_test.py` e helper `smokeTest` em `ci/service-pipeline.groovy` concluídos e executados nos ambientes Dev e Staging da `#43`, em todas as réplicas e com falhas controladas; falta a execução no Jenkins com a `#44`.)*
-  - [ ] Criar uma **suite de testes de validação pós-deploy/pós-exposição** (verificações funcionais essenciais por serviço), reutilizada nas verificações de produção do Serviço A (`ISSUE-15`) e na revogação automática do Canary (`ISSUE-20`). *(Suite `ci/validation/post_deploy_validation.py` e helper `postDeployValidation` prontos e validados localmente; já ligada ao `canary.sh` da `#49`, ensaiado em Swarm local; falta ligação nos fluxos `#44` e `#48`.)*
+  - [ ] Implementar suites de **smoke tests** automatizadas executadas em **Dev e Staging** no pipeline, demonstrando bloqueio da progressão quando uma verificação essencial falha (`ODSOFT 3.6`). *(Suite `ci/validation/smoke_test.py` e helper `smokeTest` em `ci/service-pipeline.groovy` concluídos e executados nos ambientes Dev e Staging da `#43`, em todas as réplicas e com falhas controladas; ligadas à promoção da `#44`, ensaiada num Jenkins temporário; faltam os *builds* no Jenkins do grupo.)*
+  - [ ] Criar uma **suite de testes de validação pós-deploy/pós-exposição** (verificações funcionais essenciais por serviço), reutilizada nas verificações de produção do Serviço A (`ISSUE-15`), no Blue/Green (`ISSUE-19`) e na revogação automática do Canary (`ISSUE-20`). *(Suite `ci/validation/post_deploy_validation.py` e helper `postDeployValidation` prontos e validados com `21/21` auto-testes; ligada ao `canary.sh` da `#49` e ao `blue-green.sh` da `#48` e à verificação de produção da `#44`; faltam os *builds* no Jenkins do grupo.)*
   - [x] Documentar o âmbito de cada suite, falsos positivos/negativos e tempos de execução (`docs/ODSOFT/pipelines/smoke-and-validation.md`).
 - **Critérios de Aceitação (Nível 5):** Smoke tests a proteger Dev e Staging com falha demonstrada; suite de validação usada por pelo menos dois fluxos do pipeline.
 
@@ -569,10 +569,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.8` *(individual — 30/150)* + evidência complementar para `ODSOFT 4.1`
 - **Dependências:** `ISSUE-14`, `ISSUE-17`, `ISSUE-18`
 - **Tarefas:**
-  - [ ] Implementar/adaptar e versionar o fluxo **Blue/Green** (aproveitando/melhorando `infra/rollout/switchBlueGreen.sh`, `runBlueDarkDeployment.sh`, `runGreenDarkDeployment.sh` e Traefik) com validação prévia da cor inativa antes da troca de tráfego.
-  - [ ] Executar transição Blue → Green sob tráfego contínuo medido (antes, durante e depois), recolhendo pedidos, taxa de erro e disponibilidade como evidência de zero-downtime no deployment (apoio complementar a `ODSOFT 4.1`, cuja evidência principal de etapas progressivas está na `ISSUE-23`).
-  - [ ] Induzir falha controlada na nova versão e demonstrar recuperação imediata (switch-back para a cor anterior).
-  - [ ] Documentar autoria individual, logs, comparação com Canary/Rolling Update, limites da medição e compromissos de capacidade/custo.
+  - [x] Implementar e versionar o fluxo **Blue/Green** do `lms-authnusers` em [`infra/rollout/blue-green/`](../../infra/rollout/blue-green/) (substituindo os scripts starter de demonstração por Traefik `v3.6.2` com troca atómica via `active-slot.yml`, PostgreSQL `16.6` único, *warm standby* e validação prévia *dark* via [`blue-green-validation.sh`](../../ci/validation/blue-green-validation.sh) / `#46`).
+  - [ ] Executar transição Blue → Green sob tráfego contínuo medido (antes, durante e depois), recolhendo pedidos, taxa de erro e disponibilidade como evidência de zero-downtime no deployment (apoio complementar a `ODSOFT 4.1`, cuja evidência principal de etapas progressivas está na `ISSUE-23`). *(Campanha `campaigns/rollout-release/blue-green/` e `8/8` auto-testes prontos; falta correr em Docker Swarm e repetir após `#31`, `#45` e `v1.0-frozen` de `#47`.)*
+  - [ ] Induzir falha controlada na nova versão e demonstrar recuperação imediata (switch-back para a cor anterior). *(Cenários `dark-validation-failure`, `not-ready` e `post-switch-rollback` prontos em `run-blue-green.sh`; falta executar em Docker Swarm.)*
+  - [x] Documentar autoria individual, arquitetura, comparação com Canary/Rolling Update, limites da medição e compromissos de capacidade/custo ([`docs/ODSOFT/rollout-release/blue-green-rollout.md`](../ODSOFT/rollout-release/blue-green-rollout.md), [`docs/PSOFT/resumos/issue-19-resumo.md`](resumos/issue-19-resumo.md)).
 - **Critérios de Aceitação (Nível 5):** Execução reproduzível de Blue/Green com zero erros observados na transição sob carga definida, recuperação imediata validada e análise crítica completa.
 
 #### `ISSUE-20` ([#49](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/49)) `[ODSOFT]` — Rollout Individual (Rafael): Canary Rollout + Revogação Automática da Release perante Falhas
@@ -675,10 +675,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.5` *(20/150)*
 - **Dependências:** `ISSUE-14`, `ISSUE-25`
 - **Tarefas:**
-  - [ ] Definir regras/limiares objetivos de scale-up e scale-down (ex.: baseados em latência p95, throughput ou CPU medidos em `ISSUE-25`).
-  - [ ] Criar scripts versionados em `Projeto_2/infra/scaling/` que ajustam automaticamente réplicas em Docker Swarm (subida e descida), registam contagem antes/depois e validam estado saudável das novas réplicas.
-  - [ ] Executar uma **nova medição de carga após o scaling** para validar quantitativamente o efeito da alteração de capacidade.
-  - [ ] Analisar limites, efeitos adversos (ex.: saturação de BD/broker), custos e melhorias na política.
+  - [ ] Definir regras/limiares objetivos de scale-up e scale-down (ex.: baseados em latência p95, throughput ou CPU medidos em `ISSUE-25`). *(Política declarativa provisória pronta em [`infra/scaling/policy.json`](../../infra/scaling/policy.json); calibração final aguarda dados de `#54`.)*
+  - [ ] Criar scripts versionados em `Projeto_2/infra/scaling/` que ajustam automaticamente réplicas em Docker Swarm (subida e descida), registam contagem antes/depois e validam estado saudável das novas réplicas. *(Fase A concluída em [`infra/scaling/`](../../infra/scaling/README.md) com `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh` e auto-testes; falta execução real em Swarm.)*
+  - [ ] Executar uma **nova medição de carga após o scaling** para validar quantitativamente o efeito da alteração de capacidade. *(Orquestrador pronto em [`campaigns/scaling/run-scaling-campaign.sh`](../../campaigns/scaling/README.md); execução aguarda `#54`, `#31`, `#45` e `#47`.)*
+  - [ ] Analisar limites, efeitos adversos (ex.: saturação de BD/broker), custos e melhorias na política. *(Base Nível 5 redigida em [`docs/ODSOFT/measurement/scaling-scripts.md`](../ODSOFT/measurement/scaling-scripts.md); refinar com resultados reais.)*
 - **Critérios de Aceitação (Nível 5):** Decisão de scaling diretamente ligada aos números dos testes de carga, script reproduzível, logs antes/depois e nova medição comparada.
 
 ---
