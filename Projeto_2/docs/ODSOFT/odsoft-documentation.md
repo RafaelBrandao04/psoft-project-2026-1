@@ -39,6 +39,7 @@ Projeto_2/
 ├── services/<serviço>/Jenkinsfile      Pipeline de CI por serviço (lms-books, lms-authnusers, lms-readers, lms-lendings)
 ├── services/<serviço>/pom.xml          Testes, cobertura, mutação e análise estática (limiares como propriedades)
 ├── infra/                              Compose/Swarm, Traefik, scripts de rollout, init das BD, dev-up.sh
+├── infra/promotion/                    Promoção entre ambientes: lms-books automático, lms-authnusers com aprovação
 ├── infra/rollout/canary/               Canary do lms-books: stack Swarm, canary.sh, validação, job Jenkins
 ├── infra/release/beta/                 Release beta do lms-books: audiências, critérios, beta.sh, job Jenkins
 ├── campaigns/                          Scripts comuns de recolha e sumarização; tráfego e resultados das campanhas
@@ -50,6 +51,7 @@ Projeto_2/
     ├── rollout-release/canary-rollout.md   3.8 (canary, Rafael) e 4.2: rollout, revogação automática, resultados
     ├── rollout-release/beta-release.md     4.4 (beta, Rafael): audiências, inclusão/exclusão, critérios de progressão
     ├── rollout-release/gradual-release.md  4.1 e 4.4 (gradual, Daniel): release gradual por feature flags partilhadas
+    ├── pipelines/promotion.md          3.1 e 3.2 (Rafael): promoção Dev → Staging → Produção, notificação e aprovação
     ├── pipelines/smoke-and-validation.md  Critério 3.6 (base de 3.1, 3.8 e 4.2): smoke tests e validação pós-deploy
     ├── measurement/measurement-protocol.md   Protocolo de medição repetível (C1) e cenários de avaliação
     └── measurement/availability-campaign.md  NFR6 e NFR7 (Rafael): atualização, falhas parciais, rollback, resultados e análise
@@ -64,12 +66,12 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | **1. Integração contínua** (10%) | 1.1 Análise estática | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #15 |
 | | 1.2 Testes unitários | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #13 |
 | | 1.3 Testes de mutação | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #14 |
-| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟡 11 *pacts* (43 interações) entre os 4 serviços verificados num Broker de ensaio local + 2 falhas *breaking* + análise crítica; no Jenkins, `lms-lendings-ci` #1 passa a etapa `Contracts`; faltam os *builds* com a RF2 (`#38`), um *build* bloqueado por essa etapa e o gate CD (`#44`) |
+| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟡 15 *pacts* (51 interações) entre os 4 serviços verificados num Broker de ensaio local + 2 falhas *breaking* + análise crítica; no Jenkins, `lms-lendings-ci` #1 passa a etapa `Contracts`; faltam os *builds* com a RF2 (`#38`) e as estatísticas (`#35`), um *build* bloqueado por essa etapa e o gate CD (`#44`) |
 | | 1.5 Imagem versionada | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | [environments](provisioning/environments.md) | 🟢 Três ambientes em Swarm criados e verificados localmente; falta o *job* no Jenkins e o servidor remoto (`#45`) |
 | | 2.2 Registo de contentores | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
-| **3. Rollout / deployment** (45%) | 3.1 Serviço A automático em produção | Rafael (`#44`) | — | 🔴 |
-| | 3.2 Serviço B com notificação e aprovação | Rafael (`#44`) | — | 🔴 |
+| **3. Rollout / deployment** (45%) | 3.1 Serviço A automático em produção | Rafael (`#44`) | [promotion](pipelines/promotion.md) | 🟡 Ensaiado de ponta a ponta num Jenkins temporário, com falhas induzidas em *staging* e em produção; faltam os *builds* no Jenkins do grupo |
+| | 3.2 Serviço B com notificação e aprovação | Rafael (`#44`) | [promotion](pipelines/promotion.md#3-aprovação-do-serviço-b) | 🟡 Aprovação, rejeição, expiração e tentativas indevidas ensaiadas num Jenkins temporário; faltam os *builds* no Jenkins do grupo |
 | | 3.3 Servidor Docker remoto | Gonçalo (`#45`) | [remote-and-rollback](provisioning/remote-and-rollback.md) | 🟡 Scripts prontos e ensaiados num servidor simulado; falta o servidor real |
 | | 3.4 Carga em *staging* | Daniel (`#54`) | [measurement-protocol](measurement/measurement-protocol.md) | 🟡 Protocolo; campanhas por correr |
 | | 3.5 Escala por scripts | Daniel (`#57`) | — | 🔴 |
@@ -83,6 +85,8 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 
 Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medição (`#47`, 🟡) e estabilização da base (`#30`, 🟢, [system-fixes](system-fixes/system-fixes.md)).
 
+**Continuidade do P1:** os pipelines partem da [estratégia de testes](../../../Projeto_1/docs/ODSOFT/testing-strategy/testing-strategy.md) e dos [*quality gates*](../../../Projeto_1/docs/ODSOFT/pipeline/ci-testing-coverage-and-quality-gates.md) do P1, e respondem às melhorias propostas na [avaliação do processo](../../../Projeto_1/docs/ODSOFT/process-evaluation/process-evaluation-and-improvement.md).
+
 ## 4. Rastreabilidade dos requisitos
 
 | Requisito | Mecanismo | Evidência | Estado |
@@ -95,11 +99,12 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 | NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | `#55` | 🔴 |
 | NFR7 continuidade | Campanha de falha, atualização e recuperação | [availability-campaign](measurement/availability-campaign.md) (`#56`), [protocolo](measurement/measurement-protocol.md) | 🟢 9 cenários com 2 repetições em Swarm local; a repetir com o protocolo congelado |
 | FR ≥2 instâncias | 2 réplicas de cada serviço em *staging* e produção | [environments](provisioning/environments.md#6-resultados) | 🟢 |
-| FR aprovação | Email ao autor do *trigger* com link para *staging* + `input` com *timeout* | `#44` | 🔴 |
+| FR aprovação | Email a quem disparou o pipeline, com link para *staging*, e `input` com prazo; a produção só aceita o *digest* aprovado | [promotion](pipelines/promotion.md) | 🟡 |
 
 ## 5. Pendentes imediatos
 
-- **1.4:** correr no Jenkins os *builds* dos 4 serviços com os contratos da RF2 e do `lms-lendings`, registar um *build* bloqueado na etapa `Contracts` e ligar `can-i-deploy` nos pipelines CD (`#44`).
-- **2.1:** correr `infra/environments/Jenkinsfile` no Jenkins (`#43`) e ligar os ambientes à promoção (`#44`), ao servidor remoto (`#45`) e às campanhas.
+- **1.4:** correr no Jenkins os *builds* dos 4 serviços com os contratos da RF2, do `lms-lendings` e das estatísticas, registar um *build* bloqueado na etapa `Contracts`.
+- **2.1:** correr `infra/environments/Jenkinsfile` no Jenkins do grupo (`#43`) e ligar os ambientes ao servidor remoto (`#45`) e às campanhas.
+- **3.1 / 3.2:** criar os jobs `lms-environments`, `lms-books-cd` e `lms-authnusers-cd` ([configuração](pipelines/promotion.md#7-configuração-no-jenkins)) e registar os *builds* de cada desfecho.
 - **3.6:** ligar `ci.smokeTest` e `ci.postDeployValidation` (prontos e já executados à mão em Dev e Staging) nos pipelines da `#44`, com o `gatewayUrl` e os `serviceUrl` de cada ambiente, e registar *builds* de sucesso e de falha controlada.
 - **4.1 / 4.4 (Release Gradual — `#52`):** motor `featureflags` partilhado em `lms-authnusers` pronto e campanha `campaigns/rollout-release/gradual/` já medida em Swarm local e no Staging; repetir como campanha oficial `n ≥ 2` (incluindo `--test-rollback`) após `#31`, `#45` e congelamento `v1.0-frozen` de `#47`.

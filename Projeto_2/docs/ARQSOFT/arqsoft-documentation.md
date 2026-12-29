@@ -47,6 +47,7 @@ Projeto_2/docs/
 │   │   │   └── add-iteracao-2-avail-compat.md   Iteração 2: ASR-AVAIL, ASR-COMPAT; DB-per-Service, Outbox, Events (Daniel)
 │   │   ├── domain-events-catalog.md    Eventos, esquemas JSON, routing keys
 │   │   ├── functional-requirements/
+│   │   │   ├── p1-capacidades.md                Capacidades do P1 preservadas: onde estão e o que mudou
 │   │   │   ├── rf1-consolidacao-genero.md       RF1: Saga, decisões, testes e execução real (Rafael)
 │   │   │   ├── rf2-encerramento-leitor.md       RF2: Saga fan-out/fan-in, decisões, testes e Pact (Daniel)
 │   │   │   └── rf3-perda-exemplar.md            RF3: Saga em paralelo, decisões, testes e execução real (Gonçalo)
@@ -64,9 +65,9 @@ Projeto_2/docs/
 | **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1 | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
 | **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
-| **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` atrás do *gateway* (`#39`) |
+| **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` e as políticas do P1 (`#39`); [capacidades do P1](system-to-be/functional-requirements/p1-capacidades.md) todas nos serviços |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), [RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), [RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟢 RF2 ensaiada com os 4 serviços pelo *gateway*; [limites](system-to-be/functional-requirements/rf2-encerramento-leitor.md#6-limites-conhecidos) · 🟢 RF3 |
-| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 11 *pacts* (43 interações) entre os 4 serviços, todos verificados num Broker de ensaio local, 2 falhas *breaking* e análise crítica; no Jenkins falta correr os *builds* com a RF2 e um *build* bloqueado na etapa `Contracts` |
+| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 15 *pacts* (51 interações) entre os 4 serviços, todos verificados num Broker de ensaio local, 2 falhas *breaking* e análise crítica; no Jenkins falta correr os *builds* com a RF2 e as estatísticas e um *build* bloqueado na etapa `Contracts` |
 | **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga contra o monólito (`#54`) e elasticidade (`#55`) por correr |
 
 ## 4. Matriz de rastreabilidade

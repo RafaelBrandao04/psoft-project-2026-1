@@ -24,7 +24,7 @@ Um job por serviço: `lms-books-ci`, `lms-authnusers-ci`, `lms-readers-ci` e `lm
 | Container Image | `docker build` com tag `<versão do pom>-<commit curto>` e etiquetas OCI (`revision`, `version`, `source`). Confirma que a etiqueta `revision` é o commit e que a imagem arranca o Java e tem o JAR. | Log do build, ID da imagem, descrição do build com a tag. |
 | Publish Image (só `main`) | Login no registo, `push`, leitura do digest, remoção da cópia local e `pull` por digest; o ID tem de ser igual ao da imagem construída. | Log do push e do pull, `image/image.properties` (arquivado com *fingerprint*). |
 
-O `image.properties` (serviço, imagem, tag, digest, commit, build) é o que os jobs de deploy da [#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44) vão copiar, tal como o `release.properties` no P1.
+O `image.properties` (serviço, imagem, tag, digest, commit, build) é o que os jobs de [promoção](promotion.md) ([#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44)) copiam, tal como o `release.properties` no P1.
 
 ## Condições de progressão
 

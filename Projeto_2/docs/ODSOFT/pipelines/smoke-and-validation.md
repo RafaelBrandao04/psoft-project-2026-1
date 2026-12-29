@@ -248,5 +248,5 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 ## 6. Pendências para fechar a `ISSUE-17` a 100% (Parte B)
 
 - ✅ **`#43` (`ISSUE-14`, Gonçalo):** `smoke_test.py` e `post_deploy_validation.py` executados nos ambientes Dev e Staging, em todas as réplicas (secção 4).
-- **`TODO(#44)` (`ISSUE-15`, Rafael):** ligar `ci.smokeTest(...)` nas etapas CD de **Dev** e **Staging** e `ci.postDeployValidation(...)` na verificação pós-deploy do Serviço A (`lms-books`), arquivando os números dos builds no Jenkins para **sucesso em Dev+Staging** e **falha induzida a bloquear progressão**.
+- **`#44` (`ISSUE-15`, Rafael):** `ci.smokeTest` em Dev e *Staging* e `ci.postDeployValidation` em produção já estão ligados à [promoção](promotion.md), com falha induzida a bloquear a progressão, num Jenkins temporário. Faltam os números dos *builds* no Jenkins do grupo.
 - **`TODO(#48/#49)`:** confirmar a reutilização efetiva de `postDeployValidation` em pelo menos dois fluxos reais (ex.: pós-deploy Serviço A `#44` + validação *dark* Blue/Green `#48` + *auto-revoke* Canary `#49`). O Canary já usa esta suite, ensaiado em Swarm local; no Jenkins falta repetir o job, porque os *builds* #1 a #4 correram com o `validate-release.sh`.

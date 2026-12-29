@@ -19,6 +19,8 @@ Detalhe e evidência: [ADD Iteração 1, secção 1.1](../system-to-be/ADD/add-i
 
 O *mix* de carga do [protocolo de medição](../../ODSOFT/measurement/measurement-protocol.md) tem 90% de leituras do catálogo, por isso o gargalo dominante em pico é B1–B3.
 
+As opções do P1 que levaram a esta arquitetura estão no [SAD do P1](../../../../Projeto_1/docs/ARQSOFT/arqsoft-documentation.md), nas [arquiteturas de referência](../../../../Projeto_1/docs/ARQSOFT/system-to-be/reference-architectures.md) e nas [táticas](../../../../Projeto_1/docs/ARQSOFT/system-to-be/architectural-tactics.md).
+
 ## 2. Propagação de falhas
 
 Detalhe e evidência: [ADD Iteração 2, secção 1.1](../system-to-be/ADD/add-iteracao-2-avail-compat.md).

@@ -55,10 +55,19 @@ Na tabela, **A → B** significa *A consome mensagens fornecidas por B*.
 
 **Ensaio com os 4 serviços (`2026-12-28`):** 11 *pacts* e 43 interações verificadas num Pact Broker temporário local, sem falhas (fornecedor `lms-books` 17 com o lado *query*, `lms-lendings` 13, `lms-readers` 10, `lms-authnusers` 3). Inclui os 3 eventos da RF2 que o `lms-lendings` consome e que faltavam no *pact* 11. Falta repetir no Broker do projeto, pela etapa `Contracts` do Jenkins.
 
-Os fornecedores já expõem prontos para futuros consumidores:
-- `lms-books` (`BooksMessageProviders`): `GenreConsolidated`.
-- `lms-readers` (`ReadersMessageProviders`): *(todos os eventos de `lms-readers` já têm consumidor com *pact*)*.
-- `lms-authnusers` (`UsersMessageProviders`): *(todos os eventos de `lms-authnusers` já têm consumidor com *pact* verificado)*.
+### 3.1 Contratos das estatísticas e sugestões
+
+As estatísticas do P1 passaram para o lado *query* do `lms-books` ([decisão](../../ARQSOFT/system-to-be/functional-requirements/p1-capacidades.md#2-estatísticas-e-sugestões)), o que acrescentou 4 *pacts* e uma interação ao *pact* 1:
+
+| # | *Pact* (Consumidor → Fornecedor) | Interações | Teste Consumidor | Verificação Fornecedor |
+|---:|---|---|---|---|
+| 1 | `lms-books-query` → `lms-books` | + `GenreConsolidated` | `lms-books`: `LibraryActivityCDCDefinitionTest` | `BooksProducerFromPactBrokerCDCIT` |
+| 12 | `lms-books-query` → `lms-lendings` | `LendingCreated`, `LendingReturned`, `LendingHistorySnapshot` | `lms-books`: `LibraryActivityCDCDefinitionTest` | `LendingsProducerFromPactBrokerCDCIT` |
+| 13 | `lms-books-query` → `lms-readers` | `ReaderRegistered`, `ReaderUpdated` (com `interests` e `version`) | `lms-books`: `LibraryActivityCDCDefinitionTest` | `ReadersProducerFromPactBrokerCDCIT` |
+| 14 | `lms-lendings` → `lms-books-query` | `LibrarySnapshotRequested` | `lms-lendings`: `LibrarySnapshotCDCDefinitionTest` | `lms-books`: `QueryProducerFromPactBrokerCDCIT` |
+| 15 | `lms-readers` → `lms-books-query` | `LibrarySnapshotRequested` | `lms-readers`: `LibrarySnapshotCDCDefinitionTest` | `lms-books`: `QueryProducerFromPactBrokerCDCIT` |
+
+**Ensaio de `2026-12-29`:** os 15 *pacts* (51 interações) verificados sem falhas num Pact Broker temporário local, com `enablePending=false` (fornecedor `lms-books` 20 com o lado *query*, `lms-lendings` 16, `lms-readers` 12, `lms-authnusers` 3). Falta repetir no Broker do projeto, pela CI. Todos os eventos publicados têm agora um consumidor com *pact*.
 
 ---
 
@@ -163,5 +172,5 @@ Foram executados e verificados dois cenários controlados distintos (com `-Dpact
 
 ### 5.3 Melhorias Fundamentadas
 1. **Webhooks no Pact Broker:** configurar um *webhook* `contract_requiring_verification_published` para disparar automaticamente o job CI do fornecedor quando um consumidor altera um *pact*, reduzindo o tempo até à atualização da matriz de `can-i-deploy`.
-2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** o código Groovy já está implementado em `ci/service-pipeline.groovy`, e os ambientes da `#43` já existem; falta invocá-lo nas promoções `development → staging → production`.
+2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** feito em [promotion](promotion.md), antes e depois de cada *deploy* em `development → staging → production`. No ensaio, o *gate* recusou o `lms-authnusers` `c0c29b8` porque nenhuma versão publicada do `lms-readers` emitia ainda `ReaderClosureCancelled`; os *builds* de CI com a RF2 (`#38`) resolvem-no.
 3. **Alargar CDC ao contrato HTTP `lms-readers → lms-authnusers`**. Quando os contratos do `lms-lendings` estiverem verificados no Broker do projeto, `PACT_CAN_I_DEPLOY_IGNORE` fica vazia.

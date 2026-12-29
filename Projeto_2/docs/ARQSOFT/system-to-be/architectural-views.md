@@ -57,12 +57,12 @@ O `LMS` disponibiliza a `API` da biblioteca e continua a requerer as interfaces 
 | Elemento | Responsabilidade | Decisão |
 |---|---|---|
 | `API Gateway` | Experience API: encaminha por *path* e método, sem lógica de negócio | `TM-03` |
-| `Legacy Monolith` (tracejado) | Recebe as rotas ainda não migradas (regra de prioridade mínima); sai quando a última rota migrar. As integrações externas do monólito não estão representadas | Strangler Fig (`TM-03`) |
+| `Legacy Monolith` (tracejado) | Destino da regra de prioridade mínima durante a migração. Todas as rotas de negócio já migraram: fica no ambiente local como *baseline* do P1. As integrações externas do monólito não estão representadas | Strangler Fig (`TM-03`) |
 | `Books Command Service` / `Books Query Service` | Escritas e leituras do catálogo, com modelos e réplicas separados | CQRS (`TM-01`) |
 | `Books Read DB` | Modelo de leitura em documentos, alimentado pelos eventos do catálogo | Polyglot Persistence (`TM-02`) |
 | `Lendings`, `Users`, `Readers Service` | Um serviço por contexto delimitado | Decomposição (Iteração 1, secção 1.2) |
 | `... DB` | Uma base de dados por serviço, partilhada só pelas réplicas desse serviço | Database-per-Service (`TM-04`) |
-| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome eventos de domínio (exceção técnica: publica `CatalogSnapshotRequested` quando encontra o modelo vazio ou depois de uma falha do MongoDB, detalhado em `VA_N2_EventFlow`); o monólito não participa | `TM-04`, `TM-05` |
+| `Message Broker` | Fornece a `Publish API` a quem publica eventos (pelo Outbox) e usa a `Notify API` de quem os consome. O `Books Query` só consome eventos de domínio (exceção técnica: publica os pedidos de *snapshot* `CatalogSnapshotRequested` e `LibrarySnapshotRequested` quando lhe faltam dados ou depois de uma falha do MongoDB, detalhado em `VA_N2_EventFlow`); o monólito não participa | `TM-04`, `TM-05` |
 | `Users API` entre `Readers` e `Users` | Chamada síncrona no registo e na alteração da conta | `TM-06` |
 
 ### 2.3 Nível 3 — `lms-books` (Clean Architecture por lado do CQRS)
@@ -113,12 +113,12 @@ Os serviços são Spring Boot 3.2.5 em Java 21, cada um com o seu projeto Maven,
 | File Storage | *command* | `FileStorageService` (volume partilhado `/uploads`) |
 | Services | *command* | `BookServiceImpl`, `AuthorServiceImpl`, `BookCopyService`, `GenreConsolidationService`, `CatalogEventPublisher`, `CatalogSnapshotService` |
 | Domain | *command* | `Book`, `Author`, `Genre`, `BookCopy`, `GenreConsolidation` |
-| Query Controllers | *query* | `BookQueryController`, `AuthorQueryController`, `CatalogViewMapper` |
-| Projection Consumer | *query* | `CatalogProjectionConsumer` |
+| Query Controllers | *query* | `BookQueryController`, `AuthorQueryController`, `StatisticsController`, `CatalogViewMapper` |
+| Projection Consumer | *query* | `CatalogProjectionConsumer`, `LibraryActivityConsumer` (empréstimos e leitores) |
 | Read Model Bootstrap | *query* | `ReadModelBootstrap` (verificação periódica: pede o *snapshot* quando o modelo está vazio ou depois de uma falha do MongoDB, e recria os índices) e `CatalogProjectionListener` (só consome eventos enquanto o MongoDB responde) |
-| Read Model | *query* | `BookDocument`, `AuthorDocument`, `CopyDocument`, `ReadModelIndexes` |
-| Query Services | *query* | `CatalogQueryService` |
-| Projection Rules | *query* | `CatalogProjection` (*upsert* só se a versão do evento for superior) |
+| Read Model | *query* | `BookDocument`, `AuthorDocument`, `CopyDocument`, `LendingFactDocument`, `ReaderInterestsDocument`, `ReadModelMarker`, `ReadModelIndexes` |
+| Query Services | *query* | `CatalogQueryService`, `LendingStatisticsService`, `SuggestionsService` |
+| Projection Rules | *query* | `CatalogProjection` (*upsert* só se a versão do evento for superior), `LibraryActivityProjection` (um documento por empréstimo e por leitor) |
 
 Duas notas sobre as dependências:
 - **Serviços e Outbox:** os serviços usam o `OutboxWriter` diretamente, sem interface, porque tem de escrever na mesma transação JPA que o agregado. É o único sítio onde a camada de aplicação depende de um adaptador; trocar a tecnologia do Outbox obrigaria a mexer nos serviços.

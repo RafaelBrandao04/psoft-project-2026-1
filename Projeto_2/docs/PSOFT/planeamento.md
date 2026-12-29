@@ -408,6 +408,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Adicionar gestão do estado de exemplar/cópia de livro (disponível / emprestado / perdido) necessária ao RF3.
   - [x] Configurar roteamento **Strangler Fig** e camada **API-led** (Traefik / Gateway) preservando compatibilidade com clientes existentes.
   - [x] Expor Spring Actuator (`/actuator/health`, `/actuator/info`, métricas).
+  - [x] Migrar as **estatísticas e sugestões do P1** para o lado *query*, a partir dos eventos de empréstimo e de leitor ([capacidades do P1](../ARQSOFT/system-to-be/functional-requirements/p1-capacidades.md)).
   - [x] Vistas N3 do `lms-books` (Arquitetural, Implementação, Manifestação) e Vista de Processos do CreateBook com CQRS ao nível dos componentes.
 - **Critérios de Aceitação (Nível 5):** Código fiel às decisões ADD; CQRS, Polyglot Persistence, Outbox e Strangler Fig demonstráveis em execução com análise crítica de limitações.
 
@@ -431,7 +432,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [x] Criar projeto Maven independente `Projeto_2/services/lms-readers/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, PostgreSQL dedicado — **Database-per-Service**).
   - [x] Implementar **Transactional Outbox**, consumo de eventos de género/empréstimo e publicação de eventos de leitor no RabbitMQ.
-  - [x] Portar/preservar os **mecanismos configuráveis de notificação de leitores do P1** (Email, SMS, Webhook — selecionáveis em setup time).
+  - [x] Portar/preservar os **mecanismos configuráveis de notificação de leitores do P1** (Email, SMS, Webhook — selecionáveis em setup time), com os testes do P1 adaptados (Rafael).
   - [x] Suportar interesses por género (RF1), encerramento de filiação (RF2) e estado de bloqueio para novos empréstimos (RF3).
   - [x] Evoluir `Projeto_2/services/lms-authnusers/` com Outbox/eventos, operação de desativação de conta preservando histórico (RF2) e Actuator.
 - **Critérios de Aceitação (Nível 5):** `lms-readers` e `lms-authnusers` autónomos, sem partilha de BD, com Outbox funcional, notificações P1 preservadas e endpoints de saúde ativos.
@@ -456,7 +457,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [ ] Criar projeto Maven independente `Projeto_2/services/lms-lendings/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, BD própria — **Database-per-Service**).
   - [ ] Implementar **CQRS** (projeções de consulta para empréstimos/relatórios e estado replicado de livros/leitores), **Transactional Outbox** e topologia RabbitMQ (exchanges, queues, DLQs).
-  - [ ] Portar/preservar as **políticas de empréstimo configuráveis do P1** (parâmetros externos em setup time, seleção em runtime e especificação complementar).
+  - [x] Portar/preservar as **políticas de empréstimo configuráveis do P1** (parâmetros externos em setup time, seleção em runtime e especificação complementar), incluindo a API de administração e as políticas dinâmicas (Rafael, [detalhe](../ARQSOFT/system-to-be/functional-requirements/p1-capacidades.md#3-políticas-de-empréstimo)).
   - [ ] Suportar consulta de empréstimos ativos por leitor (RF2), bloqueio de novos empréstimos a leitores bloqueados ou exemplares perdidos, e Actuator.
 - **Critérios de Aceitação (Nível 5):** `lms-lendings` operacional e escalável horizontalmente, políticas de empréstimo P1 configuráveis externamente e mensageria fiável com DLQ.
 
@@ -523,10 +524,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.1` *(10/150)*, `ODSOFT 3.2` *(25/150)*, `ODSOFT §1.4.2`
 - **Dependências:** `ISSUE-13`, `ISSUE-14`
 - **Tarefas:**
-  - [ ] Implementar o **deployment automático do Serviço A (`lms-books`) em produção** após sucesso em Dev e Staging, sem passos manuais, com verificações pós-deploy (suite da `ISSUE-17`) e tratamento de falhas (`ODSOFT 3.1`).
-  - [ ] Implementar **notificação automática** (email ou equivalente) ao utilizador que disparou o pipeline do Serviço B (`lms-authnusers`), com o **link para a instância em Staging (não produção)**.
-  - [ ] Implementar **gate de aprovação manual** (`input` com permissões/timeout) que bloqueia o deployment em produção até decisão explícita; validar e documentar os 3 desfechos (**aprovação, rejeição e expiração**) e uma tentativa de progressão indevida.
-  - [ ] Bloquear a promoção quando a verificação de contratos (`can-i-deploy`) falha.
+  - [ ] Implementar o **deployment automático do Serviço A (`lms-books`) em produção** após sucesso em Dev e Staging, sem passos manuais, com verificações pós-deploy (suite da `ISSUE-17`) e tratamento de falhas (`ODSOFT 3.1`). *(`infra/promotion/lms-books.Jenkinsfile`; ensaiado num Jenkins temporário, faltam os builds no Jenkins do grupo)*
+  - [ ] Implementar **notificação automática** (email ou equivalente) ao utilizador que disparou o pipeline do Serviço B (`lms-authnusers`), com o **link para a instância em Staging (não produção)**. *(email com o link para o Swagger de Staging e para a página da decisão; sem email aceite pelo servidor, o build falha)*
+  - [ ] Implementar **gate de aprovação manual** (`input` com permissões/timeout) que bloqueia o deployment em produção até decisão explícita; validar e documentar os 3 desfechos (**aprovação, rejeição e expiração**) e uma tentativa de progressão indevida. *(ensaiados os três desfechos, o botão Abort, um utilizador fora da lista, um pedido anónimo e uma promoção sem aprovação; ver `promotion.md`)*
+  - [x] Bloquear a promoção quando a verificação de contratos (`can-i-deploy`) falha. *(antes de cada ambiente; recusas verificadas)*
 - **Critérios de Aceitação (Nível 5):** Serviço A chega a produção sem intervenção manual, com versão da imagem e verificações pós-deploy registadas; Serviço B só avança após decisão registada, com evidência reproduzível dos 3 desfechos.
 
 #### `ISSUE-16` ([#45](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/45)) `[ODSOFT]` — Deployment em Servidor Docker Remoto e Health Checks com Rollback Automático em Produção

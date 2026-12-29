@@ -1,0 +1,47 @@
+@startuml promotion-flow
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activityBackgroundColor #EAF2FB
+skinparam activityBorderColor #2F5D8A
+skinparam activityDiamondBackgroundColor #FFF6DD
+skinparam activityDiamondBorderColor #A67C00
+skinparam arrowColor #444444
+title Promoção de uma imagem publicada pelo CI
+
+start
+:CI publica a imagem\n(//digest// + //commit//);
+:**Development**\ncontratos → atualização → //smoke tests//;
+if (aceite?) then (sim)
+else (não)
+  :imagem anterior reposta;
+  #F8D7DA:FAILURE;
+  stop
+endif
+:**Staging**\ncontratos → atualização → //smoke tests//;
+if (aceite?) then (sim)
+else (não)
+  :imagem anterior reposta;
+  #F8D7DA:FAILURE;
+  stop
+endif
+if (serviço?) then (A: lms-books)
+else (B: lms-authnusers)
+  :email com o link para Staging;
+  :espera pela decisão\n(sem ocupar um executor);
+  if (decisão?) then (aprovado)
+  else (rejeitado ou expirado)
+    #E2E3E5:ABORTED\nprodução sem alterações;
+    stop
+  endif
+endif
+:**Production**\ncontratos → atualização → validação pós-deploy;
+if (aceite?) then (sim)
+  #D4EDDA:SUCCESS\nversão registada no Pact Broker;
+  stop
+else (não)
+  :imagem anterior reposta\ne validada;
+  #F8D7DA:FAILURE;
+  stop
+endif
+@enduml

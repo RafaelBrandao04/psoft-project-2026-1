@@ -12,7 +12,8 @@ Cada ambiente é um *stack* Docker Swarm criado do zero com um comando, a partir
 | [`environment.sh`](../../../infra/environments/environment.sh) | Cria, atualiza e remove ambientes; atualiza um serviço |
 | [`verify.sh`](../../../infra/environments/verify.sh) | Compara um ambiente em execução com o que o código declara |
 | [`replica-probe.sh`](../../../infra/environments/replica-probe.sh) | Dá a cada réplica uma porta em `127.0.0.1`, para as suites de validação (`#46`) e a telemetria das campanhas (`#47`, `#52`) |
-| [`Jenkinsfile`](../../../infra/environments/Jenkinsfile) | As mesmas operações num *job* do Jenkins |
+| [`stack.staging.yml`](../../../infra/environments/stack.staging.yml) | Só em *staging*: rota do Swagger do `lms-authnusers`, que o aprovador abre na [promoção](../pipelines/promotion.md) |
+| [`Jenkinsfile`](../../../infra/environments/Jenkinsfile) | As mesmas operações num *job* do Jenkins. `IMAGES_FROM_CI` usa as últimas imagens publicadas pelo CI |
 
 ## 1. Os três ambientes
 
@@ -38,6 +39,7 @@ Requer Docker, OpenSSL e Bash (Git Bash no Windows); `images` precisa também do
 ./environment.sh up staging             # cria ou atualiza; pode repetir-se
 ./verify.sh staging                     # termina com 0 só se tudo passar
 ./environment.sh deploy staging lms-books ghcr.io/rafaelbrandao04/lms-books@sha256:...
+./environment.sh rollback staging lms-books <imagem anterior>   # versão saudável que responde mal
 ./environment.sh status staging
 ./environment.sh down staging           # remove os contentores; dados e segredos ficam
 ./environment.sh destroy staging        # remove tudo; em produção exige CONFIRM=lms-production
@@ -75,7 +77,7 @@ As chaves dos serviços externos (Google Books, API Ninjas, email) são opcionai
 - **A rede `edge` aceita contentores de fora do *stack*** (`attachable`), nos três ambientes, para o `replica-probe.sh` chegar a cada réplica. As redes das bases de dados e do *broker* não aceitam. Um ambiente criado antes desta alteração precisa de `down` e `up`, que mantêm os dados.
 - **Um volume por base de dados** (4 PostgreSQL e 1 MongoDB), mais o do RabbitMQ e os das fotografias.
 - **Traefik dinâmico:** as rotas estão nas etiquetas de cada serviço, por isso uma réplica nova recebe tráfego sem mudar o *gateway*. Cada Traefik só vê o seu *stack*, o que permite vários ambientes no mesmo Swarm. A mesma restrição foi acrescentada ao *stack* do *canary*.
-- **`/api/lendings` vai para o `lms-lendings`.** O monólito não faz parte destes ambientes: guarda os dados em memória, por isso duas réplicas dariam respostas diferentes, e as estatísticas que ainda responde seriam sobre os dados dele, não sobre os do ambiente. Consequência: as rotas de estatísticas do P1 que nenhum serviço assumiu (por exemplo `/api/books/top5`) não existem aqui.
+- **`/api/lendings` vai para o `lms-lendings`.** O monólito não faz parte destes ambientes: guarda os dados em memória, por isso duas réplicas dariam respostas diferentes. Já não faz falta: as estatísticas do P1 (por exemplo `/api/books/top5`) são do `lms-books` *query* e as políticas de empréstimo do `lms-lendings`. Com `SERVICES=supplied` o `lms-lendings` não tem réplicas, por isso as estatísticas ficam vazias e as políticas respondem `404`.
 
 ## 5. Decisões
 
@@ -115,7 +117,7 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 - O Swarm mantém o estado do último *rollback*, o que fazia falhar a atualização seguinte de outro serviço.
 - Depois de um `docker service update`, o `docker stack deploy` ignora em silêncio o pedido para voltar à imagem anterior. O `up` confirma agora que as imagens em execução são as pedidas.
 
-**Por verificar:** o `Jenkinsfile` ainda não correu no Jenkins, e as imagens do GHCR não foram usadas nestes ensaios porque são privadas.
+**Por verificar:** as imagens do GHCR não foram usadas nestes ensaios porque são privadas. O `Jenkinsfile` criou produção num Jenkins temporário (`#44`), com imagens de um registo local; falta no Jenkins do grupo.
 
 ## 7. Limites
 

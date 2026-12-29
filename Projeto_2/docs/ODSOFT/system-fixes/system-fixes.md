@@ -81,4 +81,11 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | Problema | Correção |
 |---|---|
 | O `dev-up.sh` já subia o `lms-lendings`, mas o *gateway* continuava a mandar `/api/lendings` para o monólito. | Rota para as duas réplicas, com `retry` só nas leituras. |
-| O `dev-up.sh` arrancava o `lms-lendings` depois dos serviços que publicam os dados iniciais: sem a fila dele, os eventos `ReaderRegistered` perdiam-se. | O `lms-lendings` arranca primeiro. Em volumes já existentes o problema mantém-se até haver um *snapshot* de leitores. |
+| O `dev-up.sh` arrancava o `lms-lendings` depois dos serviços que publicam os dados iniciais: sem a fila dele, os eventos `ReaderRegistered` perdiam-se. | O `lms-lendings` arranca primeiro. Em volumes já existentes, o *snapshot* que o `lms-readers` publica no arranque cria os leitores que faltam. |
+
+## Capacidades do P1 nos serviços ([#35](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/35), [#39](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/39))
+
+| Problema | Correção |
+|---|---|
+| No P1 uma política alterada pela API ficava na memória de um processo: com réplicas, cada uma aplicaria regras diferentes. | Alterações guardadas na BD do `lms-lendings` e lidas em cada empréstimo e renovação. |
+| Depois de um `PUT` na STANDARD ou na ADAPTIVE não havia forma de voltar aos valores de *setup*. | `DELETE` repõe-nos. |

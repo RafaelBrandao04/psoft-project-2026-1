@@ -31,14 +31,14 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | `eventType` | `string` | Sim | Nome lógico imutável do evento (PascalCase para novos eventos; mantém `BOOK_CREATED`/`BOOK_UPDATED` do `lms-books` fornecido para compatibilidade). |
 | `eventVersion` | `int` | Sim | Versão inteira do esquema (`1`, `2`, ...). Só incrementa em alterações incompatíveis (*breaking*). |
 | `occurredAt` | `ISO-8601 UTC` | Sim | Instante de criação do evento no produtor. |
-| `producer` | `string` | Sim | Nome lógico do microserviço emissor (`lms-books`, `lms-readers`, `lms-lendings`, `lms-authnusers`). |
+| `producer` | `string` | Sim | Nome lógico do microserviço emissor (`lms-books`, `lms-books-query`, `lms-readers`, `lms-lendings`, `lms-authnusers`). |
 | `correlationId` | `UUID` (string) | Sim | Identificador de correlação distribuída (nas Sagas corresponde ao `sagaId` devolvido no `202 Accepted`). |
 | `payload` | `object` | Sim | Dados de negócio estritamente necessários aos consumidores, identificados por **chaves de negócio** (`readerNumber`, `username`, `isbn`, `lendingNumber`, `genreName`) e nunca por PKs internas de BD. |
 
 ### 1.2 Regras de Entrega, Idempotência e Evolução (`ASR-AVAIL` & `ASR-COMPAT`)
 
 1. **Entrega *at-least-once* via Transactional Outbox:** um evento só sai após *commit* ACID na BD local e pode ser entregue mais do que uma vez em cenários de falha/reenvio.
-2. **Consumidores idempotentes obrigatórios:** todo o consumidor valida e grava `eventId` em `processed_events` dentro da mesma transação local que altera o seu estado (ou regista efeitos colaterais idempotentes no caso de notificações). Exceção: o lado *query* do `lms-books` não guarda `eventId`; cada evento do catálogo traz o estado completo e a `version` do agregado, e só é aplicado se for mais recente do que o que o modelo de leitura tem (*upsert* condicional), o que também tolera eventos fora de ordem entre réplicas (§3.1).
+2. **Consumidores idempotentes obrigatórios:** todo o consumidor valida e grava `eventId` em `processed_events` dentro da mesma transação local que altera o seu estado (ou regista efeitos colaterais idempotentes no caso de notificações). Exceção: o lado *query* do `lms-books` não guarda `eventId`; cada evento do catálogo traz o estado completo e a `version` do agregado, e só é aplicado se for mais recente do que o que o modelo de leitura tem (*upsert* condicional), o que também tolera eventos fora de ordem entre réplicas (§3.1). Para as estatísticas grava um documento por empréstimo e outro por leitor, pela chave de negócio, com o mesmo efeito.
 3. **Política de evolução *Non-Breaking* (*Tolerant Reader*):**
    - **Permitido em `eventVersion = 1`:** adicionar novos campos opcionais ao `payload`.
    - **Proibido na mesma versão:** remover campos obrigatórios, renomear campos, alterar tipos ou mudar o significado semântico de um campo.
@@ -58,11 +58,11 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 3b | `BookCopyAdded` / `BookCopyStatusChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` | **CQRS** — exemplares e estado (`AVAILABLE`/`LENT`/`LOST`) | ✅ como em 1 |
 | 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução do modelo de leitura quando está vazio ou depois de uma falha do MongoDB (republica o catálogo) | ✅ `lms-books` → `lms-books-query` (os dois papéis fazem *deploy* separado) |
 | 3d | `FeatureReleaseChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | ***Release* Beta** (ODSOFT 4.4, `#51`) — estágio e audiências de uma funcionalidade, aplicados por todas as réplicas *query* sem *redeploy* | ✅ `lms-books-query` → `lms-books` |
-| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
-| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)* | **Notificações P1**; estado do exemplar | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
+| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)*, `lms-books` (*query*) | **Notificações P1**; estado do exemplar; estatísticas | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados); ✅ `lms-books-query` → `lms-lendings` (local) |
+| 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)*, `lms-books` (*query*) | **Notificações P1**; estado do exemplar; estatísticas | ✅ como em 4 |
 | 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | ✅ `lms-readers` → `lms-lendings` (verificados) |
-| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings` | Replicação projeção leitor | ✅ `lms-lendings` → `lms-readers` (verificado) |
-| 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings` | Atualização projeção leitor; também sai quando uma Saga RF2 ou RF3 é desfeita, para a cópia não ficar com o estado intermédio, e para todos os leitores quando o `lms-readers` arranca (*snapshot*) | ✅ `lms-lendings` → `lms-readers` (verificado) |
+| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings`, `lms-books` (*query*) | Replicação projeção leitor; interesses para as sugestões | ✅ `lms-lendings` → `lms-readers` (verificado); ✅ `lms-books-query` → `lms-readers` (local) |
+| 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings`, `lms-books` (*query*) | Atualização projeção leitor; também sai quando uma Saga RF2 ou RF3 é desfeita, para a cópia não ficar com o estado intermédio, e para todos os leitores quando o `lms-readers` arranca ou recebe `LibrarySnapshotRequested` (*snapshot*) | ✅ como em 7 |
 | 9 | `UserUpdated` | `1` | `lms-authnusers` | `lms-readers` | Sincronização `email`/`fullName` | ✅ `lms-readers` → `lms-authnusers` (verificado no Broker) |
 | 10 | `GenreConsolidationRequested` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
 | 11 | `GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed` | `1` | `lms-readers` | `lms-books` | **Saga RF1** (confirmação / falha) | ✅ `lms-books` → `lms-readers` (verificado no Broker) |
@@ -78,11 +78,15 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 21 | `ReaderBlocked` / `ReaderBlockFailed` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | ✅ `lms-lendings` → `lms-readers` (verificado) |
 | 22 | `BookCopyLossCancelled` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
 | 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | ✅ `lms-readers` → `lms-lendings` (verificados) |
-| 24 | `GenreConsolidated` | `1` | `lms-books` | — (o lado *query* recebe um `BOOK_UPDATED` por livro reclassificado) | **Saga RF1** (facto final: livros reclassificados) | Verificação pronta no `lms-books` (quando houver consumidor) |
+| 24 | `GenreConsolidated` | `1` | `lms-books` | `lms-books` (*query*), que muda os interesses dos leitores; os livros chegam por `BOOK_UPDATED` | **Saga RF1** (facto final: livros reclassificados) | ✅ `lms-books-query` → `lms-books` (local) |
+| 25 | `LibrarySnapshotRequested` | `1` | `lms-books` (*query*) | `lms-lendings`, `lms-readers` | Pedido do histórico para as estatísticas e as sugestões | ✅ `lms-lendings` → `lms-books-query` e ✅ `lms-readers` → `lms-books-query` (local) |
+| 26 | `LendingHistorySnapshot` | `1` | `lms-lendings` | `lms-books` (*query*) | Resposta: histórico de empréstimos, em páginas | ✅ `lms-books-query` → `lms-lendings` (local) |
+
+"Local": verificado num Pact Broker de ensaio; falta a verificação no Broker do projeto, pela CI.
 
 ### 2.1 Topologia RabbitMQ em uso
 
-Lida em `2026-12-29` do *broker* do Staging (`rabbitmqctl list_exchanges`, `list_bindings` e `list_queues`), com 2 réplicas de cada serviço, e comparada com o `RabbitmqProperties` dos 4 serviços.
+Lida em `2026-12-29` do *broker* do Staging (`rabbitmqctl list_exchanges`, `list_bindings` e `list_queues`), com 2 réplicas de cada serviço, e comparada com o `RabbitmqProperties` dos 4 serviços. As três filas marcadas com ¹ são posteriores: foram verificadas no ambiente local.
 
 | *Exchange* | Tipo | Função |
 |---|---|---|
@@ -97,17 +101,20 @@ Lida em `2026-12-29` do *broker* do Staging (`rabbitmqctl list_exchanges`, `list
 | `lms.authnusers.sagas.queue` | `lms-authnusers` | `lendings.reader.loans.verified`, `readers.reader.closure.cancelled` |
 | `lms.books.command.catalog.queue` | `lms-books` (*command*) | `books.catalog.snapshot.requested` |
 | `lms.books.inventory.queue` | `lms-books` (*command*) | `lendings.bookcopy.loss.cancelled`, `lendings.bookcopy.loss.reported`, `lendings.lending.created`, `lendings.lending.returned` |
+| `lms.books.query.activity.queue` ¹ | `lms-books` (*query*) | `books.genre.consolidated`, `lendings.history.snapshot`, `lendings.lending.created`, `lendings.lending.returned`, `readers.reader.registered`, `readers.reader.updated` |
 | `lms.books.query.catalog.queue` | `lms-books` (*query*) | `books.author.created`, `books.author.updated`, `books.book.created`, `books.book.updated`, `books.bookcopy.added`, `books.bookcopy.marked.lost`, `books.bookcopy.status.changed`, `books.feature.release.changed` |
 | `lms.books.sagas.queue` | `lms-books` (*command*) | `readers.genre.consolidation.failed`, `readers.genre.consolidation.updated` |
 | `lms.lendings.catalog.queue` | `lms-lendings` | `books.book.created`, `books.book.updated`, `books.bookcopy.added`, `books.bookcopy.status.changed` |
 | `lms.lendings.readers.queue` | `lms-lendings` | `readers.reader.registered`, `readers.reader.updated` |
 | `lms.lendings.sagas.queue` | `lms-lendings` | `books.bookcopy.mark.lost.failed`, `books.bookcopy.marked.lost`, `readers.reader.block.failed`, `readers.reader.blocked`, `readers.reader.closure.cancelled`, `readers.reader.closure.requested`, `readers.reader.membership.closed` |
+| `lms.lendings.snapshots.queue` ¹ | `lms-lendings` | `books.library.snapshot.requested` |
 | `lms.readers.genres.queue` | `lms-readers` | `books.genre.consolidation.cancelled`, `books.genre.consolidation.requested` |
 | `lms.readers.lendings.queue` | `lms-readers` | `lendings.lending.created`, `lendings.lending.overdue`, `lendings.lending.renewed`, `lendings.lending.returned` |
 | `lms.readers.sagas.queue` | `lms-readers` | `lendings.bookcopy.loss.cancelled`, `lendings.bookcopy.loss.reported`, `lendings.reader.has.active.loans`, `lendings.reader.loans.verified`, `users.account.disable.failed`, `users.account.disabled` |
+| `lms.readers.snapshots.queue` ¹ | `lms-readers` | `books.library.snapshot.requested` |
 | `lms.readers.users.queue` | `lms-readers` | `users.user.updated` |
 
-- **Resultado da comparação:** as 33 *routing keys* são iguais em todos os serviços que as usam. No *broker* estão ligadas 32: a que falta é `books.genre.consolidated` (evento 24), que não tem consumidor.
+- **Resultado da comparação:** as 33 *routing keys* de então são iguais em todos os serviços que as usam. No *broker* estavam ligadas 32: a que faltava, `books.genre.consolidated` (evento 24), tem agora consumidor. Os eventos 25 e 26 acrescentam duas, num total de 35.
 - **Várias réplicas:** as réplicas de um serviço partilham a fila, por isso cada evento é tratado por uma delas.
 - **Mudar um nome:** todos são propriedades `lms.rabbitmq.*`, mas produtor e consumidores têm de mudar juntos. O *broker* não apaga a ligação antiga: tem de ser removida à mão.
 
@@ -144,6 +151,25 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 - Filas: `lms.books.query.catalog.queue` (lado *query*, partilhada pelas réplicas: *competing consumers*) e `lms.books.command.catalog.queue` (pedidos de *snapshot*), cada uma com DLQ.
 - Uma réplica *query* só consome a fila enquanto chega ao seu MongoDB: um evento que não consegue escrever volta à fila (não vai para a DLQ) e a réplica deixa de consumir até à próxima verificação bem-sucedida, por isso uma réplica avariada não tira eventos às saudáveis.
 - Cada réplica *query* verifica o modelo de leitura no arranque e de 10 em 10 s (`lms.read-model.check-interval`) e envia `CatalogSnapshotRequested` quando o encontra vazio (`EMPTY_READ_MODEL`, no máximo uma vez por minuto) ou na primeira verificação bem-sucedida depois de uma falha de acesso ao MongoDB (`READ_MODEL_RECOVERED`: o MongoDB pode ter voltado sem as últimas escritas). O lado *command* republica o catálogo como `*Updated`/`BookCopyStatusChanged`, e as *releases* como `FeatureReleaseChanged` (também em `POST /api/admin/catalog/republish`) e cada réplica *command* junta os pedidos que lhe chegam até 30 s depois do seu último *snapshot* (`lms.catalog.snapshot.min-interval`), porque várias réplicas *query* pedem ao mesmo tempo depois da mesma falha. A janela é por réplica: com duas réplicas *command*, a mesma falha pode dar dois *snapshots*, e o repetido é ignorado pela regra de versões.
+
+#### Estatísticas e sugestões: `LibrarySnapshotRequested` e `LendingHistorySnapshot`
+
+| Evento | *Routing key* | *Payload* |
+|---|---|---|
+| `LibrarySnapshotRequested` | `books.library.snapshot.requested` | `{"reason": "EMPTY_READ_MODEL" \| "READ_MODEL_RECOVERED"}` |
+| `LendingHistorySnapshot` | `lendings.history.snapshot` | página do histórico |
+
+```json
+{ "page": 0, "last": true, "lendings": [
+    { "lendingNumber": "2026/15", "isbn": "9789720706386", "startDate": "2026-12-01", "returnedDate": "2026-12-10" },
+    { "lendingNumber": "2026/16", "isbn": "9789720706386", "startDate": "2026-12-12", "returnedDate": null } ] }
+```
+
+- **Pedido:** sai enquanto o histórico completo não tiver chegado, de 5 em 5 min (`lms.read-model.history-retry`), e depois de uma falha do MongoDB.
+- **Resposta do `lms-lendings`:** 100 empréstimos por página (`lms.lending-history.page-size`), uma transação da Outbox por página, sempre pelo menos uma. `returnedDate` fica `null` num empréstimo ativo ou com o exemplar perdido.
+- **Resposta do `lms-readers`:** o *snapshot* de leitores do §3.3.
+- Cada réplica junta os pedidos que lhe chegam até 30 s depois da sua última resposta. Uma página repetida não altera nada, porque há um documento por empréstimo.
+- Decisões e limites em [p1-capacidades.md](functional-requirements/p1-capacidades.md#2-estatísticas-e-sugestões).
 
 ---
 
@@ -242,7 +268,7 @@ Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Ro
 
 ### 3.3 Eventos de Ciclo de Vida / Replicação Controlada (`lms-readers` e `lms-authnusers`)
 
-#### `ReaderRegistered` / `ReaderUpdated` (`lms-readers` → `lms-lendings`)
+#### `ReaderRegistered` / `ReaderUpdated` (`lms-readers` → `lms-lendings`, `lms-books` *query*)
 
 ```json
 {
@@ -257,12 +283,16 @@ Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Ro
     "username": "reader4@mail.com",
     "fullName": "Ana Silva",
     "membershipStatus": "ACTIVE",
-    "blockedForLending": false
+    "blockedForLending": false,
+    "interests": ["Romance", "Fantasia"],
+    "version": 3
   }
 }
 ```
 
-**Snapshot de leitores:** ao arrancar, cada réplica do `lms-readers` publica um `ReaderUpdated` por leitor, com `occurredAt` = `1970-01-01T00:00:00Z`. Como o `lms-lendings` ignora um evento mais antigo do que o último que aplicou, estes só criam os leitores que lhe faltam e nunca alteram os que já tem. `CLOSED` é final na cópia: um `ReaderUpdated` atrasado não reabre um leitor encerrado.
+`interests` e `version` são aditivos (`eventVersion` continua `1`): o `lms-lendings` ignora-os, e o lado *query* do `lms-books` só aplica os interesses de uma versão mais recente.
+
+**Snapshot de leitores:** ao arrancar e quando recebe `LibrarySnapshotRequested`, cada réplica do `lms-readers` publica um `ReaderUpdated` por leitor, com `occurredAt` = `1970-01-01T00:00:00Z`. Como o `lms-lendings` ignora um evento mais antigo do que o último que aplicou, estes só criam os leitores que lhe faltam e nunca alteram os que já tem. `CLOSED` é final na cópia: um `ReaderUpdated` atrasado não reabre um leitor encerrado.
 
 #### `UserUpdated` (`lms-authnusers` → `lms-readers`)
 
@@ -572,10 +602,11 @@ Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes 
    | `lms-lendings` → `lms-books` | `BOOK_CREATED`, `BOOK_UPDATED`, `BookCopyAdded`, `BookCopyStatusChanged`, `BookCopyMarkedLost`, `BookCopyMarkLostFailed` | `lms-lendings`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` ✅ |
    | `lms-lendings` → `lms-readers` | `ReaderRegistered`, `ReaderUpdated`, `ReaderBlocked`, `ReaderBlockFailed`, `ReaderClosureRequested`, `ReaderMembershipClosed`, `ReaderClosureCancelled` | `lms-lendings`: `ReadersEventsCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
 
+   As interações das estatísticas (`#35`, eventos 25 e 26 e novos consumidores dos eventos 4, 5, 7, 8 e 24) estão na secção 3.1 de [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md#31-contratos-das-estatísticas-e-sugestões).
+
    - **Como se verifica cada lado:**
      - Os testes do consumidor passam cada mensagem do *pact* pelo *listener* real, com os serviços simulados, e confirmam o efeito (por exemplo, `markLost(...)`, `consolidateGenreInterests(...)`, `syncUserIdentity(...)`, `disableAccountByUsername(...)`, `onUserAccountDisabled(...)`, `onLoansVerified(...)`).
      - As verificações do fornecedor constroem as mensagens com o código que as produz (`CatalogEventPublisher`, `GenreConsolidationService`, `ReadModelBootstrap`, `ReaderDomainEventsConsumer`, `ReaderServiceImpl`, `ReaderClosureSagaService`, `UserService`, `UserSagaEventConsumer`), passando pela Outbox (`OutboxCapture`).
-     - `GenreConsolidated` (`lms-books`) ainda não tem consumidor, mas a verificação já está pronta em `BooksMessageProviders`.
    - **Convenções** (os outros serviços seguem-nas nos seus *pacts* com o `lms-books`):
      - A descrição da interação é exatamente `a <eventType> event`, ou `an …` antes de vogal. O fornecedor procura a mensagem por esse texto.
      - Os metadados levam `contentType` e **`routingKey`**. As filas ligam-se por *routing key*, por isso mudá-la corta a entrega tal como renomear um campo. O fornecedor devolve a *routing key* da linha da Outbox.
