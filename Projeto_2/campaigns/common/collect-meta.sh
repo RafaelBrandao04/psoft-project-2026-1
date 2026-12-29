@@ -159,8 +159,11 @@ rc_st, git_status, _ = run_cmd([
 ])
 git_dirty = bool(git_status) if rc_st == 0 else None
 
-rc_k6, k6_out, _ = run_cmd(["k6", "version"])
-k6_version = k6_out.splitlines()[0] if (rc_k6 == 0 and k6_out) else None
+# K6_VERSION_USED: indicado por quem corre o k6 em Docker, porque o k6 instalado no host pode ter outra versão
+k6_version = os.environ.get("K6_VERSION_USED") or None
+if k6_version is None:
+    rc_k6, k6_out, _ = run_cmd(["k6", "version"])
+    k6_version = k6_out.splitlines()[0] if (rc_k6 == 0 and k6_out) else None
 
 filter_re = re.compile(os.environ["META_FILTER"]) if os.environ["META_FILTER"] else None
 

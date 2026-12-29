@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46))  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (*Deployment automático Serviço A*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
-> **Estado atual:** 🟡 **Suites concluídas e executadas nos ambientes separados Dev e Staging** da `#43`, com falhas controladas a bloquear (secção 4). Falta a execução no pipeline Jenkins (`TODO(#44)`) e a reutilização num segundo fluxo (`#44` ou `#48`); o Canary (`#49`) já a usa.
+> **Estado atual:** 🟡 **Suites concluídas e executadas nos ambientes separados Dev e Staging** da `#43`, com falhas controladas a bloquear (secção 4). Usadas pelo Canary (`#49`), pelo Blue/Green (`#48`) e pela [promoção](promotion.md) da `#44`, ensaiada num Jenkins temporário. Faltam os *builds* no Jenkins do grupo.
 
 ---
 
@@ -105,6 +105,17 @@ O [`canary.sh`](../../../infra/rollout/canary/canary.sh) chama por omissão [`ca
 
 O `canary.sh` só repete a validação com o código `2`. Com `1`, revoga logo. Sem Python 3.8+ na máquina, o adaptador corre o [`validate-release.sh`](../../../infra/rollout/canary/validate-release.sh), que cumpre o mesmo contrato, e diz isso no registo.
 
+### Via `blue-green.sh` (`#48`)
+
+O [`blue-green.sh`](../../../infra/rollout/blue-green/blue-green.sh) reutiliza a mesma suite através do adaptador [`blue-green-validation.sh`](../../../ci/validation/blue-green-validation.sh) em três momentos: validação da cor *dark* (antes da troca de tráfego, com `SLOT_HEADER="X-LMS-Slot: <cand>"`), validação pós-troca pela rota pública e validação pós-*switch-back*.
+
+| Variável do `blue-green.sh` | Flag de `post_deploy_validation.py` | Efeito |
+|---|---|---|
+| `TARGET_URL` | `--gateway-url` | *Gateway* Traefik do *stack* Blue/Green (`:8130`) |
+| `SLOT_HEADER` | `--header` | Encaminha deterministicamente todos os pedidos para a *slot* *dark* (`X-LMS-Slot: green`) sem expor tráfego público |
+| `EXPECTED_RELEASE` | `--expected-release` | Confirma em `/actuator/info` que `lms.release` corresponde exatamente à imagem candidata (`release_authnusers`) |
+| `PROBE_COUNT` | `--probe-count` | `2` sondas por verificação (cobrindo as `2` réplicas da *slot*), incluindo `GET /api/users/me` (`own_account_get_reader_200`) |
+
 ### Via [`service-pipeline.groovy`](../../../ci/service-pipeline.groovy) (reutilização em `#44`, `#48`, `#49`)
 
 ```groovy
@@ -132,12 +143,12 @@ ci.postDeployValidation(
 
 ---
 
-## 4. Evidências de validação local após revisão (`2026-12-28`)
+## 4. Evidências de validação local após revisão (`2026-12-28` / `2026-12-29`)
 
 ### Auto-testes (*mock* HTTP *stdlib*)
 
 - Comando: `python3 -m py_compile ... && python3 -m unittest discover -s Projeto_2/ci/validation -p 'test_*.py' -v`
-- Resultado: **18/18 testes OK** (caminho feliz *smoke* e *post-deploy* com `--probe-count 3`, validação de JUnit XML, ausência de segredos no JSON, *commit mismatch*, `readiness DOWN`, falha injetada, **multi-réplica com deteção de mismatch na réplica #2**, falha explícita quando `--expected-commit` ou `health-down` não recebem `--service-url`, e, no `lms-lendings`, verificação pelo *gateway* e em cada réplica, deteção de uma pesquisa avariada e de uma rota que ainda vá para o monólito; para o Canary, cabeçalho em todos os pedidos, versão errada, escrita avariada, ausência de escritas por omissão e código `2` só quando a suite não correu).
+- Resultado: **21/21 testes OK** (caminho feliz *smoke* e *post-deploy* com `--probe-count 3`, validação de JUnit XML, ausência de segredos no JSON, *commit mismatch*, `readiness DOWN`, falha injetada, **multi-réplica com deteção de mismatch na réplica #2**, falha explícita quando `--expected-commit` ou `health-down` não recebem `--service-url`, e, no `lms-lendings`, verificação pelo *gateway* e em cada réplica, deteção de uma pesquisa avariada e de uma rota que ainda vá para o monólito; para o Canary, cabeçalho em todos os pedidos, versão errada, escrita avariada, ausência de escritas por omissão e código `2` só quando a suite não correu; para o Blue/Green em `lms-authnusers`, cabeçalho `X-LMS-Slot` em todos os pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão errada ou falha de `/api/users/me`).
 
 ### Execução real contra as imagens de `./infra/dev-up.sh` (11 contentores *healthy*, Traefik `v3.6.2`)
 
@@ -249,4 +260,4 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 
 - ✅ **`#43` (`ISSUE-14`, Gonçalo):** `smoke_test.py` e `post_deploy_validation.py` executados nos ambientes Dev e Staging, em todas as réplicas (secção 4).
 - **`#44` (`ISSUE-15`, Rafael):** `ci.smokeTest` em Dev e *Staging* e `ci.postDeployValidation` em produção já estão ligados à [promoção](promotion.md), com falha induzida a bloquear a progressão, num Jenkins temporário. Faltam os números dos *builds* no Jenkins do grupo.
-- **`TODO(#48/#49)`:** confirmar a reutilização efetiva de `postDeployValidation` em pelo menos dois fluxos reais (ex.: pós-deploy Serviço A `#44` + validação *dark* Blue/Green `#48` + *auto-revoke* Canary `#49`). O Canary já usa esta suite, ensaiado em Swarm local; no Jenkins falta repetir o job, porque os *builds* #1 a #4 correram com o `validate-release.sh`.
+- **`TODO(#48/#49)`:** a suite já foi usada em dois fluxos executados: a promoção (`#44`) e o Canary (`#49`), ensaiado em Swarm local. Falta executar o Blue/Green (`#48`) em Swarm e, no Jenkins, repetir o job do Canary, porque os *builds* #1 a #4 correram com o `validate-release.sh`.

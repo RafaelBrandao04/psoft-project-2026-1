@@ -40,11 +40,14 @@ class _MockState:
     lendings_on_monolith: bool = False
     logins_broken: bool = False
     copies_broken: bool = False
-    # Release that answers the requests with the canary header, as the canary routers of Traefik do
+    own_account_broken: bool = False
+    # Release that answers the requests with the canary/slot header, as Traefik routers do
     candidate_release: str = "2.0.3-candidate"
+    dark_slot: str = "green"
 
     def __init__(self) -> None:
         self.requests: list[tuple[str, str, str | None]] = []  # method, path, canary header
+        self.slot_headers: list[tuple[str, str, str | None]] = []  # method, path, X-LMS-Slot header
 
 
 def _build_handler(state: _MockState) -> type[BaseHTTPRequestHandler]:
@@ -73,18 +76,21 @@ def _build_handler(state: _MockState) -> type[BaseHTTPRequestHandler]:
                 return "READER"
             return None
 
-        def _record(self) -> str | None:
+        def _record(self) -> tuple[str | None, str | None]:
             canary = self.headers.get("X-LMS-Canary")
+            slot = self.headers.get("X-LMS-Slot")
             state.requests.append((self.command, self.path, canary))
-            return canary
+            state.slot_headers.append((self.command, self.path, slot))
+            return canary, slot
 
         def do_GET(self) -> None:  # noqa: N802
-            canary = self._record()
+            canary, slot = self._record()
             if self.path == "/actuator/health/readiness":
                 code = 200 if state.health_status == "UP" else 503
                 self._send_json(code, {"status": state.health_status})
                 return
             if self.path == "/actuator/info":
+                is_candidate = canary == "always" or (slot is not None and slot == state.dark_slot)
                 self._send_json(
                     200,
                     {
@@ -95,13 +101,28 @@ def _build_handler(state: _MockState) -> type[BaseHTTPRequestHandler]:
                         },
                         "lms": {
                             "role": self.headers.get("X-LMS-Role"),
-                            "release": state.candidate_release if canary == "always" else "live",
+                            "slot": slot or "blue",
+                            "release": state.candidate_release if is_candidate else "live",
                         },
                     },
                 )
                 return
 
             role = self._auth_role()
+            if self.path == "/api/users/me":
+                if not role:
+                    self._send_json(401, {"error": "unauthorized"})
+                    return
+                if state.own_account_broken:
+                    self._send_json(500, {"error": "internal"})
+                    return
+                username = "manuel@gmail.com" if role == "READER" else "maria@gmail.com"
+                self._send_json(
+                    200,
+                    {"id": "2", "username": username, "fullName": "Manuel", "profileVersion": "v1"},
+                    extra_headers={"X-Served-By": f"authnusers-{slot or 'blue'}-1"},
+                )
+                return
             if self.path == "/api/books" or self.path == "/api/books?title=":
                 if not role:
                     self._send_json(401, {"error": "unauthorized"})
@@ -583,6 +604,53 @@ class ValidationScriptsTest(unittest.TestCase):
                 ]
             ),
             1,
+        )
+
+
+    def _run_blue_green(self, *extra: str) -> tuple[int, dict[str, bool]]:
+        report = Path(self.tmpdir.name) / "blue-green.json"
+        code = post_deploy_validation.main(
+            [
+                "--env", "blue-green",
+                "--service", "lms-authnusers",
+                "--no-default-service-urls",
+                "--gateway-url", self.base_url,
+                "--probe-count", "2",
+                "--retries", "2",
+                "--retry-interval", "0.05",
+                "--json-report", str(report),
+                *extra,
+            ]
+        )
+        checks = json.loads(report.read_text(encoding="utf-8"))["checks"]
+        return code, {c["name"]: c["passed"] for c in checks}
+
+    def test_blue_green_header_reaches_dark_slot_in_every_request(self) -> None:
+        code, checks = self._run_blue_green(
+            "--header", "X-LMS-Slot: green", "--expected-release", "2.0.3-candidate"
+        )
+        self.assertEqual(code, 0)
+        self.assertTrue(checks["release_authnusers"])
+        self.assertTrue(checks["own_account_get_reader_200"])
+        self.assertEqual({slot for _, _, slot in self.state.slot_headers}, {"green"})
+
+    def test_blue_green_fails_when_wrong_release_answers(self) -> None:
+        self.state.candidate_release = "0.0.1-old"
+        code, checks = self._run_blue_green(
+            "--header", "X-LMS-Slot: green", "--expected-release", "2.0.3-candidate"
+        )
+        self.assertEqual(code, 1)
+        self.assertFalse(checks["release_authnusers"])
+
+    def test_blue_green_fails_when_own_account_breaks(self) -> None:
+        self.state.own_account_broken = True
+        code, checks = self._run_blue_green(
+            "--header", "X-LMS-Slot: green", "--expected-release", "2.0.3-candidate"
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            [name for name, passed in checks.items() if not passed],
+            ["own_account_get_reader_200"],
         )
 
 

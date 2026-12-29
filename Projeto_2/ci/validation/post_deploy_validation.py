@@ -112,7 +112,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--expected-release",
         default=None,
-        help="lms-books only: release that both CQRS roles must report in /actuator/info through the gateway.",
+        help=(
+            "lms-books or lms-authnusers: release that /actuator/info must report through the gateway "
+            "(checks both CQRS roles for lms-books, or the targeted slot for lms-authnusers)."
+        ),
     )
     parser.add_argument(
         "--write-probe-isbn",
@@ -316,7 +319,28 @@ def _validate_new_copy(resp: HttpResponse) -> tuple[bool, str]:
     return True, "ok"
 
 
-def _check_release(args: argparse.Namespace, headers: dict[str, str], role: str) -> CheckResult:
+def _validate_own_account(expected_username: str) -> Callable[[HttpResponse], tuple[bool, str]]:
+    def check(resp: HttpResponse) -> tuple[bool, str]:
+        if resp.status != 200:
+            return False, f"expected HTTP 200, got HTTP {resp.status}"
+        if not isinstance(resp.json_body, dict):
+            return False, "expected JSON OwnAccountView object"
+        if resp.json_body.get("username") != expected_username:
+            return (
+                False,
+                f"expected username={expected_username}, got {resp.json_body.get('username')!r}",
+            )
+        return True, "ok"
+
+    return check
+
+
+def _check_release(
+    args: argparse.Namespace,
+    headers: dict[str, str],
+    role: str | None = None,
+    service: str = "lms-books",
+) -> CheckResult:
     """Prove that the requests reach the expected release before trusting the other results.
 
     Retried because Traefik shows a new configuration shortly before the routing uses it.
@@ -324,11 +348,12 @@ def _check_release(args: argparse.Namespace, headers: dict[str, str], role: str)
     url = join_url(args.gateway_url, "/actuator/info")
     attempts = max(1, args.retries)
     start = time.monotonic()
+    req_headers = {**headers, "X-LMS-Role": role} if role else dict(headers)
     release: Any = None
     for attempt in range(1, attempts + 1):
         resp = http_request(
             url,
-            headers={**headers, "X-LMS-Role": role},
+            headers=req_headers,
             timeout=args.timeout,
             host_header=args.host_header,
         )
@@ -339,9 +364,10 @@ def _check_release(args: argparse.Namespace, headers: dict[str, str], role: str)
         if attempt < attempts:
             time.sleep(args.retry_interval)
     passed = resp.status == 200 and release == args.expected_release
+    check_name = f"release_{role}" if role else "release_authnusers"
     return CheckResult(
-        name=f"release_{role}",
-        service="lms-books",
+        name=check_name,
+        service=service,
         passed=passed,
         duration_ms=(time.monotonic() - start) * 1000.0,
         message=(
@@ -363,8 +389,10 @@ def run_post_deploy_validation(args: argparse.Namespace) -> SuiteReport:
     )
     services = target_services(args.service)
     extra_headers = dict(parse_header(raw) for raw in args.header or [])
-    if (args.expected_release or args.write_probe_isbn) and args.service != "lms-books":
-        raise ValueError("--expected-release and --write-probe-isbn need --service lms-books")
+    if args.write_probe_isbn and args.service != "lms-books":
+        raise ValueError("--write-probe-isbn needs --service lms-books")
+    if args.expected_release and args.service not in ("lms-books", "lms-authnusers"):
+        raise ValueError("--expected-release needs --service lms-books or lms-authnusers")
     service_urls = parse_service_urls(
         args.service_url,
         args.service,
@@ -497,8 +525,12 @@ def run_post_deploy_validation(args: argparse.Namespace) -> SuiteReport:
         "extra_headers": extra_headers,
     }
 
-    # 3. lms-authnusers RBAC and JWT structure validation.
+    # 3. lms-authnusers RBAC, release traceability, own-account and JWT structure validation.
     if "lms-authnusers" in services:
+        if args.expected_release:
+            report.add(
+                _check_release(args, extra_headers, role=None, service="lms-authnusers")
+            )
         if lib_token:
             payload = decode_jwt_payload(lib_token)
             jwt_ok = payload is not None and "sub" in payload and "roles" in payload
@@ -565,6 +597,16 @@ def run_post_deploy_validation(args: argparse.Namespace) -> SuiteReport:
                 )
             )
         if reader_token:
+            report.add(
+                _run_probe(
+                    "lms-authnusers",
+                    "own_account_get_reader_200",
+                    join_url(args.gateway_url, "/api/users/me"),
+                    headers=auth_headers(reader_token),
+                    validator=_validate_own_account(reader_user),
+                    **probe_kwargs,
+                )
+            )
             report.add(
                 _run_probe(
                     "lms-authnusers",

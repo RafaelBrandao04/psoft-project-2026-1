@@ -84,19 +84,20 @@ Todas as campanhas devem reportar um subconjunto definido e consistente das mét
 
 | Função | Ferramenta Escolhida | Alternativa Ponderada | Justificação da Escolha |
 |---|---|---|---|
-| **Gerador de Carga e Tráfego Contínuo** | **k6** (scripts JavaScript versionados) | Apache JMeter (`.jmx`) | Scripts JS legíveis em Git (*code review* simples em PRs), baixo consumo de CPU/RAM no gerador, *thresholds* programáticos, exportação nativa de sumários JSON e séries temporais CSV, e execução trivial em CLI/Docker/Jenkins. *(Nota: caso alguma máquina não tenha `k6` nativo, pode correr via imagem Docker oficial `grafana/k6:0.54.0` sem instalar nada no host.)* |
+| **Gerador de Carga e Tráfego Contínuo** | **k6** (scripts JavaScript versionados) | Apache JMeter (`.jmx`) | Scripts JS legíveis em Git (*code review* simples em PRs), baixo consumo de CPU/RAM no gerador, *thresholds* programáticos, exportação nativa de sumários JSON e séries temporais CSV, e execução trivial em CLI/Docker/Jenkins. *(Nota: a versão é a `0.54.0`, pela imagem oficial `grafana/k6:0.54.0`; `run-load.sh` e `run-blue-green.sh` só usam um `k6` nativo se for essa versão, e o `run-meta.json` regista a que correu.)* |
 | **Telemetria de Contentores e Réplicas** | **Scripts shell leves (`collect-metrics.sh`, `collect-meta.sh`)** sobre Docker CLI (`docker stats`, `docker ps`/`docker service ls`) + `curl` para `/actuator/health` | Stack completa Prometheus + cAdvisor + Grafana + Alertmanager | **Alinhado com `ASR-ELAST` (hardware parcimonioso):** evita correr 3–4 contentores extra permanentes a competir por CPU/RAM no mesmo host durante as campanhas, produzindo diretamente CSVs brutos versionáveis em `Projeto_2/campaigns/`. |
 | **Agregação e Relatórios** | **`summarize-run.py` (Python 3 stdlib)** | Folhas de cálculo manuais | Zero dependências externas (`json`, `csv`, `statistics`), elimina erros de transcrição manual e gera automaticamente tabelas Markdown e JSON comparáveis entre repetições. |
 
 ### 3.2 Estado atual da observabilidade nos serviços (diagnóstico do código)
 
-A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` atualizada em `2026-12-25`, após a `ISSUE-08`) identificou pontos importantes para a recolha de métricas:
+A inspeção direta do repositório em `2026-12-22` (atualizada em `2026-12-25` após `ISSUE-08` e em `2026-12-29` com os 4 microserviços) identificou o estado atual da recolha de métricas:
 
 | Serviço / Sistema | Actuator no `pom.xml` | Micrometer Prometheus | `/actuator/health` aberto em `SecurityConfig` | Nota operacional |
 |---|---|---|---|---|
-| **`lms-books`** (`Projeto_2/services/lms-books`) | ✅ Presente (`pom.xml:213`) | ✅ Presente (`pom.xml:208`) | ✅ `/actuator/health/**` e `/actuator/info` (`SecurityConfig.java:96`) | [`application.properties`](../../../services/lms-books/src/main/resources/application.properties) ainda não declara `management.endpoints.web.exposure.include=health,info,metrics,prometheus` nem `management.endpoint.health.probes.enabled=true` (liveness/readiness). `/actuator/prometheus` requer autorização ou abertura controlada em rede interna. |
+| **`lms-books`** (`Projeto_2/services/lms-books`) | ✅ Presente (`pom.xml:213`) | ✅ Presente (`pom.xml:208`) | ✅ `/actuator/health/**` e `/actuator/info` (`SecurityConfig.java:96`) | [`application.properties`](../../../services/lms-books/src/main/resources/application.properties) (linhas 55–60) já declara `management.endpoints.web.exposure.include=health,info,metrics,prometheus`, `management.endpoint.health.probes.enabled=true`, `management.info.env.enabled=true` e *liveness*/*readiness*; `/actuator/prometheus` continua protegido fora das rotas abertas em `SecurityConfig.java:96`. |
 | **`lms-authnusers`** (`Projeto_2/services/lms-authnusers`) | ✅ Presente (`pom.xml:151`) | ✅ Presente (`pom.xml:155`) | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` (`SecurityConfig.java:115`) | Adicionado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* ativos em [`application.properties`](../../../services/lms-authnusers/src/main/resources/application.properties). O *health probe* usa `/actuator/health/readiness`; a telemetria de recursos continua a usar `docker stats`. |
 | **`lms-readers`** (`Projeto_2/services/lms-readers`) | ✅ Presente | ✅ Presente | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` | Criado na `ISSUE-08` (`#37`, Daniel), com *liveness*/*readiness* e métricas da Outbox. |
+| **`lms-lendings`** (`Projeto_2/services/lms-lendings`) | ✅ Presente (`pom.xml:57`) | ✅ Presente (`pom.xml:61`) | ✅ `/actuator/health/**`, `/actuator/info` e `/actuator/prometheus` (`SecurityConfig.java:55`) | Criado na `ISSUE-10` (`#39`, Gonçalo), com probes *liveness*/*readiness* ativos em [`application.properties`](../../../services/lms-lendings/src/main/resources/application.properties) (linhas 66–71). |
 | **Monólito P1** (`Projeto_1`) | ✅ Presente (`pom.xml:54`) | ❌ Ausente | A confirmar na execução local | Telemetria de recursos recolhida via `docker stats` (ou `ps`/processo local) e latência/débito via k6 para comparação justa com P2. |
 
 > **Probe a usar:** `/actuator/health/readiness` em `lms-readers` e `lms-authnusers`. O `/actuator/health` geral passa a `503` quando o RabbitMQ cai, embora o serviço continue a responder (medido em `2026-12-26`), o que daria uma indisponibilidade falsa em `C-AVAIL`.
@@ -198,6 +199,7 @@ Projeto_2/campaigns/
 │       ├── events.csv                # campanhas com falhas ou transições
 │       ├── app-metrics.csv           # opcional: métricas da Outbox
 │       └── summary.md
+├── scaling/                          # ISSUE-28 (política, scripts Swarm e campanha C-SCALE)
 ├── elasticity/                       # ISSUE-26 (perfil variável + scaling + resultados)
 ├── availability/                     # ISSUE-27 (updates, falhas parciais, rollback + resultados)
 └── rollout-release/                  # ISSUE-19 (Blue/Green), ISSUE-23 (Release Gradual / 4.1) e estratégias 4.2–4.4
