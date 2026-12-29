@@ -25,10 +25,13 @@ import static java.util.stream.Collectors.joining;
 
 import java.time.Instant;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -61,6 +64,8 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping(path = "api/public")
 public class AuthApi {
 
+    private static final Logger LOGGER = LogManager.getLogger(AuthApi.class);
+
     private final AuthenticationManager authenticationManager;
 
     private final JwtEncoder jwtEncoder;
@@ -92,6 +97,10 @@ public class AuthApi {
             final String token = this.jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
 
             return ResponseEntity.ok().header(HttpHeaders.AUTHORIZATION, token).body(userViewMapper.toUserView(user));
+        } catch (final AuthenticationServiceException ex) {
+            // The credentials were not checked (e.g. no database connection): not the client's fault
+            LOGGER.error("Login unavailable", ex);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         } catch (final AuthenticationException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
