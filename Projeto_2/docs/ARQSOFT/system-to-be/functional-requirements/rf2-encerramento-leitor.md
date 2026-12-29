@@ -132,7 +132,7 @@ Fontes PlantUML em [`Vista Processos/puml/`](../Vista%20Processos/puml/).
 
 No fim, nenhuma fila nem DLQ tinha mensagens. Num ensaio anterior do mesmo dia, mudar o nome do leitor a meio de uma Saga cancelada não deixou a cópia do `lms-lendings` presa em `PENDING_CLOSURE`.
 
-Um `ReaderUpdated` atrasado, entregue depois do fecho, já não reabre a cópia do `lms-lendings` (`CLOSED` é final, com teste em `LMSLendingsIntegrationIT`). O *pact* do `lms-lendings` inclui agora os 3 eventos da RF2 que consome. Num Broker de ensaio local, os 11 *pacts* (43 interações) dos 4 serviços foram verificados.
+Um `ReaderUpdated` atrasado, entregue depois do fecho, já não reabre a cópia do `lms-lendings` (`CLOSED` é final, com teste em `LMSLendingsIntegrationIT`). O *pact* do `lms-lendings` inclui agora os 3 eventos da RF2 que consome. Num Broker de ensaio local, foram verificados os 11 *pacts* (43 interações) que os 4 serviços tinham nessa data; com os das estatísticas são 15 *pacts* e 51 interações, também verificados ([cdc-contracts](../../../ODSOFT/pipelines/cdc-contracts.md)).
 
 **Repetição no Staging da `#43` (`2026-12-29`, Swarm com 2 réplicas de cada serviço e do *gateway*, BD e *broker* criados de raiz):**
 

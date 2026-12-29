@@ -570,8 +570,8 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Dependências:** `ISSUE-14`, `ISSUE-17`, `ISSUE-18`
 - **Tarefas:**
   - [x] Implementar e versionar o fluxo **Blue/Green** do `lms-authnusers` em [`infra/rollout/blue-green/`](../../infra/rollout/blue-green/) (substituindo os scripts starter de demonstração por Traefik `v3.6.2` com troca atómica via `active-slot.yml`, PostgreSQL `16.6` único, *warm standby* e validação prévia *dark* via [`blue-green-validation.sh`](../../ci/validation/blue-green-validation.sh) / `#46`).
-  - [ ] Executar transição Blue → Green sob tráfego contínuo medido (antes, durante e depois), recolhendo pedidos, taxa de erro e disponibilidade como evidência de zero-downtime no deployment (apoio complementar a `ODSOFT 4.1`, cuja evidência principal de etapas progressivas está na `ISSUE-23`). *(Campanha `campaigns/rollout-release/blue-green/` e `8/8` auto-testes prontos; falta correr em Docker Swarm e repetir após `#31`, `#45` e `v1.0-frozen` de `#47`.)*
-  - [ ] Induzir falha controlada na nova versão e demonstrar recuperação imediata (switch-back para a cor anterior). *(Cenários `dark-validation-failure`, `not-ready` e `post-switch-rollback` prontos em `run-blue-green.sh`; falta executar em Docker Swarm.)*
+  - [ ] Executar transição Blue → Green sob tráfego contínuo medido (antes, durante e depois), recolhendo pedidos, taxa de erro e disponibilidade como evidência de zero-downtime no deployment (apoio complementar a `ODSOFT 4.1`, cuja evidência principal de etapas progressivas está na `ISSUE-23`). *(Ensaiado em Swarm local: 2 promoções sem erros, com `2909` pedidos; falta a campanha oficial, após `#31`, `#45` e `v1.0-frozen` de `#47`.)*
+  - [ ] Induzir falha controlada na nova versão e demonstrar recuperação imediata (switch-back para a cor anterior). *(Cenários `dark-validation-failure`, `not-ready` e `post-switch-rollback` ensaiados em Swarm local, com *switch-back* em menos de 5 s; falta a campanha oficial.)*
   - [x] Documentar autoria individual, arquitetura, comparação com Canary/Rolling Update, limites da medição e compromissos de capacidade/custo ([`docs/ODSOFT/rollout-release/blue-green-rollout.md`](../ODSOFT/rollout-release/blue-green-rollout.md), [`docs/PSOFT/resumos/issue-19-resumo.md`](resumos/issue-19-resumo.md)).
 - **Critérios de Aceitação (Nível 5):** Execução reproduzível de Blue/Green com zero erros observados na transição sob carga definida, recuperação imediata validada e análise crítica completa.
 
@@ -639,9 +639,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.4` *(30/150)* + `ARQSOFT 2.4` (`ASR-PERF`)
 - **Dependências:** `ISSUE-14`, `ISSUE-18` (e `ISSUE-06`, `ISSUE-08`, `ISSUE-10` só para a comparação P1 vs. P2)
 - **Tarefas:**
-  - [ ] Versionar scripts e perfis de carga (normal e pico `>Y`) em `Projeto_2/campaigns/load/` com datasets reprodutíveis.
-  - [ ] Executar campanha repetível em **Staging** (≥2 réplicas) recolhendo latência (p50/p95/p99), throughput, taxa de erro e recursos (`ODSOFT 3.4`), comparando com critérios de aceitação.
-  - [ ] Executar ensaios comparáveis sobre o **monólito P1** e sobre os **microserviços P2** (1 instância vs. 2+ instâncias) (`ARQSOFT 2.4`).
+  - [ ] Versionar scripts e perfis de carga (normal e pico `>Y`) em `Projeto_2/campaigns/load/` com datasets reprodutíveis. *(Prontos; a taxa de pico `Y` aguarda a `#31`.)*
+  - [ ] Executar campanha repetível em **Staging** (≥2 réplicas) recolhendo latência (p50/p95/p99), throughput, taxa de erro e recursos (`ODSOFT 3.4`), comparando com critérios de aceitação. *(Ensaiada com 1 repetição; a oficial, com `n = 3`, aguarda `#31`, `#45` e `#47`.)*
+  - [ ] Executar ensaios comparáveis sobre o **monólito P1** e sobre os **microserviços P2** (1 instância vs. 2+ instâncias) (`ARQSOFT 2.4`). *(As 3 configurações foram ensaiadas com 1 repetição; falta a campanha oficial.)*
   - [ ] Arquivar resultados brutos e resumos; produzir **interpretação arquitetural** (gargalos, trade-offs, impacto de CQRS/mensageria — `ARQSOFT`) e **interpretação operacional** (variabilidade, repetibilidade, limites — `ODSOFT`).
 - **Critérios de Aceitação (Nível 5):** Resultados brutos e gráficos reproduzíveis, comparação justa P1 vs. P2 com múltiplas instâncias, análise rigorosa independentemente do ganho percentual obtido.
 
@@ -676,9 +676,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Dependências:** `ISSUE-14`, `ISSUE-25`
 - **Tarefas:**
   - [ ] Definir regras/limiares objetivos de scale-up e scale-down (ex.: baseados em latência p95, throughput ou CPU medidos em `ISSUE-25`). *(Política declarativa provisória pronta em [`infra/scaling/policy.json`](../../infra/scaling/policy.json); calibração final aguarda dados de `#54`.)*
-  - [ ] Criar scripts versionados em `Projeto_2/infra/scaling/` que ajustam automaticamente réplicas em Docker Swarm (subida e descida), registam contagem antes/depois e validam estado saudável das novas réplicas. *(Fase A concluída em [`infra/scaling/`](../../infra/scaling/README.md) com `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh` e auto-testes; falta execução real em Swarm.)*
-  - [ ] Executar uma **nova medição de carga após o scaling** para validar quantitativamente o efeito da alteração de capacidade. *(Orquestrador pronto em [`campaigns/scaling/run-scaling-campaign.sh`](../../campaigns/scaling/README.md); execução aguarda `#54`, `#31`, `#45` e `#47`.)*
-  - [ ] Analisar limites, efeitos adversos (ex.: saturação de BD/broker), custos e melhorias na política. *(Base Nível 5 redigida em [`docs/ODSOFT/measurement/scaling-scripts.md`](../ODSOFT/measurement/scaling-scripts.md); refinar com resultados reais.)*
+  - [ ] Criar scripts versionados em `Projeto_2/infra/scaling/` que ajustam automaticamente réplicas em Docker Swarm (subida e descida), registam contagem antes/depois e validam estado saudável das novas réplicas. *(Fase A concluída em [`infra/scaling/`](../../infra/scaling/README.md) com `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh` e auto-testes; ensaiados no Staging local, `2 → 4 → 2` réplicas.)*
+  - [ ] Executar uma **nova medição de carga após o scaling** para validar quantitativamente o efeito da alteração de capacidade. *(Orquestrador pronto em [`campaigns/scaling/run-scaling-campaign.sh`](../../campaigns/scaling/README.md); ensaiado com 1 repetição; a execução oficial aguarda `#54`, `#31`, `#45` e `#47`.)*
+  - [ ] Analisar limites, efeitos adversos (ex.: saturação de BD/broker), custos e melhorias na política. *(Base Nível 5 redigida em [`docs/ODSOFT/measurement/scaling-scripts.md`](../ODSOFT/measurement/scaling-scripts.md); já com os resultados do ensaio; refinar com os oficiais.)*
 - **Critérios de Aceitação (Nível 5):** Decisão de scaling diretamente ligada aos números dos testes de carga, script reproduzível, logs antes/depois e nova medição comparada.
 
 ---

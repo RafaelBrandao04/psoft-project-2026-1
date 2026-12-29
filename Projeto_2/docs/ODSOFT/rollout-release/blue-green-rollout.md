@@ -6,7 +6,7 @@
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por cor — Blue e Green)  
 > **Campanha associada:** `C-ROLLOUT-REL` de [`measurement-protocol.md`](../measurement/measurement-protocol.md)  
 > **Data de atualização:** `2026-12-29`  
-> **Estado atual:** 🟡 **Fase A concluída (infraestrutura, automação, integração com a suite `#46`, campanha `k6`, `Jenkinsfile`, auto-testes `21/21` + `8/8` e análise crítica prontos).** Faltam as execuções medidas em Docker Swarm (preliminares locais e oficiais após `#31`, `#45` e congelamento `v1.0-frozen` de `#47`).
+> **Estado atual:** 🟡 **Implementado e ensaiado em Swarm local:** os 4 cenários deram o resultado esperado em 6 execuções preliminares, com 0 erros em 8320 pedidos (secção 5.2). Faltam as execuções oficiais, depois de `#31`, `#45` e do congelamento `v1.0-frozen` de `#47`, e um *build* no Jenkins.
 
 ---
 

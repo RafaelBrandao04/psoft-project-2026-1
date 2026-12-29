@@ -5,7 +5,7 @@
 > **Critérios ODSOFT:** `3.8` (*Blue/Green Deployment* — **9,0%** global, `30/150` de C3, avaliação individual) + evidência complementar de *zero-downtime* para `4.1` / `NFR3` *(evidência principal de `4.1` em `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por *slot*: `authnusers-blue` e `authnusers-green`)  
 > **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** **~75%–80% concluído (Fase A pronta e testada em auto-testes)** — falta executar os 4 cenários em Docker Swarm (preliminar local e oficial após `#31`, `#45` e congelamento `v1.0-frozen` de `#47`) e registar os números medidos em [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md).
+> **Progresso atual:** 🟡 **Implementado e ensaiado em Swarm local** — os 4 cenários correram em 6 execuções preliminares, com 0 erros em 8320 pedidos ([`blue-green-rollout.md`, secção 5.2](../../ODSOFT/rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze)). Faltam as execuções oficiais, após `#31`, `#45` e o congelamento `v1.0-frozen` de `#47`, e um *build* no Jenkins.
 
 ---
 
@@ -23,7 +23,7 @@
 | [`../../../infra/rollout/blue-green/blue-green.sh`](../../../infra/rollout/blue-green/blue-green.sh) | Orquestrador completo (`status`, `deploy <imagem>`, `rollback`, `drain`): deploy *dark* (`0%` público) → espera Swarm+Traefik → validação `#46` em *dark* → troca atómica → verificação de silêncio + validação pós-troca → *warm standby* / *switch-back* imediato → drenagem. |
 | [`../../../infra/rollout/blue-green/Jenkinsfile`](../../../infra/rollout/blue-green/Jenkinsfile) | Job Jenkins parametrizado para correr os 4 cenários sobre a imagem de `lms-authnusers-ci` (por *digest*), publicando JUnit XML e arquivando a evidência do protocolo. |
 | [`../../../ci/validation/post_deploy_validation.py`](../../../ci/validation/post_deploy_validation.py) & [`../../../ci/validation/blue-green-validation.sh`](../../../ci/validation/blue-green-validation.sh) | Extensão de `--expected-release` a `lms-authnusers` (`release_authnusers`), adição da verificação funcional `own_account_get_reader_200` (`GET /api/users/me`) e adaptador `blue-green-validation.sh` — concretizando o **2.º fluxo real de reutilização da suite da `ISSUE-17` (`#46`)** (a par do Canary `#49`). |
-| [`../../../campaigns/rollout-release/blue-green/`](../../../campaigns/rollout-release/blue-green/README.md) | Campanha `C-ROLLOUT-REL`: `blue-green-traffic.js` (`k6` em malha aberta `10 req/s`, `80% GET /api/users/me` + `20% POST /api/public/login`, contadores `slot_blue_requests`/`slot_green_requests`, `M4`/`M4u`), `run-blue-green.sh` (4 cenários + *warm-up* separado de `30 s` + redação de JWTs + `summarize-run.py`) e `test_blue_green_scripts.py` (7 auto-testes). |
+| [`../../../campaigns/rollout-release/blue-green/`](../../../campaigns/rollout-release/blue-green/README.md) | Campanha `C-ROLLOUT-REL`: `blue-green-traffic.js` (`k6` em malha aberta `10 req/s`, `80% GET /api/users/me` + `20% POST /api/public/login`, contadores `slot_blue_requests`/`slot_green_requests`, `M4`/`M4u`), `run-blue-green.sh` (4 cenários + *warm-up* separado de `30 s` + redação de JWTs + `summarize-run.py`) e `test_blue_green_scripts.py` (8 auto-testes). |
 | [`../../ODSOFT/rollout-release/blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md) & [`diagrams/blue-green-states.puml`](../../ODSOFT/rollout-release/diagrams/blue-green-states.puml) | Documentação Nível 5 com justificação do serviço-alvo, análise dos defeitos dos scripts starter, arquitetura atómica, guia de execução reproduzível, diagrama de estados e análise crítica comparada (Blue/Green vs. Canary vs. Rolling Update, `2×` capacidade, *expand-and-contract*, raio de impacto e limites). |
 
 ### Problemas identificados e corrigidos na revisão da Fase A
@@ -45,6 +45,7 @@
 - `docker compose -f Projeto_2/infra/rollout/blue-green/stack.yml config`: **OK**.
 - `Projeto_2/ci/validation/test_validation_scripts.py`: **21/21 testes OK** (incluindo 3 novos testes Blue/Green: cabeçalho `X-LMS-Slot: green` em 100% dos pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão incorreta ou falha funcional).
 - `Projeto_2/campaigns/rollout-release/blue-green/test_blue_green_scripts.py`: **8/8 testes OK** (`deploy` completo com `docker` e Traefik simulados, `lib.sh`, geração YAML atómica de `active-slot.yml`, `--dry-run` dos 4 cenários, erro `exit 2` em uso inválido, `K6_RUNNER=docker`/`RUN_DIR_OVERRIDE`/`fault_injected` e execução real do adaptador `blue-green-validation.sh` contra servidor *mock* com 0 segredos nos relatórios JUnit/JSON).
+- **Swarm local:** 6 execuções dos 4 cenários, todas com o resultado esperado. A troca demorou 4,6 a 5,0 s e o *switch-back* 4,6 a 4,7 s. O ensaio encontrou um defeito em `slot_loaded()` (`lib.sh`), já corrigido.
 - Integridade de links relativos nos documentos criados e atualizados: **0 links partidos**.
 
 ---
@@ -54,8 +55,8 @@
 | Requisito da rubrica `3.8` | Estado | Evidência / Pendência |
 |---|---|---|
 | Estratégia admitida com autoria individual clara | ✅ Feito | Daniel Silva · `infra/rollout/blue-green/` + `blue-green-rollout.md` |
-| Versões coexistentes, troca controlada e validação prévia (*dark*) | ✅ Implementado / 🟡 Por medir em Swarm | `active-slot.yml` atómico + `blue-green-validation.sh` (`#46`); correr os 4 cenários em Docker Swarm |
-| Falha controlada e recuperação imediata (*switch-back*) | ✅ Implementado / 🟡 Por medir em Swarm | Cenários `dark-validation-failure`, `not-ready` e `post-switch-rollback` prontos em `run-blue-green.sh` |
+| Versões coexistentes, troca controlada e validação prévia (*dark*) | ✅ Implementado / 🟡 Medição preliminar | `active-slot.yml` atómico + `blue-green-validation.sh` (`#46`); 2 promoções `blue → green` com 0 erros. Falta a campanha oficial |
+| Falha controlada e recuperação imediata (*switch-back*) | ✅ Implementado / 🟡 Medição preliminar | `dark-validation-failure` e `not-ready` abortados antes da troca; `post-switch-rollback` ×2 com TTR de 15,6 e 16,1 s. Falta a campanha oficial |
 | Comparação crítica, compromissos (capacidade, BD, raio de impacto) e limites | ✅ Feito | Secção 6 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md) |
 
 ---
@@ -64,12 +65,12 @@
 
 | # | Pendência / Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
-| 1 | **Execução preliminar em Docker Swarm** *(máquina local com Docker Hub/GHCR)* | **Daniel** | Correr `run-blue-green.sh` nos 4 cenários (`success` ×2, `dark-validation-failure`, `not-ready`, `post-switch-rollback` ×2) — não pôde correr na VM remota por `HTTP 429` no Docker Hub — e registar os resultados na Secção 5.2 de `blue-green-rollout.md`. |
+| 1 | ✅ **Execução preliminar em Docker Swarm** *(máquina local)* | **Daniel** | Feito em `2026-12-29`: `success` ×2, `dark-validation-failure`, `not-ready` e `post-switch-rollback` ×2, registados na Secção 5.2 de `blue-green-rollout.md`. As duas etiquetas usadas (`v1` e `v2`) eram a mesma imagem: falta uma execução entre duas versões diferentes do código. |
 | 2 | **`ISSUE-02` (`#31`) + `ISSUE-16` (`#45`) + `ISSUE-18` (`#47` `v1.0-frozen`)** | **Gonçalo + equipa** | Confirmar limiares oficiais de `C-ROLLOUT-REL`, destino definitivo (Swarm local vs. servidor remoto real) e congelar `v1.0-frozen`; repetir `run-blue-green.sh` com `PROTOCOL_VERSION=v1.0-frozen` (e opcionalmente 1–2 *builds* no Jenkins via `infra/rollout/blue-green/Jenkinsfile`). |
 
 ---
 
-## 4. Como fechar os últimos ~20%
+## 4. Como fechar a issue
 
-1. Na máquina local (Docker Desktop + Git Bash), correr os comandos da Secção 4 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md) para gerar e arquivar as pastas `campaigns/rollout-release/blue-green/results/<run_id>/`.
+1. Repetir o cenário `success` com duas versões diferentes do `lms-authnusers`, com os comandos da Secção 4 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md).
 2. Após o fecho de `#31`, `#45` e `#47` (`v1.0-frozen`), repetir a execução como campanha oficial (`PROTOCOL_VERSION=v1.0-frozen`), atualizar a tabela da Secção 5.2 em [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md), passar `3.8` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e fechar a issue `#48`.

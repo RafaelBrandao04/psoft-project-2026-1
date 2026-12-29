@@ -4,7 +4,7 @@
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
 > **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** 🟡 **Fase A concluída (~60%)** — automação completa, sonda `QA-PERF-03`, extração por operação com redação de JWT, testes unitários e esqueletos documentais prontos e revistos; aguarda `#31`, `#45` e congelamento `v1.0-frozen` de `#47` para execuções oficiais e análise final.
+> **Progresso atual:** 🟡 **Scripts prontos e ensaiados** — as 3 configurações (P1, P2 com 1 instância e Staging com 2 réplicas) correram com 1 repetição, com 0 erros em 28 809 pedidos. As execuções oficiais e a análise final aguardam `#31`, `#45` e o congelamento `v1.0-frozen` de `#47`.
 
 ---
 
@@ -55,11 +55,11 @@
 
 - `bash -n Projeto_2/campaigns/load/run-load.sh Projeto_2/campaigns/load/run-campaign.sh` → `OK`
 - `python3 -m py_compile Projeto_2/campaigns/load/measure_propagation_lag.py Projeto_2/campaigns/load/extract_operations_summary.py Projeto_2/campaigns/load/test_load_scripts.py` → `OK`
-- `python3 -m unittest discover -s Projeto_2/campaigns/load -p 'test_*.py' -v` → **9/9 OK** *(inclui a escolha da versão do `k6`, regressão `handleSummary`, redação de JWT e `--dry-run` sem criar `results/`)*
+- `python3 -m unittest discover -s Projeto_2/campaigns/load -p 'test_*.py' -v` → **10/10 OK** *(inclui a escolha da versão do `k6`, regressão `handleSummary`, redação de JWT e `--dry-run` sem criar `results/`)*
 - Dry-runs (`run-load.sh --target p1 --profile nominal --dry-run`, `run-load.sh --target staging --profile peak --propagation-lag --ci-gate --dry-run` com `lag_max_p95=5000ms`, `run-campaign.sh --block all --dry-run` sem criar `results/`) → `exit 0`
 - Verificação automática de links relativos nos 8 ficheiros Markdown criados/atualizados → **`0` links partidos**
 
-> **Limitação desta sessão:** não foram corridos testes de carga reais contra contentores porque a VM não tinha imagens Docker pré-construídas, `Projeto_1/target/*.jar` nem o binário `k6` instalado.
+> **Ensaio de `2026-12-29`:** os 3 blocos correram contra contentores reais, com 1 repetição e o protocolo `v0.10-pre-freeze` ([Staging](../../ODSOFT/measurement/load-testing-staging.md#21-ensaio-preliminar-de-2026-12-29-v010-pre-freeze-n--1), [comparação com o P1](../../ARQSOFT/evaluation/performance-experiments.md#23-ensaio-preliminar-de-2026-12-29-v010-pre-freeze-n--1)). As latências estão inflacionadas pelas rajadas de *logins* do `load-mix.js`, corrigidas na `v0.11`: não se comparam com execuções posteriores.
 
 ---
 
@@ -68,9 +68,9 @@
 | Requisito da rubrica | Estado | Evidência / Bloqueio |
 |---|---|---|
 | Scripts e perfis de carga versionados + *dataset* controlado | ✅ Pronto | `load-mix.js`, `monolith-bench.yml`, `run-load.sh`, `run-campaign.sh`, `measure_propagation_lag.py` |
-| Execução em *Staging* (`≥2` réplicas, `n = 3`) com latência, débito, erros e recursos | 🔴 Por correr | Aguarda ronda preliminar / oficial (`#31`, `#45`, `#47` `v1.0-frozen`) |
-| Comparação justa `P1` vs. `P2 (1 inst.)` vs. `P2 (≥2 réplicas)` + `QA-PERF-01..03` | 🔴 Por correr | Infra/scripts prontos; falta executar os 3 blocos no mesmo *hardware* |
-| Análise de gargalos, variabilidade (`IQR`), limitações (H2 vs. PG+Mongo) e base para `ISSUE-28` | 🟡 Estrutura pronta | Esqueletos em `load-testing-staging.md` e `performance-experiments.md`; preencher com os dados reais |
+| Execução em *Staging* (`≥2` réplicas, `n = 3`) com latência, débito, erros e recursos | 🟡 Ensaiado (`n = 1`) | Nominal e pico com 0 erros; critério nominal de `p95` não cumprido, por causa do *login*. A ronda oficial aguarda `#31`, `#45` e `#47` (`v1.0-frozen`) |
+| Comparação justa `P1` vs. `P2 (1 inst.)` vs. `P2 (≥2 réplicas)` + `QA-PERF-01..03` | 🟡 Ensaiado (`n = 1`) | Os 3 blocos correram no mesmo *hardware* e a propagação CQRS cumpriu o critério provisório; falta a ronda oficial |
+| Análise de gargalos, variabilidade (`IQR`), limitações (H2 vs. PG+Mongo) e base para `ISSUE-28` | 🟡 Primeira análise feita | O gargalo do ensaio é a autenticação, não o catálogo; a variabilidade só se avalia com `n = 3` |
 
 ---
 
@@ -87,6 +87,6 @@
 
 ### Passos exatos de fecho
 
-1. *(Opcional, já possível antes do congelamento):* correr `run-campaign.sh` com `v0.10-pre-freeze` para validar tudo contra os contentores reais e desbloquear os limiares da `ISSUE-28` (`#57`).
+1. ✅ `run-campaign.sh` ensaiado com `v0.10-pre-freeze` contra contentores reais (`2026-12-29`). *(Opcional: repetir com a `v0.11-pre-freeze`, já sem as rajadas de *logins*.)*
 2. Assim que `#31`, `#45` e `#47` (`v1.0-frozen`) fecharem, ajustar eventuais parâmetros padrão (`RATE_RPS`, thresholds) e executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
 3. Preencher os relatórios ODSOFT e ARQSOFT (incluindo o impacto de H2 *in-memory* vs. PostgreSQL+MongoDB+RabbitMQ+Traefik e a revisão de `TM-01..TM-03`), passar os indicadores para `🟢` e fechar a issue `#54` após revisão dos colegas.

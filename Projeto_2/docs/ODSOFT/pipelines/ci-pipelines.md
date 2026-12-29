@@ -35,7 +35,7 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 | Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 58, readers 50 + 30, lendings 106 + 38 |
 | Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 92 %, readers 85 %, lendings 98 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
-| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 11 *pacts*, 43 interações verificadas num Broker de ensaio local; no Jenkins, `lms-lendings-ci` #1 verificou os *pacts* dos outros três |
+| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 15 *pacts*, 51 interações verificadas num Broker de ensaio local (29/12); no Jenkins, `lms-lendings-ci` #1 verificou os *pacts* dos outros três |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 

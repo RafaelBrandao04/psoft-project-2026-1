@@ -4,7 +4,7 @@
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critério ODSOFT:** `3.5` (`20/150` de C3 = **6%** global) · **Desbloqueia:** `ISSUE-26` (`#55`, Elasticidade — Gonçalo)  
 > **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** 🟡 **Fase A concluída (~60%–65%)** — política declarativa, avaliador, executor Docker Swarm, laço de *autoscaling*, orquestrador `C-SCALE`, auto-testes revistos e documentação Nível 5 prontos; aguarda os números reais da `ISSUE-25` (`#54`) e o fecho de `#31`, `#45` e `#47` (`v1.0-frozen`) para calibração e execuções oficiais.
+> **Progresso atual:** 🟡 **Automação concluída e ensaiada** — as 6 fases da `C-SCALE` correram no Staging local com 1 repetição. A calibração final e as execuções oficiais aguardam os números oficiais da `ISSUE-25` (`#54`) e o fecho de `#31`, `#45` e `#47` (`v1.0-frozen`).
 
 ---
 
@@ -56,7 +56,7 @@
 - Dry-runs de `scale-service.sh`, `autoscale-loop.sh` (com e sem `--metrics-csv`) e `run-scaling-campaign.sh` (`staging`, `production` e `--baseline-dirs`) → `exit 0` e `Projeto_2/campaigns/scaling/results/` **não criada**
 - Verificação de links relativos nos 9 ficheiros Markdown criados/atualizados → **`0` links partidos**
 
-> **Limitação desta sessão:** não foram corridos testes reais de *scaling* em Docker Swarm porque a VM não dispunha de um *stack* `lms-staging` ativo, imagens construídas nem do binário `k6`.
+> **Ensaio de `2026-12-29`:** a `C-SCALE` correu no Staging local com o protocolo `v0.11-pre-freeze` ([resultados](../../ODSOFT/measurement/scaling-scripts.md#41-execuções-preliminares-v011-pre-freeze-n--1-2026-12-29)). A `60 req/s` a política manteve 2 réplicas; a `140 req/s` escalou o `lms-authnusers` de 2 para 4.
 
 ---
 
@@ -65,9 +65,9 @@
 | Requisito da rubrica | Estado | Evidência / Pendência |
 |---|---|---|
 | Scripts versionados, limites e decisão reproduzível | ✅ Pronto | `infra/scaling/policy.json`, `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh` |
-| Decisão diretamente ligada aos testes de carga (`#54`) | 🟡 Estrutura pronta | `evaluate-scaling.py` consome `summary.json`/`operations-summary.json`; calibração final aguarda dados de `#54` |
-| Logs antes/depois, tempos `M8` e nova medição comparada (`C-SCALE`) | 🔴 Por correr | `run-scaling-campaign.sh` pronto; execução aguarda `#54`, `#31`, `#45` e `#47` |
-| Análise de alternativas, efeitos adversos, limites e melhorias | ✅ Base redigida | Secção 5 de [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md); refinar com números reais |
+| Decisão diretamente ligada aos testes de carga (`#54`) | 🟡 Ensaiado (`n = 1`) | `evaluate-scaling.py` escolheu o serviço a partir da carga medida; calibração final aguarda os dados oficiais de `#54` |
+| Logs antes/depois, tempos `M8` e nova medição comparada (`C-SCALE`) | 🟡 Ensaiado (`n = 1`) | `2 → 4` réplicas em 61 s e retorno em 10 s. O *login* melhorou, mas o `p95` global não: o *host* não tinha folga de CPU. A execução oficial aguarda `#54`, `#31`, `#45` e `#47` |
+| Análise de alternativas, efeitos adversos, limites e melhorias | ✅ Base redigida | Secção 5 de [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md); refinar com os números oficiais |
 
 ---
 
@@ -84,6 +84,6 @@
 
 ### Passos exatos de fecho
 
-1. *(Opcional, antes do freeze):* após uma corrida preliminar `v0.10-pre-freeze` de `#54`, correr `run-scaling-campaign.sh --env staging --baseline-dirs "<r1,r2,r3>" --protocol-version v0.10-pre-freeze` para validar o fluxo completo em Swarm e apoiar o Gonçalo em `#55`.
+1. ✅ Fluxo completo validado em Swarm com `run-scaling-campaign.sh` e a `v0.11-pre-freeze` (`2026-12-29`); serve de apoio ao Gonçalo em `#55`.
 2. Assim que `#31`, `#45`, `#47` (`v1.0-frozen`) e `#54` fecharem, atualizar os limiares de [`policy.json`](../../../infra/scaling/policy.json) (`policy_version: 1.0`) com base nos dados reais de `C-LOAD-STG` e correr `run-scaling-campaign.sh --env staging --service auto --repetitions 3 --protocol-version v1.0-frozen --propagation-lag`.
 3. Preencher a Secção 4 e rever a Secção 5 de [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md) com os resultados reais (`T_scale_up`, `T_scale_down`, delta `p95`/débito/CPU/RAM e limites observados), atualizar [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) para `🟢` e fechar a issue `#57`.

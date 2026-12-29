@@ -5,7 +5,7 @@ Política declarativa, avaliador baseado em métricas, executor seguro de *scali
 > **Autor:** Daniel Silva (`1231046`) · **Critério:** `ODSOFT 3.5` (`20/150` de C3 = 6% global)  
 > **Documentação:** [`docs/ODSOFT/measurement/scaling-scripts.md`](../../docs/ODSOFT/measurement/scaling-scripts.md)  
 > **Campanha `C-SCALE`:** [`campaigns/scaling/README.md`](../../campaigns/scaling/README.md)  
-> **Estado (`2026-12-29`):** 🟡 **Fase A concluída** — limiares de `policy.json` estão marcados como `[PROVISÓRIO #31/#54]` até à calibração com os resultados reais da `ISSUE-25` (`#54`).
+> **Estado (`2026-12-29`):** 🟡 **Automação concluída e ensaiada com 1 repetição** ([resultados](../../docs/ODSOFT/measurement/scaling-scripts.md)) — limiares de `policy.json` estão marcados como `[PROVISÓRIO #31/#54]` até à calibração com os resultados oficiais da `ISSUE-25` (`#54`).
 
 ## Ficheiros
 

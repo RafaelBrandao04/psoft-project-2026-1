@@ -61,7 +61,7 @@
 | Logs/relatórios associados à versão/commit no pipeline | 🟡 Preparado | `actuator_info` valida commit + `junit`/`archiveArtifacts` em `finally`; ligado na `#44` (Rafael), aguarda os builds no Jenkins do grupo |
 | Demonstração de falha detetada antes da progressão | 🟡 Local ✅ / CI 🔴 | Falhas controladas em `dev-up.sh`, Dev e Staging (`exit 1`) e no [ensaio da `#44`](../../ODSOFT/pipelines/evidence/promotion-rehearsal.md); falta um build bloqueado no Jenkins do grupo |
 | Avaliação de alternativas, limites de cobertura, fiabilidade e custo | ✅ Feito | [`smoke-and-validation.md` Secção 5](../../ODSOFT/pipelines/smoke-and-validation.md#5-análise-crítica-cobertura-riscos-alternativas-e-manutenção) |
-| Reutilização da suite pós-deploy em ≥2 fluxos (`3.1`, `3.8`, `4.2`) | ✅ **2 de 2** | Ligada ao Canary (`#49`, `canary-validation.sh`) e ao Blue/Green (`#48`, `blue-green-validation.sh` + `--expected-release` em `lms-authnusers`, `21/21` auto-testes); usada também na promoção da `#44`. O Blue/Green ainda não foi executado em Swarm |
+| Reutilização da suite pós-deploy em ≥2 fluxos (`3.1`, `3.8`, `4.2`) | ✅ **2 de 2** | Ligada ao Canary (`#49`, `canary-validation.sh`) e ao Blue/Green (`#48`, `blue-green-validation.sh` + `--expected-release` em `lms-authnusers`, `21/21` auto-testes); usada também na promoção da `#44`. Os três fluxos já foram executados: a promoção num Jenkins temporário, o Canary e o Blue/Green em Swarm local |
 
 ---
 
@@ -71,11 +71,11 @@
 |---:|---|---|---|
 | 1 | ✅ **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod (≥2 réplicas) | **Gonçalo** | Feito em `2026-12-29`: suites executadas em Dev e Staging. |
 | 2 | **`ISSUE-15` (`#44`)** — Promoção CD (Serviços A e B) | **Rafael** | ✅ `ci.smokeTest(...)` em Dev e Staging e `ci.postDeployValidation(...)` em produção [ligados](../../ODSOFT/pipelines/promotion.md) e ensaiados num Jenkins temporário. Falta arquivar no Jenkins do grupo builds de **sucesso** e de **falha induzida a bloquear progressão**. |
-| 3 | ✅ **`ISSUE-19` (`#48`) / `ISSUE-20` (`#49`)** — Blue/Green / Canary | **Daniel / Rafael** | Reutilização ligada nos 2 fluxos (`canary-validation.sh` e `blue-green-validation.sh`); falta apenas registar as corridas em Swarm do `#48` e repetir o job `lms-books-canary` (`#49`) com esta suite. |
+| 3 | ✅ **`ISSUE-19` (`#48`) / `ISSUE-20` (`#49`)** — Blue/Green / Canary | **Daniel / Rafael** | Reutilização ligada nos 2 fluxos (`canary-validation.sh` e `blue-green-validation.sh`); as corridas do `#48` em Swarm local estão [registadas](../../ODSOFT/rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze). Falta repetir o job `lms-books-canary` (`#49`) com esta suite. |
 
 ---
 
 ## 4. Como fechar os últimos ~15%
 
 1. Assim que os jobs da `#44` correrem no Jenkins do grupo, registar em [`smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) os números dos builds Jenkins (sucesso Dev+Staging e falha controlada bloqueando a progressão).
-2. Registar as corridas finais dos fluxos `#48`/`#49`, passar `3.6` para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.
+2. Registar as corridas oficiais dos fluxos `#48`/`#49`, passar `3.6` para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.
