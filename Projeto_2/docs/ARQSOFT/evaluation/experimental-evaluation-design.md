@@ -4,7 +4,7 @@
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf), Grelha P2 ARQSOFT (`2.4` — *Performance/load testing & avaliação experimental*), e Passo 7 da [`ADD Iteração 2`](../system-to-be/ADD/add-iteracao-2-avail-compat.md) (`ISSUE-04`)  
 > **Versão:** `v0.10-pre-freeze` (`2026-12-29`)  
-> **Estado:** 🟡 **Parte A concluída (~85%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v0.10-pre-freeze`, coletores validados em *Staging* `#43`); aguarda sincronização de `TODO(#31)` (`ISSUE-02`), `TODO(#45)` (`ISSUE-16`) e revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`).
+> **Estado:** 🟡 **Parte A concluída (~85%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v0.11-pre-freeze`, coletores validados em *Staging* `#43`); aguarda sincronização de `TODO(#31)` (`ISSUE-02`), `TODO(#45)` (`ISSUE-16`) e revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`).
 
 ---
 
@@ -50,7 +50,7 @@ Em cumprimento explícito de [`C1`](../../enunciado/C1%20Objectives%20and%20resp
 
 | Artefacto Reutilizado | Origem | Autor / Lead | Versão / Commit | Utilização em ARQSOFT |
 |---|---|---|---|---|
-| [`Projeto_2/docs/ODSOFT/measurement/measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.10-pre-freeze` (`2026-12-29`; *commit a preencher*, atualizar para `v1.0-frozen` + SHA) | Base metodológica de métricas, *warm-up*, repetições e ameaças à validade |
+| [`Projeto_2/docs/ODSOFT/measurement/measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.11-pre-freeze` (`2026-12-29`; *commit a preencher*, atualizar para `v1.0-frozen` + SHA) | Base metodológica de métricas, *warm-up*, repetições e ameaças à validade |
 | [`Projeto_2/campaigns/common/`](../../../campaigns/common/) (`collect-meta.sh`, `collect-metrics.sh`, `mark-event.sh`, `k6-helpers.js`, `summarize-run.py`) | `ISSUE-18` (`#47`) `[AMBOS]` | Daniel Silva (`1231046`) | `v0.10-pre-freeze` (`2026-12-29`; *commit a preencher* no freeze) | Recolha uniforme de metadados, métricas `k6`, CPU/RAM/réplicas e sumarização |
 | [`Projeto_2/infra/environments/`](../../../infra/environments/) | `ISSUE-14` (`#43`) `[ODSOFT]` | Gonçalo Neto (`1260529`) | *commit a preencher* (`2026-12-29`, stacks `lms-staging` / `lms-production` validados localmente) | Ambiente alvo comum (`≥2` réplicas, BD por serviço) para `EXP-PERF-01`, `EXP-ELAST-01` e `EXP-AVAIL-01` |
 | [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e `results/` | `ISSUE-25` (`#54`) `[AMBOS]` | Daniel Silva (`1231046`) | Fase A (`2026-12-29`, `9/9` testes OK; *commit a preencher*); resultados brutos *a preencher após execução `v1.0-frozen`* | Evidência de `EXP-PERF-01` (`ARQSOFT 2.4`) |

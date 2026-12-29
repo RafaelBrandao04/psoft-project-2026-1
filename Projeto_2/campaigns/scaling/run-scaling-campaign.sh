@@ -44,7 +44,7 @@ WARMUP_RATE_RPS=15
 DURATION_S=120
 WARMUP_S=30
 BASE_URL=""
-PROTOCOL_VERSION="v0.10-pre-freeze"
+PROTOCOL_VERSION="v0.11-pre-freeze"
 RUN_PROPAGATION_LAG=false
 RESULTS_ROOT="$SCRIPT_DIR/results"
 AUTHOR="Daniel Silva"
@@ -68,7 +68,7 @@ Opções:
   --duration <seg>              Duração da janela de medição [default: 120]
   --warmup-seconds <seg>        Duração do warm-up separado [default: 30]
   --base-url <url>              URL base do gateway [default: :8300 staging | :8400 production]
-  --protocol-version <ver>      Versão do protocolo [default: v0.10-pre-freeze]
+  --protocol-version <ver>      Versão do protocolo [default: v0.11-pre-freeze]
   --propagation-lag             Ativa sonda QA-PERF-03 nas execuções k6
   --results-root <pasta>        Pasta raiz de saída [default: campaigns/scaling/results]
   --author <nome>               Autor registado em run-meta.json [default: Daniel Silva]

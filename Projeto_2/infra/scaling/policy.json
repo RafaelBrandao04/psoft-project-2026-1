@@ -1,6 +1,6 @@
 {
   "policy_version": "0.1-provisional",
-  "protocol_version": "v0.10-pre-freeze",
+  "protocol_version": "v0.11-pre-freeze",
   "author": "Daniel Silva (1231046)",
   "issue": "ISSUE-28 (#57)",
   "derived_from": "ISSUE-25 (#54) — [PROVISÓRIO #31/#54] aguarda calibração final com C-LOAD-STG",

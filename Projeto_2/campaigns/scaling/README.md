@@ -2,7 +2,7 @@
 
 Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadeando os resultados de carga da [`ISSUE-25`](../load/README.md) (`#54`), a política declarativa em [`infra/scaling/`](../../infra/scaling/README.md) e o comparador estatístico [`summarize-run.py`](../common/summarize-run.py).
 
-> **Estado (`2026-12-29`):** 🟡 **Fase A concluída** — automação pronta; as execuções preliminares (`v0.10-pre-freeze`) e oficiais (`v1.0-frozen`) aguardam os dados de `#54` e o fecho de `#31`, `#45` e `#47`.
+> **Estado (`2026-12-29`):** 🟡 **Fase A concluída** — automação pronta; as execuções preliminares (`v0.11-pre-freeze`) e oficiais (`v1.0-frozen`) aguardam os dados de `#54` e o fecho de `#31`, `#45` e `#47`.
 
 ## Fluxo das 6 fases (`run-scaling-campaign.sh`)
 
@@ -24,7 +24,7 @@ Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadea
   --dry-run
 ```
 
-### Execução preliminar (`v0.10-pre-freeze`) — reutilizando resultados de `ISSUE-25`
+### Execução preliminar (`v0.11-pre-freeze`) — reutilizando resultados de `ISSUE-25`
 
 ```bash
 export LMS_USERNAME="maria@gmail.com"
@@ -34,7 +34,7 @@ export LMS_PASSWORD="<password-de-bootstrap>"
   --env staging \
   --service auto \
   --baseline-dirs "Projeto_2/campaigns/load/results/<ts>_staging-peak_r1,Projeto_2/campaigns/load/results/<ts>_staging-peak_r2,Projeto_2/campaigns/load/results/<ts>_staging-peak_r3" \
-  --protocol-version v0.10-pre-freeze \
+  --protocol-version v0.11-pre-freeze \
   --propagation-lag
 ```
 

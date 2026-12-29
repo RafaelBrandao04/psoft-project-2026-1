@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ODSOFT *(reutilizado parcialmente em ARQSOFT via [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md))*  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
-> **Versão do protocolo:** `v0.10-pre-freeze` (`2026-12-28`); histórico na secção 1.3  
+> **Versão do protocolo:** `v0.11-pre-freeze` (`2026-12-29`); histórico na secção 1.3  
 > **Estado:** 🟡 **Parte A concluída (~85%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts concluídos e validados no Staging; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** das campanhas oficiais. As execuções já feitas são preliminares (secção 1.3).
 
 ---
@@ -38,6 +38,7 @@ Para evitar ambiguidades na avaliação, todos os parâmetros deste protocolo es
 |---|---|---|
 | `v0.9-pre-freeze` | `2026-12-26` | Primeira versão completa, usada nas campanhas Canary (`#49`), Beta (`#51`) e de disponibilidade (`#56`) |
 | `v0.10-pre-freeze` | `2026-12-28` | Acrescenta a disponibilidade útil (`M4u`), porque a `M4` não vê os `404`/`405` do *gateway* sem réplicas, e as regras desta secção. As fórmulas das outras métricas não mudaram: recalcular os resultados já publicados dá os mesmos valores |
+| `v0.11-pre-freeze` | `2026-12-29` | O mix das campanhas de carga passa a intercalar as operações (secção 4.2). O `load-mix.js` fazia os 8 *logins* de cada ciclo de 98 pedidos seguidos; como o *login* é pesado em CPU (bcrypt), formavam fila e media-se a rajada em vez da carga pedida. As proporções, as taxas, as fórmulas e os limiares não mudaram. Só afeta as execuções da `#54` de `2026-12-29`, feitas com a `v0.10`: não se comparam com as seguintes |
 
 O [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) pede o protocolo **antes** das campanhas. Já há execuções feitas antes do congelamento, e o desvio fica assumido em vez de escondido:
 
@@ -133,6 +134,7 @@ Tanto o monólito [`Projeto_1`](../../../../Projeto_1/src/main/java/pt/psoft/g1/
 | **15%** | Consulta de autor / livros do autor | `GET /api/authors/{authorNumber}` ou `GET /api/authors?name={nome}` *(o parâmetro `name` é obrigatório)* | `READER` / `LIBRARIAN` |
 | **10%** | Autenticação / Escrita controlada | `POST /api/public/login` (sobre `lms-authnusers` / P1) e/ou `PATCH /api/books/{isbn}` com `If-Match` controlado sobre ISBNs dedicados ao teste (evitando poluir o *dataset* base) | `LIBRARIAN` |
 
+- **Operações intercaladas:** cada operação distribui-se por todo o ciclo, sem blocos seguidos da mesma. No `load-mix.js`, o passo `MIX_STEP` deixa pelo menos 9 pedidos entre dois *logins* (verificado em `test_load_scripts.py`).
 - **Regra de integridade de estado:** qualquer campanha que crie/altere registos deve usar prefixos de teste dedicados ou repor o estado inicial (base de dados limpa + perfil `bootstrap`) entre configurações comparadas, registando o *seed* em `run-meta.json`.
 
 ### 4.3 Fases obrigatórias de cada ensaio e repetições
@@ -236,7 +238,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 
 ---
 
-## 8. Checklist de Congelamento do Protocolo (`v0.10 → v1.0-frozen`)
+## 8. Checklist de Congelamento do Protocolo (`v0.11 → v1.0-frozen`)
 
 Antes de correr a primeira campanha oficial, confirmar todos os pontos:
 

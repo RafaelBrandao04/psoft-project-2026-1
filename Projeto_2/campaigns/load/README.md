@@ -2,14 +2,14 @@
 
 Scripts reproduzíveis de teste de carga em malha aberta (`k6`), sonda de propagação CQRS (`QA-PERF-03`) e benchmark do monólito `Projeto_1`, regidos pelo [Protocolo de Medição Repetível](../../docs/ODSOFT/measurement/measurement-protocol.md) (`ISSUE-18` / `#47`).
 
-> **Estado (`2026-12-29`):** Fase A concluída (scripts + testes unitários prontos). Execuções com `protocol_version=v0.10-pre-freeze` são **preliminares** (secção 1.3 do protocolo). As execuções oficiais repetem-se após `#31` (`ISSUE-02`), `#45` (`ISSUE-16`) e congelamento `v1.0-frozen` de `#47`.
+> **Estado (`2026-12-29`):** Fase A concluída (scripts + testes unitários prontos). Execuções com `protocol_version` `v0.x` são **preliminares** (secção 1.3 do protocolo). As execuções oficiais repetem-se após `#31` (`ISSUE-02`), `#45` (`ISSUE-16`) e congelamento `v1.0-frozen` de `#47`.
 
 ## Ficheiros
 
 | Ficheiro | Função |
 |---|---|
 | [`monolith-bench.yml`](monolith-bench.yml) | Compose standalone do monólito `Projeto_1` com porta `8080` e limites iguais a 1 réplica de `staging.env` (`1.0` CPU, `640M` RAM, `-XX:MaxRAMPercentage=55`). |
-| [`load-mix.js`](load-mix.js) | Script `k6` em malha aberta (`constant-arrival-rate`) com o mix do protocolo (90% leituras / 10% auth+escritas), métricas por operação (`op_get_book_ms`, `op_search_books_ms`, `op_get_author_ms`, `op_login_ms`, `op_write_book_ms`) e ISBN dedicado `9789720000019` (VU único para evitar `409`). |
+| [`load-mix.js`](load-mix.js) | Script `k6` em malha aberta (`constant-arrival-rate`) com o mix do protocolo (90% leituras / 10% auth+escritas), com as operações intercaladas (`MIX_STEP`), métricas por operação (`op_get_book_ms`, `op_search_books_ms`, `op_get_author_ms`, `op_login_ms`, `op_write_book_ms`) e ISBN dedicado `9789720000019` (VU único para evitar `409`). |
 | [`measure_propagation_lag.py`](measure_propagation_lag.py) | Sonda Python 3 *stdlib* para **`QA-PERF-03`**: mede o atraso entre `PATCH /api/books/{isbn}` (*command*) e visibilidade no `GET /api/books/{isbn}` (*query*), usando o ISBN dedicado `9789720000026`. |
 | [`extract_operations_summary.py`](extract_operations_summary.py) | Redige JWTs exportados pelo `k6` em `k6-summary.json` (portável Linux/Windows) e gera `operations-summary.{json,md}` com `p50/p90/p95/p99` por operação. |
 | [`run-load.sh`](run-load.sh) | Runner portável (Linux / Windows Git Bash) de 1 repetição: health check → `replica-probe.sh` (Swarm) → `collect-meta.sh` → *warm-up* separado → `collect-metrics.sh` (`--mode compose\|swarm`) + sonda opcional → `k6 run` → redação JWT + compactação de `k6-timeseries.csv` → `summarize-run.py` + `extract_operations_summary.py`. |

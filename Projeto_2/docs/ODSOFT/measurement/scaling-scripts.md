@@ -2,7 +2,7 @@
 
 > **Issue:** `ISSUE-28` ([#57](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/57)) · **Cadeira:** ODSOFT (`3.5` — `20/150` de C3, **6%** global)  
 > **Autor / Responsável:** Daniel Silva (`1231046`)  
-> **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v0.10-pre-freeze` → aguarda `v1.0-frozen`)  
+> **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v0.11-pre-freeze` → aguarda `v1.0-frozen`)  
 > **Ligação direta:** [`load-testing-staging.md`](load-testing-staging.md) (`ISSUE-25` / `#54`) · [`environments.md`](../provisioning/environments.md) (`ISSUE-14` / `#43`) · `ISSUE-26` (`#55` — Elasticidade, Gonçalo)  
 > **Artefactos executáveis:** [`Projeto_2/infra/scaling/`](../../../infra/scaling/README.md) · [`Projeto_2/campaigns/scaling/`](../../../campaigns/scaling/README.md)  
 > **Estado (`2026-12-29`):** 🟡 **Fase A concluída (~60%–65%)** — política declarativa, avaliador, executor Swarm, laço de *autoscaling*, orquestrador `C-SCALE` e auto-testes prontos; calibração final e medições reais aguardam os dados da `#54` e o fecho de `#31`, `#45` e `#47`.
@@ -64,7 +64,7 @@ flowchart TD
 
 ## 4. Resultados (`C-SCALE`) — *a preencher após `#54`*
 
-### 4.1 Execuções preliminares (`v0.10-pre-freeze`) — *por executar*
+### 4.1 Execuções preliminares (`v0.11-pre-freeze`) — *por executar*
 
 | Configuração | Serviço / Réplicas | `n` | `T_scale` (`M8`, s) | Débito (req/s) | `p50` (ms) | `p95` (ms) | `p99` (ms) | Erro `%` | CPU méd. `%` | RAM méd. (MiB) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

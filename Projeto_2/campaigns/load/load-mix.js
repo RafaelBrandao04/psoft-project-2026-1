@@ -14,6 +14,7 @@
  *          sem corridas de optimistic locking (409 Conflict).
  *  - Quando ENABLE_WRITES=false:
  *      - Apenas `catalog_mix` a 100% de RATE_RPS.
+ *  - As operações saem intercaladas (MIX_STEP), sem mudar as proporções.
  *
  * Nota crítica de contrato HTTP:
  *  PUT/PATCH /api/books/{isbn} (P1 e P2 BookController) vinculam CreateBookRequest/UpdateBookRequest
@@ -46,6 +47,9 @@ const DURATION = __ENV.DURATION || '120s';
 const MODE = (__ENV.MODE || 'measure').toLowerCase();
 const ENABLE_WRITES = String(__ENV.ENABLE_WRITES || 'true').toLowerCase() !== 'false';
 const WRITE_ISBN = __ENV.WRITE_ISBN || '9789720000019';
+// Primo com 98 e com 100: percorre todos os buckets e deixa pelo menos 9 pedidos entre dois logins. Em blocos
+// seguidos, os 8 logins de cada ciclo formavam fila no CPU (bcrypt) e media-se a rajada.
+const MIX_STEP = 89;
 
 const PRE_ALLOCATED_VUS = Number(__ENV.PRE_ALLOCATED_VUS || Math.max(20, Math.ceil(RATE_RPS * 2)));
 const MAX_VUS = Number(__ENV.MAX_VUS || Math.max(80, Math.ceil(RATE_RPS * 6)));
@@ -255,7 +259,7 @@ let currentWriteEtag = null;
 export function catalogMix(data) {
   const iter = exec.scenario.iterationInTest;
   const totalBuckets = ENABLE_WRITES ? 98 : 100;
-  const bucket = iter % totalBuckets;
+  const bucket = (iter * MIX_STEP) % totalBuckets;
   const headers = authHeaders(data.token);
 
   if (bucket < 50) {

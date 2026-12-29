@@ -272,6 +272,19 @@ class LoadScriptsTest(unittest.TestCase):
         # Bucket math exata quando ENABLE_WRITES=false (100) ou true (98)
         self.assertIn("const totalBuckets = ENABLE_WRITES ? 98 : 100;", text)
 
+    def test_load_mix_spreads_logins_and_keeps_the_proportions(self) -> None:
+        # Logins seguidos formam fila no CPU do bcrypt e a latência medida passa a ser a da rajada
+        text = (LOAD_DIR / "load-mix.js").read_text(encoding="utf-8")
+        step = re.search(r"const MIX_STEP = (\d+);", text)
+        self.assertIsNotNone(step, "MIX_STEP em falta: as operações do mix saem em blocos seguidos")
+        self.assertIn("const bucket = (iter * MIX_STEP) % totalBuckets;", text)
+        for total in (98, 100):
+            buckets = [(i * int(step[1])) % total for i in range(total)]
+            self.assertEqual(sorted(buckets), list(range(total)), "o passo tem de percorrer todos os buckets")
+            logins = [i for i, bucket in enumerate(buckets) if bucket >= 90]
+            gaps = [b - a for a, b in zip(logins, logins[1:] + [logins[0] + total])]
+            self.assertGreaterEqual(min(gaps), 8, f"logins demasiado juntos com {total} buckets")
+
     def test_extract_operations_summary_and_jwt_redaction(self) -> None:
         fake_jwt = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJtYXJpYUBnbWFpbC5jb20ifQ.c2lnbmF0dXJlMTIz"
         sample_summary = {

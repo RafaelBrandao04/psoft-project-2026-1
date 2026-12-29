@@ -18,7 +18,7 @@
 #                            validation failure -> immediate switch-back to warm Blue (expected: exit 1)
 #
 # Env: STABLE_IMAGE (default lms-authnusers:local), RATE (10 req/s), WARMUP_SECONDS (30), PRE_SECONDS (30),
-#      POST_SECONDS (30), FAULT_ENV, K6_IMAGE (grafana/k6:0.54.0), PROTOCOL_VERSION (v0.10-pre-freeze),
+#      POST_SECONDS (30), FAULT_ENV, K6_IMAGE (grafana/k6:0.54.0), PROTOCOL_VERSION (v0.11-pre-freeze),
 #      ENV_NAME (blue-green-swarm-local), AUTHOR ("Daniel Silva"), OUTCOME_FILE (optional, for Jenkins).
 # Exit: 0 when outcome matches the scenario expectation; 1 on unexpected outcome; 2 on usage/setup error.
 set -euo pipefail
@@ -80,7 +80,7 @@ PRE_SECONDS="${PRE_SECONDS:-30}"
 POST_SECONDS="${POST_SECONDS:-30}"
 K6_IMAGE="${K6_IMAGE:-grafana/k6:0.54.0}"
 K6_RUNNER="${K6_RUNNER:-auto}"
-PROTOCOL_VERSION="${PROTOCOL_VERSION:-v0.10-pre-freeze}"
+PROTOCOL_VERSION="${PROTOCOL_VERSION:-v0.11-pre-freeze}"
 ENV_NAME="${ENV_NAME:-blue-green-swarm-local}"
 AUTHOR="${AUTHOR:-Daniel Silva}"
 RUN_ID="$(date -u +%Y%m%d-%H%M%S)_blue-green-${SCENARIO}_r${REP}"
