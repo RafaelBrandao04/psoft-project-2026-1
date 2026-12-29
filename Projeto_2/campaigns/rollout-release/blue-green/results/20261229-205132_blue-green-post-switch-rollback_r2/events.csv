@@ -1,0 +1,10 @@
+timestamp_utc,event,detail
+2026-12-29T20:52:42.754Z,blue_green_started,"candidate=v2 dark=green live=blue (v1)"
+2026-12-29T20:53:09.755Z,dark_ready,"slot green (v2) healthy with 2/2 replicas"
+2026-12-29T20:53:16.939Z,dark_validation_passed,"post-deploy validation (#46) passed on dark slot green (v2)"
+2026-12-29T20:53:17.160Z,switch_started,"atomic cutover blue (v1) -> green (v2)"
+2026-12-29T20:53:21.803Z,switched_to_candidate,"100% public traffic routed to green (v2) in 4s; blue warm in standby"
+2026-12-29T20:53:32.910Z,fault_injected,"induced post-switch fault (functional-mismatch) on green (v2)"
+2026-12-29T20:53:35.635Z,fault_detected,"post-switch validation failed on green (v2)"
+2026-12-29T20:53:40.383Z,switchback_completed,"traffic switched atomically back to blue (v1) in 5 s"
+2026-12-29T20:53:49.008Z,recovered,"100% on blue (v1); switch=5s; verified=13s"

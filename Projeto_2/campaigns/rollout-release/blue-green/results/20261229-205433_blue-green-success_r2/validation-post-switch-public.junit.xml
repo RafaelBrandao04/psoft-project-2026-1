@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="post-deploy-validation.blue-green.lms-authnusers" tests="10" failures="0" errors="0" skipped="0" time="1.046" timestamp="2026-12-29T20:56:28.657938+00:00">
+  <properties>
+    <property name="environment" value="blue-green" />
+    <property name="service" value="lms-authnusers" />
+    <property name="gateway_url" value="http://localhost:8130" />
+    <property name="expected_commit" value="" />
+  </properties>
+  <testcase classname="post-deploy-validation.lms-authnusers" name="auth_login_librarian" time="0.328" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="auth_login_reader" time="0.218" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="release_authnusers" time="0.016" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="jwt_structure_claims" time="0.000" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="auth_reject_invalid_password" time="0.328" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="admin_search_unauthenticated_401" time="0.016" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="own_account_patch_unauthenticated_401" time="0.015" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="admin_search_librarian_403" time="0.032" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="own_account_get_reader_200" time="0.062" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="admin_search_reader_403" time="0.031" />
+</testsuite>

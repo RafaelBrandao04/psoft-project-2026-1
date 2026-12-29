@@ -126,16 +126,29 @@ Executada em `2026-12-29`:
 - **Suite da `ISSUE-17` (`Projeto_2/ci/validation/test_validation_scripts.py`):** **21/21 testes `OK`** (18 originais + 3 novos testes Blue/Green confirmando envio de `X-LMS-Slot: green` em 100% dos pedidos, validação de `release_authnusers`, validação de `GET /api/users/me` e bloqueio `exit 1` em versão errada ou falha funcional).
 - **Suite Blue/Green (`Projeto_2/campaigns/rollout-release/blue-green/test_blue_green_scripts.py`):** **8/8 testes `OK`** (cobrindo o `deploy` completo com `docker` e Traefik simulados por `fake_swarm.sh`, com o código de saída e o estado final de cada cenário, `release_of`, `other_slot`, geração YAML atómica de `active-slot.yml` antes/durante/após troca, `--dry-run` dos 4 cenários, validação de argumentos inválidos, `K6_RUNNER=docker`/`RUN_DIR_OVERRIDE`/`fault_injected` e execução fim-a-fim de `blue-green-validation.sh` contra servidor HTTP *mock* com 0 segredos nos relatórios JUnit/JSON).
 
-### 5.2 Execuções medidas em Docker Swarm (pendentes de execução em host com Docker Hub/GHCR e freeze `v1.0-frozen`)
+### 5.2 Execuções medidas em Docker Swarm (preliminares, `v0.10-pre-freeze`)
 
-> **Nota operacional (`2026-12-29`):** os ensaios em Docker Swarm ainda não foram arquivados porque (1) o ambiente remoto de desenvolvimento atingiu `HTTP 429 Too Many Requests` no Docker Hub ao tentar descarregar `traefik:v3.6.2`/`postgres:16.6` e (2) as execuções oficiais aguardam os limiares da `ISSUE-02` (`#31`), a definição de host local vs. remoto da `ISSUE-16` (`#45`) e o congelamento `v1.0-frozen` do protocolo (`#47`). Assim que o Daniel correr os comandos da Secção 4 na máquina local (preliminar `v0.10-pre-freeze`) e após `v1.0-frozen` (oficial), a tabela abaixo será preenchida com os números e links para `campaigns/rollout-release/blue-green/results/<run_id>/summary.md`:
+Ensaio de `2026-12-29` em Swarm local de um nó (Docker Desktop 29.1.2, Windows 11, 8 CPUs, 20 GB), a 10 pedidos/s com o `k6` na mesma máquina. Os seis resultados foram os esperados: **8320 pedidos, 0 erros**.
 
-| Cenário | Repetição | Resultado esperado | Pedidos `k6` | `4xx` / `5xx` / transp. | `M4` / `M4u` | `p95` / `p99` (ms) | Tempo de troca / *switch-back* | Evidência |
+| Cenário | Rep. | Resultado | Pedidos `k6` | `4xx` / `5xx` / transp. | `M4` / `M4u` | `p95` / `p99` (ms) | Tempos | Evidência |
 |---|---|---|---:|---:|---:|---:|---|---|
-| `success` | `r1`, `r2` | Promovida (`exit 0`), `blue → green` | *por executar* | alvo: `0 / 0 / 0` | alvo: `100% / 100%` | *por executar* | *por executar* | `results/...` |
-| `dark-validation-failure` | `r1` | Abortada em *dark* (`exit 1`) | *por executar* | alvo: `0 / 0 / 0` | alvo: `100% / 100%` | *por executar* | n/a (0 impacto público) | `results/...` |
-| `not-ready` | `r1` | Abortada antes da troca (`exit 1`) | *por executar* | alvo: `0 / 0 / 0` | alvo: `100% / 100%` | *por executar* | n/a (0 impacto público) | `results/...` |
-| `post-switch-rollback` | `r1`, `r2` | *Switch-back* imediato para `blue` (`exit 1`) | *por executar* | *medir* | *medir* | *por executar* | alvo: poucos segundos (cor quente) | `results/...` |
+| `success` | `r1` | Promovida, `blue → green` | 1534 | 0 / 0 / 0 | 100 % / 100 % | 394,6 / 624,6 | troca em 5,0 s | [`summary`](../../../campaigns/rollout-release/blue-green/results/20261229-203733_blue-green-success_r1/summary.md) |
+| `success` | `r2` | Promovida, `blue → green` | 1375 | 0 / 0 / 0 | 100 % / 100 % | 253,5 / 371,8 | troca em 4,6 s | [`summary`](../../../campaigns/rollout-release/blue-green/results/20261229-205433_blue-green-success_r2/summary.md) |
+| `dark-validation-failure` | `r1` | Abortada em *dark*: 3 das 10 verificações deram `400` | 1093 | 0 / 0 / 0 | 100 % / 100 % | 375,2 / 589,8 | n/a (sem troca) | [`summary`](../../../campaigns/rollout-release/blue-green/results/20261229-204109_blue-green-dark-validation-failure_r1/summary.md) |
+| `not-ready` | `r1` | Abortada antes da troca, ao fim de 90 s | 1560 | 0 / 0 / 0 | 100 % / 100 % | 464,9 / 627,9 | n/a (sem troca) | [`summary`](../../../campaigns/rollout-release/blue-green/results/20261229-204508_blue-green-not-ready_r1/summary.md) |
+| `post-switch-rollback` | `r1` | *Switch-back* para `blue` | 1374 | 0 / 0 / 0 | 100 % / 100 % | 270,0 / 407,4 | *switch-back* em 4,6 s; TTD 2,9 s; TTR 15,6 s | [`summary`](../../../campaigns/rollout-release/blue-green/results/20261229-204830_blue-green-post-switch-rollback_r1/summary.md) |
+| `post-switch-rollback` | `r2` | *Switch-back* para `blue` | 1384 | 0 / 0 / 0 | 100 % / 100 % | 275,6 / 387,9 | *switch-back* em 4,7 s; TTD 2,7 s; TTR 16,1 s | [`summary`](../../../campaigns/rollout-release/blue-green/results/20261229-205132_blue-green-post-switch-rollback_r2/summary.md) |
+
+O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego já tinha voltado ao `blue` cerca de 7,5 s depois da injeção.
+
+**Defeito encontrado no ensaio e corrigido.** O `slot_loaded()` de `lib.sh` procurava `authnusers-` na resposta do Traefik para saber se a rota *dark* ainda existia. O `404` do Traefik repete o nome da rota, por isso a verificação falhava sempre e o `stack-up.sh` parava ao fim de 30 s. Passou a ler o campo `service`. Os auto-testes não o apanharam porque o `fake_swarm.sh` devolvia uma resposta vazia; agora devolve a mesma mensagem que o Traefik.
+
+**Limites destas execuções:**
+- `v1` e `v2` são a mesma imagem com etiquetas diferentes: fica provado o mecanismo de troca, não a passagem entre duas versões do código.
+- No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
+- Foram feitas antes do *commit* da correção (`dirty` em `run-meta.json`).
+
+As execuções oficiais repetem-se com a `v1.0-frozen`, depois de `#31`, `#45` e `#47`.
 
 ---
 

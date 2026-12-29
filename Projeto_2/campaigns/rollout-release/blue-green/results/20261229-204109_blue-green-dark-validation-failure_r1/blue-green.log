@@ -1,0 +1,21 @@
+[blue-green] 2026-12-29T20:43:45Z Blue/Green deploy: candidate=v2 -> dark slot=green | live=blue (v1)
+[blue-green] 2026-12-29T20:43:45Z event blue_green_started: candidate=v2 dark=green live=blue (v1)
+[blue-green] 2026-12-29T20:43:46Z Extra env on dark slot green: SERVER_MAXHTTPREQUESTHEADERSIZE
+[blue-green] 2026-12-29T20:43:46Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2026-12-29T20:44:19Z event dark_ready: slot green (v2) healthy with 2/2 replicas
+[blue-green] 2026-12-29T20:44:24Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (703.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (922.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (78.0 ms) - release=v2
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (328.0 ms) - OK (2 probe(s), http=401, max=203.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (47.0 ms) - OK (2 probe(s), http=401, max=32.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [FAIL] lms-authnusers :: admin_search_librarian_403 (47.0 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+      [FAIL] lms-authnusers :: own_account_get_reader_200 (31.0 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+      [FAIL] lms-authnusers :: admin_search_reader_403 (16.0 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+    --- Verdict: FAILED (7/10 passed, 3 failed, 2219.0 ms total) ---
+[blue-green] 2026-12-29T20:44:28Z event dark_validation_failed: post-deploy validation (#46) rejected v2 on dark slot green
+[blue-green] 2026-12-29T20:44:28Z ABORTING before cutover: dark validation failed (0 user requests affected)

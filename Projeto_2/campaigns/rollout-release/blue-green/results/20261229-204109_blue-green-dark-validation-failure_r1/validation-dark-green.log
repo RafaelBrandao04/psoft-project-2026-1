@@ -1,0 +1,13 @@
+
+=== post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+  [PASS] lms-authnusers :: auth_login_librarian (703.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (922.0 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: release_authnusers (78.0 ms) - release=v2
+  [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+  [PASS] lms-authnusers :: auth_reject_invalid_password (328.0 ms) - OK (2 probe(s), http=401, max=203.0 ms)
+  [PASS] lms-authnusers :: admin_search_unauthenticated_401 (47.0 ms) - OK (2 probe(s), http=401, max=32.0 ms)
+  [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+  [FAIL] lms-authnusers :: admin_search_librarian_403 (47.0 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+  [FAIL] lms-authnusers :: own_account_get_reader_200 (31.0 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+  [FAIL] lms-authnusers :: admin_search_reader_403 (16.0 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+--- Verdict: FAILED (7/10 passed, 3 failed, 2219.0 ms total) ---

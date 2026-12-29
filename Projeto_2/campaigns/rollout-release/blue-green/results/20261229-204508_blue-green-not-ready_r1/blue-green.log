@@ -1,0 +1,6 @@
+[blue-green] 2026-12-29T20:46:20Z Blue/Green deploy: candidate=v2 -> dark slot=green | live=blue (v1)
+[blue-green] 2026-12-29T20:46:20Z event blue_green_started: candidate=v2 dark=green live=blue (v1)
+[blue-green] 2026-12-29T20:46:21Z Extra env on dark slot green: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+[blue-green] 2026-12-29T20:46:21Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2026-12-29T20:47:52Z event dark_not_ready: slot green (v2) did not reach 2 healthy replicas in 90s
+[blue-green] 2026-12-29T20:47:52Z ABORTING before cutover: dark slot green not ready (0 user requests affected)

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="post-deploy-validation.blue-green.lms-authnusers" tests="10" failures="3" errors="0" skipped="0" time="2.219" timestamp="2026-12-29T20:44:25.494490+00:00">
+  <properties>
+    <property name="environment" value="blue-green" />
+    <property name="service" value="lms-authnusers" />
+    <property name="gateway_url" value="http://localhost:8130" />
+    <property name="expected_commit" value="" />
+  </properties>
+  <testcase classname="post-deploy-validation.lms-authnusers" name="auth_login_librarian" time="0.703" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="auth_login_reader" time="0.922" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="release_authnusers" time="0.078" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="jwt_structure_claims" time="0.000" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="auth_reject_invalid_password" time="0.328" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="admin_search_unauthenticated_401" time="0.047" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="own_account_patch_unauthenticated_401" time="0.031" />
+  <testcase classname="post-deploy-validation.lms-authnusers" name="admin_search_librarian_403" time="0.047">
+    <failure message="Probe 1/2 failed: expected HTTP 403, got HTTP 400" type="AssertionError">Probe 1/2 failed: expected HTTP 403, got HTTP 400
+{"url": "http://localhost:8130/api/admin/users/search", "probe": 1, "probes": 2, "http_status": 400}</failure>
+  </testcase>
+  <testcase classname="post-deploy-validation.lms-authnusers" name="own_account_get_reader_200" time="0.031">
+    <failure message="Probe 1/2 failed: expected HTTP 200, got HTTP 400" type="AssertionError">Probe 1/2 failed: expected HTTP 200, got HTTP 400
+{"url": "http://localhost:8130/api/users/me", "probe": 1, "probes": 2, "http_status": 400}</failure>
+  </testcase>
+  <testcase classname="post-deploy-validation.lms-authnusers" name="admin_search_reader_403" time="0.016">
+    <failure message="Probe 1/2 failed: expected HTTP 403, got HTTP 400" type="AssertionError">Probe 1/2 failed: expected HTTP 403, got HTTP 400
+{"url": "http://localhost:8130/api/admin/users/search", "probe": 1, "probes": 2, "http_status": 400}</failure>
+  </testcase>
+</testsuite>

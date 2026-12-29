@@ -1,0 +1,41 @@
+[blue-green] 2026-12-29T20:38:45Z Blue/Green deploy: candidate=v2 -> dark slot=green | live=blue (v1)
+[blue-green] 2026-12-29T20:38:45Z event blue_green_started: candidate=v2 dark=green live=blue (v1)
+[blue-green] 2026-12-29T20:38:46Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2026-12-29T20:39:23Z event dark_ready: slot green (v2) healthy with 2/2 replicas
+[blue-green] 2026-12-29T20:39:27Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (1078.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (954.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (31.0 ms) - release=v2
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (375.0 ms) - OK (2 probe(s), http=401, max=188.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (110.0 ms) - OK (2 probe(s), http=401, max=63.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (15.0 ms) - OK (2 probe(s), http=401, max=15.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (79.0 ms) - OK (2 probe(s), http=403, max=47.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (156.0 ms) - OK (2 probe(s), http=200, max=78.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (32.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2875.0 ms total) ---
+[blue-green] 2026-12-29T20:39:31Z event dark_validation_passed: post-deploy validation (#46) passed on dark slot green (v2)
+[blue-green] 2026-12-29T20:39:32Z event switch_started: atomic cutover blue (v1) -> green (v2)
+[blue-green] 2026-12-29T20:39:37Z event switched_to_candidate: 100% public traffic routed to green (v2) in 5s; blue warm in standby
+[blue-green] 2026-12-29T20:39:43Z Cutover verified: last request on blue at +6 s; 5s quiet while green served 56 reqs
+[blue-green] 2026-12-29T20:39:43Z Running post-switch public validation (#46) on active slot green (v2)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (360.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (609.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (16.0 ms) - release=v2
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (578.0 ms) - OK (2 probe(s), http=401, max=328.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (63.0 ms) - OK (2 probe(s), http=403, max=47.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (93.0 ms) - OK (2 probe(s), http=200, max=62.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (63.0 ms) - OK (2 probe(s), http=403, max=47.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 1860.0 ms total) ---
+[blue-green] 2026-12-29T20:39:46Z event post_switch_validated: public route validated on green (v2)
+[blue-green] 2026-12-29T20:39:46Z Keeping previous slot blue warm in standby for 15 s
+[blue-green] 2026-12-29T20:40:06Z Draining previous slot blue for 10 s before scaling to 0
+[blue-green] 2026-12-29T20:40:17Z event promoted: v2 live on green; previous slot blue (v1) drained and scaled to 0
+[blue-green] 2026-12-29T20:40:17Z Blue/Green promotion complete: live=green (v2)

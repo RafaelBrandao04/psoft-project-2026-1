@@ -1,0 +1,8 @@
+timestamp_utc,event,detail
+2026-12-29T20:38:45.558Z,blue_green_started,"candidate=v2 dark=green live=blue (v1)"
+2026-12-29T20:39:23.267Z,dark_ready,"slot green (v2) healthy with 2/2 replicas"
+2026-12-29T20:39:31.845Z,dark_validation_passed,"post-deploy validation (#46) passed on dark slot green (v2)"
+2026-12-29T20:39:32.112Z,switch_started,"atomic cutover blue (v1) -> green (v2)"
+2026-12-29T20:39:37.075Z,switched_to_candidate,"100% public traffic routed to green (v2) in 5s; blue warm in standby"
+2026-12-29T20:39:46.567Z,post_switch_validated,"public route validated on green (v2)"
+2026-12-29T20:40:17.213Z,promoted,"v2 live on green; previous slot blue (v1) drained and scaled to 0"

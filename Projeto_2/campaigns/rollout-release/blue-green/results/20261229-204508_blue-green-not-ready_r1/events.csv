@@ -1,0 +1,3 @@
+timestamp_utc,event,detail
+2026-12-29T20:46:20.218Z,blue_green_started,"candidate=v2 dark=green live=blue (v1)"
+2026-12-29T20:47:52.192Z,dark_not_ready,"slot green (v2) did not reach 2 healthy replicas in 90s"

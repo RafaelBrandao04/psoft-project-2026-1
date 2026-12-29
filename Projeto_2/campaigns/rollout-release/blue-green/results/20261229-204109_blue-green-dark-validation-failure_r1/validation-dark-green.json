@@ -1,0 +1,133 @@
+{
+  "suite": "post-deploy-validation",
+  "environment": "blue-green",
+  "service_target": "lms-authnusers",
+  "gateway_url": "http://localhost:8130",
+  "expected_commit": null,
+  "started_at": "2026-12-29T20:44:25.494490+00:00",
+  "total_duration_ms": 2219.0,
+  "total_checks": 10,
+  "passed": 7,
+  "failed": 3,
+  "status": "FAILED",
+  "checks": [
+    {
+      "name": "auth_login_librarian",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 703.0,
+      "message": "LIBRARIAN JWT issued (HTTP 200)",
+      "details": {
+        "http_status": 200
+      }
+    },
+    {
+      "name": "auth_login_reader",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 922.0,
+      "message": "READER JWT issued (HTTP 200)",
+      "details": {
+        "http_status": 200
+      }
+    },
+    {
+      "name": "release_authnusers",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 78.0,
+      "message": "release=v2",
+      "details": {
+        "url": "http://localhost:8130/actuator/info",
+        "http_status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "jwt_structure_claims",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 0.0,
+      "message": "JWT has 3 segments with sub and roles (LIBRARIAN)",
+      "details": {}
+    },
+    {
+      "name": "auth_reject_invalid_password",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 328.0,
+      "message": "OK (2 probe(s), http=401, max=203.0 ms)",
+      "details": {
+        "url": "http://localhost:8130/api/public/login",
+        "probes": 2,
+        "http_status": 401,
+        "max_probe_ms": 203.0
+      }
+    },
+    {
+      "name": "admin_search_unauthenticated_401",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 47.0,
+      "message": "OK (2 probe(s), http=401, max=32.0 ms)",
+      "details": {
+        "url": "http://localhost:8130/api/admin/users/search",
+        "probes": 2,
+        "http_status": 401,
+        "max_probe_ms": 32.0
+      }
+    },
+    {
+      "name": "own_account_patch_unauthenticated_401",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 31.0,
+      "message": "OK (2 probe(s), http=401, max=31.0 ms)",
+      "details": {
+        "url": "http://localhost:8130/api/users/me",
+        "probes": 2,
+        "http_status": 401,
+        "max_probe_ms": 31.0
+      }
+    },
+    {
+      "name": "admin_search_librarian_403",
+      "service": "lms-authnusers",
+      "passed": false,
+      "duration_ms": 47.0,
+      "message": "Probe 1/2 failed: expected HTTP 403, got HTTP 400",
+      "details": {
+        "url": "http://localhost:8130/api/admin/users/search",
+        "probe": 1,
+        "probes": 2,
+        "http_status": 400
+      }
+    },
+    {
+      "name": "own_account_get_reader_200",
+      "service": "lms-authnusers",
+      "passed": false,
+      "duration_ms": 31.0,
+      "message": "Probe 1/2 failed: expected HTTP 200, got HTTP 400",
+      "details": {
+        "url": "http://localhost:8130/api/users/me",
+        "probe": 1,
+        "probes": 2,
+        "http_status": 400
+      }
+    },
+    {
+      "name": "admin_search_reader_403",
+      "service": "lms-authnusers",
+      "passed": false,
+      "duration_ms": 16.0,
+      "message": "Probe 1/2 failed: expected HTTP 403, got HTTP 400",
+      "details": {
+        "url": "http://localhost:8130/api/admin/users/search",
+        "probe": 1,
+        "probes": 2,
+        "http_status": 400
+      }
+    }
+  ]
+}

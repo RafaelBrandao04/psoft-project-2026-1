@@ -1,0 +1,204 @@
+{
+    "metrics": {
+        "http_req_sending": {
+            "avg": 0.05781922294372293,
+            "min": 0.014062,
+            "med": 0.049436999999999995,
+            "max": 3.035241,
+            "p(90)": 0.0850725,
+            "p(95)": 0.09479275,
+            "p(99)": 0.16275480000000028
+        },
+        "http_reqs": {
+            "count": 1386,
+            "rate": 9.98258775980612
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 3
+        },
+        "checks": {
+            "passes": 2768,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_duration{phase:measure}": {
+            "avg": 56.65621552745666,
+            "min": 5.50711,
+            "med": 11.715625,
+            "max": 609.516535,
+            "p(90)": 211.4019441,
+            "p(95)": 275.6438904,
+            "p(99)": 387.8994482700002,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0
+        },
+        "http_status_unexpected_4xx": {
+            "count": 0,
+            "rate": 0
+        },
+        "http_req_failed{phase:measure}": {
+            "passes": 0,
+            "fails": 1384,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "slot_green_requests": {
+            "count": 152,
+            "rate": 1.0947715292139468
+        },
+        "data_sent": {
+            "count": 1164728,
+            "rate": 8388.88851104146
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(90)": 211.6009925,
+            "p(95)": 275.9171085,
+            "p(99)": 387.8430976500003,
+            "avg": 56.9101622698413,
+            "min": 5.50711,
+            "med": 11.721795499999999,
+            "max": 609.516535
+        },
+        "http_req_blocked": {
+            "min": 0.003288,
+            "med": 0.00788,
+            "max": 12.864608,
+            "p(90)": 0.010655999999999999,
+            "p(95)": 0.012279,
+            "p(99)": 2.462458300000002,
+            "avg": 0.05888331168831171
+        },
+        "http_req_failed": {
+            "fails": 1386,
+            "passes": 0,
+            "value": 0
+        },
+        "http_reqs{phase:measure}": {
+            "count": 1384,
+            "rate": 9.968182871263833,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iteration_duration": {
+            "p(99)": 388.3837612900002,
+            "avg": 57.13982110693633,
+            "min": 5.715799,
+            "med": 12.236181,
+            "max": 625.201581,
+            "p(90)": 211.7897293,
+            "p(95)": 276.9526643
+        },
+        "http_req_waiting": {
+            "max": 609.295656,
+            "p(90)": 211.331582,
+            "p(95)": 275.5591035,
+            "p(99)": 387.6426918000003,
+            "avg": 56.714058149350635,
+            "min": 5.387925,
+            "med": 11.54157
+        },
+        "http_req_receiving": {
+            "p(95)": 0.2284015,
+            "p(99)": 0.43243930000000347,
+            "avg": 0.13828489754689738,
+            "min": 0.059822,
+            "med": 0.1207855,
+            "max": 2.535621,
+            "p(90)": 0.1884265
+        },
+        "iterations": {
+            "count": 1384,
+            "rate": 9.968182871263833
+        },
+        "slot_blue_requests": {
+            "count": 956,
+            "rate": 6.8855367232140345
+        },
+        "vus_max": {
+            "min": 20,
+            "max": 20,
+            "value": 20
+        },
+        "http_status_2xx": {
+            "count": 1384,
+            "rate": 9.968182871263833
+        },
+        "http_req_duration": {
+            "avg": 56.9101622698413,
+            "min": 5.50711,
+            "med": 11.721795499999999,
+            "max": 609.516535,
+            "p(90)": 211.6009925,
+            "p(95)": 275.9171085,
+            "p(99)": 387.8430976500003
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 12.721724,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 2.3317124500000066,
+            "avg": 0.04780797907647908,
+            "min": 0
+        },
+        "data_received": {
+            "count": 1094206,
+            "rate": 7880.957736151816
+        }
+    },
+    "setup_data": {
+        "librarianToken": "[redacted]",
+        "readerToken": "[redacted]"
+    },
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "status 200": {
+                    "name": "status 200",
+                    "path": "::status 200",
+                    "id": "fad9fa412b86fcb03bee97c80dcd61f1",
+                    "passes": 1108,
+                    "fails": 0
+                },
+                "X-Served-By identifies slot": {
+                    "name": "X-Served-By identifies slot",
+                    "path": "::X-Served-By identifies slot",
+                    "id": "83dcf6640e0942408a703ef124f8d700",
+                    "passes": 1108,
+                    "fails": 0
+                },
+                "login status 200": {
+                    "passes": 276,
+                    "fails": 0,
+                    "name": "login status 200",
+                    "path": "::login status 200",
+                    "id": "a9f04e9f501317c68a9f824e04811bea"
+                },
+                "login returned Authorization": {
+                    "name": "login returned Authorization",
+                    "path": "::login returned Authorization",
+                    "id": "e2cd8f3525722ef197bc2900e12a82c9",
+                    "passes": 276,
+                    "fails": 0
+                }
+            },
+        "name": "",
+        "path": ""
+    }
+}
