@@ -64,6 +64,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/lendings/{year}/{seq}").hasRole(Role.READER)
                 .requestMatchers(HttpMethod.POST, "/api/lendings/{year}/{seq}/renew")
                     .hasAnyRole(Role.READER, Role.LIBRARIAN)
+                .requestMatchers("/api/admin/lending-policies/**").hasAnyRole(Role.ADMIN, Role.LIBRARIAN)
                 .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter())));

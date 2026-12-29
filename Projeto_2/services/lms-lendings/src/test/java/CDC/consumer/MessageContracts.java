@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 final class MessageContracts {
 
     static final String LMS_BOOKS = "lms-books";
+    static final String LMS_BOOKS_QUERY = "lms-books-query";
     static final String LMS_READERS = "lms-readers";
     static final String LMS_AUTHNUSERS = "lms-authnusers";
     static final String LMS_LENDINGS = "lms-lendings";

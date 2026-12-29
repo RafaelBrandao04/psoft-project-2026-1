@@ -8,7 +8,9 @@ import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -22,6 +24,7 @@ public class LendingEventPublisher {
 
     static final String AGGREGATE = "Lending";
     static final String LOSS_AGGREGATE = "BookCopyLossSaga";
+    static final String HISTORY_AGGREGATE = "LendingHistory";
 
     private final OutboxWriter outboxWriter;
     private final RabbitmqProperties rabbitmqProperties;
@@ -66,6 +69,28 @@ public class LendingEventPublisher {
         payload.put("daysOverdue", lending.getDaysDelayed(today));
         payload.put("fineValueInCents", lending.getFineValueInCents(today).orElse(0));
         enqueue(lending, "LendingOverdue", keys().getLendingOverdue(), payload);
+    }
+
+    /**
+     * One page of every lending, for who has to rebuild the statistics. Not LendingCreated again: lms-readers would
+     * notify the readers of lendings they already know. A lost copy has no returnedDate.
+     */
+    public void lendingHistory(int page, boolean last, List<Lending> lendings) {
+        List<Map<String, Object>> facts = new ArrayList<>();
+        for (Lending lending : lendings) {
+            Map<String, Object> fact = new LinkedHashMap<>();
+            fact.put("lendingNumber", lending.getLendingNumber());
+            fact.put("isbn", lending.getIsbn());
+            fact.put("startDate", lending.getStartDate().toString());
+            fact.put("returnedDate", lending.getReturnedDate() == null ? null : lending.getReturnedDate().toString());
+            facts.add(fact);
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("page", page);
+        payload.put("last", last);
+        payload.put("lendings", facts);
+        outboxWriter.enqueue(HISTORY_AGGREGATE, "page-" + page, "LendingHistorySnapshot",
+                keys().getLendingHistorySnapshot(), null, payload);
     }
 
     /** RF3 request: lms-books and lms-readers receive it in parallel. */

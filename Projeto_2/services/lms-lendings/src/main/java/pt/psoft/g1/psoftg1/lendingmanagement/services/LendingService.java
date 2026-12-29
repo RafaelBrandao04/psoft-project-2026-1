@@ -13,7 +13,7 @@ import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.LendingNumber;
 import pt.psoft.g1.psoftg1.lendingmanagement.policies.LendingPolicy;
-import pt.psoft.g1.psoftg1.lendingmanagement.policies.LendingPolicyResolver;
+import pt.psoft.g1.psoftg1.lendingmanagement.policies.LendingRequestContext;
 import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingRepository;
 import pt.psoft.g1.psoftg1.replicas.model.BookCopyReplica;
 import pt.psoft.g1.psoftg1.replicas.model.BookReplica;
@@ -50,7 +50,7 @@ public class LendingService {
     private final BookReplicaRepository bookRepository;
     private final BookCopyReplicaRepository copyRepository;
     private final LendingNumberAllocator numberAllocator;
-    private final LendingPolicyResolver policyResolver;
+    private final LendingPolicyService policyService;
     private final LendingEventPublisher eventPublisher;
     private final Clock clock;
 
@@ -72,7 +72,8 @@ public class LendingService {
             throw new LendingForbiddenException("Reader " + reader.getReaderNumber()
                     + " has a reported loss still being processed");
         }
-        LendingPolicy policy = policyResolver.resolve(readerLendings, today);
+        LendingPolicy policy = policyService.current().resolve(context(reader, book.getGenre()), readerLendings,
+                today);
         policy.validateCanLend(active, today);
 
         String copyId = chooseCopy(book.getIsbn(), request.getCopyId());
@@ -109,10 +110,11 @@ public class LendingService {
     public Lending renew(String lendingNumber, long desiredVersion) {
         LocalDate today = today();
         Lending lending = get(lendingNumber);
-        readerRepository.findForUpdate(lending.getReaderNumber());
+        ReaderReplica reader = readerRepository.findForUpdate(lending.getReaderNumber()).orElse(null);
         List<Lending> readerLendings = lendingRepository.findByReaderNumber(lending.getReaderNumber());
         List<Lending> active = active(readerLendings);
-        LendingPolicy policy = policyResolver.resolve(readerLendings, today);
+        LendingPolicy policy = policyService.current().resolve(context(reader, lending.getGenre()), readerLendings,
+                today);
         policy.validateCanRenew(lending, active, today);
         lending.renew(policy.renewalPeriodInDays(lending, active), desiredVersion, today);
         Lending saved = lendingRepository.save(lending);
@@ -205,6 +207,11 @@ public class LendingService {
     private Lending get(String lendingNumber) {
         return findByLendingNumber(lendingNumber)
                 .orElseThrow(() -> new NotFoundException("Lending not found: " + lendingNumber));
+    }
+
+    private static LendingRequestContext context(ReaderReplica reader, String genre) {
+        return new LendingRequestContext(reader == null ? null : reader.getUsername(),
+                reader == null ? null : reader.getFullName(), genre);
     }
 
     private LocalDate today() {

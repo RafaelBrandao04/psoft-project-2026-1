@@ -42,7 +42,6 @@ public class Lending {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Getter(AccessLevel.NONE)
     private Long pk;
 
     @Column(name = "lending_number", nullable = false, unique = true, length = 32)

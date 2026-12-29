@@ -95,9 +95,53 @@ class LendingPolicyResolverTest {
         assertThat(resolver.resolve(older, TODAY)).isSameAs(standard);
     }
 
+    /** Highest priority first, as the administration API of P1 lists them. */
     @Test
     void exposesBothPolicies() {
-        assertThat(resolver.policies()).containsExactly(standard, adaptive);
+        assertThat(resolver.policies()).containsExactly(adaptive, standard);
+        assertThat(resolver.standard()).isSameAs(standard);
+        assertThat(resolver.adaptive()).isSameAs(adaptive);
+    }
+
+    @Test
+    void theApplicableDynamicPolicyWithTheHighestPriorityComesFirst() {
+        DynamicLendingPolicy low = dynamic("LOW", 1, null);
+        DynamicLendingPolicy high = dynamic("HIGH", 90, null);
+        DynamicLendingPolicy law = dynamic("LAW", 99, "Direito");
+        LendingPolicyResolver current = resolver.with(standard, adaptive, List.of(low, law, high));
+
+        assertThat(current.resolve(new LendingRequestContext("ana", "Ana", "Infantil"), history(3, 0), TODAY))
+                .isSameAs(high);
+        assertThat(current.resolve(new LendingRequestContext("ana", "Ana", "Direito"), List.of(), TODAY))
+                .isSameAs(law);
+        assertThat(current.policies()).containsExactly(law, high, adaptive, standard, low);
+    }
+
+    @Test
+    void dynamicPoliciesWithTheSamePriorityAreOrderedByName() {
+        DynamicLendingPolicy a = dynamic("A", 90, null);
+        DynamicLendingPolicy b = dynamic("B", 90, null);
+
+        assertThat(resolver.with(standard, adaptive, List.of(b, a))
+                .resolve(new LendingRequestContext("ana", "Ana", "Infantil"), List.of(), TODAY)).isSameAs(a);
+    }
+
+    /** Only the active lendings count for the criteria, not the ones already returned. */
+    @Test
+    void withoutAnApplicableDynamicPolicyTheRulesOfSection4Hold() {
+        DynamicLendingPolicy busy = new DynamicLendingPolicy("BUSY", null, 5, 5, 0, 90,
+                new DynamicLendingPolicy.Criteria(2, null, null, null));
+        LendingPolicyResolver current = resolver.with(standard, adaptive, List.of(busy));
+        LendingRequestContext ana = new LendingRequestContext("ana", "Ana", "Infantil");
+
+        assertThat(current.resolve(ana, history(3, 0), TODAY)).isSameAs(adaptive);
+        assertThat(current.resolve(ana, List.of(activeOnTime()), TODAY)).isSameAs(standard);
+        assertThat(current.resolve(ana, List.of(activeOnTime(), activeOnTime()), TODAY)).isSameAs(busy);
+    }
+
+    private static DynamicLendingPolicy dynamic(String name, int priority, String genre) {
+        return new DynamicLendingPolicy(name, null, 45, 9, 0, priority,
+                new DynamicLendingPolicy.Criteria(null, null, null, genre));
     }
 
     @Test

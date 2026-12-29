@@ -28,12 +28,17 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
 import pt.psoft.g1.psoftg1.lendingmanagement.messaging.LendingSagaEventsConsumer;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.LendingOutcome;
+import pt.psoft.g1.psoftg1.lendingmanagement.model.LendingPolicySetting;
 import pt.psoft.g1.psoftg1.lendingmanagement.repositories.BookCopyLossRepository;
+import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingPolicySettingRepository;
 import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingRepository;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.BookCopyLossService;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingEventPublisher;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingHistoryService;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingService;
 import pt.psoft.g1.psoftg1.replicas.messaging.ReplicaEventsConsumer;
 import pt.psoft.g1.psoftg1.replicas.repositories.BookCopyReplicaRepository;
@@ -47,13 +52,16 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -105,6 +113,8 @@ class LMSLendingsIntegrationIT {
     @Autowired
     private LendingRepository lendingRepository;
     @Autowired
+    private LendingPolicySettingRepository policySettingRepository;
+    @Autowired
     private ReaderReplicaRepository readerRepository;
     @Autowired
     private BookReplicaRepository bookRepository;
@@ -130,6 +140,7 @@ class LMSLendingsIntegrationIT {
         processedEventRepository.deleteAll();
         lossRepository.deleteAll();
         lendingRepository.deleteAll();
+        policySettingRepository.deleteAll();
         copyRepository.deleteAll();
         bookRepository.deleteAll();
         readerRepository.deleteAll();
@@ -376,6 +387,212 @@ class LMSLendingsIntegrationIT {
     }
 
     // ---------------------------------------------------------------- replicas
+
+    // ---------------------------------------------------------------- lending policies (administration API of P1)
+
+    @Nested
+    class LendingPolicies {
+
+        private static final String POLICIES = "/api/admin/lending-policies";
+        private static final String VIP = "{\"policyName\":\"VIP\",\"description\":\"Long loans\",\"durationInDays\":45,"
+                + "\"maxSimultaneousLendings\":9,\"fineValuePerDayInCents\":100,\"priority\":50,%s}";
+
+        @Test
+        void listsThePoliciesOfTheSpecificationWithTheConfiguredValues() throws Exception {
+            mockMvc.perform(get(POLICIES).header("Authorization", librarian()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].policyName").value("ADAPTIVE"))
+                    .andExpect(jsonPath("$[1].policyName").value("STANDARD"))
+                    .andExpect(jsonPath("$[1].durationInDays").value(15))
+                    .andExpect(jsonPath("$[1].maxSimultaneousLendings").value(3));
+        }
+
+        @Test
+        void onlyLibrariansAndAdministratorsManageThePolicies() throws Exception {
+            mockMvc.perform(get(POLICIES)).andExpect(status().isUnauthorized());
+            mockMvc.perform(get(POLICIES).header("Authorization", reader(READER_USER)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete(POLICIES + "/VIP").header("Authorization", reader(READER_USER)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(get(POLICIES).header("Authorization", "Bearer " + jwt("3,admin@mail.com", "ADMIN")))
+                    .andExpect(status().isOk());
+        }
+
+        /** The maximum and the fine that are not sent stay as they were. */
+        @Test
+        void aChangedPolicyAppliesToTheNextLending() throws Exception {
+            createLending(OTHER_READER);
+            change("standard", "{\"durationInDays\":20}")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.durationInDays").value(20))
+                    .andExpect(jsonPath("$.maxSimultaneousLendings").value(3));
+
+            createLending(READER);
+
+            assertThat(lendingRepository.findByLendingNumber("2026/1").orElseThrow().getLimitDate())
+                    .isEqualTo(TODAY.plusDays(15));
+            assertThat(lendingRepository.findByLendingNumber("2026/2").orElseThrow().getLimitDate())
+                    .isEqualTo(TODAY.plusDays(20));
+        }
+
+        @Test
+        void invalidChangesAreRefusedAndChangeNothing() throws Exception {
+            change("STANDARD", "{\"durationInDays\":0}").andExpect(status().isBadRequest());
+            change("STANDARD", "{\"durationInDays\":10,\"maxSimultaneousLendings\":0}")
+                    .andExpect(status().isBadRequest());
+            // 3.5: LongPeriod >= StandardPeriod
+            change("ADAPTIVE", "{\"durationInDays\":1}").andExpect(status().isBadRequest());
+            change("NONE", "{\"durationInDays\":10}").andExpect(status().isNotFound());
+
+            assertThat(policySettingRepository.count()).isZero();
+        }
+
+        @Test
+        void aDynamicPolicyAppliesToTheLendingsThatMeetItsCriteria() throws Exception {
+            define(String.format(VIP, "\"readerTypeKeyword\":\"READER4\",\"bookGenre\":\"infantil\""))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.description").value("Long loans"))
+                    .andExpect(jsonPath("$.priority").value(50));
+
+            createLending(READER);
+            createLending(OTHER_READER);
+
+            Lending vip = lendingRepository.findByLendingNumber("2026/1").orElseThrow();
+            assertThat(vip.getPolicyName()).isEqualTo("VIP");
+            assertThat(vip.getLimitDate()).isEqualTo(TODAY.plusDays(45));
+            assertThat(vip.getFineValuePerDayInCents()).isEqualTo(100);
+            assertThat(lendingRepository.findByLendingNumber("2026/2").orElseThrow().getPolicyName())
+                    .isEqualTo("STANDARD");
+        }
+
+        @Test
+        void aDynamicPolicyIsReplacedAndRemovedWhateverTheCaseOfItsName() throws Exception {
+            define(String.format(VIP, "\"minActiveLendings\":1")).andExpect(status().isCreated());
+            define(String.format(VIP, "\"minActiveLendings\":2").replace("\"VIP\"", "\"vip\"").replace("45", "60"))
+                    .andExpect(status().isCreated());
+            change("Vip", "{\"durationInDays\":61}").andExpect(status().isOk());
+
+            mockMvc.perform(get(POLICIES + "/VIP").header("Authorization", librarian()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.durationInDays").value(61));
+            assertThat(policySettingRepository.findAll()).singleElement()
+                    .satisfies(setting -> assertThat(setting.getCriteriaMinActive()).isEqualTo(2));
+
+            remove("vip").andExpect(status().isNoContent());
+            remove("vip").andExpect(status().isNotFound());
+        }
+
+        @Test
+        void thePoliciesOfTheSpecificationCannotBeReplacedOrRemoved() throws Exception {
+            define(String.format(VIP, "\"minActiveLendings\":1").replace("VIP", "standard"))
+                    .andExpect(status().isConflict());
+            remove("ADAPTIVE").andExpect(status().isConflict());
+        }
+
+        @Test
+        void aChangedPolicyOfTheSpecificationReturnsToItsSetupValues() throws Exception {
+            change("STANDARD", "{\"durationInDays\":20}").andExpect(status().isOk());
+
+            remove("standard").andExpect(status().isNoContent());
+
+            mockMvc.perform(get(POLICIES + "/STANDARD").header("Authorization", librarian()))
+                    .andExpect(jsonPath("$.durationInDays").value(15));
+            remove("standard").andExpect(status().isConflict());
+        }
+
+        @Test
+        void aPolicyWithoutNameIsABadRequest() throws Exception {
+            define(String.format(VIP, "\"minActiveLendings\":1").replace("VIP", " "))
+                    .andExpect(status().isBadRequest());
+        }
+
+        /** A change saved before the setup-time configuration became stricter: the configured policy is used. */
+        @Test
+        void aChangeThatIsNoLongerValidIsIgnored() throws Exception {
+            LendingPolicySetting old = new LendingPolicySetting("ADAPTIVE", null, 25);
+            old.changeParameters(1, 5, 200);
+            policySettingRepository.save(old);
+
+            createLending(READER);
+
+            mockMvc.perform(get(POLICIES + "/ADAPTIVE").header("Authorization", librarian()))
+                    .andExpect(jsonPath("$.durationInDays").value(30));
+        }
+
+        private ResultActions change(String name, String body) throws Exception {
+            return mockMvc.perform(put(POLICIES + "/" + name).header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON).content(body));
+        }
+
+        private ResultActions define(String body) throws Exception {
+            return mockMvc.perform(post(POLICIES).header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON).content(body));
+        }
+
+        private ResultActions remove(String name) throws Exception {
+            return mockMvc.perform(delete(POLICIES + "/" + name).header("Authorization", librarian()));
+        }
+    }
+
+    // ---------------------------------------------------------------- history for the statistics of lms-books
+
+    @Nested
+    class LendingHistory {
+
+        @Autowired
+        private LendingEventPublisher eventPublisher;
+        @Autowired
+        private PlatformTransactionManager transactionManager;
+
+        @Test
+        void isCompleteEvenWithoutLendings() {
+            assertThat(history(2).publishAll()).isEqualTo(1);
+
+            JsonNode page = payload(singleEvent("LendingHistorySnapshot"));
+            assertThat(page.path("last").asBoolean()).isTrue();
+            assertThat(page.path("lendings").isArray()).isTrue();
+            assertThat(page.path("lendings")).isEmpty();
+        }
+
+        @Test
+        void bringsEveryLendingOnceInPages() throws Exception {
+            createLending(READER);
+            createLending(OTHER_READER);
+            Lending first = lendingRepository.findByLendingNumber("2026/1").orElseThrow();
+            first.markReturned(first.getVersion(), null, TODAY.plusDays(4));
+            lendingRepository.save(first);
+            createLending(READER);
+            outboxRepository.deleteAll();
+
+            assertThat(history(2).publishAll()).isEqualTo(2);
+
+            List<JsonNode> pages = outboxRepository.findAll().stream()
+                    .sorted(Comparator.comparing(OutboxEvent::getAggregateId))
+                    .map(LMSLendingsIntegrationIT.this::payload).toList();
+            assertThat(pages).extracting(page -> page.path("last").asBoolean()).containsExactly(false, true);
+            assertThat(pages.get(0).findValuesAsText("lendingNumber")).containsExactly("2026/1", "2026/2");
+            assertThat(pages.get(1).findValuesAsText("lendingNumber")).containsExactly("2026/3");
+            assertThat(pages.get(0).at("/lendings/0/returnedDate").asText()).isEqualTo("2026-12-19");
+            assertThat(pages.get(0).at("/lendings/0/startDate").asText()).isEqualTo("2026-12-15");
+            assertThat(pages.get(0).at("/lendings/1/returnedDate").isNull()).isTrue();
+        }
+
+        /** A last page that is exactly full is not followed by an empty one. */
+        @Test
+        void aFullPageCanBeTheLastOne() throws Exception {
+            createLending(READER);
+            createLending(OTHER_READER);
+            outboxRepository.deleteAll();
+
+            assertThat(history(2).publishAll()).isEqualTo(1);
+            assertThat(payload(singleEvent("LendingHistorySnapshot")).path("last").asBoolean()).isTrue();
+        }
+
+        private LendingHistoryService history(int pageSize) {
+            return new LendingHistoryService(lendingRepository, eventPublisher, transactionManager, pageSize);
+        }
+    }
 
     @Nested
     class Replicas {

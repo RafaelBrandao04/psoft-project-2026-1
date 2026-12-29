@@ -19,6 +19,7 @@ import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -63,6 +64,14 @@ public class LendingsMessageProviders {
     @PactVerifyProvider("a LendingOverdue event")
     public MessageAndMetadata lendingOverdue() {
         return OutboxCapture.single(writer -> publisher(writer).lendingOverdue(lending(), START.plusDays(17)));
+    }
+
+    /** Statistics of lms-books-query: with a returned lending, the only one that has both dates. */
+    @PactVerifyProvider("a LendingHistorySnapshot event")
+    public MessageAndMetadata lendingHistorySnapshot() {
+        Lending lending = lending();
+        lending.markReturned(0, null, START.plusDays(10));
+        return OutboxCapture.single(writer -> publisher(writer).lendingHistory(0, true, List.of(lending)));
     }
 
     // RF2 Saga replies (lms-readers orchestrates the closure, lms-authnusers disables the account)

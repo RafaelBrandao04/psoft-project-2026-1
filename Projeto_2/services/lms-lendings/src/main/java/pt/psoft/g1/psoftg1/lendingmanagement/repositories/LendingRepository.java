@@ -24,6 +24,10 @@ public interface LendingRepository extends JpaRepository<Lending, Long>, JpaSpec
 
     List<Lending> findByReaderNumber(String readerNumber);
 
+    /** Pages by key: a lending created meanwhile does not shift them. */
+    @Query("select l from Lending l where l.pk > :after order by l.pk")
+    List<Lending> findAfter(@Param("after") long after, Pageable pageable);
+
     @Query("select l from Lending l where l.readerNumber = :readerNumber and l.outcome is null")
     List<Lending> findActiveByReaderNumber(@Param("readerNumber") String readerNumber);
 

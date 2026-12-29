@@ -27,6 +27,8 @@ public class RabbitmqProperties {
         private String readers = "lms.lendings.readers.queue";
         /** Saga steps: RF2 requests and RF3 replies. */
         private String sagas = "lms.lendings.sagas.queue";
+        /** Requests of the lending history, for the statistics of lms-books-query. */
+        private String snapshots = "lms.lendings.snapshots.queue";
     }
 
     @Data
@@ -40,6 +42,7 @@ public class RabbitmqProperties {
         private String readerHasActiveLoans = "lendings.reader.has.active.loans";
         private String bookCopyLossReported = "lendings.bookcopy.loss.reported";
         private String bookCopyLossCancelled = "lendings.bookcopy.loss.cancelled";
+        private String lendingHistorySnapshot = "lendings.history.snapshot";
 
         // Consumed from lms-books
         private String bookCreated = "books.book.created";
@@ -49,6 +52,7 @@ public class RabbitmqProperties {
 
         private String bookCopyMarkedLost = "books.bookcopy.marked.lost";
         private String bookCopyMarkLostFailed = "books.bookcopy.mark.lost.failed";
+        private String librarySnapshotRequested = "books.library.snapshot.requested";
 
         // Consumed from lms-readers
         private String readerRegistered = "readers.reader.registered";

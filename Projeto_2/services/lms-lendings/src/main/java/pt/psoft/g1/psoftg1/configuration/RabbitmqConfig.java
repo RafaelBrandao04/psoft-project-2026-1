@@ -63,6 +63,8 @@ public class RabbitmqConfig {
                 keys.getReaderClosureRequested(), keys.getReaderMembershipClosed(),
                 keys.getReaderClosureCancelled(), keys.getBookCopyMarkedLost(), keys.getBookCopyMarkLostFailed(),
                 keys.getReaderBlocked(), keys.getReaderBlockFailed());
+        declare(declarables, props.getQueues().getSnapshots(), lmsEventsExchange, lmsDeadLetterExchange,
+                keys.getLibrarySnapshotRequested());
         return new Declarables(declarables);
     }
 

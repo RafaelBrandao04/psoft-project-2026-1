@@ -30,6 +30,14 @@ public interface LendingPolicy {
 
     int getFineValuePerDayInCents();
 
+    /** Longest period the policy gives; the administration API shows and changes it as "duration". */
+    int getMaxLendingPeriodInDays();
+
+    int getMaxActiveLendings();
+
+    /** Order in the administration API (as in P1) and, between dynamic policies, which one applies. */
+    int getPriority();
+
     /** Parameters as configured, for the logs and the documentation of the evaluation. */
     String describe();
 }

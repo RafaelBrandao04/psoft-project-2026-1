@@ -16,6 +16,7 @@ import static pt.psoft.g1.psoftg1.lendingmanagement.policies.PolicyRules.require
 public class AdaptiveLendingPolicy implements LendingPolicy {
 
     public static final String NAME = "ADAPTIVE";
+    static final int PRIORITY = 25;
 
     private final int maxActiveLendings;
     private final int firstThreshold;
@@ -100,6 +101,27 @@ public class AdaptiveLendingPolicy implements LendingPolicy {
     @Override
     public int getFineValuePerDayInCents() {
         return fineValuePerDayInCents;
+    }
+
+    @Override
+    public int getMaxLendingPeriodInDays() {
+        return longPeriod;
+    }
+
+    @Override
+    public int getMaxActiveLendings() {
+        return maxActiveLendings;
+    }
+
+    @Override
+    public int getPriority() {
+        return PRIORITY;
+    }
+
+    /** As in P1, the period changed while the system runs is LongPeriod. The constraints of 3.5 still hold. */
+    public AdaptiveLendingPolicy with(int newLongPeriod, int newMaxActiveLendings, int newFineInCents) {
+        return new AdaptiveLendingPolicy(newMaxActiveLendings, firstThreshold, secondThreshold, newLongPeriod,
+                standardPeriod, shortPeriod, maxRenewals, newFineInCents);
     }
 
     @Override

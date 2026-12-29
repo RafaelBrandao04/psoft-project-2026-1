@@ -12,6 +12,7 @@ import static pt.psoft.g1.psoftg1.lendingmanagement.policies.PolicyRules.require
 public class StandardLendingPolicy implements LendingPolicy {
 
     public static final String NAME = "STANDARD";
+    static final int PRIORITY = 10;
 
     private final int maxActiveLendings;
     private final int lendingPeriod;
@@ -62,6 +63,27 @@ public class StandardLendingPolicy implements LendingPolicy {
     @Override
     public int getFineValuePerDayInCents() {
         return fineValuePerDayInCents;
+    }
+
+    @Override
+    public int getMaxLendingPeriodInDays() {
+        return lendingPeriod;
+    }
+
+    @Override
+    public int getMaxActiveLendings() {
+        return maxActiveLendings;
+    }
+
+    @Override
+    public int getPriority() {
+        return PRIORITY;
+    }
+
+    /** The same policy with the parameters that can change while the system runs; the others stay as configured. */
+    public StandardLendingPolicy with(int newLendingPeriod, int newMaxActiveLendings, int newFineInCents) {
+        return new StandardLendingPolicy(newMaxActiveLendings, newLendingPeriod, maxRenewals, renewalPeriod,
+                newFineInCents);
     }
 
     @Override
