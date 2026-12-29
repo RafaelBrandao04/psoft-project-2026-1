@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Externalized RabbitMQ topology configuration for lms-authnusers.
- * [TODO(#34)] Confirm final exchange, queue, DLQ, and routing-key names once ISSUE-05 is finalized.
+ * The names in use are listed in domain-events-catalog.md, section 2.1 (the same in the four services).
  */
 @Data
 @Configuration

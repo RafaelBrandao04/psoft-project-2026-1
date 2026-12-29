@@ -2,8 +2,8 @@
 
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) — `[AMBOS] Protocolo de Medição Repetível e Instrumentação de Observabilidade para Campanhas`  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
-> **Data de atualização:** `2026-12-28`  
-> **Progresso atual:** **~75% concluído** *(100% da Parte A autónoma concluída, revista e validada; faltam sincronizações com `ISSUE-02`, `ISSUE-14`, `ISSUE-16` e revisão/congelamento em PR pelos colegas para fechar a 100%)*
+> **Data de atualização:** `2026-12-29`  
+> **Progresso atual:** **~85% concluído** *(protocolo, scripts e validação dos coletores no Staging da `#43` feitos; faltam os limiares da `ISSUE-02`, o *host* da `ISSUE-16` e a revisão/congelamento pelos colegas)*
 
 ---
 
@@ -54,7 +54,7 @@ A `ISSUE-18` (`#47`) **não pode ser fechada a 100% ainda** porque depende de en
 | # | Marcador nos Docs | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|
 | 1 | `TODO(#31)` | **`ISSUE-02` (`#31`)** — PO & Cenários *(dependência formal)* | **Gonçalo** *(Lead)* | Substituir os valores `[PROVISÓRIO #31]` em [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) e [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md) pelos valores oficiais de `Y` req/período, mix leitura/escrita, SLAs (`p95`/`p99`/erro), escopo/duração das falhas controladas e IDs dos cenários. | `C1`/`C2` exigem rastreabilidade aos cenários acordados com o PO / pressupostos oficiais do grupo antes do congelamento do protocolo. |
-| 2 | `TODO(#43)` | **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod + Traefik *(dependência formal)* | **Gonçalo** | Preencher os nomes finais dos stacks/serviços/redes de Staging e Production na Secção 4.1 e validar `collect-meta.sh` + `collect-metrics.sh` contra o stack Swarm real (`≥2` réplicas, sem o bug atual de `postgres` `replicas: 2`). | Garante que os coletores funcionam sem ajustes manuais nas campanhas oficiais (`ISSUE-25`, `26`, `27`, `19`, `23`). |
+| 2 | ~~`TODO(#43)`~~ ✅ | **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod + Traefik *(dependência formal)* | **Gonçalo** | **Feito (`2026-12-29`):** nomes dos *stacks* e portas na Secção 4.1; `collect-meta.sh` e `collect-metrics.sh` validados contra o `lms-staging` com 2 réplicas por serviço (18 contentores, 10 *probes* por réplica). Cada serviço tem uma só instância de BD. | — |
 | 3 | `TODO(#45)` | **`ISSUE-16` (`#45`)** — Servidor Docker Remoto *(alinhamento)* | **Gonçalo** | Confirmar na Secção 4.1 se as campanhas correm em Swarm local ou no servidor Docker remoto (e respetivas especificações de host/ligação Docker Context). | Impacta diretamente o hardware declarado e as ameaças à validade das medições. |
 | 4 | — | **Revisão e Freeze em PR** | **Rafael + Gonçalo** | Rever os documentos e scripts (confirmando cobertura de `ISSUE-25`, `26`, `27`, `19`, `23` e `20–24`), aprovar em PR no repositório do grupo e promover a versão para `v1.0-frozen` **antes** das campanhas oficiais (as já feitas são preliminares). | Regra de equipa nas `[AMBOS]` (*Lead executa, colegas revisam*) e exigência de `C1` (*protocol before campaigns*). |
 
@@ -62,8 +62,8 @@ A `ISSUE-18` (`#47`) **não pode ser fechada a 100% ainda** porque depende de en
 
 ---
 
-## 3. Como fechar os últimos ~25% assim que `#31`, `#43` e `#45` avançarem
+## 3. Como fechar os últimos ~15% assim que `#31` e `#45` avançarem
 
 1. Atualizar [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) e [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md) com os valores oficiais de `ISSUE-02` (`#31`), removendo todos os `TODO(#31)`.
-2. Validar `collect-meta.sh` e `collect-metrics.sh` sobre o ambiente Staging oficial de `ISSUE-14` (`#43`) e registar a topologia/host definitivos (`#45`), removendo `TODO(#43)` e `TODO(#45)`.
+2. Registar o *host* definitivo das campanhas (`#45`), removendo `TODO(#45)`.
 3. Submeter para revisão de **Rafael** e **Gonçalo**, atualizar a versão para `v1.0-frozen` com o SHA do commit e fechar a issue `#47` — desbloqueando imediatamente a execução das campanhas (`ISSUE-25`, `26`, `27`, `19`, `23`).

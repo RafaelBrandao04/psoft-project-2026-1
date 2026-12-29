@@ -28,7 +28,7 @@ import java.util.UUID;
  * RF2 reader closure Saga replies (ReaderLoansVerified, ReaderHasActiveLoans, UserAccountDisabled/DisableFailed),
  * and RF3 reader blocking (BookCopyLossReported/Cancelled).
  * Transactions are owned by IdempotentEventProcessor, so a rejected Saga step still publishes its failure event.
- * [TODO(#34)] Confirm final event names/routing keys once ISSUE-05 is finalized.
+ * The names in use are listed in domain-events-catalog.md, section 2.1 (the same in the four services).
  */
 @Component
 @RequiredArgsConstructor

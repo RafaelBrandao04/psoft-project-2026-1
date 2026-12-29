@@ -4,7 +4,7 @@
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf), Grelha P2 ARQSOFT (`2.4` — *Performance/load testing & avaliação experimental*), e Passo 7 da [`ADD Iteração 2`](../system-to-be/ADD/add-iteracao-2-avail-compat.md) (`ISSUE-04`)  
 > **Versão:** `v0.9-pre-freeze` (`2026-12-22`)  
-> **Estado:** 🟡 **Parte A concluída (~75%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md); aguarda sincronização de `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`) e revisão de Rafael e Gonçalo.
+> **Estado:** 🟡 **Parte A concluída (~75%)** — alinhado com o protocolo ODSOFT [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md); aguarda sincronização de `TODO(#31)` (`ISSUE-02`) e revisão de Rafael e Gonçalo.
 
 ---
 

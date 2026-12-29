@@ -1,0 +1,18 @@
+# lms-staging (2 replicas do gateway), 2026-12-29, Docker 29.1.2 (Docker Desktop, Windows 11), commit c9cf746
+# Aos 15 s, "docker kill" de uma das 2 replicas de lms-staging_gateway. Dois geradores (Node 24, em contentores) em
+# simultaneo durante 45 s, cada um com 20 pedidos/s a GET /api/books/9789720706386 e uma ligacao TCP nova por pedido:
+#   "rede do stack":  http://gateway:80, a partir da rede lms-staging_edge
+#   "porta do host":  http://host.docker.internal:8300, a porta publicada
+# Medicao preliminar (protocolo v0.10-pre-freeze). Horas em UTC.
+# Limites: o trafego acabou 30 s depois da queda, com falhas ate ao fim, por isso a duracao delas nao se conhece. Os
+# ETIMEDOUT de cerca de 250 ms coincidem com o limite por endereco do Node (autoSelectFamily): podem ser do gerador.
+
+ensaio 1: kill 2d3b9315ddef as 00:38:40.997
+2 replicas saudaveis outra vez em 12358 ms
+rede do stack: 900 pedidos {"200":899,"ECONNREFUSED":1} falhas=1 (0.11 %) p95=28 ms max=85 ms falhas enviadas de 00:38:41.481 a 00:38:41.481, a mais longa 2 ms
+porta do host: 900 pedidos {"200":864,"ECONNRESET":1,"ETIMEDOUT":35} falhas=36 (4.00 %) p95=85 ms max=271 ms falhas enviadas de 00:38:41.445 a 00:39:11.596, a mais longa 271 ms
+
+ensaio 2: kill a8bdddc82c97 as 00:39:35.874
+2 replicas saudaveis outra vez em 12160 ms
+porta do host: 900 pedidos {"200":851,"ECONNRESET":1,"ETIMEDOUT":48} falhas=49 (5.44 %) p95=254 ms max=260 ms falhas enviadas de 00:39:36.184 a 00:40:03.233, a mais longa 260 ms
+rede do stack: 900 pedidos {"200":899,"ECONNREFUSED":1} falhas=1 (0.11 %) p95=19 ms max=129 ms falhas enviadas de 00:39:36.271 a 00:39:36.271, a mais longa 2 ms

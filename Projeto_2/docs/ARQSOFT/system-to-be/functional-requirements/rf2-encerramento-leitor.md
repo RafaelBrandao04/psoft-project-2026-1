@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-09` ([#38](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/38)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Daniel Silva (`1231046`) · *Student B\** (confirmar gralha do enunciado em `#31`)  
 > **Critérios da Grelha P2:** `2.1` Implementação das decisões e padrões · `2.2` Requisitos funcionais · `2.3` CDC (Pact)  
-> **Estado:** 🟢 **Implementado nos 3 serviços e ensaiado com serviços reais pelo *gateway*** (sucesso, rejeição, falha em `lms-authnusers` e *timeout* com compensação, secção 7). Falta só a confirmação dos nomes em `#34`.
+> **Estado:** 🟢 **Implementado nos 3 serviços e ensaiado com serviços reais pelo *gateway*** (sucesso, rejeição, falha em `lms-authnusers` e *timeout* com compensação, secção 7).
 
 *"As a librarian, I want to close a reader's membership and disable their user account through a single request, only if the reader has no active lendings, while preserving historical lending records."*
 
@@ -93,9 +93,8 @@ Fontes PlantUML em [`Vista Processos/puml/`](../Vista%20Processos/puml/).
 
 - **Janela de validade de JWT pré-existente:** ver decisão D5 (novos *logins* são bloqueados de imediato; tokens antigos expiram naturalmente).
 - **Granularidade do *timeout*:** o cancelamento ocorre até 5 s após `deadline` (intervalo do *scheduler*).
-- **Empréstimos ativos deixados no monólito:** `/api/lendings` já vai para o `lms-lendings`, mas os empréstimos ativos criados antes no monólito não foram migrados. O `lms-lendings` não os conhece, por isso um leitor que só tenha um desses é encerrado. Depende da migração (`#39`).
+- **Empréstimos do monólito:** só no ambiente local (`dev-up.sh`), os empréstimos de demonstração do P1 existem no monólito e o `lms-lendings` não os conhece, por isso um leitor que só tenha um desses é encerrado. Não há dados para migrar: o monólito usa uma base de dados em memória, que recomeça a cada arranque, e deixou de receber `/api/lendings`. Os ambientes de desenvolvimento, *staging* e produção ([environments](../../../ODSOFT/provisioning/environments.md)) não têm monólito.
 - **Cópia de leitores no `lms-lendings`:** ao arrancar, o `lms-readers` volta a publicar todos os leitores ([`ReaderSnapshotService`](../../../../services/lms-readers/src/main/java/pt/psoft/g1/psoftg1/readermanagement/services/ReaderSnapshotService.java)), com a data mais antiga possível, para só preencher os que faltam. Se o `lms-lendings` for instalado com o `lms-readers` já a correr, é preciso reiniciar o `lms-readers`; até lá, os empréstimos a esses leitores são recusados com `404`.
-- **Alinhamento final de topologia (`#34`):** nomes de *routing keys* e filas permanecem externalizados em `lms.rabbitmq.*` (`TODO(#34)`).
 
 ---
 
@@ -135,6 +134,11 @@ No fim, nenhuma fila nem DLQ tinha mensagens. Num ensaio anterior do mesmo dia, 
 
 Um `ReaderUpdated` atrasado, entregue depois do fecho, já não reabre a cópia do `lms-lendings` (`CLOSED` é final, com teste em `LMSLendingsIntegrationIT`). O *pact* do `lms-lendings` inclui agora os 3 eventos da RF2 que consome. Num Broker de ensaio local, os 11 *pacts* (43 interações) dos 4 serviços foram verificados.
 
-**Pendente para 100%:**
-- Migração dos empréstimos ativos deixados no monólito (`#39`).
-- Confirmação final dos nomes de topologia/eventos na `ISSUE-05` (`#34`).
+**Repetição no Staging da `#43` (`2026-12-29`, Swarm com 2 réplicas de cada serviço e do *gateway*, BD e *broker* criados de raiz):**
+
+| Cenário | Resultado |
+|---|---|
+| Leitor sem empréstimos | `COMPLETED` em 0,9 s; *login* recusado (`401`) e novo empréstimo recusado (`403`) |
+| Leitor com 1 empréstimo ativo | `REJECTED` em 1,0 s, com o número de empréstimos no motivo |
+
+No fim, nenhuma fila nem DLQ tinha mensagens. A falha na conta e o *timeout* não foram repetidos aqui.

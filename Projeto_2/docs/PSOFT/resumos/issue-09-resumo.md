@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-09` ([#38](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/38)) — `[ARQSOFT] Implementação do RF2 (Student B*): Encerramento de Filiação de Leitor e Desativação de Conta via Saga`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (+ fecho dos contratos RF2 de `ISSUE-12` / `#41`, `ASR-AVAIL`, `ASR-COMPAT`)  
-> **Data de atualização:** `2026-12-28`  
-> **Progresso atual:** **implementado nos 3 serviços e ensaiado com serviços reais** *(toda a parte autónoma em `lms-readers` e `lms-authnusers`, revisão técnica com correções de concorrência/fronteira/segurança, testes unitários/PITest/integração, contratos Pact mútuos `lms-readers ↔ lms-authnusers` com `can-i-deploy` verde, diagramas UML `.puml` + `.png`, especificação `rf2-encerramento-leitor.md` e decisão JWT **D5** concluídos; faltam a confirmação final de nomes em `#34`, a migração dos empréstimos ativos do monólito em `#39` e o registo formal da gralha *Student B* em `#31`)*
+> **Data de atualização:** `2026-12-29`  
+> **Progresso atual:** ✅ **Concluído: implementado nos 3 serviços e ensaiado com serviços reais** *(toda a parte autónoma em `lms-readers` e `lms-authnusers`, revisão técnica com correções de concorrência/fronteira/segurança, testes unitários/PITest/integração, contratos Pact mútuos `lms-readers ↔ lms-authnusers` com `can-i-deploy` verde, diagramas UML `.puml` + `.png`, especificação `rf2-encerramento-leitor.md` e decisão JWT **D5** concluídos; nomes RabbitMQ verificados no *broker* e RF2 repetida no Staging com 2 réplicas a `2026-12-29`; falta só o registo formal da gralha *Student A/B* em `#31`, que não bloqueia)*
 
 ---
 
@@ -62,6 +62,8 @@
 - **`lms-lendings` (`./mvnw -B clean verify` → `BUILD SUCCESS`):** **106 unitários/CDC + 38 de integração**; **PITest:** **215/220 (98%)**; **SpotBugs:** **`0`**.
 - **Ensaio com os 4 serviços reais, pelo *gateway*:** sucesso (`COMPLETED` em 0,9 s), rejeição por empréstimos ativos, falha em `lms-authnusers` (`FAILED` em 0,8 s, leitor de volta a `ACTIVE`) e *timeout* com o `lms-lendings` parado, com as confirmações tardias compensadas. Detalhe na secção 7 de [`rf2-encerramento-leitor.md`](../../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md).
 
+- **Repetição no Staging da `#43` (2 réplicas de cada serviço, `2026-12-29`):** `COMPLETED` em 0,9 s, com *login* e novo empréstimo recusados depois (`401`, `403`), e `REJECTED` em 1,0 s com empréstimo ativo; nenhuma mensagem em fila ou DLQ.
+
 ### 2.3 Limites resolvidos no `lms-lendings` e no `lms-readers` (`2026-12-28`)
 1. **Leitor encerrado que reabria:** `CLOSED` passou a ser final em `ReaderReplica`; um `ReaderUpdated` atrasado já não volta a permitir empréstimos.
 2. **Leitores desconhecidos:** o `lms-readers` publica todos os leitores ao arrancar (`ReaderSnapshotService`).
@@ -69,21 +71,19 @@
 
 ---
 
-## 3. Tudo o que falta para concluir a `ISSUE-09` a 100%
+## 3. Dependências da `ISSUE-09`
 
-O `lms-lendings` entrou a `2026-12-28` e já participa na Saga. Falta:
+Nenhuma impede o fecho da issue `#38`:
 
 | # | Dependência / Issue | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|
-| 1 | **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | Migrar para o `lms-lendings` os empréstimos ativos que ficaram no monólito (a rota `/api/lendings` já mudou). | Um leitor que só tenha empréstimos ativos no monólito é encerrado. |
-| 2 | **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | Confirmar ou ajustar os nomes definitivos de *exchanges*, *queues*, DLQs, *routing keys* e nomes de eventos em `lms.rabbitmq.*` de `lms-readers` e `lms-authnusers`, removendo os marcadores `TODO(#34)`. | A `ISSUE-05` fixa formalmente a convenção comum da equipa (toda a topologia já está externalizada em propriedades). |
+| 1 | ✅ **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | Já participa na Saga e a rota `/api/lendings` é dele. Não há empréstimos a migrar: o monólito só corre no `dev-up.sh`, com BD em memória e empréstimos de demonstração, e não faz parte dos ambientes da `#43`. | — |
+| 2 | ✅ **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | Nomes verificados no código e no *broker* ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). A `#34` ainda tem de justificar a escolha. | — |
 | 3 | **`ISSUE-02` (`#31`)** — PO / Gralha do enunciado | **Gonçalo** | Confirmar formalmente na ata de elicitação que o segundo *"Student A"* do enunciado ARQSOFT §1.3.2 corresponde a **Student B (Daniel / RF2)**. | Não bloqueia código, apenas rastreabilidade documental da atribuição individual. |
 
 ---
 
-## 4. Como fechar o que falta
+## 4. Como fechar
 
-1. Alinhar as propriedades `lms.rabbitmq.*` em `lms-readers` e `lms-authnusers` com a convenção fechada na `ISSUE-05` (`#34`) e remover os marcadores `TODO(#34)`.
-2. Decidir com o Gonçalo a migração dos empréstimos ativos do monólito (`#39`).
-3. Repetir a verificação dos contratos no Pact Broker do projeto, pela etapa `Contracts` do Jenkins.
-4. Atualizar a Secção 7 de [`rf2-encerramento-leitor.md`](../../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md), as tarefas finais de `ISSUE-09` em [`planeamento.md`](../planeamento.md) e marcar este resumo como `✅ Concluído (100%)` antes de fechar a issue `#38`.
+1. Fechar a issue `#38` no GitHub. As tarefas em [`planeamento.md`](../planeamento.md) estão todas feitas.
+2. A verificação dos contratos no Pact Broker do projeto, pela etapa `Contracts` do Jenkins, segue na `#41`.

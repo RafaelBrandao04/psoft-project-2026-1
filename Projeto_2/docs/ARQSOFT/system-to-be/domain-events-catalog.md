@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Autor:** Daniel Silva (`1231046`)  
 > **Documento pai:** [add-iteracao-2-avail-compat.md](ADD/add-iteracao-2-avail-compat.md)  
 > **Alinhamento direto:** `ISSUE-05` (`#34` Topologia RabbitMQ & Sagas — Gonçalo) · `ISSUE-08` (`#37` `lms-readers`/`lms-authnusers`) · `ISSUE-12` (`#41` Contratos CDC / Pact)  
-> **Estado:** 🟡 **Proposta base pronta para implementação e alinhamento** — nomes de *exchanges*, *routing keys* e eventos de Saga marcados com `TODO(#34)` para confirmação final com o Gonçalo.
+> **Estado:** 🟢 **Em uso nos 4 serviços** — nomes de eventos, *exchanges*, filas e *routing keys* confirmados no código e num *broker* real em `2026-12-29` (secção 2.1). A justificação da escolha (Messaging e padrão comum das Sagas) pertence à Iteração 3 (`#34`).
 
 ---
 
@@ -43,7 +43,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
    - **Permitido em `eventVersion = 1`:** adicionar novos campos opcionais ao `payload`.
    - **Proibido na mesma versão:** remover campos obrigatórios, renomear campos, alterar tipos ou mudar o significado semântico de um campo.
    - Todos os consumidores configuram Jackson com `FAIL_ON_UNKNOWN_PROPERTIES = false`.
-4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após 5 tentativas falhadas (ou logo à primeira, se a mensagem for inválida) `[TODO(#34) — confirmar convenção de nomes de exchanges/queues/DLQs com ISSUE-05]`.
+4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após 5 tentativas falhadas (ou logo à primeira, se a mensagem for inválida). Convenção de nomes na secção 2.1.
 
 ---
 
@@ -64,21 +64,52 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings` | Replicação projeção leitor | ✅ `lms-lendings` → `lms-readers` (verificado) |
 | 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings` | Atualização projeção leitor; também sai quando uma Saga RF2 ou RF3 é desfeita, para a cópia não ficar com o estado intermédio, e para todos os leitores quando o `lms-readers` arranca (*snapshot*) | ✅ `lms-lendings` → `lms-readers` (verificado) |
 | 9 | `UserUpdated` | `1` | `lms-authnusers` | `lms-readers` | Sincronização `email`/`fullName` | ✅ `lms-readers` → `lms-authnusers` (verificado no Broker) |
-| 10 | `GenreConsolidationRequested` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
-| 11 | `GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-books` | **Saga RF1** (confirmação / falha) | ✅ `lms-books` → `lms-readers` (verificado no Broker) |
-| 12 | `GenreConsolidationCancelled` `[TODO(#34)]` | `1` | `lms-books` | `lms-readers` *(só se alterou estado)* | **Saga RF1** (compensação / timeout) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
-| 13 | `ReaderClosureRequested` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (pedido) | ✅ `lms-lendings` → `lms-readers` (verificado) |
-| 14 | `ReaderLoansVerified` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers`, `lms-authnusers` *(fan-out paralelo!)* | **Saga RF2** (sem empréstimos ativos + bloqueio `PENDING_CLOSURE`) | ✅ `lms-readers` → `lms-lendings` e ✅ `lms-authnusers` → `lms-lendings` (verificados) |
-| 15 | `ReaderHasActiveLoans` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-readers` | **Saga RF2** (rejeição de negócio) | ✅ `lms-readers` → `lms-lendings` (verificados) |
-| 16 | `UserAccountDisabled` / `UserAccountDisableFailed` `[TODO(#34)]` | `1` | `lms-authnusers` | `lms-readers` | **Saga RF2** (confirmação / falha) | ✅ `lms-readers` → `lms-authnusers` (verificado no Broker) |
-| 17 | `ReaderMembershipClosed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (confirmação final `PENDING_CLOSURE` → `CLOSED`) | ✅ `lms-lendings` → `lms-readers` (verificado) |
-| 18 | `ReaderClosureCancelled` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings`, `lms-authnusers` *(só quem alterou estado compensa)* | **Saga RF2** (compensação / timeout) | ✅ `lms-authnusers` → `lms-readers` (verificado no Broker) e ✅ `lms-lendings` → `lms-readers` (verificado) |
-| 19 | `BookCopyLossReported` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(fan-out paralelo!)* | **Saga RF3** (pedido) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
+| 10 | `GenreConsolidationRequested` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
+| 11 | `GenreConsolidationReadersUpdated` / `GenreConsolidationReadersFailed` | `1` | `lms-readers` | `lms-books` | **Saga RF1** (confirmação / falha) | ✅ `lms-books` → `lms-readers` (verificado no Broker) |
+| 12 | `GenreConsolidationCancelled` | `1` | `lms-books` | `lms-readers` *(só se alterou estado)* | **Saga RF1** (compensação / timeout) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
+| 13 | `ReaderClosureRequested` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (pedido) | ✅ `lms-lendings` → `lms-readers` (verificado) |
+| 14 | `ReaderLoansVerified` | `1` | `lms-lendings` | `lms-readers`, `lms-authnusers` *(fan-out paralelo!)* | **Saga RF2** (sem empréstimos ativos + bloqueio `PENDING_CLOSURE`) | ✅ `lms-readers` → `lms-lendings` e ✅ `lms-authnusers` → `lms-lendings` (verificados) |
+| 15 | `ReaderHasActiveLoans` | `1` | `lms-lendings` | `lms-readers` | **Saga RF2** (rejeição de negócio) | ✅ `lms-readers` → `lms-lendings` (verificados) |
+| 16 | `UserAccountDisabled` / `UserAccountDisableFailed` | `1` | `lms-authnusers` | `lms-readers` | **Saga RF2** (confirmação / falha) | ✅ `lms-readers` → `lms-authnusers` (verificado no Broker) |
+| 17 | `ReaderMembershipClosed` | `1` | `lms-readers` | `lms-lendings` | **Saga RF2** (confirmação final `PENDING_CLOSURE` → `CLOSED`) | ✅ `lms-lendings` → `lms-readers` (verificado) |
+| 18 | `ReaderClosureCancelled` | `1` | `lms-readers` | `lms-lendings`, `lms-authnusers` *(só quem alterou estado compensa)* | **Saga RF2** (compensação / timeout) | ✅ `lms-authnusers` → `lms-readers` (verificado no Broker) e ✅ `lms-lendings` → `lms-readers` (verificado) |
+| 19 | `BookCopyLossReported` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(fan-out paralelo!)* | **Saga RF3** (pedido) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
 | 20 | `BookCopyMarkedLost` / `BookCopyMarkLostFailed` | `1` | `lms-books` | `lms-lendings`; `BookCopyMarkedLost` também o lado *query* do `lms-books` | **Saga RF3** (confirmação / falha) — implementado no `lms-books` | ✅ `lms-lendings` → `lms-books` (verificado); `BookCopyMarkedLost` também `lms-books-query` → `lms-books` |
-| 21 | `ReaderBlocked` / `ReaderBlockFailed` `[TODO(#34)]` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | ✅ `lms-lendings` → `lms-readers` (verificado) |
-| 22 | `BookCopyLossCancelled` `[TODO(#34)]` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
+| 21 | `ReaderBlocked` / `ReaderBlockFailed` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | ✅ `lms-lendings` → `lms-readers` (verificado) |
+| 22 | `BookCopyLossCancelled` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
 | 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | ✅ `lms-readers` → `lms-lendings` (verificados) |
 | 24 | `GenreConsolidated` | `1` | `lms-books` | — (o lado *query* recebe um `BOOK_UPDATED` por livro reclassificado) | **Saga RF1** (facto final: livros reclassificados) | Verificação pronta no `lms-books` (quando houver consumidor) |
+
+### 2.1 Topologia RabbitMQ em uso
+
+Lida em `2026-12-29` do *broker* do Staging (`rabbitmqctl list_exchanges`, `list_bindings` e `list_queues`), com 2 réplicas de cada serviço, e comparada com o `RabbitmqProperties` dos 4 serviços.
+
+| *Exchange* | Tipo | Função |
+|---|---|---|
+| `lms.events` | *topic*, durável | Todos os eventos de domínio da matriz acima |
+| `lms.events.dlx` | *direct*, durável | Mensagens rejeitadas. A *routing key* é o nome da DLQ |
+| `lms.feature-flags.fanout` | *fanout*, durável | Invalida a cache das *feature flags* em cada réplica do `lms-authnusers`. Não transporta eventos de domínio e usa uma fila temporária por réplica |
+
+**Convenção:** a *routing key* é `<domínio do produtor>.<agregado>.<facto>`, em que o domínio é `books`, `lendings`, `readers` ou `users`. A fila é `lms.<serviço consumidor>.<assunto>.queue` e a sua DLQ acrescenta `.dlq`.
+
+| Fila (durável, com DLQ) | Consumidor | *Routing keys* ligadas a `lms.events` |
+|---|---|---|
+| `lms.authnusers.sagas.queue` | `lms-authnusers` | `lendings.reader.loans.verified`, `readers.reader.closure.cancelled` |
+| `lms.books.command.catalog.queue` | `lms-books` (*command*) | `books.catalog.snapshot.requested` |
+| `lms.books.inventory.queue` | `lms-books` (*command*) | `lendings.bookcopy.loss.cancelled`, `lendings.bookcopy.loss.reported`, `lendings.lending.created`, `lendings.lending.returned` |
+| `lms.books.query.catalog.queue` | `lms-books` (*query*) | `books.author.created`, `books.author.updated`, `books.book.created`, `books.book.updated`, `books.bookcopy.added`, `books.bookcopy.marked.lost`, `books.bookcopy.status.changed`, `books.feature.release.changed` |
+| `lms.books.sagas.queue` | `lms-books` (*command*) | `readers.genre.consolidation.failed`, `readers.genre.consolidation.updated` |
+| `lms.lendings.catalog.queue` | `lms-lendings` | `books.book.created`, `books.book.updated`, `books.bookcopy.added`, `books.bookcopy.status.changed` |
+| `lms.lendings.readers.queue` | `lms-lendings` | `readers.reader.registered`, `readers.reader.updated` |
+| `lms.lendings.sagas.queue` | `lms-lendings` | `books.bookcopy.mark.lost.failed`, `books.bookcopy.marked.lost`, `readers.reader.block.failed`, `readers.reader.blocked`, `readers.reader.closure.cancelled`, `readers.reader.closure.requested`, `readers.reader.membership.closed` |
+| `lms.readers.genres.queue` | `lms-readers` | `books.genre.consolidation.cancelled`, `books.genre.consolidation.requested` |
+| `lms.readers.lendings.queue` | `lms-readers` | `lendings.lending.created`, `lendings.lending.overdue`, `lendings.lending.renewed`, `lendings.lending.returned` |
+| `lms.readers.sagas.queue` | `lms-readers` | `lendings.bookcopy.loss.cancelled`, `lendings.bookcopy.loss.reported`, `lendings.reader.has.active.loans`, `lendings.reader.loans.verified`, `users.account.disable.failed`, `users.account.disabled` |
+| `lms.readers.users.queue` | `lms-readers` | `users.user.updated` |
+
+- **Resultado da comparação:** as 33 *routing keys* são iguais em todos os serviços que as usam. No *broker* estão ligadas 32: a que falta é `books.genre.consolidated` (evento 24), que não tem consumidor.
+- **Várias réplicas:** as réplicas de um serviço partilham a fila, por isso cada evento é tratado por uma delas.
+- **Mudar um nome:** todos são propriedades `lms.rabbitmq.*`, mas produtor e consumidores têm de mudar juntos. O *broker* não apaga a ligação antiga: tem de ser removida à mão.
 
 ---
 
@@ -147,7 +178,7 @@ Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exe
 
 #### `LendingRenewed` (`lms-lendings` → `lms-readers`)
 
-Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Routing key* proposta: `lendings.lending.renewed`.
+Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Routing key*: `lendings.lending.renewed`.
 
 ```json
 {
@@ -260,7 +291,7 @@ Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notifi
 
 ---
 
-### 3.4 Eventos Coreografados das Sagas (RF1, RF2, RF3) `[TODO(#34) — confirmar nomes finais na ISSUE-05]`
+### 3.4 Eventos Coreografados das Sagas (RF1, RF2, RF3)
 
 #### A. Saga RF2 — Encerramento de Filiação de Leitor e Desativação de Conta (Daniel — `ISSUE-09`)
 

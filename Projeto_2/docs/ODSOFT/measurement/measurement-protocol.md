@@ -4,7 +4,7 @@
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
 > **Versão do protocolo:** `v0.10-pre-freeze` (`2026-12-28`); histórico na secção 1.3  
-> **Estado:** 🟡 **Parte A concluída (~75%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts locais concluídos; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#43)` (`ISSUE-14`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** das campanhas oficiais. As execuções já feitas são preliminares (secção 1.3).
+> **Estado:** 🟡 **Parte A concluída (~85%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts concluídos e validados no Staging; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** das campanhas oficiais. As execuções já feitas são preliminares (secção 1.3).
 
 ---
 
@@ -101,7 +101,7 @@ A inspeção direta do repositório em `2026-12-22` (linha de `lms-authnusers` a
 
 > **Probe a usar:** `/actuator/health/readiness` em `lms-readers` e `lms-authnusers`. O `/actuator/health` geral passa a `503` quando o RabbitMQ cai, embora o serviço continue a responder (medido em `2026-12-26`), o que daria uma indisponibilidade falsa em `C-AVAIL`.
 
-> **Regra de portabilidade dos coletores:** `collect-metrics.sh` funciona **sempre** ao nível de contentores/Swarm (`docker stats` + `docker ps`/`docker service ls`), sendo a recolha de `/actuator/health` e `/actuator/prometheus` **opcional e parametrizável** por URL. Assim, o mesmo coletor funciona hoje em `ISSUE-01` (Compose local), na Baseline P1 (`Projeto_1`) e futuramente nos stacks Swarm de `ISSUE-14` (`#43`) e no servidor remoto de `ISSUE-16` (`#45`).
+> **Regra de portabilidade dos coletores:** `collect-metrics.sh` funciona **sempre** ao nível de contentores/Swarm (`docker stats` + `docker ps`/`docker service ls`), sendo a recolha de `/actuator/health` e `/actuator/prometheus` **opcional e parametrizável** por URL. Assim, o mesmo coletor funciona hoje em `ISSUE-01` (Compose local), na Baseline P1 (`Projeto_1`) e nos stacks Swarm de `ISSUE-14` (`#43`, validado no Staging), e futuramente no servidor remoto de `ISSUE-16` (`#45`).
 
 ---
 
@@ -230,7 +230,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 | **Validade de Medição (*Coordinated Omission*)** | Em carga em malha fechada (VUs bloqueados à espera de resposta), um abrandamento do servidor reduz artificialmente a taxa de chegada de novos pedidos. | Latências de cauda (`p99`) ficam subestimadas durante falhas ou saturação. | Nas campanhas de taxa fixa (`C-LOAD-*`, `C-ELAST`, `C-AVAIL`, `C-ROLLOUT-REL`), usar executores de **taxa de chegada aberta** no k6 (`constant-arrival-rate` / `ramping-arrival-rate`), com `maxVUs` suficiente: o `summary.md` avisa se o k6 deixou pedidos por lançar. |
 | **Validade Interna (Estado da BD e Cache / JIT)** | Primeira execução com JVM fria ou crescimento acumulado da BD entre ensaios altera tempos de resposta. | Resultados não comparáveis entre a repetição 1 e a repetição 3. | *Warm-up* obrigatório de `30 s` corrido como pré-comando separado (excluído de `k6-summary.json`), `n = 3` repetições com mediana + IQR, e *dataset*/*bootstrap* controlado entre configurações. |
 | **Validade Externa (Representatividade)** | *Dataset* de 10 livros e carga sintética de laboratório não reproduzem tráfego de produção real com milhares de registos e padrões sazonais complexos. | Resultados provam tendências comparativas relativas (P1 vs. P2, 2 vs. 4 réplicas), não capacidade absoluta de produção. | Declarar explicitamente o escopo da carga e interpretar os resultados como **comparação controlada sob condições documentadas**. |
-| **Validade Operacional (`ISSUE-01` Swarm `postgres`)** | Atualmente [`infra/lms-books/docker-compose-swarm.yml`](../../../infra/lms-books/docker-compose-swarm.yml) tem `postgres` com `replicas: 2` (2 BDs independentes atrás do mesmo nome). | Leituras inconsistentes/erros intermitentes em Swarm antes de `ISSUE-14` corrigir para 1 instância lógica de BD por serviço. | Pré-requisito de execução em Swarm: só executar campanhas oficiais sobre os stacks corrigidos da `ISSUE-14` (`TODO(#43)`). |
+| **Validade Operacional (`ISSUE-01` Swarm `postgres`)** | O Swarm antigo, [`infra/lms-books/docker-compose-swarm.yml`](../../../infra/lms-books/docker-compose-swarm.yml) tem `postgres` com `replicas: 2` (2 BDs independentes atrás do mesmo nome). | Leituras inconsistentes/erros intermitentes nas medições feitas sobre esse ficheiro. | Pré-requisito de execução em Swarm: só executar campanhas oficiais sobre os *stacks* da `#43`, em que cada serviço tem uma só instância de BD. |
 
 ---
 
@@ -239,6 +239,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 Antes de correr a primeira campanha oficial, confirmar todos os pontos:
 
 - [ ] `TODO(#31)` — Preencher limiares oficiais (`Y`, SLA p95/p99, mix leitura/escrita, duração/escopo de falhas) e IDs dos cenários fechados na `ISSUE-02` (Gonçalo).
-- [ ] `TODO(#43)` — Atualizar Secção 4.1 com os nomes definitivos dos stacks/serviços/redes de Staging e Production e validar `collect-metrics.sh` em Docker Swarm (≥2 réplicas) após a `ISSUE-14` (Gonçalo).
+- [x] Nomes definitivos dos stacks e pontos de entrada de Staging e Production na Secção 4.1 (`#43`, Gonçalo).
+- [x] `collect-meta.sh` e `collect-metrics.sh` validados contra o stack `lms-staging` da `#43` (`2026-12-29`), com `--filter '^lms-staging_'`: os 18 contentores e as réplicas ativas e pedidas de cada serviço, e os 10 *probes* por réplica, todos com `200`. As portas por réplica vêm do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh).
 - [ ] `TODO(#45)` — Fixar na Secção 4.1 se as campanhas oficiais correm em Swarm local ou no servidor Docker remoto da `ISSUE-16` (Gonçalo).
 - [ ] Revisão e aprovação por **Rafael Brandão** e **Gonçalo Neto** em PR, registando o commit de congelamento (`v1.0-frozen`) com data anterior a todas as execuções **oficiais**. As pastas `results/` mais antigas ficam como preliminares (secção 1.3).

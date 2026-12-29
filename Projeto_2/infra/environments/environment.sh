@@ -167,6 +167,8 @@ deploy_service() {                                         # deploy_service <ser
 
 # ------------------------------------------------------------------------------------------- down / destroy
 down() {
+  # The container of replica-probe.sh is not part of the stack, and the network cannot be removed while it is connected
+  docker rm -f "$STACK-probe" >/dev/null 2>&1 || true
   if stack_exists; then docker stack rm "$STACK" >/dev/null; fi
   local t0; t0="$(now_s)"
   until [[ -z "$(docker ps -aq --filter "label=com.docker.stack.namespace=$STACK")" \

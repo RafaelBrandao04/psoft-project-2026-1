@@ -11,6 +11,7 @@ Cada ambiente é um *stack* Docker Swarm criado do zero com um comando, a partir
 | [`stack.development.yml`](../../../infra/environments/stack.development.yml) | Só em desenvolvimento: consola do Traefik |
 | [`environment.sh`](../../../infra/environments/environment.sh) | Cria, atualiza e remove ambientes; atualiza um serviço |
 | [`verify.sh`](../../../infra/environments/verify.sh) | Compara um ambiente em execução com o que o código declara |
+| [`replica-probe.sh`](../../../infra/environments/replica-probe.sh) | Dá a cada réplica uma porta em `127.0.0.1`, para as suites de validação (`#46`) e a telemetria das campanhas (`#47`, `#52`) |
 | [`Jenkinsfile`](../../../infra/environments/Jenkinsfile) | As mesmas operações num *job* do Jenkins |
 
 ## 1. Os três ambientes
@@ -71,6 +72,7 @@ As chaves dos serviços externos (Google Books, API Ninjas, email) são opcionai
 ## 4. Redes, volumes e *routing*
 
 - **Uma rede por base de dados**, interna: o `lms-readers`, por exemplo, nem consegue resolver o nome da base do `lms-books`. É a *Database-per-Service* imposta pela infraestrutura. O *broker* está noutra rede interna e só o *gateway* publica uma porta.
+- **A rede `edge` aceita contentores de fora do *stack*** (`attachable`), nos três ambientes, para o `replica-probe.sh` chegar a cada réplica. As redes das bases de dados e do *broker* não aceitam. Um ambiente criado antes desta alteração precisa de `down` e `up`, que mantêm os dados.
 - **Um volume por base de dados** (4 PostgreSQL e 1 MongoDB), mais o do RabbitMQ e os das fotografias.
 - **Traefik dinâmico:** as rotas estão nas etiquetas de cada serviço, por isso uma réplica nova recebe tráfego sem mudar o *gateway*. Cada Traefik só vê o seu *stack*, o que permite vários ambientes no mesmo Swarm. A mesma restrição foi acrescentada ao *stack* do *canary*.
 - **`/api/lendings` vai para o `lms-lendings`.** O monólito não faz parte destes ambientes: guarda os dados em memória, por isso duas réplicas dariam respostas diferentes, e as estatísticas que ainda responde seriam sobre os dados dele, não sobre os do ambiente. Consequência: as rotas de estatísticas do P1 que nenhum serviço assumiu (por exemplo `/api/books/top5`) não existem aqui.

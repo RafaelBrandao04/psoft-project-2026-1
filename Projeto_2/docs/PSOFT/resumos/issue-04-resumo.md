@@ -2,8 +2,8 @@
 
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) — `[ARQSOFT] ADD Iteração 2: Disponibilidade, Compatibilidade, Database-per-Service, Outbox e Domain Events`  
 > **Responsável:** Daniel Silva (`1231046`)  
-> **Data de atualização:** `2026-12-28`  
-> **Progresso atual:** **~95% concluído** *(100% da parte autónoma e alinhamento com `#32` concluídos — memos no formato das aulas, cenários transitados da Iteração 1 e vistas UML N3 + EventFlow em `drawio/` + PNG; faltam apenas as 2 sincronizações com `#31` e `#34` do Gonçalo)*
+> **Data de atualização:** `2026-12-29`  
+> **Progresso atual:** **~98% concluído** *(falta apenas a sincronização dos cenários com a `#31` do Gonçalo; os nomes de eventos, filas e *routing keys* foram confirmados no código e no *broker* em `2026-12-29`)*
 
 ---
 
@@ -48,18 +48,17 @@
 
 ## 2. Tudo o que falta para concluir a `ISSUE-04` a 100%
 
-A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **2 sincronizações com issues ainda abertas do Gonçalo** (sem commits no repositório a `2026-12-28`):
+A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **1 sincronização com uma issue ainda aberta do Gonçalo**:
 
 | # | Marcador nos Docs | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|
 | 1 | `TODO(#31)` | **`ISSUE-02` (`#31`)** — PO & Cenários *(dependência formal)* | **Gonçalo** *(Lead)* | Substituir os valores `[PROVISÓRIO]` dos cenários `QA-AVAIL-01..04` e `QA-COMPAT-01..02` na Secção 2 de `add-iteracao-2-avail-compat.md` pelos IDs e métricas oficiais acordados com o PO / equipa. | `C2` e o critério `1.2` de ARQSOFT exigem rastreabilidade das decisões ADD aos cenários de qualidade oficiais fechados na `ISSUE-02`. |
-| 2 | `TODO(#34)` | **`ISSUE-05` (`#34`)** — RabbitMQ & Padrão Saga | **Gonçalo** | Confirmar/alinhar os nomes finais de *exchanges*, *routing keys*, filas duráveis, DLQs e convenção de nomes dos eventos de pedido, confirmação e cancelamento das Sagas (RF1–RF3) em `domain-events-catalog.md`, `add-iteracao-2-avail-compat.md` e `VA_N2_EventFlow`. | A `ISSUE-05` fixa a topologia RabbitMQ e o padrão comum das Sagas; fechar a `ISSUE-04` sem este alinhamento arrisca contradições entre documentação ADD e os contratos Pact (`ISSUE-12`). |
+| 2 | ~~`TODO(#34)`~~ ✅ | **`ISSUE-05` (`#34`)** — RabbitMQ & Padrão Saga | **Gonçalo** | **Feito sem esperar pela `#34` (`2026-12-29`):** as 33 *routing keys* são iguais nos 4 serviços e correspondem às ligações do *broker* do Staging ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). A justificação da escolha continua a pertencer à `#34`; se ela mudar algum nome, o catálogo tem de acompanhar. | — |
 | 3 | ~~`TODO(#32)`~~ ✅ | **`ISSUE-03` (`#32`)** — ADD Iteração 1 / Vistas | **Rafael** | **Concluído (2026-12-27):** nomes de contentores, rotas do *gateway*, cenários transitados (Traefik/MongoDB/catálogo), formato dos *technical memos* e vistas UML N3 + `VA_N2_EventFlow` + `ALT_TM04_Outbox` alinhados com a Iteração 1. | — |
 
 ---
 
-## 3. Como fechar os últimos ~5% assim que `#31` e `#34` avançarem
+## 3. Como fechar assim que a `#31` avançar
 
 1. Atualizar a tabela da Secção 2 em [`add-iteracao-2-avail-compat.md`](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) com os cenários definitivos da `ISSUE-02` e remover os marcadores `TODO(#31)`.
-2. Alinhar *exchanges*, *routing keys* e nomes finais de eventos com a `ISSUE-05` em [`domain-events-catalog.md`](../../ARQSOFT/system-to-be/domain-events-catalog.md), [`add-iteracao-2-avail-compat.md`](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) e [`VA_N2_EventFlow`](../../ARQSOFT/system-to-be/Vista%20Arquitetural/VA_N2_EventFlow.png), removendo `TODO(#34)`.
-3. Marcar o estado dos documentos como `✅ Concluído (100%)` e fechar a issue `#33`.
+2. Marcar o estado dos documentos como `✅ Concluído (100%)` e fechar a issue `#33`.

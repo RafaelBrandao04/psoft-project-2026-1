@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46))  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (*Deployment automático Serviço A*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
-> **Estado atual:** 🟡 **Parte A concluída e revista** (scripts multi-réplica para os 4 serviços, helpers Groovy endurecidos, 18/18 auto-testes, validação real local contra `./infra/dev-up.sh` + 4 falhas controladas e análise crítica). Faltam as execuções em Jenkins nos ambientes separados **Dev e Staging** (`TODO(#43)`, `TODO(#44)`) e a confirmação de reutilização em pelo menos dois fluxos (`#44`, `#48`/`#49`).
+> **Estado atual:** 🟡 **Suites concluídas e executadas nos ambientes separados Dev e Staging** da `#43`, com falhas controladas a bloquear (secção 4). Falta a execução no pipeline Jenkins (`TODO(#44)`) e a reutilização num segundo fluxo (`#44` ou `#48`); o Canary (`#49`) já a usa.
 
 ---
 
@@ -76,6 +76,14 @@ python3 Projeto_2/ci/validation/post_deploy_validation.py \
   --service-url lms-books=http://localhost:8088 \
   --expected-commit <git-sha> \
   --probe-count 2 --max-latency-ms 2000
+
+# Ambientes Swarm da #43 (Dev :8200, Staging :8300): uma porta por réplica, só em 127.0.0.1
+cd Projeto_2/infra/environments
+# O "&&" é preciso: sem URLs, a suite verificaria as portas do dev-up.sh
+replicas="$(./replica-probe.sh up staging)" &&
+  python3 ../../ci/validation/smoke_test.py --env staging --gateway-url http://localhost:8300 \
+    --expected-commit <git-sha> $(sed 's/^/--service-url /' <<< "$replicas")
+./replica-probe.sh down staging
 
 # Falhas controladas (retornam exit 1 sem alterar código aplicacional)
 #   smoke_test.py:             --inject-failure commit-mismatch | health-down | functional-404
@@ -172,9 +180,32 @@ ci.postDeployValidation(
 | **Falha 6:** cabeçalhos limitados a 768 B (`CANARY_ENV`) | **5/13 (8 FAIL, HTTP `400`)** a 50 % | Revogada 3 s após a exposição; versão estável validada (12/12) | `1` |
 | **Falha 7:** utilizador de teste não entra (*password* errada) | Código `2`, repetida 2 vezes | Revogada à terceira tentativa | `1` |
 
+**Nos ambientes separados da `#43` (`2026-12-29`, *stacks* `lms-dev` e `lms-staging`, imagens dos 4 serviços construídas do *commit* `c9cf746`):**
+
+Cada réplica é verificada diretamente, com o *commit* esperado, através do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh): o *gateway* não expõe o `/actuator` e distribui os pedidos por qualquer réplica.
+
+| Cenário executado | Alvo | Resultado | Tempo total | Exit code |
+|---|---|---|---|---|
+| **Dev** — smoke | `all`, 5 contentores (1 réplica de cada) | **24/24 PASS** | `1219,0 ms` | `0` |
+| **Dev** — pós-deploy (`probe-count=2`, `max-latency-ms=2000`) | `all` | **43/43 PASS** | `4110,0 ms` | `0` |
+| **Dev, falha 8:** *commit* errado (`--expected-commit deadbeef`) | `all` | **19/24 (5 FAIL: `actuator_info` em todos)** | `953,0 ms` | **`1`** |
+| **Dev, falha 9:** `--inject-failure functional-404` | `all` | **24/25 (1 FAIL)** | `1453,0 ms` | **`1`** |
+| **Staging** — smoke | `all`, 10 réplicas | **37/37 PASS** | `1125,0 ms` | `0` |
+| **Staging** — pós-deploy (`probe-count=2`, `max-latency-ms=2000`) | `all`, 10 réplicas | **58/58 PASS** | `2781,0 ms` | `0` |
+| **Staging, falha 8:** *commit* errado (`--expected-commit deadbeef`) | `lms-books`, 4 réplicas | **9/13 (4 FAIL: `actuator_info` nas 4 réplicas)** | `547,0 ms` | **`1`** |
+| **Staging, falha 9:** `--inject-failure functional-404` | `all` | **37/38 (1 FAIL)** | `1125,0 ms` | **`1`** |
+| **Staging, falha 10:** `--inject-failure latency-breach` | `lms-books` | **10/19 (9 FAIL)** | `922,0 ms` | **`1`** |
+
+**Problemas encontrados nestes ambientes** (os dois últimos já corrigidos):
+- **Suites contra o ambiente errado.** Sem `--service-url`, as suites verificavam as portas do `dev-up.sh` em vez das do ambiente. No Jenkins (`#44`) é obrigatório passar o `gatewayUrl` e os `serviceUrl` de cada ambiente.
+- **Rota em falta.** O *gateway* dos ambientes não encaminhava `/api/admin/feature-flags` para o `lms-authnusers` (`404`). Corrigido no [`stack.yml`](../../../infra/environments/stack.yml).
+- **2 s a mais por pedido no Windows.** O `localhost` tenta primeiro `::1`, onde as portas por réplica não existem: o mesmo *smoke* demorava 61 s. O script passou a devolver `127.0.0.1`.
+
+Depois destas execuções, o `replica-probe.sh` passou a falhar se alguma réplica pedida não estiver saudável; antes, deixava-a fora da verificação sem avisar. Nas execuções acima estavam todas (10 em 10).
+
 Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer eyJ` nos ficheiros XML/JSON → **0 ocorrências** (`NO_SECRETS_IN_REPORTS`).
 
-*(As execuções acima validam os scripts contra o stack local `dev-up.sh`. **Não substituem** as execuções em Jenkins nos ambientes Dev e Staging separados exigidas pela rubrica `3.6` — pendentes abaixo.)*
+*(Estas execuções foram lançadas à mão. **Não substituem** a execução no pipeline exigida pela rubrica `3.6`, em que a falha tem de travar a promoção: pendente abaixo.)*
 
 ---
 
@@ -216,6 +247,6 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 
 ## 6. Pendências para fechar a `ISSUE-17` a 100% (Parte B)
 
-- **`TODO(#43)` (`ISSUE-14`, Gonçalo):** validar `smoke_test.py` e `post_deploy_validation.py` contra os ambientes oficiais **Dev** e **Staging** (≥2 réplicas em Staging, passando `--service-url` para cada réplica).
+- ✅ **`#43` (`ISSUE-14`, Gonçalo):** `smoke_test.py` e `post_deploy_validation.py` executados nos ambientes Dev e Staging, em todas as réplicas (secção 4).
 - **`TODO(#44)` (`ISSUE-15`, Rafael):** ligar `ci.smokeTest(...)` nas etapas CD de **Dev** e **Staging** e `ci.postDeployValidation(...)` na verificação pós-deploy do Serviço A (`lms-books`), arquivando os números dos builds no Jenkins para **sucesso em Dev+Staging** e **falha induzida a bloquear progressão**.
 - **`TODO(#48/#49)`:** confirmar a reutilização efetiva de `postDeployValidation` em pelo menos dois fluxos reais (ex.: pós-deploy Serviço A `#44` + validação *dark* Blue/Green `#48` + *auto-revoke* Canary `#49`). O Canary já usa esta suite, ensaiado em Swarm local; no Jenkins falta repetir o job, porque os *builds* #1 a #4 correram com o `validate-release.sh`.

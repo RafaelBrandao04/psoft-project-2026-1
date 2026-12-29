@@ -30,7 +30,7 @@ Depois de fechado por perda, `GET /api/lendings/{year}/{seq}` passa a incluir `l
 | 3a | `lms-lendings` | Recebidas as duas confirmações, por qualquer ordem: fecha o empréstimo como `LOST`, bloqueia o leitor na réplica local, Saga `COMPLETED` | — |
 | 3b | `lms-lendings` | Recebida uma falha: o empréstimo continua como antes, Saga `FAILED` | `BookCopyLossCancelled` |
 | T | `lms-lendings` | Falta uma resposta no fim do prazo (60 s, configurável): o empréstimo continua como antes, Saga `CANCELLED` | `BookCopyLossCancelled` |
-| C | `lms-books`, `lms-readers` | Cada um desfaz o seu passo só se foi esta Saga que o fez | `BookCopyStatusChanged` (`lms-books`) |
+| C | `lms-books`, `lms-readers` | Cada um desfaz o seu passo só se foi esta Saga que o fez | `BookCopyStatusChanged` (`lms-books`), `ReaderUpdated` (`lms-readers`) |
 
 Código: [`BookCopyLossController`](../../../../services/lms-lendings/src/main/java/pt/psoft/g1/psoftg1/lendingmanagement/api/BookCopyLossController.java), [`BookCopyLossService`](../../../../services/lms-lendings/src/main/java/pt/psoft/g1/psoftg1/lendingmanagement/services/BookCopyLossService.java), [`BookCopyLoss`](../../../../services/lms-lendings/src/main/java/pt/psoft/g1/psoftg1/lendingmanagement/model/BookCopyLoss.java), [`Lending`](../../../../services/lms-lendings/src/main/java/pt/psoft/g1/psoftg1/lendingmanagement/model/Lending.java), [`LendingSagaEventsConsumer`](../../../../services/lms-lendings/src/main/java/pt/psoft/g1/psoftg1/lendingmanagement/messaging/LendingSagaEventsConsumer.java), [`BookCopyLossTimeoutScheduler`](../../../../services/lms-lendings/src/main/java/pt/psoft/g1/psoftg1/lendingmanagement/services/BookCopyLossTimeoutScheduler.java). Participantes: [`BookInventoryEventsConsumer`](../../../../services/lms-books/src/main/java/pt/psoft/g1/psoftg1/inventorymanagement/infrastructure/messaging/BookInventoryEventsConsumer.java) e [`ReaderDomainEventsConsumer`](../../../../services/lms-readers/src/main/java/pt/psoft/g1/psoftg1/readermanagement/infrastructure/messaging/ReaderDomainEventsConsumer.java). Eventos e *routing keys*: [catálogo de eventos](../domain-events-catalog.md), secção 3.4 C.
 
@@ -75,11 +75,8 @@ Mesmo estilo da [RF1](rf1-consolidacao-genero.md). Fontes PlantUML em [`Vista Pr
 
 ## 6. Limites conhecidos
 
-- **Janela visível nos participantes:** o exemplar fica `LOST` e o leitor bloqueado antes de a Saga terminar. Se for cancelada, ficam assim até à compensação: menos de 1 s numa recusa, até cerca de 65 s num *timeout* (prazo de 60 s mais o intervalo de 5 s do *scheduler*).
-- **Desbloqueio na réplica:** `lms-readers` também não publica `ReaderUpdated` quando desfaz o bloqueio. Se outro evento do leitor for publicado durante a janela, com o bloqueio ativo, a réplica em `lms-lendings` pode ficar bloqueada depois da compensação. Resolve-se em `lms-readers`, publicando `ReaderUpdated` no desbloqueio.
-- **Cópia de empréstimos em `lms-readers`:** não há um evento para o desfecho de perda, por isso `reader_lendings` não regista que o empréstimo terminou.
+- **Janela visível nos participantes:** o exemplar fica `LOST`, o leitor bloqueado e o empréstimo dado como perdido na cópia `reader_lendings` antes de a Saga terminar. Se for cancelada, ficam assim até à compensação: menos de 1 s numa recusa, até cerca de 65 s num *timeout* (prazo de 60 s mais o intervalo de 5 s do *scheduler*).
 - **Regularização:** não existe operação para desbloquear o leitor depois de resolvida a perda, nem o valor do exemplar é cobrado. O enunciado não o pede; a confirmar com o PO (`#31`).
-- **Gateway:** `/api/lendings` ainda é encaminhado para o monólito. Até a rota mudar, a Process API do RF3 usa-se diretamente no `lms-lendings`.
 
 ## 7. Evidência
 

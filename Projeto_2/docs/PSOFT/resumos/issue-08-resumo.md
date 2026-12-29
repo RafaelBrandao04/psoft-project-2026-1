@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-08` ([#37](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/37)) — `[ARQSOFT] Novo Microserviço lms-readers (DB-per-Service, Outbox, Notificações P1) e Evolução de lms-authnusers`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-AVAIL`, `ASR-COMPAT`)  
-> **Data de atualização:** `2026-12-28`  
-> **Progresso atual:** **~95% concluído** *(implementação, integração real com `lms-books` e `lms-lendings`, pipelines CI/SpotBugs/PITest e testes de mutação concluídos; falta apenas a sincronização de nomes com a `#34` do Gonçalo)*
+> **Data de atualização:** `2026-12-29`  
+> **Progresso atual:** ✅ **Concluído** *(implementação, integração real com `lms-books` e `lms-lendings`, pipelines CI/SpotBugs/PITest e testes de mutação; nomes RabbitMQ confirmados no código e no *broker* em `2026-12-29`)*
 
 ---
 
@@ -61,13 +61,13 @@
 
 ---
 
-## 3. Tudo o que falta para concluir a `ISSUE-08` a 100%
+## 3. Dependências da `ISSUE-08`
 
-A `ISSUE-08` (`#37`) **não pode ser fechada a 100% agora** porque depende da `#34` do Gonçalo, sem *commits* a `2026-12-28`:
+Todas resolvidas. A `ISSUE-08` (`#37`) pode ser fechada:
 
 | # | Marcador no Código | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
 |---:|---|---|---|---|---|
-| 1 | `TODO(#34)` | **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | Confirmar ou ajustar os nomes definitivos de *exchanges*, *queues*, DLQs, *routing keys* e nomes de eventos nas propriedades `lms.rabbitmq.*` de `lms-readers` e `lms-authnusers`. | A `ISSUE-05` fixa a convenção oficial RabbitMQ de toda a equipa; toda a topologia já está externalizada em propriedades para que o ajuste seja cirúrgico. |
+| 1 | ~~`TODO(#34)`~~ ✅ | **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | **Verificado (`2026-12-29`):** *exchanges*, filas, DLQs e *routing keys* de `lms-readers` e `lms-authnusers` iguais aos dos outros serviços e às ligações do *broker* do Staging ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). A `#34` ainda tem de justificar a escolha; se mudar um nome, basta alterar as propriedades `lms.rabbitmq.*` nos 4 serviços. | — |
 | 2 | ~~`TODO(#39)`~~ ✅ | **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | **Concluído (`2026-12-28`):** os 3 eventos de notificação P1 e `LendingRenewed`, publicados pelo `lms-lendings` real, foram tratados pelo `lms-readers`, e `ReaderRegistered`/`ReaderUpdated` foram consumidos pelo `lms-lendings`. | — |
 | 3 | ~~`TODO(#35)`~~ ✅ | **`ISSUE-06` (`#35`) / `#36`** — `lms-books` + RF1 | **Rafael** | **Concluído (2026-12-26):** RF1 testado ponta-a-ponta contra `lms-readers` com RabbitMQ real (caminho feliz e *timeout*/compensação). | — |
 | 4 | ✅ | **`ISSUE-13` (`#42`)** — Pipelines Jenkins | **Rafael** | **Concluído (2026-12-26/27):** `Jenkinsfile`, SpotBugs, JaCoCo e PITest alinhados nos dois serviços; mutantes sobreviventes corrigidos e limiares atualizados (`75%` / `70%`). | — |
@@ -78,7 +78,6 @@ A `ISSUE-08` (`#37`) **não pode ser fechada a 100% agora** porque depende da `#
 
 ---
 
-## 4. Como fechar assim que a `#34` avançar
+## 4. Como fechar
 
-1. Alinhar as propriedades `lms.rabbitmq.*` em `lms-readers` e `lms-authnusers` com a convenção fechada na `ISSUE-05` (`#34`) e remover os marcadores `TODO(#34)`.
-2. Marcar este resumo como `✅ Concluído (100%)` e fechar a issue `#37`.
+Fechar a issue `#37` no GitHub. Não há tarefas por fazer em [`planeamento.md`](../planeamento.md).

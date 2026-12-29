@@ -133,7 +133,7 @@ A espera de 78 s era mais grave do que parece: ultrapassa os 60 s do *timeout* d
 
 ## 6. Pendentes
 
-- **Traefik com mais de uma instância** nos ambientes da `#43` e no servidor da `#45`: das falhas ensaiadas, é a única que para tudo. Um *health check* mais frequente (5 s aqui) reduz a paragem, mas não a elimina.
+- **Traefik com mais de uma instância** nos ambientes da `#43` e no servidor da `#45`: das falhas ensaiadas, é a única que para tudo. Um *health check* mais frequente (5 s aqui) reduz a paragem, mas não a elimina. Os ambientes da `#43` já têm 2 réplicas; um [primeiro ensaio](../provisioning/evidence/gateway-replica-kill.txt) deu 1 falha em 900 pedidos de dentro da rede e 36 a 49 pela porta publicada no Docker Desktop. Estas últimas não são conclusivas ([ADD, secção 3.6](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)): falta repetir no servidor da `#45`.
 - **Reconstrução do catálogo:** as duas réplicas *command* fazem cada uma o seu *snapshot* completo. Combinar entre elas quem o faz corta metade do trabalho. Falta também responder `503` em vez de `404` enquanto o modelo não está completo.
 - **`lms-lendings`** (`#39`) ainda fora do stack da campanha: chegou ao repositório no dia das medições. Falta incluí-lo e ensaiar a queda durante a RF2 e a RF3.
 - Repetir depois do congelamento do protocolo (`v1.0-frozen`): estas execuções usaram o `v0.9-pre-freeze`.

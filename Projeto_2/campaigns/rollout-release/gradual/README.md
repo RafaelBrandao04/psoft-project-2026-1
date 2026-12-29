@@ -46,26 +46,21 @@ OPTS="--env swarm-local --gateway-url http://localhost:8120 --service-url http:/
 ./env-up.sh down
 ```
 
-## Execução oficial (após `#43` Swarm ≥2 réplicas e `#47` `v1.0-frozen`)
+## Execução no Staging (`#43`, 2 réplicas)
+
+O `replica-probe.sh` dá uma porta a cada réplica, para os *probes* e a telemetria. Oficial só depois de o protocolo estar em `v1.0-frozen` (`#47`).
 
 ```bash
-# Progresso completo 0% -> 10% -> 25% -> 50% -> 100% (ex.: repetições 1..3)
-./Projeto_2/campaigns/rollout-release/gradual/run-gradual-release.sh \
-  --env staging \
-  --repetition 1 \
-  --gateway-url http://<host-staging> \
-  --service-url http://<users-replica-1>:8080 \
-  --service-url http://<users-replica-2>:8080 \
-  --rate 10 --stage-seconds 30 --setup-grace-seconds 6 --cohort-size 100 --k6-cohort-size 20
-
-# Teste de recuo controlado em runtime (25% -> disabled/0%)
-./Projeto_2/campaigns/rollout-release/gradual/run-gradual-release.sh \
-  --env staging \
-  --repetition 1 \
-  --gateway-url http://<host-staging> \
-  --service-url http://<users-replica-1>:8080 \
-  --service-url http://<users-replica-2>:8080 \
-  --test-rollback
+cd Projeto_2/infra/environments
+./environment.sh up staging
+OPTS=""
+REPLICAS="$(./replica-probe.sh up staging lms-authnusers)" &&
+  OPTS="--env staging --gateway-url http://localhost:8300 $(sed 's/^[^=]*=/--service-url /' <<< "$REPLICAS" | tr '\n' ' ')"
+cd ../../campaigns/rollout-release/gradual
+# "${OPTS:?}" não deixa correr se alguma réplica não estiver saudável
+./run-gradual-release.sh ${OPTS:?} --repetition 1                   # 0% -> 10% -> 25% -> 50% -> 100% (repetições 1..3)
+./run-gradual-release.sh ${OPTS:?} --repetition 1 --test-rollback   # recuo automático a 25%
+../../../infra/environments/replica-probe.sh down staging
 ```
 
 > **Telemetria Prometheus:** quando `--service-url` é indicado, o orquestrador passa `--prometheus-filter '^(feature_flag_|outbox_)'` ao [`collect-metrics.sh`](../../common/collect-metrics.sh) para gravar `feature_flag_evaluations_total` e `feature_flag_rollout_percentage` em `app-metrics.csv`.  

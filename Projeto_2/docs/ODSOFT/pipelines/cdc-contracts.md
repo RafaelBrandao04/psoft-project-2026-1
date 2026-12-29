@@ -163,5 +163,5 @@ Foram executados e verificados dois cenários controlados distintos (com `-Dpact
 
 ### 5.3 Melhorias Fundamentadas
 1. **Webhooks no Pact Broker:** configurar um *webhook* `contract_requiring_verification_published` para disparar automaticamente o job CI do fornecedor quando um consumidor altera um *pact*, reduzindo o tempo até à atualização da matriz de `can-i-deploy`.
-2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** o código Groovy já está implementado em `ci/service-pipeline.groovy`, faltando invocá-lo nas promoções `development → staging → production` assim que os ambientes da `#43` existirem.
+2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** o código Groovy já está implementado em `ci/service-pipeline.groovy`, e os ambientes da `#43` já existem; falta invocá-lo nas promoções `development → staging → production`.
 3. **Alargar CDC ao contrato HTTP `lms-readers → lms-authnusers`**. Quando os contratos do `lms-lendings` estiverem verificados no Broker do projeto, `PACT_CAN_I_DEPLOY_IGNORE` fica vazia.

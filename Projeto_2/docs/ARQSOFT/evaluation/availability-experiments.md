@@ -92,7 +92,7 @@ A primeira é a mais importante para o desenho: **competing consumers supõe que
 
 ## 5. Transita
 
-- Traefik com ≥ 2 instâncias: Iteração 3 (`#34`) e ambientes (`#43`, `#45`).
+- Traefik com ≥ 2 instâncias: feito nos ambientes da `#43` e ensaiado uma primeira vez ([ADD, secção 3.6](../system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)). Falta repetir no servidor da `#45` e justificar a escolha na Iteração 3 (`#34`).
 - Um só *snapshot* por pedido, combinado entre as réplicas *command*, e `503` enquanto o modelo está incompleto.
 - Aplicar a regra "só consome quem consegue tratar" e os limites do *relay* aos outros serviços, onde a Outbox é a mesma.
 - Limites da medição (um nó, 12 req/s, *n* = 2, PostgreSQL partilhado): ver [secção 5 da campanha](../../ODSOFT/measurement/availability-campaign.md#5-análise).

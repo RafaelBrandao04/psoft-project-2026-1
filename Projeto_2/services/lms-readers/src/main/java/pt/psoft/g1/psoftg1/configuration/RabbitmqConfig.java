@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * Durable RabbitMQ queues + Dead-Letter Queues (DLQ) for lms-readers (TM-04 / ISSUE-04).
  * Replaces non-durable AnonymousQueue from legacy starter code.
- * [TODO(#34)] Confirm final topology conventions with ISSUE-05.
+ * The names in use are listed in domain-events-catalog.md, section 2.1 (the same in the four services).
  */
 @Configuration
 @RequiredArgsConstructor

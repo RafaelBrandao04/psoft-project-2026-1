@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46)) — `[ODSOFT] Smoke Tests (Dev/Staging) e Suite de Testes de Validação Pós-Deploy`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (`#44`), `3.8` (`#48`) e `4.2` (`#49`)  
-> **Data de atualização:** `2026-12-28`  
-> **Progresso atual:** **~70% concluído** *(100% da Parte A autónoma concluída, revista, corrigida e revalidada localmente com `unittest` e contra `./infra/dev-up.sh`; faltam os ambientes separados Dev/Staging `#43`, a integração CD no Jenkins `#44` e a confirmação de reutilização em ≥2 fluxos para fechar a 100%)*
+> **Data de atualização:** `2026-12-29`  
+> **Progresso atual:** **~80% concluído** *(suites concluídas e executadas nos ambientes separados Dev e Staging da `#43`; faltam a integração CD no Jenkins `#44` e a confirmação de reutilização em ≥2 fluxos para fechar a 100%)*
 
 ---
 
@@ -21,7 +21,7 @@
 | [`../../../ci/validation/canary-validation.sh`](../../../ci/validation/canary-validation.sh) | Adaptador que o `canary.sh` (`#49`) chama por omissão: traduz as suas variáveis para argumentos da suite pós-deploy. Sem Python 3.8+ corre o `validate-release.sh`. |
 | [`../../../ci/service-pipeline.groovy`](../../../ci/service-pipeline.groovy) | Adicionados os helpers `pythonCmd()`, `withValidationCredentials()`, `_sanitizeReportName()`, `_validateInjectFailure()`, `smokeTest(Map)` e `postDeployValidation(Map)` com `hostHeader`, limpeza de relatórios antigos antes da execução e `junit` + `archiveArtifacts` dentro de `finally` (preserva evidências mesmo quando a falha bloqueia o pipeline). Nenhuma função de CI existente foi alterada. |
 | [`../../../ci/README.md`](../../../ci/README.md) | Documentada a pasta `ci/validation/` e os novos helpers Groovy. |
-| [`../../ODSOFT/pipelines/smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) | Documentação técnica completa: âmbito, separação `--gateway-url` vs. `--service-url` multi-réplica, contrato CLI/Groovy, resultados reais locais, **análise crítica** (falsos positivos/negativos, múltiplas réplicas, alternativas avaliadas, custo/manutenção) e pendências `TODO(#43)`/`TODO(#44)`. |
+| [`../../ODSOFT/pipelines/smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) | Documentação técnica completa: âmbito, separação `--gateway-url` vs. `--service-url` multi-réplica, contrato CLI/Groovy, resultados reais locais, **análise crítica** (falsos positivos/negativos, múltiplas réplicas, alternativas avaliadas, custo/manutenção) e pendência `TODO(#44)`. |
 | [`../../ODSOFT/odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) | Atualizado o mapa de artefactos, a linha `3.6` (`🟡`) e os pendentes imediatos. |
 
 ### Problemas identificados e corrigidos na revisão da Parte A
@@ -44,6 +44,12 @@
   - `post_deploy_validation.py` (`--service all --probe-count 2 --max-latency-ms 2000`): **30/30 PASS** (`2065,6 ms`, `exit 0`).
   - **4 falhas controladas:** *commit mismatch* (`7/9`, 2 falhas em `actuator_info#1/#2`), réplica #2 incontactável em `19999` (`7/9`, 2 falhas em `readiness#2`/`actuator_info#2`), `--inject-failure functional-404` (`16/17`, `542,8 ms`) e `--inject-failure latency-breach` (`6/14`, `472,8 ms`) — todas devolveram **`exit 1`** com relatórios JUnit/JSON válidos e **0 segredos** (`NO_SECRETS_IN_REPORTS`).
 
+### Execução nos ambientes da `#43` (`2026-12-29`)
+
+- **Staging (2 réplicas por serviço):** *smoke* **37/37**, pós-deploy **58/58**, `exit 0`; *commit* errado, falha funcional e latência injetada com `exit 1`.
+- **Dev (1 réplica por serviço):** *smoke* **24/24**, pós-deploy **43/43**, `exit 0`; *commit* errado e falha funcional com `exit 1`.
+- **Corrigido pelo caminho:** rota `/api/admin/feature-flags` em falta no *gateway* dos ambientes e um [`replica-probe.sh`](../../../infra/environments/replica-probe.sh) novo, que dá uma porta a cada réplica. Resultados completos na secção 4 de [`smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md).
+
 ---
 
 ## 2. Alinhamento com a rubrica ODSOFT `3.6` (Nível 5: 18–20)
@@ -51,9 +57,9 @@
 | Requisito da rubrica `3.6` | Estado | Evidência / Bloqueio |
 |---|---|---|
 | Verificações essenciais automatizadas e reproduzíveis | ✅ Feito | `ci/validation/` + `18/18` auto-testes + execução real local |
-| Execução nos dois ambientes separados (**Dev** e **Staging**) | 🔴 Pendente | Aguarda `ISSUE-14` (`#43`, Gonçalo) |
+| Execução nos dois ambientes separados (**Dev** e **Staging**) | 🟡 Feita à mão ✅ / Jenkins 🔴 | Todas as réplicas dos *stacks* da `#43`, com o *commit* esperado; falta no pipeline (`#44`) |
 | Logs/relatórios associados à versão/commit no pipeline | 🟡 Preparado | `actuator_info` valida commit + `junit`/`archiveArtifacts` em `finally`; aguarda builds CD em `#44` (Rafael) |
-| Demonstração de falha detetada antes da progressão | 🟡 Local ✅ / CI 🔴 | 4 falhas controladas validadas localmente (`exit 1`); falta build bloqueado no Jenkins (`#44`) |
+| Demonstração de falha detetada antes da progressão | 🟡 Local ✅ / CI 🔴 | Falhas controladas em `dev-up.sh`, Dev e Staging (`exit 1`); falta build bloqueado no Jenkins (`#44`) |
 | Avaliação de alternativas, limites de cobertura, fiabilidade e custo | ✅ Feito | [`smoke-and-validation.md` Secção 5](../../ODSOFT/pipelines/smoke-and-validation.md#5-análise-crítica-cobertura-riscos-alternativas-e-manutenção) |
 | Reutilização da suite pós-deploy em ≥2 fluxos (`3.1`, `3.8`, `4.2`) | 🟡 1 de 2 | Ligada ao Canary (`#49`), ensaiada em Swarm local; falta `#44` ou `#48` |
 
@@ -63,15 +69,14 @@
 
 | # | Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
-| 1 | **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod (≥2 réplicas) | **Gonçalo** | Executar as suites contra os ambientes separados **Dev** e **Staging**, passando `--service-url` para cada réplica. |
-| 2 | **`ISSUE-15` (`#44`)** — Promoção CD (Serviços A e B) | **Rafael** | Integrar `ci.smokeTest(...)` nas etapas Dev e Staging e `ci.postDeployValidation(...)` no Serviço A (`lms-books`), arquivando builds Jenkins de **sucesso** e **falha induzida a bloquear progressão**. |
+| 1 | ✅ **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod (≥2 réplicas) | **Gonçalo** | Feito em `2026-12-29`: suites executadas em Dev e Staging. |
+| 2 | **`ISSUE-15` (`#44`)** — Promoção CD (Serviços A e B) | **Rafael** | Integrar `ci.smokeTest(...)` nas etapas Dev e Staging, com o `gatewayUrl` e os `serviceUrl` de cada ambiente (sem eles, a suite verifica as portas do `dev-up.sh`), e `ci.postDeployValidation(...)` no Serviço A (`lms-books`), arquivando builds Jenkins de **sucesso** e **falha induzida a bloquear progressão**. |
 | 3 | **`ISSUE-19` (`#48`) / `ISSUE-20` (`#49`)** — Blue/Green / Canary | **Daniel / Rafael** | Confirmar a reutilização real num 2.º fluxo (`#44` Serviço A ou `#48` *dark* Blue/Green). O Canary (`#49`) já a usa. |
 | 4 | **`ISSUE-20` (`#49`)** — Canary no Jenkins | **Rafael** | Repetir o job `lms-books-canary` com esta suite: os *builds* #1 a #4 correram com o `validate-release.sh`, que só é usado agora em máquinas sem Python 3.8+. |
 
 ---
 
-## 4. Como fechar os últimos ~30%
+## 4. Como fechar os últimos ~20%
 
-1. Assim que a `#43` entregar os stacks Dev/Staging, configurar os `--service-url` por ambiente/réplica e confirmar `readiness#N` + `actuator_info#N` em todas as réplicas.
-2. Assim que a `#44` ligar `ci.smokeTest` e `ci.postDeployValidation`, registar em [`smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) os números dos builds Jenkins (sucesso Dev+Staging e falha controlada bloqueando a progressão).
-3. Registar a reutilização nos fluxos `#48`/`#49`, passar `3.6` para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.
+1. Assim que a `#44` ligar `ci.smokeTest` e `ci.postDeployValidation`, registar em [`smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) os números dos builds Jenkins (sucesso Dev+Staging e falha controlada bloqueando a progressão).
+2. Registar a reutilização nos fluxos `#48`/`#49`, passar `3.6` para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.

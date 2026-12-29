@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * Durable RabbitMQ queues + DLQ for lms-authnusers (TM-04 / ISSUE-04 & ISSUE-08).
- * [TODO(#34)] Confirm final topology conventions with ISSUE-05.
+ * The names in use are listed in domain-events-catalog.md, section 2.1 (the same in the four services).
  */
 @Configuration
 @RequiredArgsConstructor

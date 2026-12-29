@@ -4,8 +4,8 @@
 > **Autor / Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `4.4` — *Release Gradual* (**13,5%** global, avaliação estritamente individual) e `4.1` — *Exposição progressiva sem interrupção observável* (**9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
-> **Data de atualização:** `2026-12-28`  
-> **Estado atual:** 🟡 **Implementada e medida em Swarm local com 2 réplicas** (secção 6, medições preliminares). Falta repetir a campanha como oficial depois de `#31` (`ISSUE-02`), `#43` (`ISSUE-14`), `#45` (`ISSUE-16`) e do congelamento `v1.0-frozen` de `#47` (`ISSUE-18`).
+> **Data de atualização:** `2026-12-29`  
+> **Estado atual:** 🟡 **Implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** (secção 6, medições preliminares). Falta repetir a campanha como oficial depois de `#31` (`ISSUE-02`), `#45` (`ISSUE-16`) e do congelamento `v1.0-frozen` de `#47` (`ISSUE-18`).
 
 ---
 
@@ -110,7 +110,7 @@ O modo `--test-rollback` prova esse caminho: na etapa `25%` o limite do `p95` pa
 
 ## 6. Resultados da Campanha `C-ROLLOUT-REL` (`ODSOFT 4.1` & `4.4`)
 
-> **Medições preliminares**, com o protocolo em `v0.10-pre-freeze`. A campanha oficial repete-se quando estiverem fechados os limiares (`#31`), o Staging com ≥2 réplicas (`#43`), o *host* (`#45`) e o protocolo `v1.0-frozen` (`#47`).
+> **Medições preliminares**, com o protocolo em `v0.10-pre-freeze`. A campanha oficial repete-se quando estiverem fechados os limiares (`#31`), o *host* (`#45`) e o protocolo `v1.0-frozen` (`#47`).
 
 **Condições:** Swarm local com **2 réplicas** de `lms-authnusers` atrás do Traefik, PostgreSQL e RabbitMQ; 10 pedidos/s contínuos a `GET /api/users/me`; coorte de 100 contas; etapas de 30 s; portátil com Windows 11, 8 CPUs e 20 GB, com o `k6` na mesma máquina. Código sobre o commit `fac533a`, com alterações ainda por commitar.
 
@@ -148,13 +148,31 @@ Na etapa `25%`, o limite do `p95` é baixado de propósito para `0 ms`. O *gate*
 
 A decisão é a do *gate* real, mas a causa é artificial: a funcionalidade não tinha nenhum defeito. Os tempos da série do `k6` têm resolução de 1 s.
 
-### 6.3 O que estes resultados não provam
+### 6.3 Ensaio no Staging da `#43` (1 repetição)
 
-- São 2 repetições de cada cenário numa só máquina, que também gerava a carga: não se extrapolam para Staging.
+Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-29`): 4 microserviços e *gateway* com 2 réplicas cada, imagens do *commit* `c9cf746`, na mesma máquina. Réplicas verificadas uma a uma através do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh).
+
+| Etapa | Pedidos | `p50` ms | `p95` ms | `p99` ms | Contas incluídas (de 100) | Veredicto |
+|---|---:|---:|---:|---:|---:|---|
+| `0%` | 320 | 15,8 | 61,4 | 87,6 | 0 | PASS |
+| `10%` | 310 | 12,0 | 23,4 | 32,2 | 8 | PASS |
+| `25%` | 310 | 10,9 | 19,0 | 29,1 | 26 | PASS |
+| `50%` | 310 | 10,6 | 19,3 | 31,2 | 54 | PASS |
+| `100%` | 359 | 10,0 | 16,5 | 25,6 | 100 | PASS |
+| **Total da execução** | **1651** | **11,4** | **32,4** | **61,5** | | **0 erros** |
+
+- **Recuo automático aos `25%`:** 1351 pedidos, 0 erros; funcionalidade desligada 1,2 s depois da decisão e coorte inteira verificada (0 de 100) aos 5,3 s.
+- **Audiência:** em cada etapa entram tantas contas como no Swarm local, com 0 desvios.
+- **A etapa `0%` foi a mais lenta** e a funcionalidade ainda estava desligada, por isso não é um custo dela. O ambiente tinha arrancado há poucos minutos; a causa não foi investigada.
+- O total inclui pedidos que não pertencem a nenhuma etapa, como em 6.1.
+
+### 6.4 O que estes resultados não provam
+
+- São 2 repetições em Swarm local e 1 no Staging, sempre na mesma máquina, que também gerava a carga: não se extrapolam para o servidor remoto (`#45`).
 - 10 pedidos/s ficam longe da carga alvo do protocolo (40 pedidos/s). Provam continuidade, não capacidade.
 - O limite de 300 ms é provisório até ao fecho da `#31`.
 
-**Dados:** [progressão r1](../../../campaigns/rollout-release/gradual/results/20261228-215134_swarm-local_gradual-release_r1/), [progressão r2](../../../campaigns/rollout-release/gradual/results/20261228-215635_swarm-local_gradual-release_r2/), [recuo r1](../../../campaigns/rollout-release/gradual/results/20261228-220113_swarm-local_gradual-release-rollback_r1/) e [recuo r2](../../../campaigns/rollout-release/gradual/results/20261228-220534_swarm-local_gradual-release-rollback_r2/).
+**Dados:** [progressão r1](../../../campaigns/rollout-release/gradual/results/20261228-215134_swarm-local_gradual-release_r1/), [progressão r2](../../../campaigns/rollout-release/gradual/results/20261228-215635_swarm-local_gradual-release_r2/), [recuo r1](../../../campaigns/rollout-release/gradual/results/20261228-220113_swarm-local_gradual-release-rollback_r1/) e [recuo r2](../../../campaigns/rollout-release/gradual/results/20261228-220534_swarm-local_gradual-release-rollback_r2/); Staging: [progressão](../../../campaigns/rollout-release/gradual/results/20261229-003033_staging_gradual-release_r1/) e [recuo](../../../campaigns/rollout-release/gradual/results/20261229-003453_staging_gradual-release-rollback_r1/).
 
 ---
 

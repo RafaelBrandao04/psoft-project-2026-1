@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Daniel Silva (`1231046`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Database-per-Service**, **Transactional Outbox**, **Domain Events**)  
-> **Estado:** 🟡 **Desenho fechado e alinhado com a Iteração 1 (`#32`) e com a notação das vistas das aulas** — aguardam-se apenas os pontos de sincronização assinalados com `TODO(#31)` (`ISSUE-02`) e `TODO(#34)` (`ISSUE-05`).
+> **Estado:** 🟡 **Desenho fechado e alinhado com a Iteração 1 (`#32`) e com a notação das vistas das aulas** — aguardam-se apenas os cenários do PO, assinalados com `TODO(#31)` (`ISSUE-02`).
 
 ---
 
@@ -184,7 +184,22 @@ Resultados preliminares do Rafael (`2026-12-28`, 2 repetições por falha), inte
 | `QA-AVAIL-01` (1 réplica em baixo) | Falhou com a configuração inicial do *gateway* (7,0 % · 8,8 % de erros); 0 % depois de a corrigir | A redundância não chega: o *gateway* precisa de um *timeout* de ligação curto e de repetir as leituras |
 | `QA-AVAIL-02` (RabbitMQ em baixo cerca de 55 s) | 0 eventos perdidos, 0 escritas falhadas, reconciliação em 0,7 s · 2,0 s | Confirma a Outbox. Mostrou também que um lote por intervalo é lento: corrigido no *relay* (secção 4.2) |
 | `QA-AVAIL-03` (canal de notificação) | Não medido | Continua só com testes automáticos |
-| `QA-AVAIL-04` (MongoDB ou Traefik) | Falha do MongoDB contida e sem perda de dados; o Traefik único pára tudo 8,5–8,8 s | O *gateway* continua a ser um ponto único de falha até haver ≥ 2 instâncias (`#34`, `#43`) |
+| `QA-AVAIL-04` (MongoDB ou Traefik) | Falha do MongoDB contida e sem perda de dados; o Traefik único pára tudo 8,5–8,8 s | Os ambientes da `#43` têm 2 réplicas do *gateway*, e a queda de uma já não pára o sistema (ver abaixo) |
+
+**Queda de uma das 2 réplicas do *gateway*** (Daniel, `2026-12-29`, Staging da `#43`, 2 repetições, mata-se uma das 2 réplicas com 20 pedidos/s e uma ligação nova por pedido, 900 pedidos por medição; preliminar, [dados](../../../ODSOFT/provisioning/evidence/gateway-replica-kill.txt)):
+
+| Origem dos pedidos | Falhas (r1 · r2) | Duração das falhas |
+|---|---|---|
+| Rede interna do *stack* | 1 · 1 em 900 (0,11 %) | Só no instante da queda |
+| Porta publicada `8300`, no Docker Desktop | 36 · 49 em 900 (4,0 % · 5,4 %) | Até ao fim da medição (30 s após a queda); duração real desconhecida |
+
+As 2 réplicas voltaram a estar saudáveis em 12,4 s · 12,2 s. A redundância elimina a paragem total: de dentro da rede, as falhas ficam abaixo do limite de 1 % que o `QA-AVAIL-01` fixa para a queda de uma réplica. Pela porta publicada, este ensaio não permite concluir:
+
+- **Duração desconhecida:** as últimas falhas são de 30,6 s · 27,4 s depois da queda, e o tráfego acabou por volta dos 30 s.
+- **Parte das falhas pode vir do gerador:** quase todas são `ETIMEDOUT`, e a mais longa durou 271 ms. Por omissão, o Node desiste de um endereço ao fim de 250 ms quando o nome tem vários. Um cliente que esperasse mais podia ter sido servido.
+- **Origem por separar:** pode ser o encaminhamento de entrada do Swarm ou o reencaminhamento do Docker Desktop.
+
+A repetir no servidor Linux da `#45`, com um *timeout* de ligação explícito (`autoSelectFamily: false` no Node), pelo menos 2 minutos de tráfego depois da queda e o *script* do gerador guardado no repositório.
 
 **Limite que fica em aberto:** a medição mostrou que uma réplica sem a sua BD não deve continuar a tirar eventos da fila. O `lms-books` já deixa de consumir nesse caso. No `lms-readers`, no `lms-authnusers` e no `lms-lendings`, um evento que falhe 5 vezes com o PostgreSQL em baixo (cerca de 15 s) vai para a DLQ e tem de ser reenviado à mão. Não se perde, mas não recupera sozinho.
 
@@ -226,7 +241,7 @@ CREATE TABLE outbox_events (
     aggregate_id    VARCHAR(128) NOT NULL,            -- Ex.: readerNumber, username ou sagaId
     event_type      VARCHAR(100) NOT NULL,            -- Ex.: 'ReaderClosureRequested'
     event_version   INT          NOT NULL DEFAULT 1,  -- Versionamento do esquema (ASR-COMPAT)
-    routing_key     VARCHAR(128) NOT NULL,            -- Alinhado com topologia RabbitMQ [TODO(#34)]
+    routing_key     VARCHAR(128) NOT NULL,            -- Topologia: domain-events-catalog.md, secção 2.1
     correlation_id  UUID,                             -- sagaId ou traceId
     payload         TEXT         NOT NULL,            -- JSON serializado do envelope DomainEvent
     status          VARCHAR(20)  NOT NULL DEFAULT 'PENDING', -- PENDING | PUBLISHED | FAILED
@@ -287,7 +302,7 @@ CREATE INDEX idx_outbox_pending
 ## 5. Modelos Visuais — Vistas Nível 3 (`lms-readers`, `lms-authnusers`) e Fluxo de Eventos (`ARQSOFT 1.2`)
 
 > **Alinhado com a [ADD Iteração 1](add-iteracao-1-perf-apiled.md) (`#32`) e com as [vistas das aulas](../architectural-views.md):** diagramas em notação UML (*Business-Architectural-Implementation Views × Granularity*, Clean Architecture no N3, Manifestação `<<manifest>>` e `Publish API`/`Notify API` no *broker*). Fontes editáveis em `drawio/` (abrem no Visual Paradigm Online / draw.io).  
-> **[TODO(#34) — Alinhamento com `ISSUE-05` (Gonçalo):]** Confirmar nomes finais de *exchanges*, *queues* e eventos das Sagas no fluxo de eventos.
+> **Nomes de *exchanges*, filas e eventos:** os do [catálogo, secção 2.1](../domain-events-catalog.md#21-topologia-rabbitmq-em-uso), confirmados nos 4 serviços.
 
 ### 5.1 Nível 3 — `lms-readers` (VA N3, VI N3 e Manifestação)
 
@@ -344,7 +359,7 @@ Cada microserviço publica eventos de domínio pela sua Outbox consumindo a `Pub
 - [x] Catálogo completo de eventos e esquemas JSON em [domain-events-catalog.md](../domain-events-catalog.md).
 - [x] Vistas N3 (`VA_N3`, `VI_N3`, `VA_to_VI_N3`) de `lms-readers` e `lms-authnusers`, fluxo de eventos (`VA_N2_EventFlow`) e diagrama de alternativas (`ALT_TM04_Outbox`) na notação UML das aulas (`drawio/` + PNG).
 - [ ] **`TODO(#31)` (`ISSUE-02`, Gonçalo):** atualizar a Secção 2 com os IDs e valores numéricos finais dos cenários `ASR-AVAIL` e `ASR-COMPAT` acordados com o PO.
-- [ ] **`TODO(#34)` (`ISSUE-05`, Gonçalo):** validar/alinhar nomes finais de *exchanges*, *routing keys* e eventos das Sagas (RF1–RF3) no catálogo e nos diagramas.
+- [x] Nomes de *exchanges*, filas, *routing keys* e eventos das Sagas (RF1–RF3) confirmados nos 4 serviços e num *broker* real (catálogo, secção 2.1).
 - [x] `top5`, `top5ByGenre` e `{year}/{seq}/lendings` servidos por `lms-readers` a partir da cópia local (`TM-05`).
-- [ ] **`ISSUE-10` (Gonçalo):** publicar `LendingCreated` com `genre` e `startDate`, e o evento novo `LendingRenewed` (catálogo, secção 3.2).
+- [x] **`ISSUE-10` (Gonçalo):** `LendingCreated` publicado com `genre` e `startDate`, e o evento novo `LendingRenewed` (catálogo, secção 3.2).
 - [x] **`ISSUE-03` (`#32`, Rafael):** nomes dos contentores e fronteiras do *gateway* / Strangler Fig alinhados com o C4 Nível 2 da [ADD Iteração 1](add-iteracao-1-perf-apiled.md).

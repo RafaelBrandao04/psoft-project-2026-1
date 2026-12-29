@@ -20,7 +20,7 @@ import java.util.UUID;
 /**
  * Idempotent RabbitMQ consumer for RF2 account deactivation and compensation (ISSUE-08 / ISSUE-09).
  * Transactions are owned by IdempotentEventProcessor, so a rejected Saga step still publishes its failure event.
- * [TODO(#34)] Confirm final event names and routing keys once ISSUE-05 is finalized.
+ * The names in use are listed in domain-events-catalog.md, section 2.1 (the same in the four services).
  */
 @Component
 @RequiredArgsConstructor

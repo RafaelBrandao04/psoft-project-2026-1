@@ -285,7 +285,8 @@ services:
                 traefik.http.services.authnusers.loadbalancer.healthcheck.path: /actuator/health/readiness
                 traefik.http.services.authnusers.loadbalancer.healthcheck.interval: 5s
                 traefik.http.routers.authnusers.rule: >-
-                    PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/users/me`)
+                    PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/admin/feature-flags`)
+                    || PathPrefix(`/api/users/me`)
                 traefik.http.routers.authnusers.entrypoints: web
                 traefik.http.routers.authnusers.priority: "100"
                 traefik.http.routers.authnusers.service: authnusers
@@ -437,6 +438,9 @@ services:
 networks:
     edge:
         driver: overlay
+        # The checks of each replica (#46) and the telemetry of the campaigns (#47, #52) join this network with a
+        # temporary container: no replica publishes a port. The databases and the broker stay out of reach
+        attachable: true
     messaging:
         driver: overlay
         internal: true
