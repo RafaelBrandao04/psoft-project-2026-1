@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) · **Cadeira:** ARQSOFT (`2.4` — 12,5% nominal, até 18% na grelha)  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Desenho base:** [`experimental-evaluation-design.md`](experimental-evaluation-design.md) · **Decisões ADD avaliadas:** [`TM-01`, `TM-02`, `TM-03`](../system-to-be/ADD/add-iteracao-1-perf-apiled.md) (`ISSUE-03`)  
-> **Artefactos reutilizados de ODSOFT (`C1`):** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v0.10-pre-freeze`, *por atualizar para `v1.0-frozen` + SHA*)  
-> **Estado (`2026-12-29`):** 🟡 **Fase A concluída** — scripts comparáveis prontos (`monolith-bench.yml`, `load-mix.js`, `measure_propagation_lag.py`, `run-campaign.sh`); medições oficiais aguardam `#31`, `#45` e `#47`.
+> **Artefactos reutilizados de ODSOFT (`C1`):** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v0.11-pre-freeze`, *por atualizar para `v1.0-frozen` + SHA*)  
+> **Estado (`2026-12-29`):** 🟡 **Scripts prontos e ensaiados** com 1 repetição (secção 2.3); medições oficiais aguardam `#31`, `#45` e `#47`.
 
 ---
 
@@ -39,6 +39,32 @@ Todas as configurações correm no **mesmo *hardware***, com os mesmos limites p
 |---|---:|---:|---:|---:|---:|---|
 | Nominal (`20 req/s`) | *pendente* | *pendente* | *pendente* | *pendente* | *pendente* | `p95 ≤ 1000 ms` |
 | Pico (`60 req/s`) | *pendente* | *pendente* | *pendente* | *pendente* | *pendente* | `p95 ≤ 5000 ms` |
+
+### 2.3 Ensaio preliminar de `2026-12-29` (`v0.10-pre-freeze`, `n = 1`)
+
+Uma repetição por configuração, na mesma máquina, *commit* `5ccbfc6`: 28 809 pedidos, 0 erros. **As latências totais estão inflacionadas:** o `load-mix.js` desta versão fazia os *logins* em rajadas de 8 (corrigido na `v0.11`, [protocolo, secção 1.3](../../ODSOFT/measurement/measurement-protocol.md#13-versões-e-execuções-anteriores-ao-congelamento)). As três configurações receberam a mesma carga, por isso comparam-se entre si, mas não com execuções posteriores.
+
+| Configuração | Perfil | `throughput` (req/s) | `p50` (ms) | `p95` (ms) | `p99` (ms) | Livro p95 | Pesquisa p95 | Escrita p95 | Evidência |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Monólito P1 | Nominal | 19,9 | 7,6 | 237,3 | 688,3 | 66,9 | 11,8 | 79,3 | [`summary`](../../../campaigns/load/results/20261229-210330_p1-nominal_r1/summary.md) |
+| P2, 1 instância | Nominal | 19,9 | 10,1 | 781,7 | 1350,4 | 31,3 | 33,8 | 78,1 | [`summary`](../../../campaigns/load/results/20261229-211734_p2-1replica-nominal_r1/summary.md) |
+| P2, 2 réplicas | Nominal | 19,8 | 10,9 | 525,8 | 908,8 | 54,2 | 39,4 | 130,5 | [`summary`](../../../campaigns/load/results/20261229-212708_staging-nominal_r1/summary.md) |
+| Monólito P1 | Pico | 59,6 | 19,5 | 672,8 | 901,6 | 197,1 | 31,7 | 262,9 | [`summary`](../../../campaigns/load/results/20261229-210330_p1-peak_r1/summary.md) |
+| P2, 1 instância | Pico | 58,0 | 9,5 | 1174,1 | 4328,2 | 30,6 | 46,8 | 84,5 | [`summary`](../../../campaigns/load/results/20261229-211734_p2-1replica-peak_r1/summary.md) |
+| P2, 2 réplicas | Pico | 59,4 | 11,8 | 546,2 | 816,1 | 49,2 | 47,6 | 123,1 | [`summary`](../../../campaigns/load/results/20261229-212708_staging-peak_r1/summary.md) |
+
+| Propagação CQRS | Perfil | Amostras OK | `p50` (ms) | `p95` (ms) | `p99` (ms) | Critério |
+|---|---|---:|---:|---:|---:|---|
+| P2, 1 instância | Nominal | 20/20 | 273,5 | 334,3 | 430,1 | cumprido (`≤ 1000 ms`) |
+| P2, 2 réplicas | Nominal | 20/20 | 273,5 | 378,9 | 438,2 | cumprido (`≤ 1000 ms`) |
+| P2, 1 instância | Pico | 20/20 | 304,5 | 393,4 | 429,1 | cumprido (`≤ 5000 ms`) |
+| P2, 2 réplicas | Pico | 20/20 | 288,5 | 469,8 | 481,2 | cumprido (`≤ 5000 ms`) |
+
+O que o ensaio sugere, a confirmar com `n = 3`:
+- **O gargalo é a autenticação, não o catálogo.** No pico com 1 instância, o `lms-authnusers` gastou em média 88 % do seu CPU e o *login* teve `p95` de 4,9 s. Com 2 réplicas, cada uma ficou perto de 50 % e o `p95` do *login* desceu para 0,9 s.
+- **CQRS e MongoDB ajudam a consulta por ISBN no pico** (`p95` de 197 ms no P1 para 31 e 49 ms no P2), mas não a pesquisa: com 10 livros, o `LIKE` em H2 foi mais rápido (32 ms) do que o MongoDB atrás do *gateway* (47 e 48 ms). Este *dataset* não chega para mostrar o gargalo B3.
+- **As escritas ficam mais isoladas do pico no P2:** o `p95` do `PATCH` passou de 79 para 263 ms no P1 e quase não mudou no P2.
+- **Em carga nominal, o P1 teve melhor `p95` total** (237 ms contra 782 e 526 ms), com a ressalva da rajada.
 
 ---
 

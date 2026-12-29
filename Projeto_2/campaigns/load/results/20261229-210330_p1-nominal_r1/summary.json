@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "run_id": "20261229-210333_p1-nominal_r1",
+    "campaign": "load",
+    "scenario": "p1-nominal",
+    "environment": "p1-monolith",
+    "repetition": 1,
+    "timestamp_utc": "2026-12-29T21:03:33Z",
+    "protocol_version": "v0.10-pre-freeze",
+    "author": "Daniel Silva",
+    "notes": "",
+    "git": {
+      "commit": "5ccbfc619053d0cb91a0eaf6094c9d5fea54df85",
+      "branch": "main",
+      "dirty": false
+    },
+    "orchestrator": "compose",
+    "host": {
+      "hostname": "LAPTOP-DNOG4F6T",
+      "os": "Windows 11",
+      "arch": "AMD64",
+      "cpu_cores": 8,
+      "ram_mb": 20259.3
+    },
+    "tools": {
+      "k6_version": "grafana/k6:0.54.0 (Docker)",
+      "python_version": "3.12.10"
+    },
+    "docker": {
+      "available": true,
+      "server_version": "29.1.2",
+      "swarm_state": "active"
+    },
+    "targets": {
+      "filter": "monolith",
+      "containers_count": 1,
+      "containers": [
+        {
+          "name": "lms-monolith-bench",
+          "image": "lmsmonolith:0.0.1-SNAPSHOT",
+          "image_id": "sha256:9aee44209c4e016b0bc4b1d93e8acdf271af2d973f43ee246ec3a9fddcafe253",
+          "repo_digests": [
+            "lmsmonolith@sha256:9aee44209c4e016b0bc4b1d93e8acdf271af2d973f43ee246ec3a9fddcafe253"
+          ],
+          "container_id": "0ca6eb9450af",
+          "status": "Up About a minute (healthy)",
+          "health": "healthy",
+          "ports": "0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp"
+        }
+      ],
+      "swarm_services_count": 0,
+      "swarm_services": []
+    }
+  },
+  "k6": {
+    "requests_scope": "phase:measure",
+    "total_requests": 2402,
+    "throughput_rps": 19.93810768784226,
+    "latency_avg_ms": 42.185252053288835,
+    "latency_p50_ms": 7.60837,
+    "latency_p90_ms": 71.83461559999999,
+    "latency_p95_ms": 237.30080014999965,
+    "latency_p99_ms": 688.3102880199982,
+    "latency_max_ms": 1375.008678,
+    "error_rate_pct": 0.0,
+    "status_2xx": 2402,
+    "status_4xx": null,
+    "status_5xx": null,
+    "status_transport": null,
+    "status_unexpected_4xx": 0,
+    "observed_availability_pct": 100.0,
+    "useful_availability_pct": 100.0,
+    "availability_basis": "5xx+transport",
+    "checks_pass_pct": 100.0,
+    "dropped_iterations": 0,
+    "vus_max": 41
+  },
+  "availability_per_second": {
+    "seconds": 122,
+    "seconds_available": 122,
+    "availability_pct": 100.0,
+    "longest_outage_s": 0
+  },
+  "recovery": null,
+  "events": [],
+  "telemetry": {
+    "duration_observed_s": 120.16,
+    "containers": {
+      "lms-monolith-bench": {
+        "samples": 61,
+        "cpu_avg_pct": 38.75557377049181,
+        "cpu_p95_pct": 86.84,
+        "cpu_max_pct": 96.42,
+        "mem_avg_mib": 399.47704918032787,
+        "mem_max_mib": 418.4,
+        "net_rx_max_mb": 4.29,
+        "net_tx_max_mb": 5.9
+      }
+    },
+    "swarm_services": {},
+    "http_probes": {
+      "monolith": {
+        "url": "http://localhost:8081/actuator/health",
+        "samples": 61,
+        "ok_2xx": 57,
+        "availability_pct": 93.44262295081968,
+        "latency_avg_ms": 1819.4754098360656,
+        "latency_p95_ms": 2016.0
+      }
+    }
+  }
+}
