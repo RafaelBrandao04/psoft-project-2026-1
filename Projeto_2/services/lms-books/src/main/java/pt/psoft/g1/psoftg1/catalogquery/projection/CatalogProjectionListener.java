@@ -7,8 +7,12 @@ import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /**
- * Lets this replica take events from the shared projection queue only while it reaches its MongoDB. Every query
+ * Lets this replica take events from the shared projection queues only while it reaches its MongoDB. Every query
  * replica competes for the same queue, so a replica that cannot write (MongoDB unreachable, or a broken version
  * during an update) would take events from the healthy ones and lose them to the DLQ. {@link ReadModelBootstrap}
  * decides: the consumption starts with the first successful check, stops with a failure and resumes with the next
@@ -18,11 +22,13 @@ import org.springframework.stereotype.Component;
 public class CatalogProjectionListener {
 
     static final String ID = "catalog-projection";
+    static final String ACTIVITY_ID = "activity-projection";
+    private static final List<String> IDS = List.of(ID, ACTIVITY_ID);
     private static final Logger log = LoggerFactory.getLogger(CatalogProjectionListener.class);
 
     private final RabbitListenerEndpointRegistry registry;
     private final boolean enabled;
-    private boolean stopping;
+    private final Set<String> stopping = new HashSet<>();
 
     /** The standard auto-startup property still turns the consumption off completely (tests without a broker). */
     public CatalogProjectionListener(RabbitListenerEndpointRegistry registry,
@@ -33,12 +39,13 @@ public class CatalogProjectionListener {
 
     /** Starts consuming; does nothing if it already is, or while a stop is still finishing (the next check starts it). */
     public synchronized void resume() {
-        MessageListenerContainer container = registry.getListenerContainer(ID);
-        if (!enabled || stopping || container == null || container.isRunning()) {
-            return;
+        for (String id : IDS) {
+            MessageListenerContainer container = registry.getListenerContainer(id);
+            if (enabled && !stopping.contains(id) && container != null && !container.isRunning()) {
+                container.start();
+                log.info("[BOOKS-QUERY] Consuming the events of {}", id);
+            }
         }
-        container.start();
-        log.info("[BOOKS-QUERY] Consuming the catalogue events");
     }
 
     /**
@@ -46,16 +53,17 @@ public class CatalogProjectionListener {
      * that thread has returned its message to the queue.
      */
     public synchronized void pause() {
-        MessageListenerContainer container = registry.getListenerContainer(ID);
-        if (stopping || container == null || !container.isRunning()) {
-            return;
+        for (String id : IDS) {
+            MessageListenerContainer container = registry.getListenerContainer(id);
+            if (!stopping.contains(id) && container != null && container.isRunning()) {
+                stopping.add(id);
+                container.stop(() -> stopped(id));
+                log.warn("[BOOKS-QUERY] Read model unavailable: the events of {} stay in the queue", id);
+            }
         }
-        stopping = true;
-        container.stop(this::stopped);
-        log.warn("[BOOKS-QUERY] Read model unavailable: the catalogue events stay in the queue");
     }
 
-    private synchronized void stopped() {
-        stopping = false;
+    private synchronized void stopped(String id) {
+        stopping.remove(id);
     }
 }

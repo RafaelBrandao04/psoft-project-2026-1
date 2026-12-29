@@ -14,14 +14,19 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import pt.psoft.g1.psoftg1.catalogquery.model.AuthorDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.BookDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.ReadModelIndexes;
+import pt.psoft.g1.psoftg1.catalogquery.model.ReadModelMarker;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
 import pt.psoft.g1.psoftg1.shared.events.CatalogEvents;
+import pt.psoft.g1.psoftg1.shared.events.LibraryActivityEvents;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -41,6 +46,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *     asks for one snapshot, which republishes the current state of every aggregate (the version rule ignores what
  *     is already there).</li>
  * </ul>
+ * The lendings and the interests of the readers come from other services, which are asked in the same way
+ * (LibrarySnapshotRequested) until lms-lendings has sent its whole history ({@link ReadModelMarker}), at most once per
+ * {@code lms.read-model.history-retry}, and after a MongoDB failure.
+ * <p>
  * The same checks decide whether this replica consumes events ({@link CatalogProjectionListener}).
  * <p>
  * Only a request, with no state on the command side: if it is lost, the next check asks again. The indexes are
@@ -61,22 +70,26 @@ public class ReadModelBootstrap {
     private final ReadModelIndexes indexes;
     private final CatalogProjectionListener listener;
     private final Duration emptyRetry;
+    private final Duration historyRetry;
     private final Clock clock;
 
     private final AtomicBoolean failedSinceLastRequest = new AtomicBoolean();
     private volatile Instant lastEmptyRequest;
+    private volatile Instant lastHistoryRequest;
 
     @Autowired
     public ReadModelBootstrap(MongoTemplate mongo, RabbitTemplate rabbitTemplate, RabbitmqProperties props,
                               ObjectMapper objectMapper, ReadModelIndexes indexes,
                               CatalogProjectionListener listener,
-                              @Value("${lms.read-model.empty-retry:PT1M}") Duration emptyRetry) {
-        this(mongo, rabbitTemplate, props, objectMapper, indexes, listener, emptyRetry, Clock.systemUTC());
+                              @Value("${lms.read-model.empty-retry:PT1M}") Duration emptyRetry,
+                              @Value("${lms.read-model.history-retry:PT5M}") Duration historyRetry) {
+        this(mongo, rabbitTemplate, props, objectMapper, indexes, listener, emptyRetry, historyRetry,
+                Clock.systemUTC());
     }
 
     ReadModelBootstrap(MongoTemplate mongo, RabbitTemplate rabbitTemplate, RabbitmqProperties props,
                        ObjectMapper objectMapper, ReadModelIndexes indexes,
-                       CatalogProjectionListener listener, Duration emptyRetry, Clock clock) {
+                       CatalogProjectionListener listener, Duration emptyRetry, Duration historyRetry, Clock clock) {
         this.mongo = mongo;
         this.rabbitTemplate = rabbitTemplate;
         this.props = props;
@@ -84,6 +97,7 @@ public class ReadModelBootstrap {
         this.indexes = indexes;
         this.listener = listener;
         this.emptyRetry = emptyRetry;
+        this.historyRetry = historyRetry;
         this.clock = clock;
     }
 
@@ -112,15 +126,23 @@ public class ReadModelBootstrap {
     }
 
     private void check(boolean atStart) {
-        String reason;
+        String catalogReason = null;
+        String historyReason = null;
         try {
             boolean empty = mongo.estimatedCount(BookDocument.class) == 0
                     && mongo.estimatedCount(AuthorDocument.class) == 0;
             if (failedSinceLastRequest.get()) {
-                reason = READ_MODEL_RECOVERED;
-            } else if (empty && (atStart || emptyRetryDue())) {
-                reason = EMPTY_READ_MODEL;
+                catalogReason = READ_MODEL_RECOVERED;
+                historyReason = READ_MODEL_RECOVERED;
             } else {
+                if (empty && (atStart || due(lastEmptyRequest, emptyRetry))) {
+                    catalogReason = EMPTY_READ_MODEL;
+                }
+                if (historyMissing() && due(lastHistoryRequest, historyRetry)) {
+                    historyReason = EMPTY_READ_MODEL;
+                }
+            }
+            if (catalogReason == null && historyReason == null) {
                 listener.resume();
                 return;
             }
@@ -132,33 +154,50 @@ public class ReadModelBootstrap {
         }
         listener.resume();
         try {
-            requestSnapshot(reason);
+            if (catalogReason != null) {
+                request(CatalogEvents.CATALOG_SNAPSHOT_REQUESTED,
+                        props.getRoutingKeys().getCatalogSnapshotRequested(), catalogReason);
+                lastEmptyRequest = clock.instant();
+            }
+            if (historyReason != null) {
+                request(LibraryActivityEvents.LIBRARY_SNAPSHOT_REQUESTED,
+                        props.getRoutingKeys().getLibrarySnapshotRequested(), historyReason);
+                lastHistoryRequest = clock.instant();
+            }
             failedSinceLastRequest.set(false);
-            lastEmptyRequest = clock.instant();
         } catch (AmqpException ex) {
             // the flags stay as they were, so the next check asks again
-            log.warn("[BOOKS-QUERY] Could not request a catalogue snapshot: {}", ex.getMessage());
+            log.warn("[BOOKS-QUERY] Could not request a snapshot: {}", ex.getMessage());
         }
     }
 
-    private boolean emptyRetryDue() {
-        Instant last = lastEmptyRequest;
-        return last == null || !clock.instant().isBefore(last.plus(emptyRetry));
+    /** The marker is lost with the data, so a MongoDB that comes back empty asks at once and not after the retry. */
+    private boolean historyMissing() {
+        boolean received = mongo.exists(Query.query(where("_id").is(ReadModelMarker.LENDING_HISTORY)),
+                ReadModelMarker.class);
+        if (received) {
+            lastHistoryRequest = null;
+        }
+        return !received;
     }
 
-    void requestSnapshot(String reason) {
+    private boolean due(Instant last, Duration retry) {
+        return last == null || !clock.instant().isBefore(last.plus(retry));
+    }
+
+    private void request(String eventType, String routingKey, String reason) {
         UUID eventId = UUID.randomUUID();
         DomainEventEnvelope<Map<String, Object>> envelope = DomainEventEnvelope.<Map<String, Object>>builder()
-                .eventId(eventId).eventType(CatalogEvents.CATALOG_SNAPSHOT_REQUESTED).eventVersion(1)
+                .eventId(eventId).eventType(eventType).eventVersion(1)
                 .occurredAt(clock.instant()).producer(PRODUCER).correlationId(eventId)
                 .payload(Map.of("reason", reason)).build();
         MessageProperties properties = new MessageProperties();
         properties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
         properties.setMessageId(eventId.toString());
-        properties.setType(CatalogEvents.CATALOG_SNAPSHOT_REQUESTED);
-        rabbitTemplate.send(props.getExchange(), props.getRoutingKeys().getCatalogSnapshotRequested(),
+        properties.setType(eventType);
+        rabbitTemplate.send(props.getExchange(), routingKey,
                 new Message(json(envelope).getBytes(StandardCharsets.UTF_8), properties));
-        log.info("[BOOKS-QUERY] Catalogue snapshot requested: {} ({})", reason, eventId);
+        log.info("[BOOKS-QUERY] {}: {} ({})", eventType, reason, eventId);
     }
 
     private String json(Object value) {

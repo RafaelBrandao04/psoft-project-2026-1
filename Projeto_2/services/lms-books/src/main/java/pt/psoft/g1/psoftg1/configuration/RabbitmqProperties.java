@@ -25,6 +25,8 @@ public class RabbitmqProperties {
         private String inventory = "lms.books.inventory.queue";
         /** Query side: catalogue events that feed the read model (shared by all query replicas). */
         private String catalogProjection = "lms.books.query.catalog.queue";
+        /** Query side: lendings and reader interests that feed the statistics and the suggestions. */
+        private String activityProjection = "lms.books.query.activity.queue";
         /** Command side: requests of a catalogue snapshot from the query side. */
         private String catalogSnapshot = "lms.books.command.catalog.queue";
     }
@@ -50,8 +52,13 @@ public class RabbitmqProperties {
         private String bookCopyLossCancelled = "lendings.bookcopy.loss.cancelled";
         private String bookCopyMarkedLost = "books.bookcopy.marked.lost";
         private String bookCopyMarkLostFailed = "books.bookcopy.mark.lost.failed";
-        // Lending facts that move a copy between AVAILABLE and LENT
+        // Lending facts: they move a copy between AVAILABLE and LENT and feed the statistics of the query side
         private String lendingCreated = "lendings.lending.created";
         private String lendingReturned = "lendings.lending.returned";
+        // Statistics and suggestions of the query side: what the other services already had, and the readers
+        private String librarySnapshotRequested = "books.library.snapshot.requested";
+        private String lendingHistorySnapshot = "lendings.history.snapshot";
+        private String readerRegistered = "readers.reader.registered";
+        private String readerUpdated = "readers.reader.updated";
     }
 }

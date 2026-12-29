@@ -28,6 +28,7 @@ import pt.psoft.g1.psoftg1.catalogquery.model.AuthorDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.BookDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.CopyDocument;
 import pt.psoft.g1.psoftg1.catalogquery.model.FeatureReleaseDocument;
+import pt.psoft.g1.psoftg1.catalogquery.model.ReadModelMarker;
 import pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumer;
 import pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrap;
 import pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload;
@@ -99,6 +100,8 @@ class CatalogQuerySideIT {
         mongo.dropCollection(AuthorDocument.class);
         mongo.dropCollection(CopyDocument.class);
         mongo.dropCollection(FeatureReleaseDocument.class);
+        // the history of the lendings is covered by LibraryStatisticsIT
+        mongo.save(new ReadModelMarker(ReadModelMarker.LENDING_HISTORY, Instant.now()));
     }
 
     @Test

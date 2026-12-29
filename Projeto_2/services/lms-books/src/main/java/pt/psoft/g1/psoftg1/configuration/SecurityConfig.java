@@ -99,6 +99,7 @@ public class SecurityConfig {
                 // authors
                 .requestMatchers(HttpMethod.POST, "/api/authors").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.PATCH, "/api/authors/{authorNumber}").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/authors/top5").hasRole(Role.READER)
                 .requestMatchers(HttpMethod.GET, "/api/authors/{authorNumber}").hasAnyRole(Role.READER, Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/authors").hasAnyRole(Role.READER, Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/authors/{authorNumber}/books").hasRole(Role.READER)
@@ -110,15 +111,16 @@ public class SecurityConfig {
                 // books
                 .requestMatchers(HttpMethod.PUT, "/api/books/{isbn}").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.PATCH, "/api/books/{isbn}").hasRole(Role.LIBRARIAN)
-                //.requestMatchers(HttpMethod.GET, "/api/books/{isbn}/avgDuration").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/books/{isbn}/avgDuration").hasRole(Role.LIBRARIAN)
+                // before /{isbn}, which also matches these two paths
+                .requestMatchers(HttpMethod.GET, "/api/books/top5").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/books/suggestions").hasAnyRole(Role.READER, Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/books").hasAnyRole(Role.LIBRARIAN, Role.READER)
                 .requestMatchers(HttpMethod.GET, "/api/books/{isbn}").hasAnyRole(Role.READER, Role.LIBRARIAN)
-                //.requestMatchers(HttpMethod.GET, "/api/books/top5").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/books/{isbn}/photo").hasAnyRole(Role.LIBRARIAN, Role.READER)
                 .requestMatchers(HttpMethod.DELETE, "/api/books/{isbn}/photo").hasRole(Role.LIBRARIAN)
-                //.requestMatchers(HttpMethod.GET, "/api/books/suggestions").hasRole(Role.READER)
                 .requestMatchers(HttpMethod.POST, "/api/books/search").hasAnyRole(Role.LIBRARIAN, Role.READER)
-                .requestMatchers(HttpMethod.GET, "/api/books/external/{isbn}").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/books/external/{isbn}").hasAnyRole(Role.READER, Role.LIBRARIAN)
                 // book copies (inventory): registered on the command side, read on the query side
                 .requestMatchers(HttpMethod.POST, "/api/books/{isbn}/copies").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/books/{isbn}/copies", "/api/books/{isbn}/copies/{copyId}")
@@ -136,13 +138,13 @@ public class SecurityConfig {
                 // RF1 genre consolidation (Process API)
                 .requestMatchers(HttpMethod.POST, "/api/genres/consolidations").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/genres/consolidations/{sagaId}").hasRole(Role.LIBRARIAN)
-//                // genres
-//                .requestMatchers(HttpMethod.GET, "/api/genres/top5").hasRole(Role.LIBRARIAN)
-//                .requestMatchers(HttpMethod.GET, "/api/genres/avgLendings").hasRole(Role.LIBRARIAN)
-//                .requestMatchers(HttpMethod.POST, "/api/genres/avgLendingsPerGenre").hasRole(Role.LIBRARIAN)
-//                .requestMatchers(HttpMethod.GET, "/api/genres/lendingsPerMonthLastTwelveMonths").hasRole(Role.LIBRARIAN)
-//                .requestMatchers(HttpMethod.GET, "/api/genres/lendingsAverageDurationPerMonth").hasRole(Role.LIBRARIAN)
-//                // end genres
+                // genres
+                .requestMatchers(HttpMethod.GET, "/api/genres/top5").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/genres/avgLendings").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.POST, "/api/genres/avgLendingsPerGenre").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/genres/lendingsPerMonthLastTwelveMonths").hasRole(Role.LIBRARIAN)
+                .requestMatchers(HttpMethod.GET, "/api/genres/lendingsAverageDurationPerMonth").hasRole(Role.LIBRARIAN)
+                // end genres
                 // Admin has access to all endpoints
                 //.requestMatchers("/**").hasRole(Role.ADMIN).anyRequest().authenticated()
                 .anyRequest().authenticated()

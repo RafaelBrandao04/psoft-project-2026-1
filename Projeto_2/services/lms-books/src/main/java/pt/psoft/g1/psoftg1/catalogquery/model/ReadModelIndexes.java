@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Indexes for every read path of {@code CatalogQueryService} (prefix searches by title, genre and author name, books
- * of an author, copies of a book). Created at start-up and idempotent, so every replica can run it.
+ * of an author, copies of a book) and of the statistics. Created at start-up and idempotent, so every replica can run it.
  */
 @Component
 @RequiredArgsConstructor
@@ -41,5 +41,8 @@ public class ReadModelIndexes {
         books.ensureIndex(new Index("authors.name", Sort.Direction.ASC));
         mongo.indexOps(AuthorDocument.class).ensureIndex(new Index("name", Sort.Direction.ASC));
         mongo.indexOps(CopyDocument.class).ensureIndex(new Index("isbn", Sort.Direction.ASC));
+        mongo.indexOps(LendingFactDocument.class).ensureIndex(new Index("startDay", Sort.Direction.ASC));
+        mongo.indexOps(LendingFactDocument.class).ensureIndex(new Index("isbn", Sort.Direction.ASC));
+        mongo.indexOps(ReaderInterestsDocument.class).ensureIndex(new Index("username", Sort.Direction.ASC));
     }
 }

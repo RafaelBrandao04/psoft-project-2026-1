@@ -44,16 +44,30 @@ public class QueryMessagingConfig {
 
     @Bean
     public Declarables catalogProjectionQueue(TopicExchange lmsEventsExchange, DirectExchange lmsDeadLetterExchange) {
-        String name = props.getQueues().getCatalogProjection();
         RabbitmqProperties.RoutingKeys keys = props.getRoutingKeys();
+        return queueWithBindings(props.getQueues().getCatalogProjection(), lmsEventsExchange, lmsDeadLetterExchange,
+                keys.getBookCreated(), keys.getBookUpdated(), keys.getAuthorCreated(), keys.getAuthorUpdated(),
+                keys.getBookCopyAdded(), keys.getBookCopyStatusChanged(), keys.getBookCopyMarkedLost(),
+                keys.getFeatureReleaseChanged());
+    }
+
+    /** Statistics and suggestions. Not in the catalogue queue: see {@link LibraryActivityConsumer}. */
+    @Bean
+    public Declarables activityProjectionQueue(TopicExchange lmsEventsExchange, DirectExchange lmsDeadLetterExchange) {
+        RabbitmqProperties.RoutingKeys keys = props.getRoutingKeys();
+        return queueWithBindings(props.getQueues().getActivityProjection(), lmsEventsExchange, lmsDeadLetterExchange,
+                keys.getLendingCreated(), keys.getLendingReturned(), keys.getLendingHistorySnapshot(),
+                keys.getReaderRegistered(), keys.getReaderUpdated(), keys.getGenreConsolidated());
+    }
+
+    private Declarables queueWithBindings(String name, TopicExchange exchange, DirectExchange dlx,
+            String... routingKeys) {
         Queue queue = RabbitmqConfig.durableWithDeadLetter(name, props.getDlx());
         Queue dlq = RabbitmqConfig.deadLetterQueue(name);
         List<Declarable> declarables = new ArrayList<>(List.of(queue, dlq,
-                BindingBuilder.bind(dlq).to(lmsDeadLetterExchange).with(name + ".dlq")));
-        for (String key : List.of(keys.getBookCreated(), keys.getBookUpdated(), keys.getAuthorCreated(),
-                keys.getAuthorUpdated(), keys.getBookCopyAdded(), keys.getBookCopyStatusChanged(),
-                keys.getBookCopyMarkedLost(), keys.getFeatureReleaseChanged())) {
-            declarables.add(BindingBuilder.bind(queue).to(lmsEventsExchange).with(key));
+                BindingBuilder.bind(dlq).to(dlx).with(name + ".dlq")));
+        for (String key : routingKeys) {
+            declarables.add(BindingBuilder.bind(queue).to(exchange).with(key));
         }
         return new Declarables(declarables);
     }
