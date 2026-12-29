@@ -2,7 +2,7 @@
 
 Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadeando os resultados de carga da [`ISSUE-25`](../load/README.md) (`#54`), a política declarativa em [`infra/scaling/`](../../infra/scaling/README.md) e o comparador estatístico [`summarize-run.py`](../common/summarize-run.py).
 
-> **Estado (`2026-12-29`):** 🟡 **Fase A concluída** — automação pronta; as execuções preliminares (`v0.11-pre-freeze`) e oficiais (`v1.0-frozen`) aguardam os dados de `#54` e o fecho de `#31`, `#45` e `#47`.
+> **Estado (`2026-12-29`):** 🟡 **Ensaiada com uma repetição** (`v0.11-pre-freeze`, [resultados](../../docs/ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)); as execuções oficiais (`v1.0-frozen`) aguardam `#31`, `#45` e `#47`.
 
 ## Fluxo das 6 fases (`run-scaling-campaign.sh`)
 

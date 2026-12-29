@@ -1,0 +1,5 @@
+timestamp_utc,event,detail
+2026-12-29T22:05:13.407Z,scale_up_started,"lms-staging_authnusers 2/2->4"
+2026-12-29T22:06:15.399Z,scale_up_ready,"lms-staging_authnusers 4/4 em 61s"
+2026-12-29T22:10:04.313Z,scale_down_started,"lms-staging_authnusers 4/4->2"
+2026-12-29T22:10:15.266Z,scale_down_ready,"lms-staging_authnusers 2/2 em 10s"

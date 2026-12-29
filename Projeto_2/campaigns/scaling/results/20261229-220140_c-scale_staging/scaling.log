@@ -1,0 +1,6 @@
+[lms-staging] 2026-12-29T22:05:13Z A iniciar scale_up: lms-staging_authnusers 2/2 -> 4 (scale_up acionado (regra OR): p95=333.18 ms > 300.00 ms; cpu_avg(authnusers)=88.67% > 70.00%; dropped_iterations=1 > 0)
+[lms-staging] 2026-12-29T22:06:15Z A validar réplicas de lms-authnusers com replica-probe.sh...
+[lms-staging] 2026-12-29T22:06:24Z Concluído scale_up: lms-staging_authnusers 2/2 -> 4/4 em 61s (probes=passed)
+[lms-staging] 2026-12-29T22:10:04Z A iniciar scale_down: lms-staging_authnusers 4/4 -> 2 (pedido explícito via CLI)
+[lms-staging] 2026-12-29T22:10:15Z A validar réplicas de lms-authnusers com replica-probe.sh...
+[lms-staging] 2026-12-29T22:10:22Z Concluído scale_down: lms-staging_authnusers 4/4 -> 2/2 em 10s (probes=passed)
