@@ -2,13 +2,6 @@
 # wins, and the monolith only gets what no service took (Strangler Fig, ADD TM-03).
 http:
   routers:
-    # Statistics computed from lendings stay in the monolith: no service builds them from the lms-lendings events yet
-    monolith-statistics:
-      rule: >-
-        Path(`/api/books/top5`) || Path(`/api/books/suggestions`) || PathRegexp(`^/api/books/[^/]+/avgDuration$`)
-        || Path(`/api/authors/top5`)
-      priority: 400
-      service: monolith
     readers:
       rule: PathPrefix(`/api/readers`)
       priority: 100
@@ -18,7 +11,7 @@ http:
       priority: 100
       service: authnusers
     lendings:
-      rule: PathPrefix(`/api/lendings`)
+      rule: PathPrefix(`/api/lendings`) || PathPrefix(`/api/admin/lending-policies`)
       priority: 100
       service: lendings
     # Only the reads are repeated on the other replica: repeating a POST could create two lendings
@@ -31,7 +24,7 @@ http:
     # has another copy of the catalogue: this route has no server, so the answer is 503
     books-unavailable:
       rule: >-
-        PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres/consolidations`)
+        PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres`)
         || PathPrefix(`/api/admin/catalog`) || PathPrefix(`/api/admin/features`)
       priority: 50
       service: unavailable

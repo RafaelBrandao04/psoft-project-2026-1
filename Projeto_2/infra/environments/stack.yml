@@ -208,12 +208,13 @@ services:
                 traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
                 traefik.http.services.books-query.loadbalancer.healthcheck.interval: 5s
                 traefik.http.routers.books-query.rule: >-
-                    (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/features`))
-                    && (Method(`GET`) || Method(`HEAD`))
+                    (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres`)
+                    || PathPrefix(`/api/admin/features`)) && (Method(`GET`) || Method(`HEAD`))
                 traefik.http.routers.books-query.entrypoints: web
                 traefik.http.routers.books-query.priority: "100"
                 traefik.http.routers.books-query.service: books-query
-                traefik.http.routers.books-search.rule: Path(`/api/books/search`) && Method(`POST`)
+                traefik.http.routers.books-search.rule: >-
+                    (Path(`/api/books/search`) || Path(`/api/genres/avgLendingsPerGenre`)) && Method(`POST`)
                 traefik.http.routers.books-search.entrypoints: web
                 traefik.http.routers.books-search.priority: "300"
                 traefik.http.routers.books-search.service: books-query
@@ -387,7 +388,7 @@ services:
                 traefik.http.services.lendings.loadbalancer.server.port: "8080"
                 traefik.http.services.lendings.loadbalancer.healthcheck.path: /actuator/health/readiness
                 traefik.http.services.lendings.loadbalancer.healthcheck.interval: 5s
-                traefik.http.routers.lendings.rule: PathPrefix(`/api/lendings`)
+                traefik.http.routers.lendings.rule: PathPrefix(`/api/lendings`) || PathPrefix(`/api/admin/lending-policies`)
                 traefik.http.routers.lendings.entrypoints: web
                 traefik.http.routers.lendings.priority: "100"
                 traefik.http.routers.lendings.service: lendings

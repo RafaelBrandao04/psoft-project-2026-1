@@ -220,8 +220,9 @@ services:
                 traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
                 traefik.http.services.books-query.loadbalancer.healthcheck.interval: ${HEALTH_INTERVAL:-5s}
                 traefik.http.routers.books-query.rule: >-
-                    ((PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)) && Method(`GET`))
-                    || (Path(`/api/books/search`) && Method(`POST`))
+                    ((PathPrefix(`/api/books`) || PathPrefix(`/api/authors`)
+                    || (PathPrefix(`/api/genres`) && !PathPrefix(`/api/genres/consolidations`))) && Method(`GET`))
+                    || ((Path(`/api/books/search`) || Path(`/api/genres/avgLendingsPerGenre`)) && Method(`POST`))
                 traefik.http.routers.books-query.priority: "300"
                 traefik.http.routers.books-query.service: books-query
                 traefik.http.routers.books-query.middlewares: catalog-retry

@@ -23,12 +23,12 @@ http:
       entryPoints: ["web"]
       # Catalogue reads, and the release of a feature as the query replicas apply it (beta, #51)
       rule: >-
-        (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/features`))
-        && (Method(`GET`) || Method(`HEAD`))
+        (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres`)
+        || PathPrefix(`/api/admin/features`)) && (Method(`GET`) || Method(`HEAD`))
       priority: 100
       service: books-query
     books-search:
       entryPoints: ["web"]
-      rule: Path(`/api/books/search`) && Method(`POST`)
+      rule: (Path(`/api/books/search`) || Path(`/api/genres/avgLendingsPerGenre`)) && Method(`POST`)
       priority: 300
       service: books-query

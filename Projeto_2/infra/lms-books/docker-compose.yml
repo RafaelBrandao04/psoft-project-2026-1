@@ -92,14 +92,16 @@ services:
             traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
             traefik.http.services.books-query.loadbalancer.healthcheck.interval: 2s
             traefik.http.routers.books-query.rule: >-
-                (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/features`))
-                && (Method(`GET`) || Method(`HEAD`))
+                (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres`)
+                || PathPrefix(`/api/admin/features`)) && (Method(`GET`) || Method(`HEAD`))
             traefik.http.routers.books-query.priority: "100"
             traefik.http.routers.books-query.service: books-query
             # Another attempt when a replica does not answer. Only for reads: a write could be done twice
             traefik.http.routers.books-query.middlewares: catalog-retry
             traefik.http.middlewares.catalog-retry.retry.attempts: "4"
-            traefik.http.routers.books-search.rule: Path(`/api/books/search`) && Method(`POST`)
+            # The two reads that receive their parameters in the body
+            traefik.http.routers.books-search.rule: >-
+                (Path(`/api/books/search`) || Path(`/api/genres/avgLendingsPerGenre`)) && Method(`POST`)
             traefik.http.routers.books-search.priority: "300"
             traefik.http.routers.books-search.service: books-query
             traefik.http.routers.books-search.middlewares: catalog-retry
