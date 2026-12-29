@@ -1,0 +1,12 @@
+# Public routers of lms-authnusers in the Blue/Green stack (ISSUE-19 / #48).
+# All public traffic points to the file-provider service authnusers-active, which blue-green.sh switches
+# atomically between authnusers-blue@swarm and authnusers-green@swarm via active-slot.yml.
+http:
+  routers:
+    authnusers-public:
+      entryPoints: ["web"]
+      rule: >-
+        PathPrefix(`/api/public`) || PathPrefix(`/api/users/me`)
+        || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/admin/feature-flags`)
+      priority: 100
+      service: authnusers-active

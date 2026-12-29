@@ -1,0 +1,30 @@
+@startuml blue-green-states
+' Blue/Green Deployment of lms-authnusers (infra/rollout/blue-green/blue-green.sh):
+' states of the target (inactive) slot and transitions, matching canary-states.puml notation.
+hide empty description
+
+[*] --> Idle
+
+state Idle : slot sem réplicas\nlms.slot.state=idle
+state Dark : imagem candidata, 2 réplicas\n0 % de tráfego público\nlms.slot.state=dark
+state Validated : suite #46 aprovada em dark\n(header X-LMS-Slot + release)
+state Live : troca atómica no Traefik (100 %)\nslot anterior mantida quente (standby)\nlms.slot.state=live
+state Standby : slot anterior quente (2 réplicas)\npronta para switch-back imediato\nlms.slot.state=standby
+state RolledBack : switch-back atómico para standby\nverificação pós-rollback (#46)\ncandidata drenada e escalada a 0
+
+Idle --> Dark : blue-green.sh deploy <imagem>
+Dark --> Idle : não fica pronta em READY_TIMEOUT\n(0 pedidos afetados)
+Dark --> Validated : 2/2 UP (Swarm + Traefik)\n∧ validação #46 OK
+Dark --> Idle : validação #46 falha\n(abortado antes da troca,\n0 pedidos afetados)
+Validated --> Live : rename atómico active-slot.yml\n(tráfego público 100 % na candidata)
+Live --> RolledBack : validação pós-switch falha\n∨ blue-green.sh rollback\n∨ erro/interrupção
+Live --> [*] : STANDBY_SECONDS OK\n→ slot anterior drenada e a 0
+Standby --> Live : switch-back imediato
+Standby --> Idle : drain / fim da janela standby
+RolledBack --> Idle
+
+legend right
+Troca de tráfego: ficheiro único active-slot.yml escrito com rename atómico no Traefik v3.6.2.
+Validação dark e pós-switch: ci/validation/post_deploy_validation.py (ISSUE-17 / #46).
+endlegend
+@enduml

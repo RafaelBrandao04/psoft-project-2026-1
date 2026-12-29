@@ -1,0 +1,107 @@
+// Projeto_2/infra/rollout/blue-green/Jenkinsfile
+// Blue/Green Deployment of lms-authnusers (ISSUE-19 / #48, ODSOFT 3.8 + complementary 4.1) as a measured run:
+// continuous k6 traffic, atomic Traefik cutover, dark validation via #46, warm standby / immediate switch-back,
+// and protocol evidence archived with the build.
+//
+// Jenkins job (Pipeline script from SCM, manual or triggered after Staging promotion):
+//   Script Path: Projeto_2/infra/rollout/blue-green/Jenkinsfile
+// Build result:
+//   SUCCESS  - candidate promoted to live slot with zero observed errors;
+//   UNSTABLE - candidate rejected in dark phase or switched back to warm standby after post-switch fault;
+//   FAILURE  - unexpected outcome for the selected scenario or pipeline error.
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    parameters {
+        string(name: 'CANDIDATE_IMAGE', defaultValue: '', trim: true,
+               description: 'Candidate lms-authnusers image. Empty: ref (digest) of the last successful lms-authnusers-ci.')
+        choice(name: 'SCENARIO',
+               choices: ['success', 'dark-validation-failure', 'not-ready', 'post-switch-rollback'],
+               description: 'success: clean Blue->Green cutover. dark-validation-failure: 768B header limit '
+                          + 'rejected before cutover (0 user impact). not-ready: bad DB user aborted before cutover. '
+                          + 'post-switch-rollback: post-cutover failure triggering immediate switch-back to warm standby.')
+        string(name: 'STABLE_IMAGE', defaultValue: 'lms-authnusers:local', trim: true,
+               description: 'Stable image initially live in the blue slot.')
+    }
+
+    environment {
+        GIT_BASH = "${env.GIT_BASH ?: 'C:\\Program Files\\Git\\bin\\bash.exe'}"
+        OUTCOME_FILE = ".blue-green/outcome-${BUILD_NUMBER}.properties"
+    }
+
+    stages {
+        stage('Candidate') {
+            steps {
+                script {
+                    env.CANDIDATE = params.CANDIDATE_IMAGE
+                    if (!env.CANDIDATE) {
+                        copyArtifacts projectName: 'lms-authnusers-ci', selector: lastSuccessful(),
+                                      filter: 'image/image.properties', target: '.candidate-bg', flatten: true
+                        for (String line : readFile('.candidate-bg/image.properties').readLines()) {
+                            if (line.startsWith('ref=')) { env.CANDIDATE = line.substring(4).trim() }
+                        }
+                    }
+                    if (!env.CANDIDATE) {
+                        error 'No candidate image: set CANDIDATE_IMAGE or run lms-authnusers-ci first'
+                    }
+                    echo ">>> Blue/Green candidate=${env.CANDIDATE} scenario=${params.SCENARIO} stable=${params.STABLE_IMAGE}"
+                }
+            }
+        }
+
+        stage('Blue/Green rollout') {
+            steps {
+                script {
+                    def cmd = "STABLE_IMAGE='${params.STABLE_IMAGE}' OUTCOME_FILE='${env.OUTCOME_FILE}' " +
+                              "./campaigns/rollout-release/blue-green/run-blue-green.sh '${params.SCENARIO}' " +
+                              "'${env.CANDIDATE}' '${env.BUILD_NUMBER}'"
+                    dir('Projeto_2') {
+                        if (isUnix()) {
+                            sh "bash -c \"${cmd}\""
+                        } else {
+                            bat "\"%GIT_BASH%\" -c \"${cmd}\""
+                        }
+                    }
+                    def outcome = readOutcome()
+                    if (outcome['outcome'] && outcome['outcome'] != 'promoted') {
+                        unstable "Release ${env.CANDIDATE} ${outcome['outcome']}: ${outcome['reason']}"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                def outcome = readOutcome()
+                if (outcome['run_dir']) {
+                    junit testResults: "Projeto_2/${outcome['run_dir']}/*.junit.xml", allowEmptyResults: true
+                    archiveArtifacts artifacts: "Projeto_2/${outcome['run_dir']}/**", allowEmptyArchive: true
+                    currentBuild.description = "${params.SCENARIO}: ${outcome['outcome']}" +
+                        (outcome['reason'] ? " (${outcome['reason']})" : '') +
+                        (outcome['expected'] == 'yes' ? '' : ' - UNEXPECTED')
+                }
+            }
+        }
+    }
+}
+
+def readOutcome() {
+    def outcome = [:]
+    String path = "Projeto_2/${env.OUTCOME_FILE}"
+    if (fileExists(path)) {
+        for (String line : readFile(path).readLines()) {
+            int i = line.indexOf('=')
+            if (i > 0) { outcome[line.substring(0, i)] = line.substring(i + 1) }
+        }
+    }
+    return outcome
+}

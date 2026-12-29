@@ -1,0 +1,188 @@
+# Blue/Green rollout stack of lms-authnusers (ISSUE-19 / #48, ODSOFT 3.8 + complementary 4.1).
+#
+# Two identical Swarm services (authnusers-blue and authnusers-green) share a single PostgreSQL database (users_1)
+# and a single RabbitMQ broker on an isolated overlay network. Traefik v3.6.2 routes all public traffic to the
+# active slot via an atomic file-provider pointer (active-slot.yml), while a higher-priority header router
+# (X-LMS-Slot) exposes the dark/standby slot deterministically to the post-deploy validation suite (#46).
+#
+# Deployed by stack-up.sh, not directly by hand: slots start with 0 replicas so that a subsequent stack deploy
+# does not overwrite active slot images or replicas, and bootstrap seeding runs once in a one-off container.
+x-authn-health: &authn-health
+    test: ["CMD-SHELL", "wget -qO- -T 3 http://localhost:8080/actuator/health/readiness | grep -q UP"]
+    interval: 5s
+    timeout: 4s
+    retries: 20
+    start_period: 30s
+
+x-authn-deploy: &authn-deploy
+    replicas: 0
+    placement:
+        constraints:
+            - node.role == manager
+    restart_policy:
+        condition: any
+        delay: 5s
+    update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+    resources:
+        limits:
+            cpus: "${BG_APP_CPUS:-1.0}"
+            memory: "${BG_APP_MEMORY:-512M}"
+
+x-authn-env: &authn-env
+    SERVER_PORT: "8080"
+    # Graceful shutdown inside stop_grace_period so in-flight requests finish cleanly when draining the old slot
+    SERVER_SHUTDOWN: graceful
+    SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 15s
+    SPRING_PROFILES_ACTIVE: instance1
+    SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/users_1
+    SPRING_DATASOURCE_USERNAME: postgres
+    SPRING_DATASOURCE_PASSWORD: password
+    SPRING_RABBITMQ_HOST: rabbitmq
+    SPRING_RABBITMQ_PORT: "5672"
+    MANAGEMENT_INFO_ENV_ENABLED: "true"
+    INFO_LMS_ENVIRONMENT: blue-green
+    JAVA_TOOL_OPTIONS: "${BG_JAVA_OPTIONS:--Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1}"
+
+services:
+    traefik:
+        image: traefik:v3.6.2
+        command:
+            - --entrypoints.web.address=:80
+            - --entrypoints.traefik.address=:8080
+            - --providers.swarm=true
+            - --providers.swarm.exposedbydefault=false
+            - --providers.swarm.network=${BG_STACK:-lmsbg}_net
+            # Isolated to this stack so infra/environments and canary stacks can coexist in the same Swarm
+            - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${BG_STACK:-lmsbg}`)
+            - --providers.swarm.refreshseconds=2
+            - --providers.file.directory=/etc/traefik/dynamic
+            - --providers.file.watch=true
+            - --api.dashboard=true
+            - --api.insecure=true
+            - --ping=true
+            - --metrics.prometheus=true
+            - --metrics.prometheus.addserviceslabels=true
+            - --metrics.prometheus.addrouterslabels=true
+            - --accesslog=true
+        ports:
+            - "${BG_GATEWAY_PORT:-8130}:80"
+            - "${BG_TRAEFIK_PORT:-8192}:8080"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - traefik_dynamic:/etc/traefik/dynamic
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        deploy:
+            replicas: 1
+            placement:
+                constraints:
+                    - node.role == manager
+            resources:
+                limits:
+                    memory: 128M
+        networks:
+            - net
+
+    postgres:
+        image: postgres:16.6
+        # Swarm forgets idle virtual-IP connections after 15 min; keepalive prevents max_connections exhaustion
+        command: ["-c", "tcp_keepalives_idle=60", "-c", "tcp_keepalives_interval=10", "-c", "tcp_keepalives_count=3"]
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: password
+            POSTGRES_DB: users_1
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -q -h localhost -U postgres -d users_1"]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+        deploy:
+            replicas: 1
+            placement:
+                constraints:
+                    - node.role == manager
+            resources:
+                limits:
+                    memory: 384M
+        networks:
+            - net
+
+    rabbitmq:
+        image: rabbitmq:3.13.7-management
+        hostname: rabbitmq
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        deploy:
+            replicas: 1
+            placement:
+                constraints:
+                    - node.role == manager
+            resources:
+                limits:
+                    memory: 384M
+        networks:
+            - net
+
+    authnusers-blue:
+        image: ${AUTHN_BLUE_IMAGE:-lms-authnusers:local}
+        # Exposed in X-Served-By by OwnAccountApi (GET /api/users/me), proving slot and replica in k6 traffic
+        hostname: "authnusers-blue-{{.Task.Slot}}"
+        environment:
+            <<: *authn-env
+            INFO_LMS_SLOT: blue
+        healthcheck: *authn-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *authn-deploy
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.authnusers-blue.loadbalancer.server.port: "8080"
+                traefik.http.services.authnusers-blue.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.authnusers-blue.loadbalancer.healthcheck.interval: 2s
+                lms.slot.name: blue
+                lms.slot.state: idle
+        networks:
+            - net
+
+    authnusers-green:
+        image: ${AUTHN_GREEN_IMAGE:-lms-authnusers:local}
+        hostname: "authnusers-green-{{.Task.Slot}}"
+        environment:
+            <<: *authn-env
+            INFO_LMS_SLOT: green
+        healthcheck: *authn-health
+        stop_grace_period: 20s
+        deploy:
+            <<: *authn-deploy
+            labels:
+                traefik.enable: "true"
+                traefik.http.services.authnusers-green.loadbalancer.server.port: "8080"
+                traefik.http.services.authnusers-green.loadbalancer.healthcheck.path: /actuator/health/readiness
+                traefik.http.services.authnusers-green.loadbalancer.healthcheck.interval: 2s
+                lms.slot.name: green
+                lms.slot.state: idle
+        networks:
+            - net
+
+networks:
+    net:
+        name: ${BG_STACK:-lmsbg}_net
+        driver: overlay
+        attachable: true
+
+volumes:
+    postgres_data:
+    traefik_dynamic:
