@@ -1,0 +1,20 @@
+# Local mail server: keeps every message and delivers none, so no real mailbox or password is needed. Used by the
+# approval of the service B promotion (Jenkins) and, optionally, by the notifications of lms-readers.
+#   docker compose -p mailpit -f infra/MailpitDockerCompose.yml up -d --wait     inbox: http://localhost:8025
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: mailpit
+    restart: unless-stopped   # back with Docker: without a mail server the promotion of B stops before the approval
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 500
+    volumes:
+      - mailpit-data:/data
+    ports:
+      # Only from this machine: neither port asks for a password
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  mailpit-data:

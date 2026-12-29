@@ -9,6 +9,7 @@ Usage: environment.sh <command> <development|staging|production> [...]
   images                          builds the four images from this checkout as lms-<service>:local (needs JDK 21)
   up <env>                        creates or updates the environment (idempotent)
   deploy <env> <service> <image>  updates one service; goes back to the previous image if it does not get healthy
+  rollback <env> <service> <image>  back to <image>, the one before the last update, without the watch of "deploy"
   status <env>                    services, replicas and images
   down <env>                      removes the containers; data and secrets stay
   destroy <env>                   removes everything, data and secrets included. Production needs CONFIRM=lms-production
@@ -165,6 +166,31 @@ deploy_service() {                                         # deploy_service <ser
   log "$1 updated to $2"
 }
 
+# rollback_service <service> <image>: for a version that is healthy but answers wrong, which Swarm does not see. The
+# image already ran here, so there is no need to watch each replica for UPDATE_SOAK while the bad version serves.
+rollback_service() {
+  local s previous targets
+  targets="$(swarm_services_of "$1")"
+  stack_exists || die "the environment is not up"
+  for s in $targets; do
+    [[ "$(image_of "$s")" != "$2" ]] || continue
+    previous="$(docker service inspect \
+      --format '{{with .PreviousSpec}}{{.TaskTemplate.ContainerSpec.Image}}{{end}}' "${STACK}_$s")"
+    if [[ "$previous" != "$2" ]]; then
+      log "$s: the last update did not start from $2, so this is a normal update"
+      deploy_service "$1" "$2"; return
+    fi
+    log "$s: back to $2"
+    note_updates
+    docker service rollback --detach --quiet "${STACK}_$s" >/dev/null
+    wait_ready 600 >/dev/null || true                      # it reports every rollback as an update that was refused
+    check_image "$s" "$2"
+    [[ "$(docker service ls --filter "name=${STACK}_$s" --format '{{.Replicas}}' | awk -F/ '$1 != $2')" == "" ]] \
+      || die "$s went back to $2, but not all its replicas are healthy"
+  done
+  log "$1 is back to $2"
+}
+
 # ------------------------------------------------------------------------------------------- down / destroy
 down() {
   # The container of replica-probe.sh is not part of the stack, and the network cannot be removed while it is connected
@@ -206,5 +232,6 @@ load_environment "$2"
 case "$command" in
   up | down | destroy | status) "$command" ;;
   deploy) (( $# == 4 )) || usage; deploy_service "$3" "$4" ;;
+  rollback) (( $# == 4 )) || usage; rollback_service "$3" "$4" ;;
   *) usage ;;
 esac

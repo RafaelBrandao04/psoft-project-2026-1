@@ -26,13 +26,19 @@ pipeline {
     parameters {
         choice(name: 'TARGET', choices: ['development', 'staging', 'production'], description: 'Environment.')
         choice(name: 'SERVER', choices: ['local', 'remote'], description: 'Docker engine: this agent or the server.')
-        choice(name: 'ACTION', choices: ['up', 'verify', 'down', 'destroy'],
-               description: 'destroy also deletes the data and the secrets.')
+        choice(name: 'ACTION', choices: ['verify', 'up', 'down', 'destroy'],
+               description: 'verify changes nothing: it is the default because the first build has no parameters. '
+                          + 'destroy also deletes the data and the secrets.')
         string(name: 'BOOKS_IMAGE', defaultValue: '', trim: true,
                description: 'Empty images: the one that is running. All four are needed in a new environment.')
         string(name: 'AUTHNUSERS_IMAGE', defaultValue: '', trim: true, description: '')
         string(name: 'READERS_IMAGE', defaultValue: '', trim: true, description: '')
         string(name: 'LENDINGS_IMAGE', defaultValue: '', trim: true, description: '')
+        booleanParam(name: 'IMAGES_FROM_CI', defaultValue: false,
+                     description: 'Empty images: the last ones that the CI published, instead of the ones that are running.')
+        choice(name: 'SERVICES', choices: ['all', 'supplied'],
+               description: 'supplied: only lms-books and lms-authnusers; lms-readers and lms-lendings stay with 0 '
+                          + 'replicas. For machines where two complete environments do not fit.')
         booleanParam(name: 'USE_API_KEYS', defaultValue: false,
                      description: 'Give the keys of the external services to a new environment.')
         string(name: 'CONFIRM', defaultValue: '', trim: true,
@@ -48,13 +54,16 @@ pipeline {
             when { expression { params.ACTION != 'verify' } }
             steps {
                 script {
+                    def variables = params.SERVICES == 'supplied' ? ['READERS_REPLICAS=0', 'LENDINGS_REPLICAS=0'] : []
+                    if (params.IMAGES_FROM_CI && params.ACTION == 'up') { variables += imagesOfCi() }
+                    withEnv(variables) {
                     withCredentials([usernamePassword(credentialsId: env.REGISTRY_CREDENTIALS_ID ?: 'ghcr-credentials',
                             usernameVariable: 'REG_USR', passwordVariable: 'REG_PSW')]) {
-                        withEnv(["DOCKER_CONFIG=${env.WORKSPACE}/.docker-environments"]) {
+                        withEnv(variables + ["DOCKER_CONFIG=${env.WORKSPACE}/.docker-environments"]) {
                             // The "auths" entry keeps the login in this folder and not in the store of the agent
-                            writeFile file: '.docker-environments/config.json', text: '{ "auths": { "ghcr.io": {} } }\n'
+                            writeFile file: '.docker-environments/config.json', text: "{ \"auths\": { \"${env.REGISTRY ?: 'ghcr.io'}\": {} } }\n"
                             try {
-                                bash('printf %s "$REG_PSW" | docker login ghcr.io -u "$REG_USR" --password-stdin')
+                                bash('printf %s "$REG_PSW" | docker login "${REGISTRY:-ghcr.io}" -u "$REG_USR" --password-stdin')
                                 def apply = { onServer("./environment.sh ${params.ACTION} ${params.TARGET}") }
                                 if (params.USE_API_KEYS && params.ACTION == 'up') {
                                     withCredentials([
@@ -68,6 +77,7 @@ pipeline {
                                 dir('.docker-environments') { deleteDir() }
                             }
                         }
+                    }
                     }
                 }
             }
@@ -89,6 +99,22 @@ pipeline {
             script { currentBuild.description = "${params.ACTION} ${params.TARGET} (${params.SERVER})" }
         }
     }
+}
+
+// The digests that the CI jobs published last, for the images that were not chosen in the parameters
+def imagesOfCi() {
+    def found = []
+    for (String name : ['BOOKS', 'AUTHNUSERS', 'READERS', 'LENDINGS']) {
+        if (params["${name}_IMAGE"]) { continue }
+        String job = "lms-${name.toLowerCase()}-ci"
+        copyArtifacts projectName: job, selector: lastSuccessful(), filter: 'image/image.properties',
+                      target: ".images/${name}", flatten: true
+        String ref = readFile(".images/${name}/image.properties").readLines().find { it.startsWith('ref=') }?.substring(4)?.trim()
+        if (!ref) { error "${job} published no image" }
+        echo ">>> ${name}: ${ref}"
+        found << "${name}_IMAGE=${ref}".toString()
+    }
+    return found
 }
 
 // Runs a script of this folder against the chosen Docker engine; with <output>, it also writes what it prints there

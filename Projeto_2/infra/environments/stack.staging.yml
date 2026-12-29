@@ -1,0 +1,10 @@
+# Staging only: the page that the approver of lms-authnusers opens from the notification (#44). Production has the same
+# topology without this route.
+services:
+    authnusers:
+        deploy:
+            labels:
+                traefik.http.routers.authnusers-docs.rule: PathPrefix(`/swagger-ui`) || PathPrefix(`/api-docs`)
+                traefik.http.routers.authnusers-docs.entrypoints: web
+                traefik.http.routers.authnusers-docs.priority: "100"
+                traefik.http.routers.authnusers-docs.service: authnusers
