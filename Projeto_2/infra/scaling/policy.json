@@ -1,0 +1,80 @@
+{
+  "policy_version": "0.1-provisional",
+  "protocol_version": "v0.10-pre-freeze",
+  "author": "Daniel Silva (1231046)",
+  "issue": "ISSUE-28 (#57)",
+  "derived_from": "ISSUE-25 (#54) — [PROVISÓRIO #31/#54] aguarda calibração final com C-LOAD-STG",
+  "scalable_services": [
+    "books-query",
+    "books-command",
+    "authnusers",
+    "readers",
+    "lendings",
+    "gateway"
+  ],
+  "forbidden_stateful_services": [
+    "postgres-books",
+    "postgres-users",
+    "postgres-readers",
+    "postgres-lendings",
+    "mongo-books",
+    "rabbitmq"
+  ],
+  "service_to_microservice": {
+    "books-query": "lms-books",
+    "books-command": "lms-books",
+    "authnusers": "lms-authnusers",
+    "readers": "lms-readers",
+    "lendings": "lms-lendings",
+    "gateway": "gateway"
+  },
+  "operation_to_service_map": {
+    "op_get_book_ms": "books-query",
+    "op_search_books_ms": "books-query",
+    "op_get_author_ms": "books-query",
+    "op_write_book_ms": "books-command",
+    "op_login_ms": "authnusers"
+  },
+  "environments": {
+    "development": {
+      "stack": "lms-dev",
+      "min_replicas": 1,
+      "max_replicas": 2,
+      "default_target_service": "books-query"
+    },
+    "staging": {
+      "stack": "lms-staging",
+      "min_replicas": 2,
+      "max_replicas": 4,
+      "default_target_service": "books-query"
+    },
+    "production": {
+      "stack": "lms-production",
+      "min_replicas": 2,
+      "max_replicas": 4,
+      "default_target_service": "books-query"
+    }
+  },
+  "rules": {
+    "scale_up": {
+      "logic": "OR",
+      "step": 2,
+      "cooldown_s": 60,
+      "consecutive_breaches": 2,
+      "latency_p95_ms_gt": 300.0,
+      "cpu_avg_pct_gt": 70.0,
+      "error_rate_pct_gt": 1.0,
+      "dropped_iterations_gt": 0
+    },
+    "scale_down": {
+      "logic": "AND",
+      "step": 2,
+      "cooldown_s": 120,
+      "consecutive_breaches": 3,
+      "latency_p95_ms_lt": 180.0,
+      "cpu_avg_pct_lt": 30.0,
+      "error_rate_pct_lte": 0.2,
+      "dropped_iterations_eq": 0
+    }
+  }
+}
