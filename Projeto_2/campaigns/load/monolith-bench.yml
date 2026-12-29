@@ -1,0 +1,37 @@
+# Benchmark standalone do Monólito P1 (ISSUE-25 / #54 — C-LOAD-P1, ARQSOFT 2.4).
+# Publica a porta 8080 e aplica limites de CPU/RAM equivalentes a 1 réplica de
+# Projeto_2/infra/environments/staging.env (1.0 CPU, 640M RAM, -XX:MaxRAMPercentage=55)
+# para comparação justa P1 vs. P2 (1 instância vs. >=2 réplicas).
+#
+# NOTA DE VALIDADE: Projeto_1 usa H2 em memória (pom.xml só declara com.h2database:h2),
+# enquanto P2 usa PostgreSQL + MongoDB + RabbitMQ + Traefik. Essa diferença de I/O tem
+# de ser declarada e interpretada nos relatórios de avaliação.
+services:
+  monolith:
+    image: lmsmonolith:${LMSMONOLITH_TAG:-0.0.1-SNAPSHOT}
+    container_name: lms-monolith-bench
+    build:
+      context: ../../../Projeto_1
+      dockerfile_inline: |
+        FROM eclipse-temurin:21.0.5_11-jre-alpine
+        WORKDIR /app
+        COPY target/psoft-g1-0.0.1-SNAPSHOT.jar app.jar
+        EXPOSE 8080
+        ENTRYPOINT ["java", "-jar", "app.jar"]
+    ports:
+      - "${MONOLITH_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: bootstrap
+      PORT: "8080"
+      JAVA_TOOL_OPTIONS: ${APP_JAVA_OPTIONS:--XX:MaxRAMPercentage=55}
+      # Chaves externas vazias: o monólito P1 arranca sem fontes externas nem notificações.
+      GOOGLE_BOOKS_API_KEY: ""
+      NINJAS_API_KEY: ""
+    cpus: "1.0"
+    mem_limit: 640M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
