@@ -239,7 +239,7 @@ public class ReaderClosureSagaService {
     private void revertReaderToActive(String readerNumber) {
         readerRepository.findByReaderNumberForUpdate(readerNumber).ifPresent(reader -> {
             reader.cancelClosure();
-            ReaderDetails saved = readerRepository.save(reader);
+            ReaderDetails saved = readerRepository.saveAndFlush(reader);
             outboxWriter.enqueue("Reader", saved.getReaderNumber(), READER_UPDATED, routingKeys.getReaderUpdated(),
                     null, ReaderServiceImpl.buildReaderProjectionPayload(saved));
         });

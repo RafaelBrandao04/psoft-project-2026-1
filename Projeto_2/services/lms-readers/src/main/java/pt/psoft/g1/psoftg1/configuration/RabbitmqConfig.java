@@ -105,6 +105,19 @@ public class RabbitmqConfig {
         return QueueBuilder.durable(props.getQueues().getSagas() + ".dlq").build();
     }
 
+    @Bean
+    public Queue readersSnapshotsQueue() {
+        return QueueBuilder.durable(props.getQueues().getSnapshots())
+                .withArgument("x-dead-letter-exchange", props.getDlx())
+                .withArgument("x-dead-letter-routing-key", props.getQueues().getSnapshots() + ".dlq")
+                .build();
+    }
+
+    @Bean
+    public Queue readersSnapshotsDlq() {
+        return QueueBuilder.durable(props.getQueues().getSnapshots() + ".dlq").build();
+    }
+
     // --- Bindings ---
 
     @Bean
@@ -185,7 +198,19 @@ public class RabbitmqConfig {
                 .with(props.getRoutingKeys().getUserAccountDisableFailed());
     }
 
+    @Bean
+    public Binding bindLibrarySnapshotRequested(TopicExchange lmsEventsExchange, Queue readersSnapshotsQueue) {
+        return BindingBuilder.bind(readersSnapshotsQueue).to(lmsEventsExchange)
+                .with(props.getRoutingKeys().getLibrarySnapshotRequested());
+    }
+
     // --- DLQ Bindings ---
+
+    @Bean
+    public Binding bindSnapshotsDlq(DirectExchange lmsDeadLetterExchange, Queue readersSnapshotsDlq) {
+        return BindingBuilder.bind(readersSnapshotsDlq).to(lmsDeadLetterExchange)
+                .with(props.getQueues().getSnapshots() + ".dlq");
+    }
 
     @Bean
     public Binding bindLendingsDlq(DirectExchange lmsDeadLetterExchange, Queue readersLendingsDlq) {

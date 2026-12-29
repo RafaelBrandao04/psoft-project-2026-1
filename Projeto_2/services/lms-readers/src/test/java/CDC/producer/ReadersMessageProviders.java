@@ -2,6 +2,8 @@ package CDC.producer;
 
 import au.com.dius.pact.provider.MessageAndMetadata;
 import au.com.dius.pact.provider.PactVerifyProvider;
+import org.mockito.invocation.InvocationOnMock;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 import pt.psoft.g1.psoftg1.configuration.RabbitmqProperties;
@@ -81,7 +83,7 @@ public class ReadersMessageProviders {
             ReaderNumberAllocator allocator = mock(ReaderNumberAllocator.class);
             when(repo.findByUsername("reader4@mail.com")).thenReturn(Optional.empty());
             when(allocator.nextFor(anyInt())).thenReturn(4);
-            when(repo.save(any(ReaderDetails.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(repo.saveAndFlush(any(ReaderDetails.class))).thenAnswer(ReadersMessageProviders::flushed);
 
             CreateReaderRequest req = new CreateReaderRequest();
             req.setUsername("reader4@mail.com");
@@ -103,7 +105,7 @@ public class ReadersMessageProviders {
             ReaderDetails existing = new ReaderDetails(4, "reader4@mail.com", "Ana Silva", "2000-05-10",
                     "912345678", true, false, false, null, List.of("Romance"), 12);
             when(repo.findByUsername("reader4@mail.com")).thenReturn(Optional.of(existing));
-            when(repo.save(any(ReaderDetails.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(repo.saveAndFlush(any(ReaderDetails.class))).thenAnswer(ReadersMessageProviders::flushed);
 
             readerService(repo, mock(ReaderNumberAllocator.class), writer)
                     .syncUserIdentity("reader4@mail.com", "reader4@mail.com", "Ana Maria Silva",
@@ -201,6 +203,7 @@ public class ReadersMessageProviders {
             when(sagaRepo.findBySagaIdForUpdate(sagaId)).thenReturn(Optional.of(saga));
             when(repo.findByReaderNumberForUpdate(existing.getReaderNumber())).thenReturn(Optional.of(existing));
             when(repo.save(any(ReaderDetails.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(repo.saveAndFlush(any(ReaderDetails.class))).thenAnswer(ReadersMessageProviders::flushed);
             when(sagaRepo.save(any(pt.psoft.g1.psoftg1.readermanagement.model.ReaderClosureSaga.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -220,6 +223,13 @@ public class ReadersMessageProviders {
         return new ReaderDomainEventsConsumer(service,
                 mock(pt.psoft.g1.psoftg1.readermanagement.services.ReaderClosureSagaService.class),
                 mock(ReaderLendingService.class), processor(), new DomainEventParser(OutboxCapture.objectMapper()), writer, new RabbitmqProperties());
+    }
+
+    /** JPA assigns the version when it writes the reader; the event carries it. */
+    private static ReaderDetails flushed(InvocationOnMock invocation) {
+        ReaderDetails reader = invocation.getArgument(0);
+        ReflectionTestUtils.setField(reader, "version", 1L);
+        return reader;
     }
 
     private static ReaderServiceImpl readerService(ReaderRepository repo, ReaderNumberAllocator allocator,

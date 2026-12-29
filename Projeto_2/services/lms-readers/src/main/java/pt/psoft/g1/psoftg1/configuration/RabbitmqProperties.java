@@ -24,6 +24,7 @@ public class RabbitmqProperties {
         private String users = "lms.readers.users.queue";
         private String genres = "lms.readers.genres.queue";
         private String sagas = "lms.readers.sagas.queue";
+        private String snapshots = "lms.readers.snapshots.queue";
     }
 
     @Data
@@ -39,6 +40,7 @@ public class RabbitmqProperties {
         private String genreConsolidationCancelled = "books.genre.consolidation.cancelled";
         private String genreConsolidationReadersUpdated = "readers.genre.consolidation.updated";
         private String genreConsolidationReadersFailed = "readers.genre.consolidation.failed";
+        private String librarySnapshotRequested = "books.library.snapshot.requested";
         private String bookCopyLossReported = "lendings.bookcopy.loss.reported";
         private String bookCopyLossCancelled = "lendings.bookcopy.loss.cancelled";
         private String readerBlocked = "readers.reader.blocked";

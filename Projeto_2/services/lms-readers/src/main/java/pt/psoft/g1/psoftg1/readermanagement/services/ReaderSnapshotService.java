@@ -18,7 +18,8 @@ import pt.psoft.g1.psoftg1.shared.outbox.OutboxWriter;
 import java.time.Instant;
 
 /**
- * Republishes every reader as ReaderUpdated when the service starts. lms-lendings only knows the readers whose events
+ * Republishes every reader as ReaderUpdated when the service starts, and when the query side of lms-books asks for the
+ * readers because its database is empty (suggestions by interests). lms-lendings only knows the readers whose events
  * it received: the ones registered before its queue existed were unknown to it, and their lendings refused with 404.
  *
  * <p>The events carry the oldest possible date, so they only fill in readers that the consumer does not have. Any real

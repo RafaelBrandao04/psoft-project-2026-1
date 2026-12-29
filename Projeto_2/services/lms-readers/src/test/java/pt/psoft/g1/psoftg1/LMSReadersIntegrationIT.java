@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -216,6 +217,16 @@ class LMSReadersIntegrationIT {
         verify(accountClient).updateOwnAccount(readerToken, null, null, "Daniel Silva Atualizado");
 
         assertEquals(1, outboxEventRepository.findByEventTypeOrderByCreatedAtAsc("ReaderUpdated").size());
+        // the consumers of the interests (lms-books-query) order the events of a reader by its version
+        JsonNode registered = objectMapper.readTree(events.get(0).getPayload()).path("payload");
+        JsonNode updated = objectMapper.readTree(outboxEventRepository
+                .findByEventTypeOrderByCreatedAtAsc("ReaderUpdated").get(0).getPayload()).path("payload");
+        assertEquals("[\"Sci-Fi\",\"Romance\"]", registered.path("interests").toString());
+        assertEquals(saved.getVersion(), registered.path("version").asLong());
+        assertEquals("[\"Sci-Fi\",\"Romance\"]", updated.path("interests").toString());
+        assertEquals(readerRepository.findByUsername("daniel@mail.com").orElseThrow().getVersion(),
+                updated.path("version").asLong());
+        assertTrue(updated.path("version").asLong() > registered.path("version").asLong());
 
         // Verify stale If-Match returns 409 Conflict
         mockMvc.perform(multipart("/api/readers")

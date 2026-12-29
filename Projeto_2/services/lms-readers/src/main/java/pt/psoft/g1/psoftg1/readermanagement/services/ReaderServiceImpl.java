@@ -58,7 +58,7 @@ public class ReaderServiceImpl implements ReaderService {
         return transactionTemplate.execute(status -> {
             requireNewReader(request);
             int number = readerNumberAllocator.nextFor(LocalDate.now().getYear());
-            ReaderDetails saved = readerRepo.save(newReader(number, request, photoURI));
+            ReaderDetails saved = readerRepo.saveAndFlush(newReader(number, request, photoURI));
             enqueueReaderEvent(saved, "ReaderRegistered", rabbitmqProperties.getRoutingKeys().getReaderRegistered());
             return saved;
         });
@@ -185,7 +185,7 @@ public class ReaderServiceImpl implements ReaderService {
         }
         found.ifPresent(reader -> {
             boolean changed = reader.syncIdentity(username, fullName, occurredAt);
-            ReaderDetails saved = readerRepo.save(reader);
+            ReaderDetails saved = readerRepo.saveAndFlush(reader);
             if (changed) {
                 enqueueReaderEvent(saved, "ReaderUpdated", rabbitmqProperties.getRoutingKeys().getReaderUpdated());
             }
@@ -253,7 +253,7 @@ public class ReaderServiceImpl implements ReaderService {
         boolean changed = reader.unblockIfBlockedBySaga(sagaId);
         if (changed) {
             // lms-lendings may have copied blockedForLending=true from an event published while the Saga was open
-            enqueueReaderEvent(readerRepo.save(reader), "ReaderUpdated",
+            enqueueReaderEvent(readerRepo.saveAndFlush(reader), "ReaderUpdated",
                     rabbitmqProperties.getRoutingKeys().getReaderUpdated());
         }
         return changed;
@@ -264,6 +264,7 @@ public class ReaderServiceImpl implements ReaderService {
                 buildReaderProjectionPayload(reader));
     }
 
+    /** The reader must be flushed: consumers use the version to ignore the events that arrive out of order. */
     static Map<String, Object> buildReaderProjectionPayload(ReaderDetails reader) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("readerNumber", reader.getReaderNumber());
@@ -271,6 +272,8 @@ public class ReaderServiceImpl implements ReaderService {
         payload.put("fullName", reader.getFullName());
         payload.put("membershipStatus", reader.getMembershipStatus().name());
         payload.put("blockedForLending", reader.isBlockedForLending());
+        payload.put("interests", List.copyOf(reader.getInterestList()));
+        payload.put("version", reader.getVersion());
         return payload;
     }
 
