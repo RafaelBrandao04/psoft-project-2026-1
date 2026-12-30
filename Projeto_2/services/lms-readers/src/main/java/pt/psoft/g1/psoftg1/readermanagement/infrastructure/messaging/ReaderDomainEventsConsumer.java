@@ -164,7 +164,7 @@ public class ReaderDomainEventsConsumer {
         payload.put("sagaId", sagaId.toString());
         payload.put("sourceGenre", sourceGenre);
         payload.put("targetGenre", targetGenre);
-        payload.put("updatedReadersCount", updatedCount);
+        payload.put("readersUpdated", updatedCount);
         payload.put("errorReason", errorReason);
         outboxWriter.enqueue("GenreConsolidationSaga", sagaId.toString(),
                 failed ? "GenreConsolidationReadersFailed" : "GenreConsolidationReadersUpdated",
