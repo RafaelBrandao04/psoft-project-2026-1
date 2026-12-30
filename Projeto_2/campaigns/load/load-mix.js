@@ -44,6 +44,17 @@ const LMS_PASSWORD = __ENV.LMS_PASSWORD || '';
 
 const RATE_RPS = Math.max(1, Number(__ENV.RATE_RPS || '20'));
 const DURATION = __ENV.DURATION || '120s';
+// Perfil variável em patamares "segundos:req/s,..." (C-ELAST, #55). Vazio: taxa constante RATE_RPS durante DURATION.
+const STAGES = (__ENV.STAGES || '')
+  .split(',')
+  .filter((part) => part.trim() !== '')
+  .map((part) => {
+    const [seconds, rps] = part.split(':').map(Number);
+    if (!(seconds > 0) || !(rps > 0)) {
+      throw new Error(`STAGES inválido: '${part}' (esperado segundos:req/s, ex.: 60:20,180:120,180:20)`);
+    }
+    return { seconds, rps };
+  });
 const MODE = (__ENV.MODE || 'measure').toLowerCase();
 const ENABLE_WRITES = String(__ENV.ENABLE_WRITES || 'true').toLowerCase() !== 'false';
 const WRITE_ISBN = __ENV.WRITE_ISBN || '9789720000019';
@@ -91,18 +102,33 @@ export const opGetAuthorMs = new Trend('op_get_author_ms', true);
 export const opLoginMs = new Trend('op_login_ms', true);
 export const opWriteBookMs = new Trend('op_write_book_ms', true);
 
+/**
+ * Taxa em malha aberta, constante ou em patamares. Em patamares, a mudança é instantânea (etapa de 0 s): uma rampa
+ * escondia o instante em que a procura muda, a partir do qual se mede o tempo de reação (M8).
+ * @param {(rps: number) => number} per10s Pedidos por 10 s deste cenário para uma taxa total
+ */
+function arrivalRate(per10s) {
+  if (STAGES.length === 0) {
+    return { executor: 'constant-arrival-rate', rate: per10s(RATE_RPS), timeUnit: '10s', duration: DURATION };
+  }
+  return {
+    executor: 'ramping-arrival-rate',
+    startRate: per10s(STAGES[0].rps),
+    timeUnit: '10s',
+    stages: STAGES.flatMap(({ seconds, rps }) => [
+      { target: per10s(rps), duration: '0s' },
+      { target: per10s(rps), duration: `${seconds}s` },
+    ]),
+  };
+}
+
 function buildScenarios() {
-  const mixRatePer10s = ENABLE_WRITES
-    ? Math.max(1, Math.round(RATE_RPS * 9.8))
-    : Math.max(1, Math.round(RATE_RPS * 10));
+  const mixShare = ENABLE_WRITES ? 9.8 : 10;
 
   const scenarios = {
     catalog_mix: {
-      executor: 'constant-arrival-rate',
+      ...arrivalRate((rps) => Math.max(1, Math.round(rps * mixShare))),
       exec: 'catalogMix',
-      rate: mixRatePer10s,
-      timeUnit: '10s',
-      duration: DURATION,
       preAllocatedVUs: PRE_ALLOCATED_VUS,
       maxVUs: MAX_VUS,
     },
@@ -110,13 +136,9 @@ function buildScenarios() {
 
   if (ENABLE_WRITES) {
     // VU único dedicado ao WRITE_ISBN para eliminar corridas 409 em If-Match.
-    const writeRatePer10s = Math.max(1, Math.round(RATE_RPS * 0.2));
     scenarios.catalog_writes = {
-      executor: 'constant-arrival-rate',
+      ...arrivalRate((rps) => Math.max(1, Math.round(rps * 0.2))),
       exec: 'catalogWrite',
-      rate: writeRatePer10s,
-      timeUnit: '10s',
-      duration: DURATION,
       preAllocatedVUs: 1,
       maxVUs: 1,
     };

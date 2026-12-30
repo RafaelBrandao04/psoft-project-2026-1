@@ -1,0 +1,61 @@
+{
+  "run_dir": "hold_r2",
+  "jwt_tokens_redacted": 0,
+  "operations": [
+    {
+      "metric": "op_get_book_ms",
+      "operation": "GET /api/books/{isbn}",
+      "avg_ms": 9.59,
+      "min_ms": 3.06,
+      "p50_ms": 5.89,
+      "p90_ms": 9.94,
+      "p95_ms": 13.75,
+      "p99_ms": 89.04,
+      "max_ms": 975.39
+    },
+    {
+      "metric": "op_search_books_ms",
+      "operation": "POST /api/books/search",
+      "avg_ms": 10.23,
+      "min_ms": 3.73,
+      "p50_ms": 6.64,
+      "p90_ms": 10.84,
+      "p95_ms": 15.06,
+      "p99_ms": 86.82,
+      "max_ms": 869.2
+    },
+    {
+      "metric": "op_get_author_ms",
+      "operation": "GET /api/authors?name=...",
+      "avg_ms": 10.08,
+      "min_ms": 3.38,
+      "p50_ms": 5.86,
+      "p90_ms": 9.79,
+      "p95_ms": 14.33,
+      "p99_ms": 88.59,
+      "max_ms": 727.08
+    },
+    {
+      "metric": "op_login_ms",
+      "operation": "POST /api/public/login",
+      "avg_ms": 118.94,
+      "min_ms": 68.38,
+      "p50_ms": 103.42,
+      "p90_ms": 145.54,
+      "p95_ms": 182.46,
+      "p99_ms": 633.0,
+      "max_ms": 1772.29
+    },
+    {
+      "metric": "op_write_book_ms",
+      "operation": "PATCH /api/books/{WRITE_ISBN} (QA-PERF-02)",
+      "avg_ms": 21.01,
+      "min_ms": 8.07,
+      "p50_ms": 15.6,
+      "p90_ms": 25.09,
+      "p95_ms": 34.41,
+      "p99_ms": 128.94,
+      "max_ms": 682.75
+    }
+  ]
+}

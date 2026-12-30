@@ -393,7 +393,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Documentar e justificar **Messaging via Message Broker (RabbitMQ)** (topologia de exchanges, queues, routing keys, DLQ, retries) e **Saga** (comparação fundamentada entre Coreografia e Orquestração + compensações).
   - [x] Fixar o padrão comum das Sagas segundo as **regras obrigatórias** (Fase 1, ponto 5): coreografia, `202 Accepted`, estado `PENDING`, compensação só de quem alterou estado, timeout pelo serviço que espera, Outbox, consumidores idempotentes e IDs gerados no backend. Definir os nomes e esquemas dos eventos de pedido, confirmação e cancelamento. Os diagramas de cada Saga ficam com o responsável do respetivo RF.
 - **Critérios de Aceitação (Nível 5):** Topologia RabbitMQ e padrão comum das Sagas completamente especificados, com análise crítica de consistência eventual, idempotência e isolamento.
-- **Estado:** feito em `2026-12-30` ([Iteração 3](../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md)). A análise encontrou dois casos em que a ordem dos eventos ainda conta, no `lms-books` e no `lms-lendings` (secção 4.1), por corrigir.
+- **Estado:** feito em `2026-12-30` ([Iteração 3](../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md)). A análise encontrou dois casos em que a ordem dos eventos ainda contava (secção 4.1): o do `lms-lendings` está corrigido; o do `lms-books` fica com o Rafael.
 
 ---
 
@@ -457,10 +457,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-ELAST`)
 - **Dependências:** `ISSUE-01`, `ISSUE-05`
 - **Tarefas:**
-  - [ ] Criar projeto Maven independente `Projeto_2/services/lms-lendings/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, BD própria — **Database-per-Service**).
-  - [ ] Implementar **CQRS** (projeções de consulta para empréstimos/relatórios e estado replicado de livros/leitores), **Transactional Outbox** e topologia RabbitMQ (exchanges, queues, DLQs).
+  - [x] Criar projeto Maven independente `Projeto_2/services/lms-lendings/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, BD própria — **Database-per-Service**).
+  - [x] Implementar **CQRS** (projeções de consulta para empréstimos/relatórios e estado replicado de livros/leitores), **Transactional Outbox** e topologia RabbitMQ (exchanges, queues, DLQs). *(O estado replicado está no `lms-lendings`. As projeções para relatórios estão no lado query do `lms-books` e no `lms-readers`, alimentadas pelos eventos do `lms-lendings`; dentro do serviço não há um segundo modelo de leitura.)*
   - [x] Portar/preservar as **políticas de empréstimo configuráveis do P1** (parâmetros externos em setup time, seleção em runtime e especificação complementar), incluindo a API de administração e as políticas dinâmicas (Rafael, [detalhe](../ARQSOFT/system-to-be/functional-requirements/p1-capacidades.md#3-políticas-de-empréstimo)).
-  - [ ] Suportar consulta de empréstimos ativos por leitor (RF2), bloqueio de novos empréstimos a leitores bloqueados ou exemplares perdidos, e Actuator.
+  - [x] Suportar consulta de empréstimos ativos por leitor (RF2), bloqueio de novos empréstimos a leitores bloqueados ou exemplares perdidos, e Actuator.
 - **Critérios de Aceitação (Nível 5):** `lms-lendings` operacional e escalável horizontalmente, políticas de empréstimo P1 configuráveis externamente e mensageria fiável com DLQ.
 
 #### `ISSUE-11` ([#40](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/40)) `[ARQSOFT]` — Implementação do RF3 (Student C): Registo de Perda de Exemplar em Empréstimo Ativo via Saga
@@ -517,7 +517,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Criar e versionar em `Projeto_2/infra/` os Dockerfiles otimizados (multi-stage) e stacks Docker Swarm / Compose separados para **Development**, **Staging** e **Production**, começando pelos dois serviços fornecidos.
   - [x] Garantir **≥2 instâncias concorrentes em Produção** e **≥2 instâncias separadas concorrentes em Staging** para cada serviço aplicacional.
   - [x] Configurar redes isoladas por ambiente, volumes persistentes por BD, roteamento Traefik dinâmico e ficheiros de configuração parametrizados sem segredos em texto claro.
-  - [ ] Gerir segredos e parâmetros por ambiente (Jenkins Credentials, Docker secrets/env files fora do Git) para todos os serviços.
+  - [x] Gerir segredos e parâmetros por ambiente (Jenkins Credentials, Docker secrets/env files fora do Git) para todos os serviços. *(verificado com `infra/environments/secrets-check.sh`; a chave da API Ninjas exposta no P1 ainda tem de ser revogada)*
   - [x] Demonstrar a recriação limpa e reprodutível de um ambiente completo a partir do código versionado e justificar alternativas de alojamento e persistência.
 - **Critérios de Aceitação (Nível 5):** Ambientes Dev, Staging e Prod recriáveis de forma determinística via código, ≥2 réplicas verificadas em Staging e Prod, zero segredos no repositório ou nos logs, e decisões de alojamento/redes/volumes fundamentadas.
 
@@ -654,9 +654,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT NFR 2` + `ARQSOFT 2.4` (`ASR-ELAST`)
 - **Dependências:** `ISSUE-18`, `ISSUE-25`, `ISSUE-28`
 - **Tarefas:**
-  - [ ] Automatizar em `Projeto_2/campaigns/elasticity/` um perfil de carga variável: base → pico (`>Y`) → regresso à base.
-  - [ ] Executar a campanha acoplada aos scripts de escalabilidade (`ISSUE-28`), observando tempo de reação, número de réplicas ao longo do tempo, consumo de CPU/RAM e **libertação efetiva de recursos** após a descida de carga.
-  - [ ] Produzir **interpretação arquitetural** (táticas de elasticidade, overhead de infraestrutura, limites — `ARQSOFT`) e **interpretação operacional** (tempos de resposta do scaling, histerese/oscilação — `ODSOFT`).
+  - [x] Automatizar em `Projeto_2/campaigns/elasticity/` um perfil de carga variável: base → pico (`>Y`) → regresso à base.
+  - [x] Executar a campanha acoplada aos scripts de escalabilidade (`ISSUE-28`), observando tempo de reação, número de réplicas ao longo do tempo, consumo de CPU/RAM e **libertação efetiva de recursos** após a descida de carga.
+  - [x] Produzir **interpretação arquitetural** (táticas de elasticidade, overhead de infraestrutura, limites — `ARQSOFT`) e **interpretação operacional** (tempos de resposta do scaling, histerese/oscilação — `ODSOFT`).
+- **Estado:** feito em `2026-12-30`, com 2 repetições e protocolo por congelar ([operação](../ODSOFT/measurement/elasticity-campaign.md), [arquitetura](../ARQSOFT/evaluation/elasticity-experiments.md)). Falta repetir no servidor da `#45`.
 - **Critérios de Aceitação (Nível 5):** Série temporal completa (carga, latência, réplicas, CPU/RAM) comprovando scale-up e scale-down reprodutíveis e análise crítica de custos e limites.
 
 #### `ISSUE-27` ([#56](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/56)) `[AMBOS]` — Campanha de Disponibilidade, Continuidade em Updates e Falhas Parciais Controladas
@@ -694,9 +695,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 1.1–1.3, 2.1–2.4` + `C1`
 - **Dependências:** `ISSUE-03` a `ISSUE-12`, `ISSUE-25` a `ISSUE-27`
 - **Tarefas:**
-  - [ ] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais).
-  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas).
-  - [ ] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT.
+  - [ ] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais). *(índice e [matriz](../ARQSOFT/arqsoft-documentation.md#4-matriz-de-rastreabilidade) completos; atualizar com as medições oficiais)*
+  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(Iteração 3 [revista](../ARQSOFT/evaluation/add-review.md); a disponibilidade foi revista na `#56`; faltam `TM-01` e `TM-02` com a carga oficial)*
+  - [x] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT. *([registo](../ARQSOFT/evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1); a atualizar com o protocolo congelado)*
   - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT.
 - **Critérios de Aceitação (Nível 5):** Documentação coerente 100% alinhada com o código e resultados; zero contradições entre diagramas, ADRs e implementação.
 
@@ -705,9 +706,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 1.1–4.4` + `C1`
 - **Dependências:** `ISSUE-12` a `ISSUE-28`
 - **Tarefas:**
-  - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição).
-  - [ ] Criar tabela de evidências cobrindo **todos os subcritérios `1.1` a `4.4`** com links diretos para ficheiros, commits, logs de Jenkins/Registry/Remoto e dados brutos em `Projeto_2/campaigns/`.
-  - [ ] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`).
+  - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição). *(interpretação escrita com os resultados preliminares; a rever com os oficiais)*
+  - [ ] Criar tabela de evidências cobrindo **todos os subcritérios `1.1` a `4.4`** com links diretos para ficheiros, commits, logs de Jenkins/Registry/Remoto e dados brutos em `Projeto_2/campaigns/`. *(criada em [`evidence-and-interpretation.md`](../ODSOFT/evidence-and-interpretation.md); faltam os logs do Jenkins do grupo e o servidor remoto)*
+  - [x] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`). *(falta cada um rever a sua coluna)*
   - [ ] Realizar ensaio de defesa oral ODSOFT validando que cada membro demonstra autonomamente os seus fluxos.
 - **Critérios de Aceitação (Nível 5):** Todas as evidências reproduzíveis e rastreáveis a commits/tags/digests, com cobertura completa dos 19 subcritérios da Grelha P2.
 

@@ -1,0 +1,13 @@
+# messaging-check.sh staging --watch 2, 2026-12-30, with failures caused on purpose. Lines with # added afterwards
+# 1. In the Outbox of the lms-lendings: one FAILED event and one PENDING for 90 s. Then both removed
+[lms-staging] 17:09:29Z ALERT Outbox of lendings_1, FAILED | 1 events refused by the broker
+[lms-staging] 17:09:29Z ALERT Outbox of lendings_1, PENDING | 1 events, the oldest for 92 s
+[lms-staging] 17:09:34Z OK nothing stuck
+# 2. lms-readers with 0 replicas, and a message that is not JSON sent to one of its queues
+[lms-staging] 17:09:41Z ALERT lms.readers.users.queue | 1 messages and no consumer
+# 3. lms-readers back: the message is rejected. Then the dead letter queue is emptied
+[lms-staging] 17:10:38Z ALERT lms.readers.users.queue.dlq | 1 messages rejected by the consumer
+# 4. RabbitMQ with 0 replicas, and back. The 591 messages were waiting for the lms-lendings to reconnect
+[lms-staging] 17:10:47Z UNKNOWN RabbitMQ | no answer: the queues were not read
+[lms-staging] 17:11:16Z ALERT lms.lendings.readers.queue | 591 messages and no consumer
+[lms-staging] 17:11:23Z OK nothing stuck

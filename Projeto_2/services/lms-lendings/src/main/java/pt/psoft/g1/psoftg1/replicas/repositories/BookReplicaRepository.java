@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public interface BookReplicaRepository extends JpaRepository<BookReplica, String> {
 
-    /** Serialises the lendings of one book, so two requests never take the same copy. */
+    /** Serialises the lendings of one book, so two requests never take the same copy, and the events of that book. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from BookReplica b where b.isbn = :isbn")
     Optional<BookReplica> findForUpdate(@Param("isbn") String isbn);

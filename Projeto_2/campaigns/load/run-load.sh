@@ -31,6 +31,8 @@ AUTH_URL=""
 RATE_RPS=""
 WARMUP_RATE_RPS=""
 DURATION_S=""
+STAGES=""
+CAMPAIGN="load"
 WARMUP_S=""
 MAX_VUS=""
 P95_MS=""
@@ -69,6 +71,8 @@ Opções:
   --rate <rps>                Taxa de medição em req/s (nominal: 20, peak: 60)
   --warmup-rate <rps>         Taxa de warm-up em req/s (nominal: 5, peak: 15)
   --duration <seg>            Duração da janela de medição (default: 120)
+  --stages <s:rps,...>        Perfil em patamares (ex.: 60:20,180:120,180:20); substitui --rate e --duration
+  --campaign <nome>           Campanha registada em run-meta.json (default: load)
   --warmup-seconds <seg>      Duração do warm-up separado (default: 30)
   --max-vus <n>               maxVUs para executor constante do k6 (opcional)
   --p95-ms <ms>               Critério p95 global (default: 300)
@@ -112,6 +116,8 @@ while [[ $# -gt 0 ]]; do
     --rate) RATE_RPS="$2"; shift 2 ;;
     --warmup-rate) WARMUP_RATE_RPS="$2"; shift 2 ;;
     --duration) DURATION_S="$2"; shift 2 ;;
+    --stages) STAGES="$2"; shift 2 ;;
+    --campaign) CAMPAIGN="$2"; shift 2 ;;
     --warmup-seconds) WARMUP_S="$2"; shift 2 ;;
     --max-vus) MAX_VUS="$2"; shift 2 ;;
     --p95-ms) P95_MS="$2"; shift 2 ;;
@@ -207,6 +213,17 @@ case "$PROFILE" in
     ;;
 esac
 
+if [[ -n "$STAGES" ]]; then
+  [[ "$STAGES" =~ ^[1-9][0-9]*:[1-9][0-9]*(,[1-9][0-9]*:[1-9][0-9]*)*$ ]] \
+    || { echo "--stages inválido: '$STAGES' (esperado segundos:req/s,..., ex.: 60:20,180:120,180:20)" >&2; exit 2; }
+  # RATE_RPS passa a ser o patamar mais alto: dimensiona os VUs
+  RATE_RPS=0; DURATION_S=0
+  for stage in ${STAGES//,/ }; do
+    DURATION_S=$(( DURATION_S + ${stage%%:*} ))
+    if (( ${stage##*:} > RATE_RPS )); then RATE_RPS="${stage##*:}"; fi
+  done
+fi
+
 : "${AUTH_URL:=$BASE_URL}"
 : "${SCENARIO:=${TARGET}-${PROFILE}}"
 if [[ -z "$MAX_VUS" ]]; then
@@ -234,6 +251,7 @@ if [[ "$DRY_RUN" == true ]]; then
   echo "[dry-run] target=$TARGET profile=$PROFILE env=$ENV_NAME scenario=$SCENARIO repetition=$REPETITION"
   echo "[dry-run] base_url=$BASE_URL auth_url=$AUTH_URL orchestrator=$ORCHESTRATOR filter=$FILTER"
   echo "[dry-run] rate=${RATE_RPS}rps duration=${DURATION_S}s warmup=${WARMUP_S}s@${WARMUP_RATE_RPS}rps pre_vus=$PRE_ALLOCATED_VUS max_vus=$MAX_VUS"
+  [[ -z "$STAGES" ]] || echo "[dry-run] stages=$STAGES campaign=$CAMPAIGN"
   echo "[dry-run] enable_writes=$ENABLE_WRITES p95<=${P95_MS}ms p99<=${P99_MS}ms write_p95<=${WRITE_P95_MS}ms err<=${ERR_RATE}"
   echo "[dry-run] replica_probe=$USE_REPLICA_PROBE propagation_lag=$RUN_PROPAGATION_LAG lag_max_p95=${LAG_MAX_P95_MS}ms ci_gate=$CI_GATE protocol=$PROTOCOL_VERSION"
   echo "[dry-run] k6_mode=$K6_MODE k6_image=$K6_IMAGE"
@@ -321,7 +339,7 @@ fi
 # 3) Metadados reprodutíveis (zero segredos)
 echo ">>> [3/6] A recolher metadados em $OUTPUT_DIR/run-meta.json..."
 META_ARGS=(
-  --campaign load
+  --campaign "$CAMPAIGN"
   --scenario "$SCENARIO"
   --env "$ENV_NAME"
   --repetition "$REPETITION"
@@ -356,6 +374,7 @@ run_k6() {
     MODE="$mode" \
     RATE_RPS="$rate" \
     DURATION="${duration}s" \
+    STAGES="$([[ "$mode" == measure ]] && echo "$STAGES")" \
     PRE_ALLOCATED_VUS="$PRE_ALLOCATED_VUS" \
     MAX_VUS="$MAX_VUS" \
     ENABLE_WRITES="$ENABLE_WRITES" \
@@ -389,6 +408,7 @@ run_k6() {
       -e MODE="$mode" \
       -e RATE_RPS="$rate" \
       -e DURATION="${duration}s" \
+      -e STAGES="$([[ "$mode" == measure ]] && echo "$STAGES")" \
       -e PRE_ALLOCATED_VUS="$PRE_ALLOCATED_VUS" \
       -e MAX_VUS="$MAX_VUS" \
       -e ENABLE_WRITES="$ENABLE_WRITES" \
@@ -414,7 +434,7 @@ else
 fi
 
 # 5) Telemetria + sonda opcional QA-PERF-03 + medição k6
-echo ">>> [5/6] Medição: ${DURATION_S}s @ ${RATE_RPS} req/s (writes=$ENABLE_WRITES, ci_gate=$CI_GATE)..."
+echo ">>> [5/6] Medição: ${DURATION_S}s @ ${STAGES:-$RATE_RPS} req/s (writes=$ENABLE_WRITES, ci_gate=$CI_GATE)..."
 rm -f "$OUTPUT_DIR/.stop"
 METRICS_MODE_ARGS=()
 if [[ "$ORCHESTRATOR" == "compose" || "$ORCHESTRATOR" == "swarm" ]]; then
@@ -454,7 +474,7 @@ redact_tokens
 
 # Compacta k6-timeseries.csv mantendo só as métricas usadas pelo summarize-run.py
 if [[ -f "$OUTPUT_DIR/k6-timeseries.csv" ]]; then
-  awk -F, 'NR == 1 || $1 ~ /^(http_reqs|http_req_duration)$/' "$OUTPUT_DIR/k6-timeseries.csv" \
+  awk -F, 'NR == 1 || $1 ~ /^(http_reqs|http_req_duration|dropped_iterations)$/' "$OUTPUT_DIR/k6-timeseries.csv" \
     > "$OUTPUT_DIR/k6-timeseries.tmp" && mv "$OUTPUT_DIR/k6-timeseries.tmp" "$OUTPUT_DIR/k6-timeseries.csv"
 fi
 
