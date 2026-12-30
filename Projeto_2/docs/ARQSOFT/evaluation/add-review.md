@@ -18,11 +18,12 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 
 | Decisão | Autor | Hipótese | O que se mediu | Decisão revista | Onde |
 |---|---|---|---|---|---|
-| `TM-01` CQRS, `TM-02` MongoDB | Rafael | Mais 25 % de débito ou menos 25 % no `p95` do que o P1 (`QA-PERF-01`) | Ensaio com 1 repetição | Por fechar com a medição oficial | [performance-experiments](performance-experiments.md) |
+| `TM-01` CQRS, `TM-02` MongoDB | Rafael | Mais 25 % de débito ou menos 25 % no `p95` do que o P1 (`QA-PERF-01`) | Ensaio com 1 repetição: `p95` no pico 19 % menor; livro por ISBN 75 % menor; escritas isoladas do pico | **Mantidas**; o ganho do MongoDB na pesquisa está por provar | [Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões) |
 | `TM-01`, `TM-03`, `TM-04` em falha | Rafael | `QA-AVAIL-01..04` | 0 escritas confirmadas perdidas; falhas contidas | Alterados o consumo sem MongoDB, o *snapshot* e o *gateway* | [availability-experiments](availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura) |
+| `TM-03` API-led e Strangler Fig | Rafael | `QA-API-01..03` | Coleção do P1 (47 pedidos): 0 testes falhados no P2; uma regressão de formato encontrada e corrigida | **Mantida** | [Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões) |
 | `TM-05` compatibilidade, `TM-06` contas | Daniel | `QA-COMPAT-01..02` | 60 interações verificadas; 2 alterações *breaking* bloqueadas | Mantidas | [cdc-contracts](../../ODSOFT/pipelines/cdc-contracts.md) |
 | `TM-07` elasticidade | Gonçalo | `QA-ELAST-01..03` | 1 confirmada, 2 refutadas no tempo | **Mantida, com âmbito menor** | Secção 2.1 |
-| `TM-08` *messaging* | Gonçalo | Nenhum evento perdido; a ordem não importa | 0 perdidos; a ordem importava em 2 sítios | **Mantida, com uma regra mais exigente** | Secção 2.2 |
+| `TM-08` *messaging* | Gonçalo | Nenhum evento perdido; a ordem não importa | 0 perdidos; a ordem importava em 2 sítios, já corrigidos | **Mantida, com uma regra mais exigente** | Secção 2.2 |
 | `TM-09` Sagas | Gonçalo | Estado final coerente nas três RF | Sucesso, recusa, prazo e confirmação tardia testados | **Mantida, com um risco por tratar** | Secção 2.3 |
 
 ## 2. Iteração 3 à luz dos resultados
@@ -64,8 +65,8 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 - **O que se confirmou:** 0 eventos perdidos com o *broker* em baixo até 60 s (`QA-AVAIL-02`), e 16 720 eventos de empréstimo publicados sem repetições, com `p95` de 0,49 s na Outbox.
 - **O que estava errado:** a regra "o consumidor não depende da ordem" estava escrita, mas não era cumprida em 2 consumidores. Testes com uma réplica nunca o mostrariam; só apareceu ao verificar os dados depois de uma campanha com 2.
 
-  **A regra passa a ser:** comparar a versão *com a linha bloqueada*, e guardar o que chega antes do tempo em vez de o ignorar. O `lms-lendings` já a cumpre; o `lms-books` ainda não ([8 casos em 8 360](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq), Rafael).
-- **O que a `#56` ensinou:** "só consome quem consegue tratar". Com o PostgreSQL parado 230 s, o `lms-lendings` mandava eventos para a DLQ. Corrigido: ficam na fila e são tratados quando a BD volta ([ensaio](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)). Falta aplicar aos outros serviços.
+  **A regra passa a ser:** comparar a versão *com a linha bloqueada*, e guardar o que chega antes do tempo em vez de o ignorar. O `lms-lendings` e o `lms-books` já a cumprem ([casos e correções](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)).
+- **O que a `#56` ensinou:** "só consome quem consegue tratar". Com o PostgreSQL parado 230 s, o `lms-lendings` mandava eventos para a DLQ. Corrigido: ficam na fila e são tratados quando a BD volta ([ensaio](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)). O lado *command* do `lms-books` faz agora o mesmo; faltam o `lms-readers` e o `lms-authnusers`.
 - **Alternativas:** o Kafka (A8.2) daria ordem por partição e evitaria o primeiro problema. Não justifica a troca: a correção é local e o volume é baixo.
 
 ### 2.3 `TM-09` — Sagas por coreografia
@@ -80,10 +81,11 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 | # | Melhoria | Protege | Responsável proposto |
 |---:|---|---|---|
 | 1 | Alertas para as DLQ e para a Outbox `FAILED` | Coerência dos dados | Gonçalo: script feito e ensaiado; falta a execução contínua no servidor (`#45`) |
-| 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael |
-| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | `lms-lendings` feito (Gonçalo); `lms-readers` e `lms-authnusers` (Daniel), `lms-books` *command* (Rafael) |
+| 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael: feito em `2026-12-30`, com testes de todas as ordens possíveis |
+| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | `lms-lendings` (Gonçalo) e `lms-books` (Rafael) feitos; faltam `lms-readers` e `lms-authnusers` (Daniel) |
 | 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`) |
 | 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
+| 6 | Uma fila por canal de notificação no `lms-readers` | `QA-AVAIL-03`: um canal lento não atrasa os outros | Daniel; o [ensaio](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo) está pronto a repetir |
 
 ## 3. Coerência entre diagramas, decisões e código
 
@@ -127,6 +129,6 @@ A matriz completa está no [índice, secção 4](../arqsoft-documentation.md#4-m
 ## 5. Por fechar
 
 - [ ] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel e Rafael).
-- [ ] `QA-AVAIL-03`: a [campanha da `#56`](availability-experiments.md#4-revisão-das-hipóteses-do-add) deixou-o de fora por o `lms-lendings` ainda não estar no *stack*. Agora está, e pode ser medido (Rafael).
+- [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 6 da secção 2.4).
 - [ ] Resposta do PO à proposta para o `QA-ELAST-01` (`#31`).
 - [ ] Revisão cruzada: cada autor confirma a linha das suas decisões na secção 1.

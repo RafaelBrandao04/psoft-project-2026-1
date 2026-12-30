@@ -10,6 +10,7 @@
 | [`scenario.py`](../../../campaigns/availability/scenario.py) | Provoca a falha, marca os instantes e verifica os critérios |
 | [`availability-traffic.js`](../../../campaigns/availability/availability-traffic.js) | Tráfego k6 contínuo |
 | [`baseline_dual_write.py`](../../../campaigns/availability/baseline_dual_write.py) | O `lms-books` fornecido, sem Outbox, com o RabbitMQ em baixo |
+| [`run-notification-failure.sh`](../../../campaigns/availability/run-notification-failure.sh) | Um canal de notificação em baixo durante empréstimos reais (secção 3.4). Corre num ambiente da `#43`, não no *stack* da campanha |
 | [`results/campaign-summary.md`](../../../campaigns/availability/results/campaign-summary.md) | Tabela gerada com todas as execuções e ligação aos dados brutos |
 
 ## 1. Desenho
@@ -43,6 +44,12 @@ docker build -t lms-books-local:<tag> services/lms-books
 ./campaigns/availability/run-campaign.sh lms-books-local:<tag> '^mongo-'          # só alguns cenários
 ./campaigns/availability/run-availability.sh replica-kill lms-books-local:<tag> 1 # uma execução
 ./campaigns/availability/env-up.sh down --volumes
+
+# Secção 3.4: numa cópia descartável do ambiente de Dev, 5 minutos por execução
+export STACK=lms-notif GATEWAY_PORT=8500
+./infra/environments/environment.sh up development
+./campaigns/availability/run-notification-failure.sh development 1
+./infra/environments/environment.sh destroy development
 ```
 
 Cada pasta de `results/` tem os ficheiros do protocolo (`run-meta.json`, `k6-timeseries.csv`, `container-metrics.csv`, `events.csv`, `summary.md`) e ainda:
@@ -91,7 +98,22 @@ Valores das duas repetições (r1 · r2). Os tempos contam a partir da falha, sa
 
 **O `lms-books` fornecido, no mesmo cenário do RabbitMQ:** das 52 escritas enviadas durante a queda, só 1 foi confirmada antes de o broker voltar (nas duas execuções). Outras 21 · 20 ficaram até 29 s à espera, e 30 · 31 falharam, das quais 10 em cada execução ficaram gravadas apesar do erro. As 10 correspondem às ligações do *pool* da BD, todas presas à espera do broker. Com a Outbox, não falhou nenhuma.
 
+### 3.4 Um canal de notificação em baixo
+
+Medido a `2026-12-30`, já com o `lms-lendings`: 1 empréstimo e 1 devolução por segundo, com os três canais ligados a um recetor de teste. O servidor de email primeiro recusa as ligações e depois aceita-as sem responder; SMS e *webhook* funcionam sempre. Uma réplica por serviço, duas execuções ([r1](../../../campaigns/availability/results/20261230-192607_notification-failure_r1/summary.md) · [r2](../../../campaigns/availability/results/20261230-193110_notification-failure_r2/summary.md)).
+
+| Servidor de email | Empréstimos e devoluções falhados | p50 dos empréstimos | SMS e *webhook* entregues | Atraso do *webhook*, p95 | Emails entregues |
+|---|---:|---:|---:|---:|---:|
+| Normal (45 s) | 0/90 · 0/90 | 11,9 · 12,3 ms | 90/90 · 90/90 | 0,5 · 0,5 s | 88/90 · 88/90 |
+| Recusa a ligação (45 s) | 0/90 · 0/90 | 12,2 · 12,6 ms | 90/90 · 90/90 | 0,5 · 0,5 s | 1/90 · 2/90 |
+| Aceita e não responde (60 s) | 0/120 · 0/120 | 12,4 · 12,8 ms | 120/120 · 120/120 | **48,7 · 48,7 s** | 102/120 · 102/120 |
+
+- **Os empréstimos não dão por nada**, porque só esperam pela Outbox. Nenhum dos 460 pedidos de cada execução falhou.
+- **SMS e *webhook* chegam todos, mas podem chegar tarde.** O consumidor trata um evento de cada vez e tenta os canais em série: com 3 s de *timeout* por email e 2 eventos por segundo, a fila cresce enquanto a avaria durar. Depois recupera em cerca de 1 s.
+- **Um email que falha não volta a ser tentado:** perderam-se 111 · 110 dos 460. Os 2 que faltam na fase normal são eventos tratados já com o servidor a recusar.
+
 **Critérios não cumpridos:**
+- **Atraso dos outros canais (secção 3.4):** o limite que fixámos para o ensaio era de 5 s no p95.
 - **`mongo-empty`, tempo de reconstrução** (r2: 30,6 s, limite 25 s). O *snapshot* demorou cerca de 20,5 s para 6 100–6 300 livros, e a réplica só deu pela volta do MongoDB 9 s depois (verifica de 10 em 10 s). O tempo cresce com o catálogo, que passou de 10 livros para mais de 6 000 por causa das escritas da própria campanha.
 - **`mongo-empty`, respostas `404`.** Enquanto o modelo está a ser refeito, um livro que ainda não chegou parece não existir.
 - **`undetected-release`**, analisado a seguir.
@@ -135,5 +157,5 @@ A espera de 78 s era mais grave do que parece: ultrapassa os 60 s do *timeout* d
 
 - **Traefik com mais de uma instância** nos ambientes da `#43` e no servidor da `#45`: das falhas ensaiadas, é a única que para tudo. Um *health check* mais frequente (5 s aqui) reduz a paragem, mas não a elimina. Os ambientes da `#43` já têm 2 réplicas; um [primeiro ensaio](../provisioning/evidence/gateway-replica-kill.txt) deu 1 falha em 900 pedidos de dentro da rede e 36 a 49 pela porta publicada no Docker Desktop. Estas últimas não são conclusivas ([ADD, secção 3.6](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)): falta repetir no servidor da `#45`.
 - **Reconstrução do catálogo:** as duas réplicas *command* fazem cada uma o seu *snapshot* completo. Combinar entre elas quem o faz corta metade do trabalho. Falta também responder `503` em vez de `404` enquanto o modelo não está completo.
-- **`lms-lendings`** (`#39`) ainda fora do stack da campanha: chegou ao repositório no dia das medições. Falta incluí-lo e ensaiar a queda durante a RF2 e a RF3.
+- **`lms-lendings`** (`#39`) ainda fora do stack da campanha: chegou ao repositório no dia das medições. Entrou só no ensaio das notificações (secção 3.4). Falta incluí-lo e ensaiar a queda durante a RF2 e a RF3.
 - Repetir depois do congelamento do protocolo (`v1.0-frozen`): estas execuções usaram o `v0.9-pre-freeze`.

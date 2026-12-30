@@ -183,7 +183,7 @@ Resultados preliminares do Rafael (`2026-12-28`, 2 repetições por falha), inte
 |---|---|---|
 | `QA-AVAIL-01` (1 réplica em baixo) | Falhou com a configuração inicial do *gateway* (7,0 % · 8,8 % de erros); 0 % depois de a corrigir | A redundância não chega: o *gateway* precisa de um *timeout* de ligação curto e de repetir as leituras |
 | `QA-AVAIL-02` (RabbitMQ em baixo cerca de 55 s) | 0 eventos perdidos, 0 escritas falhadas, reconciliação em 0,7 s · 2,0 s | Confirma a Outbox. Mostrou também que um lote por intervalo é lento: corrigido no *relay* (secção 4.2) |
-| `QA-AVAIL-03` (canal de notificação) | Não medido | Continua só com testes automáticos |
+| `QA-AVAIL-03` (canal de notificação), medido a `2026-12-30` | 0 de 460 pedidos de empréstimo falhados por execução, sem perda de latência; SMS e *webhook* entregues todos. Com o servidor de email sem responder, chegam até 52 s tarde | A Outbox isola os empréstimos. O `CompositeNotificationSender` isola as exceções, mas não o tempo: os canais precisam de filas próprias ([proposta](../../evaluation/availability-experiments.md#5-transita)) |
 | `QA-AVAIL-04` (MongoDB ou Traefik) | Falha do MongoDB contida e sem perda de dados; o Traefik único pára tudo 8,5–8,8 s | Os ambientes da `#43` têm 2 réplicas do *gateway*, e a queda de uma já não pára o sistema (ver abaixo) |
 
 **Queda de uma das 2 réplicas do *gateway*** (Daniel, `2026-12-29`, Staging da `#43`, 2 repetições, mata-se uma das 2 réplicas com 20 pedidos/s e uma ligação nova por pedido, 900 pedidos por medição; preliminar, [dados](../../../ODSOFT/provisioning/evidence/gateway-replica-kill.txt)):
@@ -201,7 +201,7 @@ As 2 réplicas voltaram a estar saudáveis em 12,4 s · 12,2 s. A redundância e
 
 A repetir no servidor Linux da `#45`, com um *timeout* de ligação explícito (`autoSelectFamily: false` no Node), pelo menos 2 minutos de tráfego depois da queda e o *script* do gerador guardado no repositório.
 
-**Limite que fica em aberto:** a medição mostrou que uma réplica sem a sua BD não deve continuar a tirar eventos da fila. O lado *query* do `lms-books` e, desde `2026-12-30`, o `lms-lendings` ([ensaio](add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)) já deixam de consumir nesse caso. No `lms-readers`, no `lms-authnusers` e no lado *command* do `lms-books`, um evento que falhe 5 vezes com o PostgreSQL em baixo (cerca de 170 s, medidos no `lms-lendings` com a mesma configuração) vai para a DLQ e tem de ser reenviado à mão. Não se perde, mas não recupera sozinho.
+**Limite que fica em aberto:** a medição mostrou que uma réplica sem a sua BD não deve continuar a tirar eventos da fila. Os dois lados do `lms-books` e, desde `2026-12-30`, o `lms-lendings` ([ensaio](add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)) já deixam de consumir nesse caso. No `lms-readers` e no `lms-authnusers`, um evento que falhe 5 vezes com o PostgreSQL em baixo (cerca de 170 s, medidos no `lms-lendings` com a mesma configuração) vai para a DLQ e tem de ser reenviado à mão. Não se perde, mas não recupera sozinho.
 
 ---
 

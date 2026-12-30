@@ -191,8 +191,8 @@ As ligações são exatas, sem `*` nem `#`. Um evento novo não chega por aciden
 | Erro no consumidor | 5 tentativas, com esperas de 1, 2, 4 e 8 s; depois DLQ | Operador |
 | Mensagem malformada | DLQ à primeira: repetir não a corrige | Quem produziu |
 | Réplica cai a meio | Sem confirmação, o evento volta à fila e outra réplica trata-o | Sozinho |
-| BD do consumidor em baixo (PostgreSQL do `lms-lendings`, MongoDB do lado *query* do `lms-books`) | O evento volta à fila e a réplica deixa de consumir até a BD responder | Sozinho |
-| PostgreSQL em baixo (`lms-readers`, `lms-authnusers` e lado *command* do `lms-books`) | Conta como erro no consumidor: depois de 5 tentativas vai para a DLQ | Operador |
+| BD do consumidor em baixo (PostgreSQL do `lms-lendings` e do lado *command* do `lms-books`, MongoDB do lado *query*) | O evento volta à fila e a réplica deixa de consumir até a BD responder | Sozinho |
+| PostgreSQL em baixo (`lms-readers` e `lms-authnusers`) | Conta como erro no consumidor: depois de 5 tentativas vai para a DLQ | Operador |
 | Ninguém ligado à *routing key* | Conta como publicado; visível em `outbox_events_unroutable_total` | Quem desenvolve |
 
 **Atraso medido:** no Staging, os 16 720 eventos de empréstimos gerados na campanha de A/B Testing (`2026-12-30`, 2 réplicas) esperaram em média 0,28 s na Outbox, com percentil 95 de 0,49 s e nenhuma repetição. É o que se espera de um *relay* que corre de 500 em 500 ms. Só mede até à publicação, e não até ao efeito no consumidor.
@@ -209,14 +209,16 @@ São cerca de 170 s, e não os 15 s das esperas, porque cada tentativa aguarda a
 **Análise crítica**
 
 - **A ordem não é garantida, e perde-se logo na publicação:** duas réplicas do *relay* podem publicar por ordem trocada dois eventos seguidos do mesmo empréstimo. Um só *relay* e um só consumidor garantiam-na, mas anulavam a escala. A regra é, por isso, que **o consumidor não pode depender da ordem**: compara a `version` do agregado ou o `occurredAt` e ignora o que for mais antigo.
-- **A regra falhava em dois sítios; um está corrigido.** Ao verificar os dados da campanha de `2026-12-30` no Staging, encontrámos exemplares `LENT` sem nenhum empréstimo ativo:
+- **A regra falhava em dois sítios, já corrigidos.** Ao verificar os dados da campanha de `2026-12-30` no Staging, encontrámos exemplares `LENT` sem nenhum empréstimo ativo:
 
   | Onde | O que acontecia | Casos | Consequência | Estado |
   |---|---|---|---|---|
-  | Inventário do `lms-books` (`BookCopyService.giveBack`) | `LendingReturned` chega antes de `LendingCreated`: a devolução é ignorada por não haver empréstimo, e o empréstimo é aplicado a seguir | 8 em 8 360 empréstimos; nos 8, os registos mostram a devolução tratada primeiro | O exemplar fica `LENT` sem prazo no catálogo, e uma perda reportada noutro empréstimo desse exemplar é recusada (`COPY_LENT_IN_ANOTHER_LENDING`) | Por corrigir (Rafael) |
+  | Inventário do `lms-books` (`BookCopyService.giveBack`) | `LendingReturned` chega antes de `LendingCreated`: a devolução é ignorada por não haver empréstimo, e o empréstimo é aplicado a seguir | 8 em 8 360 empréstimos; nos 8, os registos mostram a devolução tratada primeiro | O exemplar fica `LENT` sem prazo no catálogo, e uma perda reportada noutro empréstimo desse exemplar é recusada (`COPY_LENT_IN_ANOTHER_LENDING`) | Corrigido em `2026-12-30` |
   | Cópias do `lms-lendings` (`ReplicaService`) | Duas réplicas leem a mesma linha e aplicam versões seguidas ao mesmo tempo: a versão 1809 ficou por cima da 1810 | 1 exemplar em 80 | Nenhuma neste caso, porque o serviço só usa o estado `LOST` desta cópia. Com `LOST`, um exemplar perdido voltava a poder ser emprestado | Corrigido em `2026-12-30` |
 
-  O primeiro caso só aparece quando a devolução é feita milissegundos depois do empréstimo, como nos testes de carga: em uso normal passam dias. A correção proposta é guardar a devolução que chega primeiro.
+  O primeiro caso só aparece quando a devolução é feita milissegundos depois do empréstimo, como nos testes de carga: em uso normal passam dias. O `lms-books` guarda agora a devolução que chega primeiro e ignora o empréstimo correspondente quando ele aparece.
+
+  A correção mostrou um caso vizinho: se o empréstimo seguinte chegasse antes da devolução do anterior, era recusado, e o exemplar ficava `AVAILABLE` estando emprestado. Como o `lms-lendings` só volta a emprestar um exemplar já devolvido, o empréstimo com `occurredAt` mais recente é o que vale. Um teste aplica os eventos de dois empréstimos seguidos nas 24 ordens possíveis e chega sempre ao mesmo estado.
 
   O segundo podia acontecer com dois eventos seguidos do mesmo livro ou exemplar. Agora a linha é lida com bloqueio (`findForUpdate`), por isso a segunda réplica só compara a versão depois de a primeira terminar. Dois testes reproduzem a corrida: falham sem o bloqueio e passam com ele, também em PostgreSQL. As cópias de leitores já estavam protegidas por `@Version`: a segunda escrita falha e o evento é repetido.
 - **A fila esconde a saturação.** Um consumidor lento não aumenta o `p95` dos pedidos, por isso a política de escala não o vê. Hoje a profundidade das filas não é um gatilho; deveria sê-lo (secção 4.4).

@@ -91,6 +91,19 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | No P1 uma política alterada pela API ficava na memória de um processo: com réplicas, cada uma aplicaria regras diferentes. | Alterações guardadas na BD do `lms-lendings` e lidas em cada empréstimo e renovação. |
 | Depois de um `PUT` na STANDARD ou na ADAPTIVE não havia forma de voltar aos valores de *setup*. | `DELETE` repõe-nos. |
 
+## Compatibilidade com o P1 ([#58](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/58))
+
+| Problema | Correção |
+|---|---|
+| O `lms-readers` devolvia a data de nascimento sem zeros à esquerda (`2000-1-1`); no P1 era `2000-01-01`. | Data ISO, com um teste que a verifica. |
+
+## Eventos no `lms-books` ([#58](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/58))
+
+| Problema | Correção |
+|---|---|
+| Uma devolução que chegasse antes do respetivo empréstimo era ignorada, e o exemplar ficava `LENT` para sempre (8 casos em 8 360). | A devolução fica guardada até o empréstimo chegar; entre dois empréstimos do mesmo exemplar vale o mais recente. |
+| Com o PostgreSQL em baixo, o lado *command* gastava as 5 tentativas e mandava os eventos para a DLQ. | O evento volta à fila e a réplica só consome quando a BD responde, como no `lms-lendings`. |
+
 ## Promoção entre ambientes ([#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44))
 
 | Problema | Correção |

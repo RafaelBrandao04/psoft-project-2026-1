@@ -200,7 +200,7 @@ Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent`
 }
 ```
 
-Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda (*Tolerant Reader*). O `genre` é exigido pelo *pact* `lms-readers` → `lms-lendings`: sem ele, o empréstimo não conta em `top5ByGenre`. Campos opcionais para as consultas de leitores: sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
+Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda (*Tolerant Reader*). O `lms-books` lê também o `occurredAt` do `LendingCreated`, para saber qual de dois empréstimos do mesmo exemplar é o mais recente. O `genre` é exigido pelo *pact* `lms-readers` → `lms-lendings`: sem ele, o empréstimo não conta em `top5ByGenre`. Campos opcionais para as consultas de leitores: sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
 
 #### `LendingRenewed` (`lms-lendings` → `lms-readers`)
 

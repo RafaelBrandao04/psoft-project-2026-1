@@ -81,7 +81,7 @@ A primeira é a mais importante para o desenho: **competing consumers supõe que
 |---|---|
 | `QA-AVAIL-01`: ≤ 1 % de erros e réplica reposta em ≤ 30 s | **Refutada** com a configuração inicial; **confirmada** depois das alterações (0 %; 13,4–17,2 s) |
 | `QA-AVAIL-02`: 0 eventos perdidos com o broker em baixo ≤ 60 s, reconciliação ≤ 15 s | **Confirmada** |
-| `QA-AVAIL-03`: isolamento dos canais de notificação | Fora desta campanha: o `lms-lendings` (`#39`), que publica os eventos de empréstimo, ainda não está no stack |
+| `QA-AVAIL-03`: isolamento dos canais de notificação | **Confirmada** nos empréstimos (0 falhas, mesma latência) e na entrega dos outros canais; **refutada no tempo**: com o servidor de email sem responder, SMS e *webhook* atrasam-se até 52 s ([medição](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo)) |
 | `QA-AVAIL-04`: falha do MongoDB contida, 0 dados perdidos | **Confirmada** na contenção e nos dados; **parcial** no tempo de reconstrução, que depende do tamanho do catálogo |
 | `QA-AVAIL-04`: Traefik *stateless* reposto pelo orquestrador | **Confirmada, mas insuficiente:** o Swarm repõe-no sozinho, com 8,5–8,8 s de paragem total |
 
@@ -94,5 +94,8 @@ A primeira é a mais importante para o desenho: **competing consumers supõe que
 
 - Traefik com ≥ 2 instâncias: feito nos ambientes da `#43` e ensaiado uma primeira vez ([ADD, secção 3.6](../system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)). Falta repetir no servidor da `#45` e justificar a escolha na Iteração 3 (`#34`).
 - Um só *snapshot* por pedido, combinado entre as réplicas *command*, e `503` enquanto o modelo está incompleto.
-- Aplicar a regra "só consome quem consegue tratar" e os limites do *relay* aos outros serviços, onde a Outbox é a mesma.
+- Aplicar a regra "só consome quem consegue tratar" ao `lms-readers` e ao `lms-authnusers`. Já está no `lms-books` e no `lms-lendings`.
+- **Isolar os canais de notificação também no tempo** (`lms-readers`). Hoje partilham o mesmo consumidor, e isolar as exceções não chega. Duas opções:
+  - *circuit breaker* por canal: ao fim de algumas falhas seguidas, o canal é saltado durante um período. É a alteração mais pequena, mas os emails desse período perdem-se;
+  - uma fila por canal: cada um tem o seu ritmo e pode repetir. Resolve também os emails perdidos, com mais filas para operar. **É a proposta**, porque a perda também foi medida.
 - Limites da medição (um nó, 12 req/s, *n* = 2, PostgreSQL partilhado): ver [secção 5 da campanha](../../ODSOFT/measurement/availability-campaign.md#5-análise).

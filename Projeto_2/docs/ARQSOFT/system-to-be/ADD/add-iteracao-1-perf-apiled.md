@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-03` ([#32](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/32)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Rafael Brandão (`1220879`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Strangler Fig**, **CQRS**, **Polyglot Persistence**)  
-> **Estado:** 🟡 Desenho fechado. Os valores dos cenários são pressupostos do grupo, justificados na [`#31`](../quality-scenarios.md); a concretização em código está na `ISSUE-06` (`#35`) e a verificação experimental na `ISSUE-25` (`#54`).
+> **Estado:** 🟡 Implementada (`#35`, `#36`) e revista com as medições preliminares ([secção 3.7](#37-o-que-as-medições-disseram-destas-decisões)). Falta a medição oficial de carga (`#54`). Os valores dos cenários são pressupostos do grupo, justificados na [`#31`](../quality-scenarios.md).
 
 Esta iteração é a primeira das três do P2: decompõe o sistema e fixa a fronteira externa. A [Iteração 2](add-iteracao-2-avail-compat.md) (Daniel) trata disponibilidade e compatibilidade; a Iteração 3 (`ISSUE-05`, Gonçalo) trata elasticidade, messaging e o padrão comum das Sagas.
 
@@ -189,13 +189,47 @@ Cada decisão fica instanciada numa vista (Secção 5) e rastreada até ao drive
 
 | Decisão | Concretização em código | Verificação planeada | Estado |
 |---|---|---|---|
-| CQRS no catálogo (`TM-01`) | `ISSUE-06` (`#35`): papéis *command*/*query*, projeção por eventos com versões, *snapshot* automático | `EXP-PERF-01` (`#54`): P1 vs. P2 com 1 e ≥2 réplicas *query*; atraso de propagação (`QA-PERF-03`) | Implementado; testes de integração do lado *query* com MongoDB real (Testcontainers) e contrato dos eventos (Pact). Falta a medição |
-| MongoDB no lado *query* (`TM-02`) | `ISSUE-06` (`#35`) | Idem; consultas por ISBN e pesquisa medidas separadamente | Implementado; falta a medição |
+| CQRS no catálogo (`TM-01`) | `ISSUE-06` (`#35`): papéis *command*/*query*, projeção por eventos com versões, *snapshot* automático | `EXP-PERF-01` (`#54`): P1 vs. P2 com 1 e ≥2 réplicas *query*; atraso de propagação (`QA-PERF-03`) | Implementado; testes de integração do lado *query* com MongoDB real (Testcontainers) e contrato dos eventos (Pact). Medido com 1 repetição (secção 3.7); falta a medição oficial |
+| MongoDB no lado *query* (`TM-02`) | `ISSUE-06` (`#35`) | Idem; consultas por ISBN e pesquisa medidas separadamente | Implementado; idem |
 | *Process API* com `202` (`TM-03`) | RF1 `ISSUE-07` (`#36`), RF2 `#38`, RF3 `#40` | Testes de integração das Sagas (caminho feliz, falha, *timeout*) | RF1 implementado e verificado ([rf1-consolidacao-genero.md](../functional-requirements/rf1-consolidacao-genero.md)), tal como o RF2 ([rf2-encerramento-leitor.md](../functional-requirements/rf2-encerramento-leitor.md)) e o RF3 ([rf3-perda-exemplar.md](../functional-requirements/rf3-perda-exemplar.md)) |
-| Strangler Fig no Traefik (`TM-03`) | `ISSUE-06` (`#35`): [`infra/gateway`](../../../../infra/gateway/) e etiquetas no compose do `lms-books`; ambientes da `ISSUE-14` (`#43`) | Coleção P1 executada contra o *gateway* sem alterações (`QA-API-01`, `QA-COMPAT-01`) | Implementado em local (`dev-up.sh`); ensaio ponta a ponta pelo *gateway* com escrita, leitura no lado *query*, exemplares, estatísticas e políticas. Falta a coleção P1 completa |
+| Strangler Fig no Traefik (`TM-03`) | `ISSUE-06` (`#35`): [`infra/gateway`](../../../../infra/gateway/) e etiquetas no compose do `lms-books`; ambientes da `ISSUE-14` (`#43`) | Coleção P1 executada contra o *gateway* sem alterações (`QA-API-01`, `QA-COMPAT-01`) | Implementado em local (`dev-up.sh`); ensaio ponta a ponta pelo *gateway* com escrita, leitura no lado *query*, exemplares, estatísticas e políticas. Coleção P1 executada nos dois sistemas (secção 3.7) |
 | Fotografias fora da instância (B5) | `ISSUE-06` (`#35`): volume `books_uploads` partilhado pelas réplicas *command* | Carregar numa réplica e ler noutra | Implementado; ver limite abaixo |
 
 **Limite assumido para B5:** um volume Docker partilhado resolve o caso de um só *host*. Com vários *hosts* (Swarm multi-nó) é preciso armazenamento de objetos (ex.: MinIO/S3), que fica como evolução documentada.
+
+### 3.7 O que as medições disseram destas decisões
+
+**Desempenho.** Ensaio do Daniel em `2026-12-29`, com **1 repetição**, 10 livros e 60 pedidos/s no pico ([dados](../../evaluation/performance-experiments.md#23-ensaio-preliminar-de-2026-12-29-v010-pre-freeze-n--1)). Os *logins* saíam em rajadas, o que aumenta as latências totais das três configurações. São indicações, e não conclusões:
+
+| Cenário | P1 | P2, 2 réplicas | Leitura |
+|---|---|---|---|
+| `QA-PERF-01`: `p95` total no pico ≤ 0,75× o do P1 | 673 ms | 546 ms (0,81×) | **Não cumprido:** melhora, mas menos do que o pedido. Com 1 réplica piora (1174 ms) |
+| — só o livro por ISBN | 197 ms | 49 ms (0,25×) | É aqui que o `TM-01` e o `TM-02` ganham |
+| — só a pesquisa | 32 ms | 48 ms (1,5×) | Pior: com 10 livros não há gargalo para resolver |
+| `QA-PERF-02`: `p95` das escritas no pico ≤ 300 ms | 263 ms (79 ms em carga nominal) | 123 ms (131 ms em carga nominal) | **Cumprido.** No P1 a escrita fica 3,3 vezes mais lenta no pico; no P2 não muda |
+| `QA-PERF-03`: propagação `p95` ≤ 1 s nominal, ≤ 5 s no pico | Não se aplica | 379 ms · 470 ms | **Cumprido** com folga |
+
+**O que muda nas decisões:**
+
+- **`TM-01` mantém-se, mas pelo isolamento e não pela rapidez total.** O que domina o `p95` total é o *login*, que o CQRS não toca: o `lms-authnusers` chegou a 88 % do seu CPU. O maior ganho seguinte está em escalar esse serviço (`TM-07`), e não em mais réplicas do catálogo.
+- **`TM-02` mantém-se, com o benefício por provar.** Para 10 livros, a A2.1 (PostgreSQL) chegava. A justificação era a pesquisa e a forma dos documentos num catálogo grande, e isso ainda não foi medido. A `#54` deve incluir uma pesquisa com alguns milhares de livros; se o MongoDB não ganhar aí, a A2.1 passa a ser a escolha certa, por ter menos uma tecnologia para operar.
+- **A A1.3 (*cache*) continua rejeitada:** só melhorava a consulta por ISBN, que já é a parte rápida.
+- **O preço da distribuição existe:** em carga nominal, o P1 teve melhor `p95` total (237 ms contra 526 ms) e melhor mediana (7,6 ms contra 10,9 ms). O P2 só compensa a partir do pico. O salto do *gateway* não foi medido em separado.
+
+**Disponibilidade.** A campanha da `#56` já tinha alterado três pontos destas decisões: o consumo sem MongoDB, o *snapshot* e a configuração do *gateway* ([detalhe](../../evaluation/availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura)).
+
+**API-led e Strangler Fig (`TM-03`).** Os 47 pedidos da coleção Postman do P1 foram executados em `2026-12-30` no monólito e nos microserviços, pelo *gateway*, e comparados um a um: código HTTP, testes da coleção e estrutura da resposta ([script](../../../../campaigns/compatibility/p1_collection.py), [resultado](../../../../campaigns/compatibility/results/20261230-192520_p1-collection/summary.md)).
+
+| Cenário | Resultado |
+|---|---|
+| `QA-API-01`: 0 alterações nos clientes | **Cumprido:** os mesmos *paths*, métodos e corpos, e nenhum teste da coleção falha no P2. Só se trocaram os parâmetros que apontam para dados iniciais do P1 (empréstimos de 2024, por exemplo) |
+| `QA-API-02`: 1 pedido por processo, com `202` e `Location` | **Cumprido** nas três RF ([padrão comum](add-iteracao-3-elast-messaging-saga.md#42-saga-padrão-comum-das-rf1-rf2-e-rf3)) |
+| `QA-API-03`: 0 regras de negócio no *gateway* | **Cumprido**, por inspeção: só há rotas, *health checks*, *timeouts* e repetição de leituras |
+
+- **44 das 47 respostas são equivalentes.** As outras três resultam de defeitos do P1 que o P2 não repete: o leitor de arranque ficava sem interesses, e por isso sem sugestões (`404`), e os dois `top5` de leitores devolviam a data sem zeros à esquerda (`2002-3-20`).
+- **A comparação encontrou uma regressão nossa, já corrigida:** o `lms-readers` devolvia a data de nascimento como `2000-1-1`, e no P1 era `2000-01-01`. Os contratos não a viam, porque nenhum consumidor usa esse campo.
+- **A consistência eventual é visível para um cliente do P1.** Com 1 s entre pedidos não se nota; [sem pausa](../../../../campaigns/compatibility/results/20261230-192607_p1-collection/summary.md), ler um livro logo depois de o criar deu `404`. É o preço do `TM-01`: quem precisa do livro de imediato deve usar a resposta `201`, que já o traz completo.
+- **Limite:** a coleção não cobre todos os *endpoints*. Os que faltam são verificados pelos testes de cada serviço e pelas suites de [*smoke*](../../../ODSOFT/pipelines/smoke-and-validation.md).
 
 **Cenários que passam para as iterações seguintes:** disponibilidade do *gateway* e do MongoDB, e compatibilidade de eventos de catálogo (Iteração 2); regras de *scaling* do lado *query* a partir dos resultados de `EXP-PERF-01` (Iteração 3).
 
@@ -211,7 +245,7 @@ Cada decisão fica instanciada numa vista (Secção 5) e rastreada até ao drive
 ### 4.2 CQRS
 - **Aplicação:** só no catálogo, onde a assimetria leitura/escrita o justifica (90/10). Nos restantes serviços o custo de dois modelos não compensa (exceção: a cópia local de empréstimos em `lms-readers`, decidida em `TM-05`).
 - **Complementaridade:** a projeção é alimentada pela Transactional Outbox e por Domain Events (Iteração 2), por isso não há *dual-write* entre os dois lados. Combina com Polyglot Persistence, porque cada lado usa a BD que melhor serve o seu padrão de acesso.
-- **Limites:** consistência eventual visível ao cliente; mais código e mais um serviço no *deployment*; reconstrução da projeção quando a vista muda; o ganho depende de o lado *query* ser de facto o gargalo, o que `EXP-PERF-01` tem de confirmar.
+- **Limites:** consistência eventual visível ao cliente; mais código e mais um serviço no *deployment*; reconstrução da projeção quando a vista muda; o ganho depende de o lado *query* ser de facto o gargalo, e no ensaio preliminar não era: o gargalo foi o *login* (secção 3.7).
 
 ### 4.3 Polyglot Persistence
 - **Aplicação:** PostgreSQL para escritas transacionais (todos os serviços) e MongoDB para o modelo de leitura do catálogo (`TM-02`).
@@ -304,4 +338,5 @@ A estrutura interna de cada lado (N3) e a mesma escrita ao nível dos componente
 - [x] Vistas N1 e N2 (Lógica, Arquitetural, Implementação, Física, Manifestação), rotas do *gateway* e camadas API-led (Secção 5 e [architectural-views.md](../architectural-views.md)).
 - [x] `#31`: valores dos cenários fechados como pressupostos justificados; reabrir se o PO responder ([quality-scenarios.md](../quality-scenarios.md#1-perguntas-ao-po)).
 - [x] Coluna "Estado" da Secção 3.6 atualizada com a `ISSUE-06`.
-- [ ] Acrescentar os resultados da `EXP-PERF-01` à Secção 3.6.
+- [x] Decisões revistas com os resultados preliminares (Secção 3.7).
+- [ ] Rever a Secção 3.7 com os resultados oficiais da `EXP-PERF-01` (`#54`).
