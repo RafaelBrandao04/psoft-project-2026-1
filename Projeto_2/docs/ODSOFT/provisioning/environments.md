@@ -12,6 +12,7 @@ Cada ambiente é um *stack* Docker Swarm criado do zero com um comando, a partir
 | [`environment.sh`](../../../infra/environments/environment.sh) | Cria, atualiza e remove ambientes; atualiza um serviço |
 | [`verify.sh`](../../../infra/environments/verify.sh) | Compara um ambiente em execução com o que o código declara |
 | [`secrets-check.sh`](../../../infra/environments/secrets-check.sh) | Procura segredos no repositório, nas definições dos contentores e nos logs |
+| [`messaging-check.sh`](../../../infra/environments/messaging-check.sh) | Avisa quando há eventos presos nas filas ou na Outbox ([secção 4.1](#41-alertas-de-eventos-presos)) |
 | [`replica-probe.sh`](../../../infra/environments/replica-probe.sh) | Dá a cada réplica uma porta em `127.0.0.1`, para as suites de validação (`#46`) e a telemetria das campanhas (`#47`, `#52`) |
 | [`stack.staging.yml`](../../../infra/environments/stack.staging.yml) | Só em *staging*: rota do Swagger do `lms-authnusers`, que o aprovador abre na [promoção](../pipelines/promotion.md) |
 | [`Jenkinsfile`](../../../infra/environments/Jenkinsfile) | As mesmas operações num *job* do Jenkins. `IMAGES_FROM_CI` usa as últimas imagens publicadas pelo CI |
@@ -40,6 +41,7 @@ Requer Docker, OpenSSL e Bash (Git Bash no Windows); `images` precisa também do
 ./environment.sh up staging             # cria ou atualiza; pode repetir-se
 ./verify.sh staging                     # termina com 0 só se tudo passar
 ./secrets-check.sh staging              # idem: nenhum segredo fora do sítio
+./messaging-check.sh staging            # idem: nenhum evento preso
 ./environment.sh deploy staging lms-books ghcr.io/rafaelbrandao04/lms-books@sha256:...
 ./environment.sh rollback staging lms-books <imagem anterior>   # versão saudável que responde mal
 ./environment.sh status staging
@@ -104,6 +106,26 @@ As chaves dos serviços externos (Google Books, API Ninjas, email) são opcionai
 - **Traefik dinâmico:** as rotas estão nas etiquetas de cada serviço, por isso uma réplica nova recebe tráfego sem mudar o *gateway*. Cada Traefik só vê o seu *stack*, o que permite vários ambientes no mesmo Swarm. A mesma restrição foi acrescentada ao *stack* do *canary*.
 - **`/api/lendings` vai para o `lms-lendings`.** O monólito não faz parte destes ambientes: guarda os dados em memória, por isso duas réplicas dariam respostas diferentes. Já não faz falta: as estatísticas do P1 (por exemplo `/api/books/top5`) são do `lms-books` *query* e as políticas de empréstimo do `lms-lendings`. Com `SERVICES=supplied` o `lms-lendings` não tem réplicas, por isso as estatísticas ficam vazias e as políticas respondem `404`.
 
+### 4.1 Alertas de eventos presos
+
+Um evento que ninguém consegue tratar não dá erros a quem usa o sistema: os pedidos continuam a responder `200`, mas uma Saga pode ficar por compensar. O `messaging-check.sh` torna isso visível, sem alterar nada no ambiente.
+
+| Alerta | Significa | O que fazer |
+|---|---|---|
+| Mensagens numa `.dlq` | O consumidor recusou o evento 5 vezes, ou o conteúdo é inválido | Ver a causa no log do consumidor e corrigi-la. O reenvio é manual |
+| Mensagens numa fila sem consumidores | O serviço está em baixo ou deixou de consumir | Repor o serviço: as mensagens são tratadas sozinhas |
+| Outbox `FAILED` | O *broker* recusou o evento 5 vezes | Corrigir a causa e voltar a pôr em `PENDING` ([Iteração 2](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md)) |
+| Outbox `PENDING` há 60 s ou mais | O evento não está a sair do serviço | Ver o RabbitMQ e o log do serviço |
+| `UNKNOWN` | Uma fila ou BD não respondeu | Não é um resultado limpo: repor e repetir |
+
+```bash
+./messaging-check.sh production                       # uma vez: 0 sem alertas, 1 com alertas, 2 não foi possível verificar
+ALERT_WEBHOOK_URL=https://... ./messaging-check.sh production --watch 30   # contínuo: avisa quando algo muda
+```
+
+- **Para avisar alguém, tem de estar a correr** com `--watch` e um *webhook* (formato do Slack), ou num *job* periódico que falhe com o código de saída. Nenhum dos dois está instalado: fica para o servidor (`#45`).
+- **Lê a tabela da Outbox, e não as métricas.** O `/actuator/prometheus` do `lms-books` exige um *token*, e a tabela continua acessível com o serviço em baixo.
+
 ## 5. Decisões
 
 | Decisão | Alternativas | Porquê |
@@ -149,6 +171,15 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 | Num repositório de ensaio: chave privada nova, *token* do GitHub e chave de API | As três detetadas |
 | Num contentor de ensaio: palavra-passe do RabbitMQ numa variável e no log, e um *token* de acesso no log | As três detetadas |
 
+**Alertas (30/12/2026).** Provocámos falhas no *staging* com o `messaging-check.sh` a correr de 2 em 2 s. Detetou todas, avisou um *webhook* local e indicou quando acabaram ([registo](evidence/messaging-alerts.txt)). Cada verificação demora cerca de 4 s.
+
+| Falha provocada | Resultado |
+|---|---|
+| Um evento `FAILED` e um `PENDING` há 90 s na Outbox | Dois alertas, código 1 |
+| Mensagem para o `lms-readers`, com ele parado | Fila sem consumidores, código 1 |
+| A mesma mensagem, inválida, depois de o `lms-readers` voltar | Alerta na DLQ, código 1 |
+| RabbitMQ parado | `UNKNOWN`, código 2 |
+
 **No Jenkins do grupo:** o `lms-environments` #2 criou produção com as imagens privadas do GHCR, com `SERVICES=supplied`, e passou todas as verificações do `verify.sh`. O #1 só deu a conhecer os parâmetros ao Jenkins e falhou, como previsto. Dev e *Staging* foram criados pela [promoção](../pipelines/promotion.md#4-resultados).
 
 ## 7. Limites
@@ -160,6 +191,7 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 - **Chave da API Ninjas exposta.** Saiu do `lms-books` e do `lms-authnusers`, mas continua no `Projeto_1` e no histórico do Git. Só fica sem efeito quando for revogada na conta da API Ninjas.
 - **Compose locais com `password`.** Só servem para desenvolvimento na máquina de cada um; os três ambientes não os usam.
 - **`secrets-check.sh`:** só vê os logs dos contentores que ainda existem, e não percorre o histórico do Git. Ainda não correu no Jenkins.
+- **`messaging-check.sh`:** um reinício do *broker* pode dar um alerta de alguns segundos, até os serviços voltarem a ligar-se. Não vê o conteúdo das mensagens, e não há ferramenta para reenviar as da DLQ.
 - **Rotação de segredos** não está automatizada. Mudar uma palavra-passe exige alterá-la também na base de dados.
 - **Sem TLS** no *gateway*. Fica para o servidor remoto (`#45`), que tem um nome público.
 - **Dados sem cópia de segurança.** `destroy` apaga-os.
