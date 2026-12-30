@@ -46,8 +46,8 @@ O `remote.sh` abre uma ligação SSH com dois túneis, um para o *socket* do Doc
 |---|---|---|
 | Actuator | `/actuator/health/readiness`: a aplicação arrancou e aceita pedidos | — |
 | Swarm (`healthcheck`) | O Actuator, de 5 em 5 s; 6 falhas seguidas condenam a réplica | Substitui a réplica; durante uma atualização, conta como falha |
-| Traefik | O Actuator, de 5 em 5 s | Deixa de enviar pedidos à réplica |
-| Swarm (`update_config`) | As réplicas novas durante 90 s | Volta à versão anterior (`failure_action: rollback`) |
+| Traefik | O Actuator, de 2 em 2 s | Deixa de enviar pedidos à réplica |
+| Swarm (`update_config`) | As réplicas novas durante 120 s | Volta à versão anterior (`failure_action: rollback`) |
 
 | Parâmetro | Valor | Porquê |
 |---|---|---|
@@ -55,8 +55,8 @@ O `remote.sh` abre uma ligação SSH com dois túneis, um para o *socket* do Doc
 | `parallelism` | 1 | Só uma réplica é posta em risco de cada vez |
 | Prazo de arranque | 300 s (`start_period` 270 s + 6 × 5 s) | 1,5 vezes o arranque mais lento medido (199 s, com as 10 réplicas Java a arrancar ao mesmo tempo) |
 | Deteção de uma réplica que deixa de responder | 30 s se recusar a ligação; 48 s se bloquear, porque cada verificação espera mais 3 s | Tolera pausas curtas sem reiniciar réplicas saudáveis |
-| Paragem ordenada (`stop_grace_period`) | 20 s | Os pedidos em curso têm 15 s para acabar. Uma réplica bloqueada gasta sempre os 20 s |
-| `delay` e `monitor` | 90 s | Uma réplica bloqueada só conta como falhada ao fim de cerca de 70 s (48 + 20). O `delay` impede que a segunda réplica seja trocada antes disso; o `monitor` faz o mesmo antes de aceitar a atualização. Em desenvolvimento são 10 s (`UPDATE_SOAK`) |
+| Paragem ordenada (`stop_grace_period`) | 20 s | A réplica continua a responder durante 5 s, enquanto o *gateway* deixa de a usar, e os pedidos em curso têm depois 12 s para acabar. Uma réplica bloqueada gasta sempre os 20 s |
+| `delay` e `monitor` | 120 s | Uma réplica bloqueada só conta como falhada ao fim de cerca de 70 s (48 + 20), mais o tempo que levou a bloquear. O `delay` impede que a segunda réplica seja trocada antes disso; o `monitor` faz o mesmo antes de aceitar a atualização. Em desenvolvimento são 10 s (`UPDATE_SOAK`) |
 
 **A base de dados não entra na *readiness*.** Se falhar, todas as réplicas ficariam não saudáveis ao mesmo tempo, e reiniciá-las não resolvia nada.
 
@@ -102,14 +102,15 @@ Atualizações do `lms-authnusers` com 2 réplicas e *logins* contínuos pelo *g
 |---|---|---|
 | Desistir aos 120 s | Uma versão boa foi revertida quando tudo arrancou ao mesmo tempo | Prazo de 300 s |
 | `monitor` de 60 s, sem `delay`, paragem de 40 s | A versão que bloqueia foi **aceite**: a falha só contou aos 91 s, já com as duas réplicas trocadas. 361 de 645 pedidos falharam | `delay` e `monitor` de 90 s, paragem de 20 s. O mesmo caso passou a 1 falha em 466 |
+| `delay` e `monitor` de 90 s | Uma versão que bloqueia 20 s depois de pronta só contou como falhada quando a vigilância acabava: 1097 de 4122 pedidos falharam ([ensaio da `#50`](../rollout-release/rolling-update.md#22-o-que-os-ensaios-mudaram)) | 120 s. O mesmo caso passou a 27 e 24 falhas |
 
-O preço é o tempo: uma atualização boa demora cerca de 7 min nesta máquina, dos quais 3 são de vigilância.
+O preço é o tempo: uma atualização boa demora cerca de 8 min nesta máquina, dos quais 4 são de vigilância. Os resultados de 4.2 são anteriores a esta última mudança.
 
 ## 5. Limites
 
 - **Falta o servidor real** (VM do DEI ou *cloud*) e correr o *job* no Jenkins. As imagens foram copiadas para o servidor simulado, porque as do GHCR são privadas; no servidor real vêm do registo, com as credenciais do pipeline.
 - **Memória do servidor:** cerca de 4,5 GB por ambiente completo. Atualizar todos os serviços de uma vez precisa de mais 2 GB: com 7,6 GB partilhados com outros contentores, o servidor simulado esgotou a memória e deixou de responder. Atualizar um serviço de cada vez (`deploy`) evita-o.
-- **Falhas depois da vigilância.** Se uma versão bloquear passados os 90 s, o Swarm reinicia as réplicas mas não volta à versão anterior.
+- **Falhas depois da vigilância.** Os 120 s cobrem bloqueios até cerca de 50 s depois de a réplica ficar pronta. Se for mais tarde, o Swarm reinicia as réplicas mas não volta à versão anterior.
 - **Erros funcionais.** Um *health check* não vê respostas erradas. Isso cabe aos testes pós-deployment (`#46`) e à revogação do [canary](../rollout-release/canary-rollout.md).
 - **Base de dados.** O *rollback* repõe a imagem, não o esquema. As alterações ao esquema têm de ser compatíveis com a versão anterior.
 - **Sem TLS** no *gateway*: entre o cliente e o servidor, as palavras-passe dos utilizadores seguem sem cifra, a menos que o *proxy* do DEI ou outro o trate.

@@ -92,7 +92,7 @@ As chaves dos serviços externos (Google Books, API Ninjas, email) são opcionai
 
 ## 6. Resultados
 
-Ensaios de 28/12/2026 em Docker Desktop (29.8.2, um nó, 8 CPUs, 7,6 GB), com imagens locais. Os tempos são anteriores à vigilância de 90 s por réplica introduzida na `#45`, que torna o `up` de *staging* e produção mais lento ([medições](remote-and-rollback.md#4-resultados)).
+Ensaios de 28/12/2026 em Docker Desktop (29.8.2, um nó, 8 CPUs, 7,6 GB), com imagens locais. Os tempos são anteriores à vigilância por réplica introduzida na `#45` (hoje 120 s), que torna o `up` de *staging* e produção mais lento ([medições](remote-and-rollback.md#4-resultados)).
 
 | Ensaio | Resultado |
 |---|---|

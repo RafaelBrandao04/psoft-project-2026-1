@@ -592,10 +592,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.8` *(individual — admitido para grupos de 3)* + `ODSOFT 4.3` *(20% de Release!)*
 - **Dependências:** `ISSUE-14`, `ISSUE-16`
 - **Tarefas:**
-  - [ ] Configurar e demonstrar **Rolling Update** em Docker Swarm (`update_config`: `parallelism`, `delay`, `monitor`, `failure_action: rollback`; `rollback_config`), evidenciando versões coexistentes, atualização progressiva das réplicas, falha controlada e rollback automático (`ODSOFT 3.8`).
-  - [ ] Implementar e demonstrar **Dark Launch** (nova funcionalidade/versão implantada em produção sem exposição funcional ao público — ex.: rota/header restrito ou execução em sombra) (`ODSOFT 4.3`).
-  - [ ] Implementar e demonstrar **Kill Switch** (flag/configuração dinâmica versionada que desativa imediatamente a funcionalidade em runtime **sem novo deployment**), validando estados antes e depois (`ODSOFT 4.3`).
-  - [ ] Analisar riscos de exposição indevida, gestão/retirada de flags, disponibilidade durante Rolling Update e compromissos.
+  - [x] Configurar e demonstrar **Rolling Update** em Docker Swarm (`update_config`: `parallelism`, `delay`, `monitor`, `failure_action: rollback`; `rollback_config`), evidenciando versões coexistentes, atualização progressiva das réplicas, falha controlada e rollback automático (`ODSOFT 3.8`).
+  - [x] Implementar e demonstrar **Dark Launch** (nova funcionalidade/versão implantada em produção sem exposição funcional ao público — ex.: rota/header restrito ou execução em sombra) (`ODSOFT 4.3`).
+  - [x] Implementar e demonstrar **Kill Switch** (flag/configuração dinâmica versionada que desativa imediatamente a funcionalidade em runtime **sem novo deployment**), validando estados antes e depois (`ODSOFT 4.3`).
+  - [x] Analisar riscos de exposição indevida, gestão/retirada de flags, disponibilidade durante Rolling Update e compromissos.
+- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): seis trocas sem pedidos falhados e duas falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): quatro execuções. Falta correr no servidor real da `ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Rolling Update com falha controlada + rollback reproduzível; Dark Launch e Kill Switch verificados independentemente com logs de estado antes/depois sem redeploy.
 
 #### `ISSUE-22` ([#51](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/51)) `[ODSOFT]` — Release Individual (Rafael): Acesso Interno / Beta (Internal / Beta Access)
