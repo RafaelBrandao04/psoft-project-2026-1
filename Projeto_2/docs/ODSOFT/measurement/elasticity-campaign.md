@@ -61,9 +61,11 @@ Valores das duas repetições (r1 · r2). [Resumo gerado](../../../campaigns/ela
 
 ### 3.2 A descida falha por causa da ordem das esperas
 
-O `cooldown` de 120 s começa quando as réplicas ficam prontas. Enquanto dura, o [`autoscale-loop.sh`](../../../infra/scaling/autoscale-loop.sh) põe a zero as confirmações seguidas. Assim, as 3 amostras de CPU baixa só começam a contar no fim, embora já se verificassem um minuto antes.
+O `cooldown` de 120 s começa quando as réplicas ficam prontas. Enquanto durava, o [`autoscale-loop.sh`](../../../infra/scaling/autoscale-loop.sh) punha a zero as confirmações seguidas. Assim, as 3 amostras de CPU baixa só começavam a contar no fim, embora já se verificassem um minuto antes.
 
 Contar essas amostras durante o `cooldown`, sem agir, pouparia duas avaliações (cerca de 21 s). Pelos registos, a descida passaria para cerca de 103 s e 111 s, dentro do objetivo, sem mexer nos limiares. É um cálculo, ainda não ensaiado.
+
+**Corrigido depois desta campanha (`2026-12-30`, `#57`):** o laço já conta estas amostras. Aplicado às decisões gravadas, desce 21 s e 22 s mais cedo. Falta confirmar numa execução nova.
 
 ### 3.3 Histerese e oscilação
 
@@ -97,7 +99,7 @@ Os contentores desaparecem 4 a 7 s depois da decisão, sem pedidos falhados por 
 
 | # | Mudança | Efeito esperado | Onde |
 |---|---|---|---|
-| 1 | Contar as amostras seguidas durante o `cooldown` | Descida em cerca de 105 s, dentro do objetivo | `autoscale-loop.sh` (`#57`) |
+| 1 | Contar as amostras seguidas durante o `cooldown` | Descida em cerca de 105 s, dentro do objetivo | `autoscale-loop.sh` (`#57`): feito em `2026-12-30`, por medir |
 | 2 | Passo de 1 réplica | Metade do CPU gasto em arranques simultâneos | `--step 1`, a ensaiar |
 | 3 | Não escalar com o *host* acima de um limite de CPU | Evita o agravamento medido | Política (`#57`) |
 | 4 | Repetir com folga de CPU e o k6 noutra máquina | Medir o ganho das 4 réplicas, e não só o custo | `#45` |

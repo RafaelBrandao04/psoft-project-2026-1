@@ -66,7 +66,7 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 - **O que estava errado:** a regra "o consumidor não depende da ordem" estava escrita, mas não era cumprida em 2 consumidores. Testes com uma réplica nunca o mostrariam; só apareceu ao verificar os dados depois de uma campanha com 2.
 
   **A regra passa a ser:** comparar a versão *com a linha bloqueada*, e guardar o que chega antes do tempo em vez de o ignorar. O `lms-lendings` e o `lms-books` já a cumprem ([casos e correções](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)).
-- **O que a `#56` ensinou:** "só consome quem consegue tratar". Com o PostgreSQL parado 230 s, o `lms-lendings` mandava eventos para a DLQ. Corrigido: ficam na fila e são tratados quando a BD volta ([ensaio](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)). O lado *command* do `lms-books` faz agora o mesmo; faltam o `lms-readers` e o `lms-authnusers`.
+- **O que a `#56` ensinou:** "só consome quem consegue tratar". Com o PostgreSQL parado 230 s, o `lms-lendings` mandava eventos para a DLQ. Corrigido: ficam na fila e são tratados quando a BD volta ([ensaio](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)). Os quatro serviços fazem agora o mesmo.
 - **Alternativas:** o Kafka (A8.2) daria ordem por partição e evitaria o primeiro problema. Não justifica a troca: a correção é local e o volume é baixo.
 
 ### 2.3 `TM-09` — Sagas por coreografia
@@ -82,8 +82,8 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 |---:|---|---|---|
 | 1 | Alertas para as DLQ e para a Outbox `FAILED` | Coerência dos dados | Gonçalo: script feito e ensaiado; falta a execução contínua no servidor (`#45`) |
 | 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael: feito em `2026-12-30`, com testes de todas as ordens possíveis |
-| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | `lms-lendings` (Gonçalo) e `lms-books` (Rafael) feitos; faltam `lms-readers` e `lms-authnusers` (Daniel) |
-| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`) |
+| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | Feito nos quatro serviços em `2026-12-30`: `lms-lendings` (Gonçalo), `lms-books` (Rafael), `lms-readers` e `lms-authnusers` (Daniel) |
+| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`): amostras no *cooldown* feitas, por medir; faltam a condição de CPU e o limite global |
 | 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
 | 6 | Uma fila por canal de notificação no `lms-readers` | `QA-AVAIL-03`: um canal lento não atrasa os outros | Daniel; o [ensaio](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo) está pronto a repetir |
 
@@ -95,7 +95,7 @@ Comparação feita em `2026-12-30`, sobre o *commit* `fe3eee9`.
 |---|---|
 | Filas e *routing keys*: `RabbitmqProperties` dos 4 serviços e o [catálogo, secção 2.1](../system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso) | 15 filas e 35 *routing keys*, sem diferenças |
 | Topologia do *broker* do Staging e o código | 13 das 15 filas. Faltam `lms.books.query.activity.queue` e `lms.readers.snapshots.queue`, porque as imagens em execução são anteriores às estatísticas; as restantes ligações coincidem |
-| [`policy.json`](../../../infra/scaling/policy.json) e o `TM-07` | Limiares, amostras, *cooldowns* e 2 a 4 réplicas iguais. O `autoscale-loop.sh`, sem `--step`, usa passo 1 e não o 2 da política; as campanhas da `#55` usaram 2 |
+| [`policy.json`](../../../infra/scaling/policy.json) e o `TM-07` | Limiares, amostras, *cooldowns* e 2 a 4 réplicas iguais. O `autoscale-loop.sh`, sem `--step`, usava passo 1 e não o 2 da política (corrigido depois); as campanhas da `#55` usaram 2 |
 | Classes citadas na documentação | Existem no código, salvo as referências ao P1 e ao código fornecido, identificadas como tal |
 | Diagramas N2 e N3 da Iteração 3 e o `lms-lendings` | Sem diferenças |
 | [`VF_N2`](../system-to-be/architectural-views.md#5-vista-física-vf) e o [`stack.yml`](../../../infra/environments/stack.yml) | **Seis diferenças, corrigidas** (abaixo) |

@@ -43,7 +43,7 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
    - **Permitido em `eventVersion = 1`:** adicionar novos campos opcionais ao `payload`.
    - **Proibido na mesma versão:** remover campos obrigatórios, renomear campos, alterar tipos ou mudar o significado semântico de um campo.
    - Todos os consumidores configuram Jackson com `FAIL_ON_UNKNOWN_PROPERTIES = false`.
-4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após 5 tentativas falhadas (ou logo à primeira, se a mensagem for inválida). Convenção de nomes na secção 2.1.
+4. **Filas duráveis e Dead-Letter Queues (DLQ):** cada serviço consumidor declara filas duráveis próprias (substituindo `AnonymousQueue` do código fornecido) com encaminhamento para DLQ após 5 tentativas falhadas (ou logo à primeira, se a mensagem for inválida). Com a base de dados do consumidor em baixo o evento não vai para a DLQ: fica na fila até ela voltar. Convenção de nomes na secção 2.1.
 
 ---
 

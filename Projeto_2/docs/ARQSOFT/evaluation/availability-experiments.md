@@ -94,7 +94,7 @@ A primeira é a mais importante para o desenho: **competing consumers supõe que
 
 - Traefik com ≥ 2 instâncias: feito nos ambientes da `#43` e ensaiado uma primeira vez ([ADD, secção 3.6](../system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)). Falta repetir no servidor da `#45` e justificar a escolha na Iteração 3 (`#34`).
 - Um só *snapshot* por pedido, combinado entre as réplicas *command*, e `503` enquanto o modelo está incompleto.
-- Aplicar a regra "só consome quem consegue tratar" ao `lms-readers` e ao `lms-authnusers`. Já está no `lms-books` e no `lms-lendings`.
+- ~~Aplicar a regra "só consome quem consegue tratar" ao `lms-readers` e ao `lms-authnusers`.~~ Feito em `2026-12-30`: está nos quatro serviços ([ensaio](../system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)).
 - **Isolar os canais de notificação também no tempo** (`lms-readers`). Hoje partilham o mesmo consumidor, e isolar as exceções não chega. Duas opções:
   - *circuit breaker* por canal: ao fim de algumas falhas seguidas, o canal é saltado durante um período. É a alteração mais pequena, mas os emails desse período perdem-se;
   - uma fila por canal: cada um tem o seu ritmo e pode repetir. Resolve também os emails perdidos, com mais filas para operar. **É a proposta**, porque a perda também foi medida.

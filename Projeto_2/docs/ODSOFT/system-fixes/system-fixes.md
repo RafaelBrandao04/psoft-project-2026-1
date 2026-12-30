@@ -104,6 +104,21 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | Uma devolução que chegasse antes do respetivo empréstimo era ignorada, e o exemplar ficava `LENT` para sempre (8 casos em 8 360). | A devolução fica guardada até o empréstimo chegar; entre dois empréstimos do mesmo exemplar vale o mais recente. |
 | Com o PostgreSQL em baixo, o lado *command* gastava as 5 tentativas e mandava os eventos para a DLQ. | O evento volta à fila e a réplica só consome quando a BD responde, como no `lms-lendings`. |
 
+## Eventos e paragem no `lms-readers` e no `lms-authnusers` ([#37](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/37))
+
+| Problema | Correção |
+|---|---|
+| Com o PostgreSQL em baixo, os eventos gastavam as 5 tentativas e iam para a DLQ. | O evento volta à fila e a réplica só consome quando a BD responde, como nos outros dois serviços ([ensaio](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)). |
+| Os dois serviços ignoravam o `LMS_SHUTDOWN_DRAIN_DELAY`: a réplica fechava a porta antes de o *gateway* deixar de a usar. | `ShutdownDrain`, como nos outros dois serviços. |
+
+## Escala por scripts ([#57](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/57))
+
+| Problema | Correção |
+|---|---|
+| O `autoscale-loop.sh`, sem `--step`, usava passo 1 e não o 2 da política. | O passo vem do `policy.json`. |
+| As amostras avaliadas durante o `cooldown` não contavam, e a descida atrasava-se cerca de 21 s. | Contam, mas a escala só muda depois do `cooldown`. |
+| No Windows, o `autoscale-decisions.jsonl` ficava em cp1252. | Sempre UTF-8. |
+
 ## Promoção entre ambientes ([#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44))
 
 | Problema | Correção |

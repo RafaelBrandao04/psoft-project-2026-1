@@ -201,7 +201,19 @@ As 2 réplicas voltaram a estar saudáveis em 12,4 s · 12,2 s. A redundância e
 
 A repetir no servidor Linux da `#45`, com um *timeout* de ligação explícito (`autoSelectFamily: false` no Node), pelo menos 2 minutos de tráfego depois da queda e o *script* do gerador guardado no repositório.
 
-**Limite que fica em aberto:** a medição mostrou que uma réplica sem a sua BD não deve continuar a tirar eventos da fila. Os dois lados do `lms-books` e, desde `2026-12-30`, o `lms-lendings` ([ensaio](add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)) já deixam de consumir nesse caso. No `lms-readers` e no `lms-authnusers`, um evento que falhe 5 vezes com o PostgreSQL em baixo (cerca de 170 s, medidos no `lms-lendings` com a mesma configuração) vai para a DLQ e tem de ser reenviado à mão. Não se perde, mas não recupera sozinho.
+**Uma réplica sem a sua BD não tira eventos da fila.** A medição mostrou que a regra era precisa nos quatro serviços. O `lms-books` e o `lms-lendings` ([ensaio](add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)) já a cumpriam; o `lms-readers` e o `lms-authnusers` cumprem-na desde `2026-12-30`. Antes, um evento que falhasse 5 vezes com o PostgreSQL em baixo (cerca de 170 s, medidos no `lms-lendings` com a mesma configuração) ia para a DLQ e tinha de ser reenviado à mão.
+
+Um ensaio por serviço, com uma réplica, 3 eventos na fila e o PostgreSQL parado 201 s:
+
+| | `lms-readers` | `lms-authnusers` |
+|---|---|---|
+| Eventos de volta à fila e consumo parado | 34 s | 34 s |
+| Eventos na DLQ | 0 | 0 |
+| Eventos tratados depois de a BD voltar | 3 em 3, em 1,0 s | 3 em 3, em 1,3 s |
+
+Os 34 s são sobretudo a espera de até 30 s por uma ligação. A recuperação pode demorar mais do que aqui, porque a BD é verificada de 5 em 5 s. No `lms-authnusers`, a invalidação das *feature flags* fica de fora: não usa a BD, e a sua fila é temporária.
+
+**Paragem ordenada nos quatro serviços.** O `lms-readers` e o `lms-authnusers` também passaram a aplicar o `LMS_SHUTDOWN_DRAIN_DELAY` do [`stack.yml`](../../../../infra/environments/stack.yml), que até aí ignoravam. Depois do SIGTERM, a *readiness* recusou ao fim de 0,2 s e 0,3 s, e a réplica respondeu até aos 5,7 s. É tempo para o Traefik, que verifica de 2 em 2 s, deixar de a usar. Falta medir o efeito numa atualização com tráfego.
 
 ---
 
@@ -316,7 +328,7 @@ CREATE INDEX idx_outbox_pending
 | Componente (`lms-readers`) | Classes (`pt.psoft.g1.psoftg1`) |
 |---|---|
 | Controllers | `ReaderController`, `ReaderViewMapper`, `GlobalExceptionHandler` |
-| Event Consumers | `ReaderDomainEventsConsumer` (RF1, RF3, `UserUpdated`), `LendingNotificationEventConsumer` (notificações P1 + projeção `reader_lendings`) |
+| Event Consumers | `EventConsumption` (só consome com a BD acessível), `ReaderDomainEventsConsumer` (RF1, RF2, RF3, `UserUpdated`), `LendingNotificationEventConsumer` (notificações P1 + projeção `reader_lendings`), `LibrarySnapshotRequestConsumer` |
 | Outbox | `shared.outbox`: `OutboxWriter`, `OutboxRelay`, `IdempotentEventProcessor`, `OutboxHousekeeping` |
 | Gateways & Senders | `AuthnUsersAccountClient` (`TM-06`), `ApiNinjasService`, `CompositeNotificationSender`, `EmailNotificationSender`, `SmsNotificationSender`, `WebhookNotificationSender`, `NotificationConfig` |
 | Repositories | `ReaderRepository`, `ReaderLendingRepository`, `ReaderNumberAllocator`, `GenreConsolidationAuditRepository`, `ReaderLendingGenreAuditRepository`, `OutboxEventRepository`, `ProcessedEventRepository` |
@@ -336,7 +348,7 @@ CREATE INDEX idx_outbox_pending
 | Componente (`lms-authnusers`) | Classes (`pt.psoft.g1.psoftg1`) |
 |---|---|
 | Controllers | `AuthApi`, `UserAdminApi`, `OwnAccountApi` (`TM-06`), `UserViewMapper`, `GlobalExceptionHandler` |
-| Event Consumers | `UserSagaEventConsumer` (RF2 desativação e compensação) |
+| Event Consumers | `EventConsumption` (só consome com a BD acessível), `UserSagaEventConsumer` (RF2 desativação e compensação) |
 | Outbox | `shared.outbox`: `OutboxWriter`, `OutboxRelay`, `IdempotentEventProcessor`, `OutboxHousekeeping` |
 | Repositories | `SpringDataUserRepository`, `SpringDataForbiddenNameRepository`, `SpringDataPhotoRepository`, `OutboxEventRepository`, `ProcessedEventRepository` |
 | Services | `UserService`, `ForbiddenNameServiceImpl` |

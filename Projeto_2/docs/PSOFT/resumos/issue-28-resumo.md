@@ -44,6 +44,7 @@
 6. **Contagem cruzada de `consecutive_breaches` em `--service auto` (`autoscale-loop.sh`):** dois serviços diferentes em iterações seguidas acumulavam no mesmo *streak*. **Correção:** introduzido `LAST_CANDIDATE_SVC`, reiniciando o *streak* para `1` sempre que o serviço candidato muda (e para `0` em `hold` ou após *scaling*).
 7. **Métricas `service_cpu_p95_pct` e `service_mem_avg_mib` ausentes (`evaluate-scaling.py`):** o relatório de decisão não incluía p95 de CPU nem consumo médio de RAM por serviço para apoiar a análise do orçamento de memória. **Correção:** extraídos em ambos os modos (`--run-dir` e `--metrics-csv` com cálculo linear de p95), expostos em `observed_metrics` e tabelados em `render_markdown()`.
 8. **`--service auto` podia nunca reduzir um serviço (`evaluate-scaling.py`):** o candidato era sempre o serviço com mais CPU, também para descer. **Correção:** sem nada a reforçar, escolhe um serviço acima de `min_replicas` com CPU abaixo do limiar de descida; o candidato não depende da ordem das CPU, para não reiniciar o `consecutive_breaches`.
+9. **Três defeitos do `autoscale-loop.sh` (`2026-12-30`):** sem `--step` usava passo 1 em vez do 2 da política; recomeçava a contagem das amostras durante o `cooldown`, o que atrasava a descida cerca de 21 s na campanha da `#55`; e no Windows gravava o `autoscale-decisions.jsonl` em cp1252. **Correção:** o passo vem da política, as amostras contam durante o `cooldown` sem agir, e o registo é sempre UTF-8. Um teste novo corre o laço completo e falha com a versão anterior.
 
 ---
 
@@ -51,7 +52,7 @@
 
 - `bash -n Projeto_2/infra/scaling/scale-service.sh Projeto_2/infra/scaling/autoscale-loop.sh Projeto_2/campaigns/scaling/run-scaling-campaign.sh` → `exit 0`
 - `python3 -m py_compile Projeto_2/infra/scaling/evaluate-scaling.py Projeto_2/infra/scaling/test_scaling_scripts.py` → `exit 0`
-- `python3 -m unittest discover -s Projeto_2/infra/scaling -p 'test_*.py' -v` → **17/17 OK**
+- `python3 -m unittest discover -s Projeto_2/infra/scaling -p 'test_*.py' -v` → **17/17 OK** (**18/18** em `2026-12-30`, com o teste do ponto 9)
 - `python3 -m unittest discover -s Projeto_2/campaigns/load -p 'test_*.py' -v` → **9/9 OK** (sem regressões)
 - Dry-runs de `scale-service.sh`, `autoscale-loop.sh` (com e sem `--metrics-csv`) e `run-scaling-campaign.sh` (`staging`, `production` e `--baseline-dirs`) → `exit 0` e `Projeto_2/campaigns/scaling/results/` **não criada**
 - Verificação de links relativos nos 9 ficheiros Markdown criados/atualizados → **`0` links partidos**

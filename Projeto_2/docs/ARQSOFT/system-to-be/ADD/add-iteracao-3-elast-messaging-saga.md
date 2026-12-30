@@ -191,8 +191,7 @@ As ligações são exatas, sem `*` nem `#`. Um evento novo não chega por aciden
 | Erro no consumidor | 5 tentativas, com esperas de 1, 2, 4 e 8 s; depois DLQ | Operador |
 | Mensagem malformada | DLQ à primeira: repetir não a corrige | Quem produziu |
 | Réplica cai a meio | Sem confirmação, o evento volta à fila e outra réplica trata-o | Sozinho |
-| BD do consumidor em baixo (PostgreSQL do `lms-lendings` e do lado *command* do `lms-books`, MongoDB do lado *query*) | O evento volta à fila e a réplica deixa de consumir até a BD responder | Sozinho |
-| PostgreSQL em baixo (`lms-readers` e `lms-authnusers`) | Conta como erro no consumidor: depois de 5 tentativas vai para a DLQ | Operador |
+| BD do consumidor em baixo (PostgreSQL ou, no lado *query* do `lms-books`, MongoDB) | O evento volta à fila e a réplica deixa de consumir até a BD responder | Sozinho |
 | Ninguém ligado à *routing key* | Conta como publicado; visível em `outbox_events_unroutable_total` | Quem desenvolve |
 
 **Atraso medido:** no Staging, os 16 720 eventos de empréstimos gerados na campanha de A/B Testing (`2026-12-30`, 2 réplicas) esperaram em média 0,28 s na Outbox, com percentil 95 de 0,49 s e nenhuma repetição. É o que se espera de um *relay* que corre de 500 em 500 ms. Só mede até à publicação, e não até ao efeito no consumidor.
@@ -380,7 +379,7 @@ A última linha é a conclusão mais importante. Acrescentar réplicas só aumen
 **Melhorias identificadas** (avaliadas, com a decisão sobre cada uma, na [revisão da `#58`](../../evaluation/add-review.md#2-iteração-3-à-luz-dos-resultados))
 
 1. **Cumprir os 60 s:** manter uma terceira réplica preparada nas horas de maior procura, ou reduzir o arranque (imagem nativa, *CDS*). A primeira gasta memória; a segunda muda o processo de *build*. A `#55` mostrou que afinar os limiares não chega.
-   - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*; pelos registos, poupava cerca de 21 s.
+   - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*. Feito em `2026-12-30`; pelos registos, poupa cerca de 21 s, e falta medir.
    - **Não escalar sem CPU livre** no *host*.
 2. **Usar a profundidade das filas como gatilho** para os serviços cujo trabalho chega por eventos.
 3. **Um limite global de réplicas** no *host*, em vez de um por serviço.

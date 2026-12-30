@@ -27,9 +27,9 @@ Os parâmetros residem em [`infra/scaling/policy.json`](../../../infra/scaling/p
 | **CPU média do serviço (`M5`)** | `> 70%` | `< 30%` | Saturação acima de `70%` deixa margem reduzida para GC/picos; descida só abaixo de `30%`. |
 | **Taxa de erro (`M3`)** | `> 1,0%` | `<= 0,2%` | Qualquer degradação acima do limiar de *Staging* dispara reforço; descida exige estabilidade. |
 | **`dropped_iterations` (`k6`)** | `> 0` | `== 0` | Se o *k6* não consegue lançar pedidos, o sistema ou gerador está saturado. |
-| **`step`** | `+2` (ou `1` via `--step`) | `-2` (ou `1` via `--step`) | `C-SCALE` compara `2 → 4` réplicas; `C-ELAST` (`#55`) pode usar passos unitários (`--step 1`). |
+| **`step`** | `+2` | `-2` | `C-SCALE` compara `2 → 4` réplicas. O `--step` sobrepõe-se à política, por exemplo para a `C-ELAST` (`#55`) ensaiar passos de 1. |
 | **`cooldown_s`** | `60 s` | `120 s` | *Scale-down* mais conservador que *scale-up* para absorver picos curtos consecutivos. |
-| **`consecutive_breaches`** | `2` amostras | `3` amostras | Usado pelo `autoscale-loop.sh` para filtrar ruído transitório. |
+| **`consecutive_breaches`** | `2` amostras | `3` amostras | Usado pelo `autoscale-loop.sh` para filtrar ruído transitório. Contam também durante o `cooldown`, sem agir (secção 3). |
 
 ### Salvaguardas arquiteturais obrigatórias
 
@@ -59,6 +59,8 @@ flowchart TD
 | [`scale-service.sh`](../../../infra/scaling/scale-service.sh) | Aplica o *scaling* em Swarm reutilizando [`lib.sh`](../../../infra/environments/lib.sh), mede `T_scale_up`/`T_scale_down` (`M8`) e regista eventos via [`mark-event.sh`](../../../campaigns/common/mark-event.sh). | Local e [`remote.sh`](../../../infra/environments/remote.sh) (`#45`) |
 | [`autoscale-loop.sh`](../../../infra/scaling/autoscale-loop.sh) | Avalia periodicamente `container-metrics.csv`, exige `consecutive_breaches` e respeita `cooldown_s` antes de invocar `scale-service.sh`. | `ISSUE-26` (`#55` — Gonçalo) |
 | [`run-scaling-campaign.sh`](../../../campaigns/scaling/run-scaling-campaign.sh) | Orquestra as 6 fases completas de `C-SCALE` (baseline → decisão → scale-up → medição pós-scaling → comparação → scale-down + `verify.sh`). | `ODSOFT 3.5` |
+
+**Amostras durante o `cooldown`.** Até `2026-12-30` o laço recomeçava a contagem em cada avaliação feita em `cooldown`, e a descida esperava os 120 s mais três amostras. Agora essas amostras contam, mas a escala só muda depois do `cooldown`. Uma amostra dentro da banda morta continua a pôr a contagem a zero. Aplicada às decisões gravadas na [campanha da `#55`](elasticity-campaign.md), a regra nova desce 21 s e 22 s mais cedo, sobe no mesmo instante e não muda nada nas execuções `hold`. É um cálculo sobre registos: falta repetir a campanha.
 
 ---
 
