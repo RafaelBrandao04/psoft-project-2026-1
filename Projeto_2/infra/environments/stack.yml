@@ -13,8 +13,8 @@
 x-app-env: &app-env
     SERVER_PORT: "8080"
     # After SIGTERM a replica says it is not ready but still answers for 5 s, while the gateway (check every 2 s) stops
-    # using it; then the requests in progress have 12 s to finish. Both fit in the 20 s of stop_grace_period. The delay
-    # exists in lms-books and lms-lendings (ShutdownDrain); the other services ignore the variable
+    # using it; then the requests in progress have 12 s to finish. Both fit in the 20 s of stop_grace_period. The four
+    # services apply the delay (ShutdownDrain)
     SERVER_SHUTDOWN: graceful
     LMS_SHUTDOWN_DRAIN_DELAY: 5s
     SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 12s

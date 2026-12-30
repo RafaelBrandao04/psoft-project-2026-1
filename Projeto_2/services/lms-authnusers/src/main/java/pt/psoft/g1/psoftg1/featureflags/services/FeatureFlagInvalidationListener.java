@@ -12,9 +12,11 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class FeatureFlagInvalidationListener {
 
+    public static final String LISTENER_ID = "feature-flags-invalidation";
+
     private final FeatureFlagService featureFlagService;
 
-    @RabbitListener(queues = "#{featureFlagsInvalidationQueue.name}")
+    @RabbitListener(id = LISTENER_ID, queues = "#{featureFlagsInvalidationQueue.name}")
     public void onFlagUpdated(final String flagKey) {
         featureFlagService.evictCache(flagKey);
     }
