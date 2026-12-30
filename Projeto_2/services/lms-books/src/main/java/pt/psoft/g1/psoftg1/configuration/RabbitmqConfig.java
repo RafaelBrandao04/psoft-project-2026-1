@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
 import org.springframework.boot.autoconfigure.amqp.RabbitRetryTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.retry.RetryContext;
 import org.springframework.retry.policy.SimpleRetryPolicy;
 
 /**
@@ -27,7 +28,8 @@ public class RabbitmqConfig {
 
     /**
      * A malformed event cannot be fixed by retrying: it goes straight to the DLQ. An event returned to the queue on
-     * purpose is not retried here either: another replica may be able to handle it.
+     * purpose, or that found the database down, is not retried here either: it waits in the queue or another replica
+     * handles it.
      */
     @Bean
     public RabbitRetryTemplateCustomizer listenerRetryCustomizer(RabbitProperties rabbitProperties) {
@@ -36,7 +38,13 @@ public class RabbitmqConfig {
             if (target == RabbitRetryTemplateCustomizer.Target.LISTENER) {
                 retryTemplate.setRetryPolicy(new SimpleRetryPolicy(maxAttempts,
                         Map.of(IllegalArgumentException.class, false,
-                                ImmediateRequeueAmqpException.class, false), true, true));
+                                ImmediateRequeueAmqpException.class, false), true, true) {
+                    @Override
+                    public boolean canRetry(RetryContext context) {
+                        return !EventConsumption.isDatabaseOutage(context.getLastThrowable())
+                                && super.canRetry(context);
+                    }
+                });
             }
         };
     }

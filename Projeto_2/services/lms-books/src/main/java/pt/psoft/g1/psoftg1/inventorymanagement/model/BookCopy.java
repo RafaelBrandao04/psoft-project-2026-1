@@ -54,6 +54,10 @@ public class BookCopy {
     @Column(name = "lending_number", length = 32)
     private String lendingNumber;
 
+    /** When that lending started, in lms-lendings: tells which of two lendings is the latest. */
+    @Column(name = "lent_at")
+    private Instant lentAt;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status_before_loss", length = 16)
     private BookCopyStatus statusBeforeLoss;
@@ -82,16 +86,23 @@ public class BookCopy {
         return String.format("COPY-%s-%02d", isbn, sequence);
     }
 
-    /** A lending started with this copy. Returns false when it already was lent in that lending (redelivery). */
-    public boolean lend(String lending) {
-        if (status == BookCopyStatus.LENT && Objects.equals(lendingNumber, lending)) {
-            return false;
+    /**
+     * A lending started with this copy. The events may arrive in another order: lms-lendings only lends a copy again
+     * after it was returned, so a later lending means that the return of the current one is still on its way.
+     *
+     * @return false when nothing changes: same lending (redelivery) or one that started before the current one
+     * @throws ConflictException when the copy is lost
+     */
+    public boolean lend(String lending, Instant startedAt) {
+        if (status == BookCopyStatus.LOST) {
+            throw new ConflictException("Copy " + copyId + " is lost and cannot be lent");
         }
-        if (status != BookCopyStatus.AVAILABLE) {
-            throw new ConflictException("Copy " + copyId + " is " + status + " and cannot be lent");
+        if (status == BookCopyStatus.LENT && (Objects.equals(lendingNumber, lending) || !isAfterCurrent(startedAt))) {
+            return false;
         }
         status = BookCopyStatus.LENT;
         lendingNumber = lending;
+        lentAt = startedAt;
         updatedAt = Instant.now();
         return true;
     }
@@ -103,8 +114,14 @@ public class BookCopy {
         }
         status = BookCopyStatus.AVAILABLE;
         lendingNumber = null;
+        lentAt = null;
         updatedAt = Instant.now();
         return true;
+    }
+
+    /** Without the start of the current lending (rows of previous versions), the one that arrives is the latest. */
+    private boolean isAfterCurrent(Instant startedAt) {
+        return lentAt == null || startedAt != null && startedAt.isAfter(lentAt);
     }
 
     /**

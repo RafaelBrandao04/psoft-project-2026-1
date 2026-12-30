@@ -26,7 +26,7 @@ final class CatalogEventContract {
     static final String CONSUMER = MessageContracts.LMS_BOOKS_QUERY;
     static final String PROVIDER = MessageContracts.LMS_BOOKS;
 
-    private static final String ISO_INSTANT = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$";
+    static final String ISO_INSTANT = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$";
 
     private CatalogEventContract() {
     }

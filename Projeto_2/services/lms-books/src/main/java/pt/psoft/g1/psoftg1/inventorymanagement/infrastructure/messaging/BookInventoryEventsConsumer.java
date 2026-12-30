@@ -71,7 +71,7 @@ public class BookInventoryEventsConsumer {
                 }
                 return eventProcessor.process(envelope, CONSUMER_NAME, () -> {
                     if (LENDING_CREATED.equals(envelope.getEventType())) {
-                        copyService.lend(copyId, lendingNumber);
+                        copyService.lend(copyId, lendingNumber, envelope.getOccurredAt());
                     } else {
                         copyService.giveBack(copyId, lendingNumber);
                     }

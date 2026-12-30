@@ -19,12 +19,18 @@ import pt.psoft.g1.psoftg1.genremanagement.repositories.GenreRepository;
 import pt.psoft.g1.psoftg1.inventorymanagement.infrastructure.messaging.BookInventoryEventsConsumer;
 import pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopy;
 import pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopyStatus;
+import pt.psoft.g1.psoftg1.inventorymanagement.model.EarlyReturn;
 import pt.psoft.g1.psoftg1.inventorymanagement.repositories.BookCopyRepository;
+import pt.psoft.g1.psoftg1.inventorymanagement.repositories.EarlyReturnRepository;
 import pt.psoft.g1.psoftg1.inventorymanagement.services.BookCopyService;
+import pt.psoft.g1.psoftg1.inventorymanagement.services.EarlyReturnHousekeeping;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxEvent;
 import pt.psoft.g1.psoftg1.shared.outbox.OutboxEventRepository;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -63,6 +69,10 @@ class BookCopyInventoryIntegrationTest {
     private BookInventoryEventsConsumer consumer;
     @Autowired
     private OutboxEventRepository outboxEventRepository;
+    @Autowired
+    private EarlyReturnRepository earlyReturns;
+    @Autowired
+    private EarlyReturnHousekeeping housekeeping;
 
     @Test
     void aLibrarianRegistersCopiesWithSequentialIdsAndEachOneIsPublished() throws Exception {
@@ -165,11 +175,6 @@ class BookCopyInventoryIntegrationTest {
         assertThat(consumer.handle(lendingEvent("LendingCreated", copy.getCopyId(), "2026/3"))).isTrue();
         assertThat(copyRepository.findByCopyId(copy.getCopyId()).orElseThrow().getStatus())
                 .isEqualTo(BookCopyStatus.LENT);
-        // a second lending of a lent copy is a fact that cannot be refused: logged, inventory unchanged
-        assertThat(consumer.handle(lendingEvent("LendingCreated", copy.getCopyId(), "2026/4"))).isTrue();
-        assertThat(copyRepository.findByCopyId(copy.getCopyId()).orElseThrow().getLendingNumber())
-                .isEqualTo("2026/3");
-
         assertThat(consumer.handle(lendingEvent("LendingReturned", copy.getCopyId(), "2026/3"))).isTrue();
         assertThat(copyRepository.findByCopyId(copy.getCopyId()).orElseThrow().getStatus())
                 .isEqualTo(BookCopyStatus.AVAILABLE);
@@ -179,6 +184,67 @@ class BookCopyInventoryIntegrationTest {
         assertThat(consumer.handle(lendingEvent("LendingCreated", "", "2026/5"))).isFalse();
         assertThat(consumer.handle(lendingEvent("LendingCreated", "COPY-UNKNOWN-01", "2026/6"))).isTrue();
         assertThat(consumer.handle(lendingEvent("ReaderCreated", copy.getCopyId(), null))).isFalse();
+    }
+
+    /**
+     * lms-lendings lends the same copy twice in a row; the events arrive in every possible order. The copy must end as
+     * lms-lendings has it: available after both returns, or lent in the second lending when it was not returned.
+     */
+    @Test
+    void theFinalStateDoesNotDependOnTheOrderOfTheLendingEvents() {
+        for (boolean secondReturned : new boolean[] { true, false }) {
+            List<Integer> all = secondReturned ? List.of(0, 1, 2, 3) : List.of(0, 1, 2);
+            for (List<Integer> order : permutations(all)) {
+                BookCopy copy = copyService.addCopy(newBook());
+                String first = "A" + UUID.randomUUID().toString().substring(0, 20);
+                String second = "B" + first.substring(1);
+                List<DomainEventEnvelope<JsonNode>> events = List.of(
+                        lendingEvent("LendingCreated", copy.getCopyId(), first),
+                        lendingEvent("LendingReturned", copy.getCopyId(), first),
+                        lendingEvent("LendingCreated", copy.getCopyId(), second),
+                        lendingEvent("LendingReturned", copy.getCopyId(), second));
+                Instant start = Instant.parse("2026-12-30T10:00:00Z");
+                for (int i = 0; i < events.size(); i++) {
+                    events.get(i).setOccurredAt(start.plusMillis(i));
+                }
+
+                order.forEach(i -> consumer.handle(events.get(i)));
+
+                BookCopy result = copyRepository.findByCopyId(copy.getCopyId()).orElseThrow();
+                assertThat(result.getStatus()).as("order %s", order)
+                        .isEqualTo(secondReturned ? BookCopyStatus.AVAILABLE : BookCopyStatus.LENT);
+                assertThat(result.getLendingNumber()).as("order %s", order)
+                        .isEqualTo(secondReturned ? null : second);
+            }
+        }
+    }
+
+    @Test
+    void earlyReturnsAreDeletedAfterTheRetention() {
+        earlyReturns.save(new EarlyReturn("2026/OLD", "COPY-X-01", Instant.now().minus(Duration.ofDays(31))));
+        earlyReturns.save(new EarlyReturn("2026/NEW", "COPY-X-01", Instant.now().minus(Duration.ofDays(29))));
+
+        housekeeping.purge();
+
+        assertThat(earlyReturns.existsById("2026/OLD")).isFalse();
+        assertThat(earlyReturns.existsById("2026/NEW")).isTrue();
+    }
+
+    private static List<List<Integer>> permutations(List<Integer> items) {
+        if (items.isEmpty()) {
+            return List.of(List.of());
+        }
+        List<List<Integer>> result = new ArrayList<>();
+        for (Integer item : items) {
+            List<Integer> rest = new ArrayList<>(items);
+            rest.remove(item);
+            for (List<Integer> tail : permutations(rest)) {
+                List<Integer> order = new ArrayList<>(List.of(item));
+                order.addAll(tail);
+                result.add(order);
+            }
+        }
+        return result;
     }
 
     @Test

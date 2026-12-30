@@ -1,12 +1,15 @@
 package pt.psoft.g1.psoftg1.configuration;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.ImmediateRequeueAmqpException;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Declarables;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.rabbit.retry.MessageRecoverer;
+import org.springframework.amqp.rabbit.retry.RejectAndDontRequeueRecoverer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,6 +25,19 @@ import java.util.List;
 public class CommandMessagingConfig {
 
     private final RabbitmqProperties props;
+
+    /** After the last attempt an event goes to the DLQ, except when what failed was the database. */
+    @Bean
+    public MessageRecoverer commandEventRecoverer(EventConsumption consumption) {
+        MessageRecoverer toDeadLetterQueue = new RejectAndDontRequeueRecoverer();
+        return (message, cause) -> {
+            if (EventConsumption.isDatabaseOutage(cause)) {
+                consumption.pause();
+                throw new ImmediateRequeueAmqpException("Database unavailable", cause);
+            }
+            toDeadLetterQueue.recover(message, cause);
+        };
+    }
 
     @Bean
     public Declarables booksSagasQueue(TopicExchange lmsEventsExchange, DirectExchange lmsDeadLetterExchange) {

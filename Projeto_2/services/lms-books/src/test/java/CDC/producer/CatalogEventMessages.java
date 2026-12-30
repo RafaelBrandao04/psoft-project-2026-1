@@ -50,7 +50,7 @@ final class CatalogEventMessages {
 
     static MessageAndMetadata copyStatusChanged() {
         BookCopy copy = copy();
-        copy.lend("LEND-2026-1");
+        copy.lend("LEND-2026-1", java.time.Instant.parse("2026-12-30T10:00:00Z"));
         return publish(publisher -> publisher.copyStatusChanged(copy, "LENDING_CREATED", null));
     }
 

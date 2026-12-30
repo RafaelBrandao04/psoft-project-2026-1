@@ -17,6 +17,7 @@ import pt.psoft.g1.psoftg1.shared.events.CatalogEventPublisher;
 import pt.psoft.g1.psoftg1.shared.outbox.DomainEventEnvelope;
 import pt.psoft.g1.psoftg1.shared.outbox.IdempotentEventProcessor;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -26,9 +27,11 @@ import static CDC.consumer.MessageContracts.LMS_LENDINGS;
 import static CDC.consumer.MessageContracts.amqpMessage;
 import static CDC.consumer.MessageContracts.envelope;
 import static CDC.consumer.MessageContracts.metadata;
+import static CDC.consumer.MessageContracts.orderedEnvelope;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -78,7 +81,7 @@ class LendingsEventsCDCDefinitionTest {
     V4Pact lendingCreated(MessagePactBuilder builder) {
         return builder.expectsToReceive("a LendingCreated event")
                 .withMetadata(metadata("lendings.lending.created"))
-                .withContent(envelope("LendingCreated", LendingsEventsCDCDefinitionTest::lending))
+                .withContent(orderedEnvelope("LendingCreated", LendingsEventsCDCDefinitionTest::lending))
                 .toPact();
     }
 
@@ -108,7 +111,7 @@ class LendingsEventsCDCDefinitionTest {
     @PactTestFor(pactMethod = "lendingCreated")
     void lendsTheCopy(List<V4Interaction.AsynchronousMessage> messages) {
         receive(messages);
-        verify(copyService).lend(COPY_ID, LENDING_NUMBER);
+        verify(copyService).lend(eq(COPY_ID), eq(LENDING_NUMBER), eq(Instant.parse("2026-12-30T10:15:30.123Z")));
     }
 
     @Test

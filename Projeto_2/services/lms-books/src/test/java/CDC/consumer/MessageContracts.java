@@ -34,12 +34,21 @@ final class MessageContracts {
 
     /**
      * The part of the events catalogue envelope that the lms-books consumers read: eventId (idempotency), eventType
-     * and payload. Fields they do not read (occurredAt, producer...) are left out (Tolerant Reader).
+     * and payload. Fields they do not read (producer, correlationId...) are left out (Tolerant Reader).
      */
     static DslPart envelope(String eventType, Consumer<PactDslJsonBody> payload) {
-        PactDslJsonBody body = new PactDslJsonBody()
-                .uuid("eventId")
-                .stringValue("eventType", eventType);
+        return envelope(new PactDslJsonBody(), eventType, payload);
+    }
+
+    /** For the consumers that also read occurredAt, to tell which of two events is the latest. */
+    static DslPart orderedEnvelope(String eventType, Consumer<PactDslJsonBody> payload) {
+        return envelope(new PactDslJsonBody()
+                .stringMatcher("occurredAt", CatalogEventContract.ISO_INSTANT, "2026-12-30T10:15:30.123Z"),
+                eventType, payload);
+    }
+
+    private static DslPart envelope(PactDslJsonBody body, String eventType, Consumer<PactDslJsonBody> payload) {
+        body.uuid("eventId").stringValue("eventType", eventType);
         PactDslJsonBody payloadBody = body.object("payload");
         payload.accept(payloadBody);
         return payloadBody.closeObject();

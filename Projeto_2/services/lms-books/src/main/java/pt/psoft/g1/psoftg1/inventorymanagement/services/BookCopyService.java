@@ -10,9 +10,12 @@ import pt.psoft.g1.psoftg1.bookmanagement.repositories.BookRepository;
 import pt.psoft.g1.psoftg1.exceptions.ConflictException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopy;
+import pt.psoft.g1.psoftg1.inventorymanagement.model.EarlyReturn;
 import pt.psoft.g1.psoftg1.inventorymanagement.repositories.BookCopyRepository;
+import pt.psoft.g1.psoftg1.inventorymanagement.repositories.EarlyReturnRepository;
 import pt.psoft.g1.psoftg1.shared.events.CatalogEventPublisher;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,6 +32,7 @@ public class BookCopyService {
     private final BookRepository bookRepository;
     private final BookCopyRepository copyRepository;
     private final CatalogEventPublisher eventPublisher;
+    private final EarlyReturnRepository earlyReturns;
 
     /** Registers a new copy of an existing book. The book row is locked so concurrent requests get distinct ids. */
     @Transactional
@@ -79,12 +83,19 @@ public class BookCopyService {
         }, () -> log.info("[BOOKS-RF3] Saga {} cancelled: copy {} unknown, nothing to compensate", sagaId, copyId));
     }
 
-    /** A lending started with this copy (lms-lendings). Unknown copies are ignored: they are not in this inventory. */
+    /**
+     * A lending started with this copy (lms-lendings). Unknown copies are ignored: they are not in this inventory.
+     * The start and the end of a lending may arrive in any order; the lock on the copy applies them one at a time.
+     */
     @Transactional
-    public void lend(String copyId, String lendingNumber) {
+    public void lend(String copyId, String lendingNumber, Instant startedAt) {
         copyRepository.findByCopyIdForUpdate(copyId).ifPresentOrElse(copy -> {
+            if (earlyReturns.deleteByLendingNumber(lendingNumber) > 0) {
+                log.info("[BOOKS] Lending {} of copy {} had already ended: inventory unchanged", lendingNumber, copyId);
+                return;
+            }
             try {
-                if (copy.lend(lendingNumber)) {
+                if (copy.lend(lendingNumber, startedAt)) {
                     eventPublisher.copyStatusChanged(copyRepository.save(copy), "LENT", null);
                 }
             } catch (ConflictException ex) {
@@ -95,12 +106,14 @@ public class BookCopyService {
         }, () -> log.warn("[BOOKS] Lending {} refers to unknown copy {}", lendingNumber, copyId));
     }
 
-    /** A lending ended (lms-lendings). */
+    /** A lending ended (lms-lendings). If its start has not arrived yet, the return is kept until it does. */
     @Transactional
     public void giveBack(String copyId, String lendingNumber) {
         copyRepository.findByCopyIdForUpdate(copyId).ifPresent(copy -> {
             if (copy.giveBack(lendingNumber)) {
                 eventPublisher.copyStatusChanged(copyRepository.save(copy), "RETURNED", null);
+            } else {
+                earlyReturns.save(new EarlyReturn(lendingNumber, copyId, Instant.now()));
             }
         });
     }
