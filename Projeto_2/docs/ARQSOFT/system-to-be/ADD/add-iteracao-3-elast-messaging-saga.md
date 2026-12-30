@@ -137,7 +137,7 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 - **Pending issues:**
   - **O *broker* tem uma só instância.** Com ele parado nada se perde, porque os eventos esperam na Outbox ([`QA-AVAIL-02`](../../evaluation/availability-experiments.md)), mas as Sagas não avançam e as cópias atrasam-se. Um *cluster* com *quorum queues* precisa de três nós.
   - **O inventário do `lms-books` ainda depende da ordem** em casos raros (secção 4.1).
-  - **As DLQ são esvaziadas à mão.** Ninguém é avisado se uma mensagem lá chegar.
+  - **As DLQ são esvaziadas à mão.** O [`messaging-check.sh`](../../../ODSOFT/provisioning/environments.md#41-alertas-de-eventos-presos) avisa quando uma mensagem lá chega, mas só enquanto estiver a correr.
   - **Um evento difícil atrasa os seguintes:** as repetições são feitas em memória pelo próprio consumidor, que fica até 15 s parado nesse evento. Com 2 réplicas, metade da fila continua a andar.
 
 #### `TM-09` — Operações que atravessam serviços
@@ -323,7 +323,7 @@ Um efeito fora da BD não pode ser desfeito nem deduplicado pela transação: se
 
 O último caso é o menos óbvio e resulta diretamente de ter várias réplicas: **a escala do `TM-07` é a causa e o reenvio do `TM-09` é a resposta.** A confirmação tardia está coberta por testes nas três RF.
 
-**O que o padrão não resolve:** se um cancelamento for parar à DLQ, a compensação não acontece e nada avisa. Os dados ficam incoerentes até alguém reenviar a mensagem. É improvável, porque só acontece ao fim de cinco erros seguidos, mas é a maior fragilidade desta solução.
+**O que o padrão não resolve:** se um cancelamento for parar à DLQ, a compensação não acontece. O [`messaging-check.sh`](../../../ODSOFT/provisioning/environments.md#41-alertas-de-eventos-presos) avisa, mas não a repete. Os dados ficam incoerentes até alguém reenviar a mensagem. É improvável, porque só acontece ao fim de cinco erros seguidos, mas é a maior fragilidade desta solução.
 
 ### 4.4 Elasticidade: o que as medições mostraram e quanto custa
 
@@ -365,14 +365,14 @@ A última linha é a conclusão mais importante. Acrescentar réplicas só aumen
 - **Fotografias.** Estão num volume local partilhado pelas réplicas do mesmo nó. Com vários nós, seria preciso armazenamento partilhado.
 - **Pequenas *caches* por réplica:** as *feature flags* do `lms-authnusers` (500 ms) e as *releases* do `lms-books` *query* (2 s). Durante esse tempo, duas réplicas podem responder de forma diferente.
 
-**Melhorias a avaliar na revisão (`#58`)**
+**Melhorias identificadas** (avaliadas, com a decisão sobre cada uma, na [revisão da `#58`](../../evaluation/add-review.md#2-iteração-3-à-luz-dos-resultados))
 
 1. **Cumprir os 60 s:** manter uma terceira réplica preparada nas horas de maior procura, ou reduzir o arranque (imagem nativa, *CDS*). A primeira gasta memória; a segunda muda o processo de *build*. A `#55` mostrou que afinar os limiares não chega.
    - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*; pelos registos, poupava cerca de 21 s.
    - **Não escalar sem CPU livre** no *host*.
 2. **Usar a profundidade das filas como gatilho** para os serviços cujo trabalho chega por eventos.
 3. **Um limite global de réplicas** no *host*, em vez de um por serviço.
-4. **Alertas para as DLQ e para a Outbox `FAILED`**, que são o risco indicado na secção 4.3.
+4. **Alertas para as DLQ e para a Outbox `FAILED`**, que são o risco indicado na secção 4.3. Feito em `2026-12-30`; falta a execução contínua no servidor (`#45`).
 
 ---
 
@@ -423,4 +423,5 @@ O serviço segue as mesmas quatro camadas da Clean Architecture. Não chama nenh
 - [x] Corrigir o caso de ordem dos eventos encontrado no `lms-lendings` (secção 4.1).
 - [ ] Corrigir o caso de ordem dos eventos encontrado no `lms-books` (secção 4.1, Rafael).
 - [x] Medir os cenários `QA-ELAST-01..03` (`#55`): dois falham no tempo, um confirma-se.
-- [ ] Rever `TM-07` com esses resultados (`#58`) e repetir a medição num *host* com folga (`#45`).
+- [x] Rever `TM-07`, `TM-08` e `TM-09` com esses resultados ([`#58`](../../evaluation/add-review.md)).
+- [ ] Repetir a medição num *host* com folga (`#45`).

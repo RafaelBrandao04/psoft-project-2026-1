@@ -1,0 +1,132 @@
+# Revisão crítica das decisões ADD e coerência com o código
+
+> **Issue:** [`#58`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/58) (`ISSUE-29`) · **Critérios:** ARQSOFT `1.2`, `2.1`, `2.4`
+> **Secções 2 a 4:** Gonçalo Neto (`1260529`), em `2026-12-30` · **Secção 1:** aponta para as revisões de cada autor
+
+O ADD só fecha quando as medições voltam às decisões. Este documento diz o que se mantém, o que muda e porquê, e confirma que os diagramas mostram o que está implementado.
+
+**Conclusões**
+
+- **As três decisões da Iteração 3 mantêm-se.** Nenhuma alternativa rejeitada passou a ser melhor com os dados.
+- **O `TM-07` muda de âmbito:** serve para subidas de procura de vários minutos, em máquinas com CPU livre. Não absorve picos curtos.
+- **A maior fragilidade não é o desempenho:** uma mensagem de compensação na DLQ deixa dados incoerentes, sem erro visível. Já há um script que o deteta; falta pô-lo a correr no servidor.
+- **A vista física não correspondia ao *deployment*** em seis pontos, já corrigidos.
+
+Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num só computador. As oficiais dependem do servidor (`#45`) e do congelamento do protocolo (`#47`).
+
+## 1. Estado da revisão por decisão
+
+| Decisão | Autor | Hipótese | O que se mediu | Decisão revista | Onde |
+|---|---|---|---|---|---|
+| `TM-01` CQRS, `TM-02` MongoDB | Rafael | Mais 25 % de débito ou menos 25 % no `p95` do que o P1 (`QA-PERF-01`) | Ensaio com 1 repetição | Por fechar com a medição oficial | [performance-experiments](performance-experiments.md) |
+| `TM-01`, `TM-03`, `TM-04` em falha | Rafael | `QA-AVAIL-01..04` | 0 escritas confirmadas perdidas; falhas contidas | Alterados o consumo sem MongoDB, o *snapshot* e o *gateway* | [availability-experiments](availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura) |
+| `TM-05` compatibilidade, `TM-06` contas | Daniel | `QA-COMPAT-01..02` | 60 interações verificadas; 2 alterações *breaking* bloqueadas | Mantidas | [cdc-contracts](../../ODSOFT/pipelines/cdc-contracts.md) |
+| `TM-07` elasticidade | Gonçalo | `QA-ELAST-01..03` | 1 confirmada, 2 refutadas no tempo | **Mantida, com âmbito menor** | Secção 2.1 |
+| `TM-08` *messaging* | Gonçalo | Nenhum evento perdido; a ordem não importa | 0 perdidos; a ordem importava em 2 sítios | **Mantida, com uma regra mais exigente** | Secção 2.2 |
+| `TM-09` Sagas | Gonçalo | Estado final coerente nas três RF | Sucesso, recusa, prazo e confirmação tardia testados | **Mantida, com um risco por tratar** | Secção 2.3 |
+
+## 2. Iteração 3 à luz dos resultados
+
+### 2.1 `TM-07` — Escala horizontal por serviço
+
+| Cenário | Pedido | Medido (r1 · r2) | Porque falhou |
+|---|---|---|---|
+| `QA-ELAST-01` | Réplicas saudáveis em ≤ 60 s | 145 s · 146 s | Só o arranque são 92 a 103 s |
+| `QA-ELAST-02` | De volta a 2 em ≤ 120 s | 124 s · 132 s | O *cooldown* e a contagem das amostras somam-se |
+| `QA-ELAST-03` | Não escalar a 60 pedidos/s | 0 · 0 mudanças | Não falhou |
+
+**As alternativas rejeitadas, revistas com os dados:**
+
+| Alternativa | Resolvia o problema medido? |
+|---|---|
+| A7.1 Escala vertical | Não neste *host*: não havia CPU livre para dar. Num servidor com folga também não evitava o arranque: mudar os limites reinicia o contentor |
+| A7.2 Capacidade fixa | **Em parte.** Serviu melhor o pico de 3 minutos, porque não gastou CPU a arrancar. Com 2 réplicas chegou aos 160 pedidos/s, quatro vezes o `Y` assumido. Mantê-la em 4 réplicas de tudo não cabe na memória |
+| A7.3 Kubernetes com HPA | Não: o tempo perdido é o da JVM, e esse seria igual |
+
+**Decisão:** 2 réplicas fixas servem a procura prevista, e a escala automática fica para subidas longas. Os picos assumidos duram 15 minutos: demorar 146 s a reagir gasta 16 % do pico, contra 81 % no teste de 3 minutos.
+
+**Melhorias avaliadas:**
+
+| Melhoria | Efeito esperado | Custo | Decisão |
+|---|---|---|---|
+| Contar as amostras de CPU baixa durante o *cooldown* | Menos 21 s, pelos registos: cerca de 103 s · 111 s, dentro dos 120 | Uma alteração ao laço de escala | **Fazer** (`#57`) |
+| Não escalar sem CPU livre no *host* | Evita o caso em que escalar piorou o serviço | Ler a CPU do nó antes de decidir | **Fazer** (`#57`) |
+| Limite global de réplicas | Impede dois serviços no máximo ao mesmo tempo num *host* de 8 GB | Uma regra na política | **Fazer**, com a anterior |
+| Terceira réplica permanente do `lms-authnusers` | Adia a saturação; não acelera a escala | Cerca de 420 MiB sempre ocupados | **Não fazer:** paga todos os dias um pico raro, contra o `ASR-ELAST` |
+| Arranque mais curto (CDS ou imagem nativa) | Único caminho para os 60 s, mas ainda exige decidir mais depressa: a deteção gasta 44 a 53 s | Muda o *build* dos 4 serviços | **Adiar:** medir primeiro num servidor com folga (`#45`) |
+| Limitar *logins* simultâneos e a espera pela BD | Recusa rápida em vez de uma fila de 30 s | Alguns pedidos recusados no pico | **Propor** ao `lms-authnusers` |
+| Profundidade das filas como gatilho | Vê a saturação que o `p95` esconde | Ler as métricas do *broker* | **Adiar:** nenhuma medição mostrou filas a crescer por falta de réplicas |
+
+**O cenário também deve ser revisto.** Os 60 s são um pressuposto do grupo, definido antes de conhecer o arranque. Propomos ao PO (`#31`) 180 s para picos de 15 minutos. O resultado medido continua registado como falha até haver resposta: não se muda a meta para passar.
+
+### 2.2 `TM-08` — *Messaging* via RabbitMQ
+
+- **O que se confirmou:** 0 eventos perdidos com o *broker* em baixo até 60 s (`QA-AVAIL-02`), e 16 720 eventos de empréstimo publicados sem repetições, com `p95` de 0,49 s na Outbox.
+- **O que estava errado:** a regra "o consumidor não depende da ordem" estava escrita, mas não era cumprida em 2 consumidores. Testes com uma réplica nunca o mostrariam; só apareceu ao verificar os dados depois de uma campanha com 2.
+
+  **A regra passa a ser:** comparar a versão *com a linha bloqueada*, e guardar o que chega antes do tempo em vez de o ignorar. O `lms-lendings` já a cumpre; o `lms-books` ainda não ([8 casos em 8 360](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq), Rafael).
+- **O que a `#56` ensinou e falta aplicar:** "só consome quem consegue tratar". Se o PostgreSQL do `lms-lendings` ficar em baixo mais do que os cerca de 15 s das repetições, os eventos vão para a DLQ em vez de esperar na fila. Está deduzido do código e não foi medido.
+- **Alternativas:** o Kafka (A8.2) daria ordem por partição e evitaria o primeiro problema. Não justifica a troca: a correção é local e o volume é baixo.
+
+### 2.3 `TM-09` — Sagas por coreografia
+
+- **O que se confirmou:** as três RF acabam num estado coerente em sucesso, recusa, prazo esgotado e confirmação tardia, e foram executadas pelo *gateway*.
+- **O que falta:** se um cancelamento chegar à DLQ, a compensação não acontece. Os serviços tinham métricas da Outbox, mas nada as lia, e as DLQ só se viam na consola do RabbitMQ.
+- **Decisão:** foi a primeira melhoria a fazer, porque protege dados, enquanto as outras só melhoram tempos. O [`messaging-check.sh`](../../../infra/environments/messaging-check.sh) avisa de mensagens nas DLQ e de eventos presos, e foi [ensaiado com falhas provocadas](../../ODSOFT/provisioning/environments.md#6-resultados). Falta tê-lo a correr em permanência (`#45`), e a compensação em si continua a precisar de reenvio manual.
+- **Orquestração (A9.2):** daria um sítio único para ver Sagas presas, mas um alerta resolve o mesmo com menos. Mantém-se o critério de mudança do *memo*: mais de quatro serviços ou passos condicionais.
+
+### 2.4 Melhorias por prioridade
+
+| # | Melhoria | Protege | Responsável proposto |
+|---:|---|---|---|
+| 1 | Alertas para as DLQ e para a Outbox `FAILED` | Coerência dos dados | Gonçalo: script feito e ensaiado; falta a execução contínua no servidor (`#45`) |
+| 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael |
+| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | Cada dono do serviço |
+| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`) |
+| 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
+
+## 3. Coerência entre diagramas, decisões e código
+
+Comparação feita em `2026-12-30`, sobre o *commit* `fe3eee9`.
+
+| O que se comparou | Resultado |
+|---|---|
+| Filas e *routing keys*: `RabbitmqProperties` dos 4 serviços e o [catálogo, secção 2.1](../system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso) | 15 filas e 35 *routing keys*, sem diferenças |
+| Topologia do *broker* do Staging e o código | 13 das 15 filas. Faltam `lms.books.query.activity.queue` e `lms.readers.snapshots.queue`, porque as imagens em execução são anteriores às estatísticas; as restantes ligações coincidem |
+| [`policy.json`](../../../infra/scaling/policy.json) e o `TM-07` | Limiares, amostras, *cooldowns* e 2 a 4 réplicas iguais. O `autoscale-loop.sh`, sem `--step`, usa passo 1 e não o 2 da política; as campanhas da `#55` usaram 2 |
+| Classes citadas na documentação | Existem no código, salvo as referências ao P1 e ao código fornecido, identificadas como tal |
+| Diagramas N2 e N3 da Iteração 3 e o `lms-lendings` | Sem diferenças |
+| [`VF_N2`](../system-to-be/architectural-views.md#5-vista-física-vf) e o [`stack.yml`](../../../infra/environments/stack.yml) | **Seis diferenças, corrigidas** (abaixo) |
+
+| A `VF_N2` mostrava | O *deployment* tem |
+|---|---|
+| Um Traefik em HTTPS, nas portas 80/443 | 2 réplicas, em HTTP, numa porta por ambiente (8300 e 8400) |
+| Só o `lms-books-query` a variar | Qualquer serviço sem estado, de 2 a 4. Nas medições foi o `lms-authnusers` que escalou |
+| O monólito e a sua H2 | Não faz parte do Staging nem da Produção: só corre em desenvolvimento, com o [`dev-up.sh`](../../../infra/dev-up.sh) |
+| Uma única rede interna | A rede `edge`, a do *broker* e uma por BD |
+| O volume das fotografias ligado ao lado *query* | Só o *command* o monta; o `lms-readers` tem outro |
+| Nenhuma ligação entre `lms-readers` e `lms-authnusers` | A chamada HTTP do registo de contas (`TM-06`) |
+
+**Falta HTTPS.** O *login* e os JWT passam em claro até ao *gateway*. É aceitável num computador local e não o é num servidor: deve ser resolvido com a `#45`.
+
+## 4. Rastreabilidade: do requisito à evidência
+
+A matriz completa está no [índice, secção 4](../arqsoft-documentation.md#4-matriz-de-rastreabilidade). Um exemplo de cada tipo, seguido de ponta a ponta:
+
+| Passo | `ASR-ELAST` | RF3 — Perda de exemplar |
+|---|---|---|
+| Requisito | *"use hardware parsimoniously, according to the runtime demand"* | [Registar a perda](../system-to-be/architectural-drivers.md) de um exemplar emprestado |
+| Cenário | [`QA-ELAST-01..03`](../system-to-be/quality-scenarios.md#4-cenários-de-elasticidade-asr-elast) | [Regras e casos da RF3](../system-to-be/functional-requirements/rf3-perda-exemplar.md) |
+| Alternativas e decisão | A7.1 a A7.4 → [`TM-07`](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#34-alternativas-e-technical-memos) | A9.1 a A9.4 → [`TM-09`](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#34-alternativas-e-technical-memos) |
+| Vistas | `ALT_TM07`, `VF_N2` | `ALT_TM09`, `VP_N1`–`N3` e estados |
+| Código | [`policy.json`](../../../infra/scaling/policy.json), [`autoscale-loop.sh`](../../../infra/scaling/autoscale-loop.sh), [`stack.yml`](../../../infra/environments/stack.yml) | `BookCopyLossService`, `LendingSagaEventsConsumer`, `BookCopyLossTimeoutScheduler` |
+| Contratos | Não altera nenhum | *Pacts* 7, 8, 10 e 11 da [matriz](../../ODSOFT/pipelines/cdc-contracts.md) |
+| Evidência | [Campanha `C-ELAST`](../../../campaigns/elasticity/results/20261230-151840_c-elast/campaign-summary.md) | [Testes e execução real](../system-to-be/functional-requirements/rf3-perda-exemplar.md) |
+| Conclusão | Mantida, com âmbito menor (secção 2.1) | Cumprida; o alerta das DLQ existe, mas o reenvio é manual (secção 2.3) |
+
+## 5. Por fechar
+
+- [ ] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel e Rafael).
+- [ ] `QA-AVAIL-03`: a [campanha da `#56`](availability-experiments.md#4-revisão-das-hipóteses-do-add) deixou-o de fora por o `lms-lendings` ainda não estar no *stack*. Agora está, e pode ser medido (Rafael).
+- [ ] Resposta do PO à proposta para o `QA-ELAST-01` (`#31`).
+- [ ] Revisão cruzada: cada autor confirma a linha das suas decisões na secção 1.

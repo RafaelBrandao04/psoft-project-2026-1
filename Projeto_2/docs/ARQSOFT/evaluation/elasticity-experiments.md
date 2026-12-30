@@ -62,6 +62,8 @@ Os dados são os da campanha `C-ELAST` de ODSOFT, com a mesma autoria. O método
 
 ## 5. Transita para a revisão (`#58`)
 
+Respondido na [revisão das decisões](add-review.md#21-tm-07--escala-horizontal-por-serviço), salvo a repetição da medida:
+
 - Réplica pronta ou arranque mais curto, comparando o custo em memória com o tempo ganho.
 - Condição de CPU livre na política e contagem das amostras durante o `cooldown` (`#57`).
 - Repetir com vários nós ou com o k6 noutra máquina (`#45`), para medir o ganho com as réplicas quentes.
