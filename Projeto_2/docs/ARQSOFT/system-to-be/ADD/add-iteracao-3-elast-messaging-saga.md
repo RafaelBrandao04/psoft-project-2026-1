@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-05` ([#34](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/34)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Gonçalo Neto (`1260529`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Messaging**, **Saga**)  
-> **Estado:** 🟢 **Desenho fechado e implementado.** 🟡 Há dois casos de ordem dos eventos por corrigir (secção 4.1), e a elasticidade só tem um ensaio preliminar (`#57`, 1 repetição); a campanha oficial é a [`#55`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/55).
+> **Estado:** 🟢 **Desenho fechado e implementado.** 🟡 Falta corrigir um caso de ordem dos eventos no `lms-books` (secção 4.1), e a elasticidade, medida na [`#55`](../../evaluation/elasticity-experiments.md), falha os tempos definidos (secção 4.4).
 
 Esta é a última das três iterações do P2. A [Iteração 1](add-iteracao-1-perf-apiled.md) (Rafael) decompôs o sistema e a [Iteração 2](add-iteracao-2-avail-compat.md) (Daniel) isolou as falhas e tornou fiável a publicação de eventos. Esta decide **como a capacidade acompanha a procura** (`TM-07`), **como os serviços comunicam** (`TM-08`) e **como uma operação que atravessa serviços fica consistente** (`TM-09`).
 
@@ -116,7 +116,7 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 - **Motivation:** O gargalo não é o serviço com mais pedidos. No ensaio era o `lms-authnusers`, pelo bcrypt, e não o catálogo. Escalar por serviço e pela saturação, em vez de pelo número de pedidos, é o que torna a solução parcimoniosa.
 - **Alternatives:** A7.1, A7.2, A7.3 (tabela acima).
 - **Pending issues:**
-  - **O arranque não cabe no cenário.** No ensaio, as réplicas ficaram saudáveis 61 s depois do comando, sem contar a deteção; o `QA-ELAST-01` pede 60 s com ela incluída. Tal como está, o cenário deve falhar (secção 4.4).
+  - **O arranque não cabe no cenário.** O `QA-ELAST-01` pede réplicas saudáveis em 60 s; na [campanha da `#55`](../../evaluation/elasticity-experiments.md) foram 146 s, dos quais 92 a 103 s só de arranque (secção 4.4).
   - **Os limiares são provisórios** e serão calibrados com a `#54`.
   - **O laço de escala é um processo externo.** Se parar, o sistema fica com as réplicas que tiver: continua a servir, mas deixa de ser elástico.
   - **Um só nó.** Libertar réplicas dá recursos aos vizinhos, mas não desliga máquinas. A poupança em custo só aparece com vários nós.
@@ -136,7 +136,7 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 - **Alternatives:** A8.1, A8.2, A8.3.
 - **Pending issues:**
   - **O *broker* tem uma só instância.** Com ele parado nada se perde, porque os eventos esperam na Outbox ([`QA-AVAIL-02`](../../evaluation/availability-experiments.md)), mas as Sagas não avançam e as cópias atrasam-se. Um *cluster* com *quorum queues* precisa de três nós.
-  - **Dois consumidores ainda dependem da ordem** em casos raros (secção 4.1).
+  - **O inventário do `lms-books` ainda depende da ordem** em casos raros (secção 4.1).
   - **As DLQ são esvaziadas à mão.** Ninguém é avisado se uma mensagem lá chegar.
   - **Um evento difícil atrasa os seguintes:** as repetições são feitas em memória pelo próprio consumidor, que fica até 15 s parado nesse evento. Com 2 réplicas, metade da fila continua a andar.
 
@@ -158,8 +158,8 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 
 | Decisão | Concretização | Evidência | Estado |
 |---|---|---|---|
-| `TM-07` | [`infra/scaling`](../../../../infra/scaling/), réplicas em [`stack.yml`](../../../../infra/environments/stack.yml) (`#57`, `#43`) | Ensaio da `#57`: a 60 pedidos/s não escala; a 140 escala só o gargalo, de 2 para 4, e volta. 0 % de erros na medição com 4 réplicas | 🟡 1 repetição, num portátil; falta a `#55` |
-| `TM-08` | `RabbitmqConfig` e `shared/outbox` nos quatro serviços | Topologia lida de um *broker* real; 15 contratos verificados na CI (`#41`); falha do *broker* medida (`#56`) | 🟡 Em uso; dois casos de ordem por corrigir (secção 4.1) |
+| `TM-07` | [`infra/scaling`](../../../../infra/scaling/), réplicas em [`stack.yml`](../../../../infra/environments/stack.yml) (`#57`, `#43`) | Campanha da [`#55`](../../evaluation/elasticity-experiments.md), 2 repetições: a 60 pedidos/s não escala; a 180 escala só o gargalo, de 2 para 4, e volta, sem oscilar | 🟡 Funciona, mas falha os tempos do `QA-ELAST-01` e do `QA-ELAST-02`; medido num só *host* |
+| `TM-08` | `RabbitmqConfig` e `shared/outbox` nos quatro serviços | Topologia lida de um *broker* real; 15 contratos verificados na CI (`#41`); falha do *broker* medida (`#56`) | 🟡 Em uso; falta corrigir um caso de ordem no `lms-books` (secção 4.1) |
 | `TM-09` | `GenreConsolidationService` (RF1), `ReaderClosureSagaService` (RF2), `BookCopyLossService` (RF3) | Testes de sucesso, recusa, prazo e confirmação tardia, e execução real de cada RF (secção 7 de cada documento) | 🟢 |
 
 ---
@@ -199,14 +199,16 @@ As ligações são exatas, sem `*` nem `#`. Um evento novo não chega por aciden
 **Análise crítica**
 
 - **A ordem não é garantida, e perde-se logo na publicação:** duas réplicas do *relay* podem publicar por ordem trocada dois eventos seguidos do mesmo empréstimo. Um só *relay* e um só consumidor garantiam-na, mas anulavam a escala. A regra é, por isso, que **o consumidor não pode depender da ordem**: compara a `version` do agregado ou o `occurredAt` e ignora o que for mais antigo.
-- **A regra ainda não é cumprida em dois sítios.** Ao verificar os dados da campanha de `2026-12-30` no Staging, encontrámos exemplares `LENT` sem nenhum empréstimo ativo:
+- **A regra falhava em dois sítios; um está corrigido.** Ao verificar os dados da campanha de `2026-12-30` no Staging, encontrámos exemplares `LENT` sem nenhum empréstimo ativo:
 
-  | Onde | O que acontece | Casos | Consequência |
-  |---|---|---|---|
-  | Inventário do `lms-books` (`BookCopyService.giveBack`) | `LendingReturned` chega antes de `LendingCreated`: a devolução é ignorada por não haver empréstimo, e o empréstimo é aplicado a seguir | 8 em 8 360 empréstimos; nos 8, os registos mostram a devolução tratada primeiro | O exemplar fica `LENT` sem prazo no catálogo, e uma perda reportada noutro empréstimo desse exemplar é recusada (`COPY_LENT_IN_ANOTHER_LENDING`) |
-  | Cópias do `lms-lendings` (`ReplicaService`) | Duas réplicas leem a mesma linha e aplicam versões seguidas ao mesmo tempo: a versão 1809 ficou por cima da 1810 | 1 exemplar em 80 | Nenhuma neste caso, porque o serviço só usa o estado `LOST` desta cópia. O mesmo código aplica o bloqueio de leitores, onde teria |
+  | Onde | O que acontecia | Casos | Consequência | Estado |
+  |---|---|---|---|---|
+  | Inventário do `lms-books` (`BookCopyService.giveBack`) | `LendingReturned` chega antes de `LendingCreated`: a devolução é ignorada por não haver empréstimo, e o empréstimo é aplicado a seguir | 8 em 8 360 empréstimos; nos 8, os registos mostram a devolução tratada primeiro | O exemplar fica `LENT` sem prazo no catálogo, e uma perda reportada noutro empréstimo desse exemplar é recusada (`COPY_LENT_IN_ANOTHER_LENDING`) | Por corrigir (Rafael) |
+  | Cópias do `lms-lendings` (`ReplicaService`) | Duas réplicas leem a mesma linha e aplicam versões seguidas ao mesmo tempo: a versão 1809 ficou por cima da 1810 | 1 exemplar em 80 | Nenhuma neste caso, porque o serviço só usa o estado `LOST` desta cópia. Com `LOST`, um exemplar perdido voltava a poder ser emprestado | Corrigido em `2026-12-30` |
 
-  O primeiro caso só aparece quando a devolução é feita milissegundos depois do empréstimo, como nos testes de carga: em uso normal passam dias. O segundo pode acontecer com quaisquer dois eventos seguidos da mesma entidade. As correções propostas são guardar a devolução que chega primeiro e bloquear a linha antes de comparar a versão.
+  O primeiro caso só aparece quando a devolução é feita milissegundos depois do empréstimo, como nos testes de carga: em uso normal passam dias. A correção proposta é guardar a devolução que chega primeiro.
+
+  O segundo podia acontecer com dois eventos seguidos do mesmo livro ou exemplar. Agora a linha é lida com bloqueio (`findForUpdate`), por isso a segunda réplica só compara a versão depois de a primeira terminar. Dois testes reproduzem a corrida: falham sem o bloqueio e passam com ele, também em PostgreSQL. As cópias de leitores já estavam protegidas por `@Version`: a segunda escrita falha e o evento é repetido.
 - **A fila esconde a saturação.** Um consumidor lento não aumenta o `p95` dos pedidos, por isso a política de escala não o vê. Hoje a profundidade das filas não é um gatilho; deveria sê-lo (secção 4.4).
 - **O *relay* do `lms-lendings` é mais lento** do que o dos outros serviços: lotes de 25, confirmados um a um, contra lotes de 100 confirmados em conjunto. Chega para o volume previsto, mas é o primeiro limite a rever se os empréstimos crescerem.
 - **O nome é um contrato.** Mudar uma *routing key* exige mudar produtor e consumidores juntos, e o *broker* guarda a ligação antiga até ser removida à mão.
@@ -305,7 +307,7 @@ Uma Saga garante atomicidade (por compensação), consistência no fim e durabil
 |---|---|---|
 | `processed_events`, com o `eventId` | O mesmo evento entregue duas vezes | Dois eventos diferentes com o mesmo significado |
 | `sagaId` guardado com a alteração | Um pedido ou um cancelamento repetidos com outro `eventId` | — |
-| `version` ou `occurredAt` | Um evento antigo que chega depois de um recente | Relógios diferentes entre serviços; duas réplicas a comparar ao mesmo tempo sem bloquear a linha (secção 4.1) |
+| `version` ou `occurredAt` | Um evento antigo que chega depois de um recente | Relógios diferentes entre serviços; duas réplicas a comparar ao mesmo tempo, o que exige bloquear a linha ou usar `@Version` (secção 4.1) |
 
 Um efeito fora da BD não pode ser desfeito nem deduplicado pela transação: se uma réplica do `lms-readers` cair depois de enviar um *email* e antes do *commit*, o *email* sai duas vezes. É aceitável numa notificação e não o seria num pagamento.
 
@@ -323,15 +325,25 @@ O último caso é o menos óbvio e resulta diretamente de ter várias réplicas:
 
 **O que o padrão não resolve:** se um cancelamento for parar à DLQ, a compensação não acontece e nada avisa. Os dados ficam incoerentes até alguém reenviar a mensagem. É improvável, porque só acontece ao fim de cinco erros seguidos, mas é a maior fragilidade desta solução.
 
-### 4.4 Elasticidade: o que o ensaio já mostrou e quanto custa
+### 4.4 Elasticidade: o que as medições mostraram e quanto custa
 
-Ensaio preliminar do Daniel (`#57`, `2026-12-29`, 1 repetição, Staging num portátil; [dados e método](../../../ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)):
+**Campanha da `#55`** (`2026-12-30`, 2 repetições, pico de 180 pedidos/s; [interpretação](../../evaluation/elasticity-experiments.md)):
+
+| Cenário | Medido (r1 · r2) | Hipótese |
+|---|---|---|
+| `QA-ELAST-01` (subir em ≤ 60 s) | 145 s · 146 s; erros 0,11 % · 1,05 % | Refutada |
+| `QA-ELAST-02` (descer em ≤ 120 s) | 124 s · 132 s; memória libertada, 0 erros da retirada | Refutada no tempo, por pouco |
+| `QA-ELAST-03` (não escalar a 60 pedidos/s) | 0 · 0 mudanças | Confirmada |
+
+**O `TM-07` mantém-se, com uma condição:** só há elasticidade útil se houver CPU livre onde arrancar as réplicas. Sem ela, a configuração elástica serviu pior do que a fixa nas duas repetições.
+
+Ensaio anterior do Daniel (`#57`, `2026-12-29`, 1 repetição, Staging num portátil; [dados e método](../../../ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)):
 
 | Cenário | Resultado | Leitura |
 |---|---|---|
 | `QA-ELAST-03` | A 60 pedidos/s, 2 réplicas chegaram (`p95` 113 ms, CPU 31 %) e a política não escalou | Comportamento pretendido |
 | `QA-ELAST-01` | A 140 pedidos/s escalou o `lms-authnusers`, de 2 para 4. Réplicas saudáveis 61 s depois do comando, 0 % de erros | O gargalo foi bem escolhido; **o tempo não cumpre os 60 s** |
-| `QA-ELAST-02` | De volta a 2 réplicas em 10 s | Falta medir a deteção: 3 amostras e o *cooldown* contam para os 120 s |
+| `QA-ELAST-02` | De volta a 2 réplicas em 10 s | Sem contar a deteção, medida depois na `#55` |
 | Efeito no desempenho | O `p95` do *login* desceu de 2236 para 1545 ms, mas o de ler um livro subiu de 47 para 157 ms. O `p95` global subiu de 333 para 449 ms | **Escalar deslocou o problema:** num só *host*, as réplicas novas tiram CPU aos vizinhos |
 
 A última linha é a conclusão mais importante. Acrescentar réplicas só aumenta a capacidade se houver CPU livre; num *host* saturado, só a redistribui. Repetido com a ordem invertida, o efeito no *login* e nas leituras manteve-se, mas o global não, por isso o ganho continua por quantificar.
@@ -353,9 +365,11 @@ A última linha é a conclusão mais importante. Acrescentar réplicas só aumen
 - **Fotografias.** Estão num volume local partilhado pelas réplicas do mesmo nó. Com vários nós, seria preciso armazenamento partilhado.
 - **Pequenas *caches* por réplica:** as *feature flags* do `lms-authnusers` (500 ms) e as *releases* do `lms-books` *query* (2 s). Durante esse tempo, duas réplicas podem responder de forma diferente.
 
-**Melhorias a avaliar depois da `#55`**
+**Melhorias a avaliar na revisão (`#58`)**
 
-1. **Cumprir os 60 s:** manter uma terceira réplica preparada nas horas de maior procura, ou reduzir o arranque (imagem nativa, *CDS*). A primeira gasta memória; a segunda muda o processo de *build*.
+1. **Cumprir os 60 s:** manter uma terceira réplica preparada nas horas de maior procura, ou reduzir o arranque (imagem nativa, *CDS*). A primeira gasta memória; a segunda muda o processo de *build*. A `#55` mostrou que afinar os limiares não chega.
+   - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*; pelos registos, poupava cerca de 21 s.
+   - **Não escalar sem CPU livre** no *host*.
 2. **Usar a profundidade das filas como gatilho** para os serviços cujo trabalho chega por eventos.
 3. **Um limite global de réplicas** no *host*, em vez de um por serviço.
 4. **Alertas para as DLQ e para a Outbox `FAILED`**, que são o risco indicado na secção 4.3.
@@ -406,5 +420,7 @@ O serviço segue as mesmas quatro camadas da Clean Architecture. Não chama nenh
 - [x] Padrão comum das Sagas segundo as 10 regras, com nomes e esquemas dos eventos de pedido, confirmação, recusa e cancelamento.
 - [x] Análise crítica de consistência eventual, idempotência e isolamento.
 - [x] Vistas N3 do `lms-lendings` e diagramas de alternativas (`drawio/` + PNG).
-- [ ] Corrigir os dois casos de ordem dos eventos encontrados nesta análise (secção 4.1), no `lms-books` e no `lms-lendings`.
-- [ ] Confirmar os cenários `QA-ELAST-01..03` com a campanha oficial (`#55`) e rever `TM-07` com os resultados (`#58`).
+- [x] Corrigir o caso de ordem dos eventos encontrado no `lms-lendings` (secção 4.1).
+- [ ] Corrigir o caso de ordem dos eventos encontrado no `lms-books` (secção 4.1, Rafael).
+- [x] Medir os cenários `QA-ELAST-01..03` (`#55`): dois falham no tempo, um confirma-se.
+- [ ] Rever `TM-07` com esses resultados (`#58`) e repetir a medição num *host* com folga (`#45`).

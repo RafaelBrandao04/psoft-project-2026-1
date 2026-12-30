@@ -393,7 +393,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Documentar e justificar **Messaging via Message Broker (RabbitMQ)** (topologia de exchanges, queues, routing keys, DLQ, retries) e **Saga** (comparação fundamentada entre Coreografia e Orquestração + compensações).
   - [x] Fixar o padrão comum das Sagas segundo as **regras obrigatórias** (Fase 1, ponto 5): coreografia, `202 Accepted`, estado `PENDING`, compensação só de quem alterou estado, timeout pelo serviço que espera, Outbox, consumidores idempotentes e IDs gerados no backend. Definir os nomes e esquemas dos eventos de pedido, confirmação e cancelamento. Os diagramas de cada Saga ficam com o responsável do respetivo RF.
 - **Critérios de Aceitação (Nível 5):** Topologia RabbitMQ e padrão comum das Sagas completamente especificados, com análise crítica de consistência eventual, idempotência e isolamento.
-- **Estado:** feito em `2026-12-30` ([Iteração 3](../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md)). A análise encontrou dois casos em que a ordem dos eventos ainda conta, no `lms-books` e no `lms-lendings` (secção 4.1), por corrigir.
+- **Estado:** feito em `2026-12-30` ([Iteração 3](../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md)). A análise encontrou dois casos em que a ordem dos eventos ainda contava (secção 4.1): o do `lms-lendings` está corrigido; o do `lms-books` fica com o Rafael.
 
 ---
 
@@ -654,9 +654,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT NFR 2` + `ARQSOFT 2.4` (`ASR-ELAST`)
 - **Dependências:** `ISSUE-18`, `ISSUE-25`, `ISSUE-28`
 - **Tarefas:**
-  - [ ] Automatizar em `Projeto_2/campaigns/elasticity/` um perfil de carga variável: base → pico (`>Y`) → regresso à base.
-  - [ ] Executar a campanha acoplada aos scripts de escalabilidade (`ISSUE-28`), observando tempo de reação, número de réplicas ao longo do tempo, consumo de CPU/RAM e **libertação efetiva de recursos** após a descida de carga.
-  - [ ] Produzir **interpretação arquitetural** (táticas de elasticidade, overhead de infraestrutura, limites — `ARQSOFT`) e **interpretação operacional** (tempos de resposta do scaling, histerese/oscilação — `ODSOFT`).
+  - [x] Automatizar em `Projeto_2/campaigns/elasticity/` um perfil de carga variável: base → pico (`>Y`) → regresso à base.
+  - [x] Executar a campanha acoplada aos scripts de escalabilidade (`ISSUE-28`), observando tempo de reação, número de réplicas ao longo do tempo, consumo de CPU/RAM e **libertação efetiva de recursos** após a descida de carga.
+  - [x] Produzir **interpretação arquitetural** (táticas de elasticidade, overhead de infraestrutura, limites — `ARQSOFT`) e **interpretação operacional** (tempos de resposta do scaling, histerese/oscilação — `ODSOFT`).
+- **Estado:** feito em `2026-12-30`, com 2 repetições e protocolo por congelar ([operação](../ODSOFT/measurement/elasticity-campaign.md), [arquitetura](../ARQSOFT/evaluation/elasticity-experiments.md)). Falta repetir no servidor da `#45`.
 - **Critérios de Aceitação (Nível 5):** Série temporal completa (carga, latência, réplicas, CPU/RAM) comprovando scale-up e scale-down reprodutíveis e análise crítica de custos e limites.
 
 #### `ISSUE-27` ([#56](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/56)) `[AMBOS]` — Campanha de Disponibilidade, Continuidade em Updates e Falhas Parciais Controladas

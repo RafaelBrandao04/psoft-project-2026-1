@@ -65,6 +65,7 @@ Projeto_2/
     ├── measurement/evaluation-scenarios.md   Cenários de avaliação operacional e pressupostos (#31, Gonçalo)
     ├── measurement/load-testing-staging.md   Critério 3.4 (Daniel): testes de carga em Staging (ensaio com 1 repetição; resultados oficiais por correr)
     ├── measurement/scaling-scripts.md        Critério 3.5 (Daniel): política declarativa, scripts Swarm e campanha C-SCALE (ensaiada com 1 repetição)
+    ├── measurement/elasticity-campaign.md    NFR2 (Gonçalo): procura variável, tempos de reação, histerese e recursos libertados (#55)
     └── measurement/availability-campaign.md  NFR6 e NFR7 (Rafael): atualização, falhas parciais, rollback, resultados e análise
 ```
 
@@ -107,7 +108,7 @@ Transversais: [cenários de avaliação](measurement/evaluation-scenarios.md) (`
 | NFR6 *rollback* automático | *Health checks* + política de *rollback* do Swarm | [remote-and-rollback](provisioning/remote-and-rollback.md), [availability-campaign](measurement/availability-campaign.md#32-atualização-e-rollback) | 🟢 Medido em Swarm local com falhas induzidas: com a política atual, no pior *rollback* falharam 27 pedidos em 2544 ([rolling-update](rollout-release/rolling-update.md#2-resultados)). As falhas que o *health check* não vê ficam para a validação pós-deploy (`#46`); falta no servidor real (`#45`) |
 | NFR3 sem *downtime* | Estratégias de rollout (3.8) e exposição gradual (4.1) | `#48`–`#52`; [canary-rollout](rollout-release/canary-rollout.md#3-resultados), [blue-green-rollout](rollout-release/blue-green-rollout.md), [gradual-release](rollout-release/gradual-release.md) | 🟡 Canary: 0 `5xx` e disponibilidade 100 % nas 5 execuções; Release Gradual: 0 erros em 9004 pedidos; Blue/Green: 0 erros em 8320 pedidos nas 6 execuções; [Rolling](rollout-release/rolling-update.md#2-resultados): 0 erros em 31 981 pedidos, em 6 trocas |
 | NFR1 desempenho | Campanhas de carga em *staging* + escala por scripts | `#54`, `#57`, [protocolo](measurement/measurement-protocol.md) | 🟡 |
-| NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | `#55` | 🔴 |
+| NFR2 *hardware* | Campanha de elasticidade (subida e descida da procura) | [elasticity-campaign](measurement/elasticity-campaign.md) (`#55`) | 🟡 Medida com 2 repetições: ciclo automático sem oscilação e memória libertada; tempos acima dos objetivos. A repetir no servidor da `#45` |
 | NFR7 continuidade | Campanha de falha, atualização e recuperação | [availability-campaign](measurement/availability-campaign.md) (`#56`), [protocolo](measurement/measurement-protocol.md) | 🟢 9 cenários com 2 repetições em Swarm local; a repetir com o protocolo congelado |
 | FR ≥2 instâncias | 2 réplicas de cada serviço em *staging* e produção | [environments](provisioning/environments.md#6-resultados) | 🟢 |
 | FR aprovação | Email a quem disparou o pipeline, com link para *staging*, e `input` com prazo; a produção só aceita o *digest* aprovado | [promotion](pipelines/promotion.md) | 🟢 |
