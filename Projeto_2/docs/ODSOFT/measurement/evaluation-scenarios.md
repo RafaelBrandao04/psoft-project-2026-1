@@ -52,4 +52,4 @@ O [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) pede que 
 | *Dark launch* e *kill switch* | `lms-lendings` | Elegibilidade para empréstimo | Gonçalo (`#50`) |
 | Beta | `lms-books` | Livros relacionados | Rafael (`#51`) |
 | *Release* gradual | `lms-authnusers` | Perfil alargado em `GET /api/users/me` | Daniel (`#52`) |
-| A/B | Por definir na `#53` | Por definir na `#53` | Gonçalo (`#53`) |
+| A/B | `lms-lendings` | Ordem dos livros recomendados a cada leitor | Gonçalo (`#53`) |

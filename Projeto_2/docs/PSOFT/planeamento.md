@@ -627,9 +627,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 4.4` *(individual — 30% de Release!)*
 - **Dependências:** `ISSUE-21`
 - **Tarefas:**
-  - [ ] Implementar duas variantes mensuráveis (Variante A vs. Variante B — ex.: duas variantes de apresentação/ordenação de catálogo ou política de recomendação/empréstimo) com atribuição determinística/consistente de utilizadores (*stickiness*).
-  - [ ] Validar inclusão e exclusão de cada segmento e recolher métricas comparativas por variante (taxa de sucesso/conversão, tempo de resposta, utilização).
-  - [ ] Analisar criticamente enviesamentos (tamanho de amostra, efeitos de novidade, distribuição desigual), limites das conclusões e decisão fundamentada entre A e B.
+  - [x] Implementar duas variantes mensuráveis (Variante A vs. Variante B — ex.: duas variantes de apresentação/ordenação de catálogo ou política de recomendação/empréstimo) com atribuição determinística/consistente de utilizadores (*stickiness*).
+  - [x] Validar inclusão e exclusão de cada segmento e recolher métricas comparativas por variante (taxa de sucesso/conversão, tempo de resposta, utilização).
+  - [x] Analisar criticamente enviesamentos (tamanho de amostra, efeitos de novidade, distribuição desigual), limites das conclusões e decisão fundamentada entre A e B.
+- **Estado:** feito com os livros recomendados do `lms-lendings` (`GET /api/lendings/recommendations`): atribuição por *hash* do leitor, igual em todas as réplicas, e conversão medida por empréstimos. Documentado em [ab-testing.md](../ODSOFT/rollout-release/ab-testing.md), com um ensaio A/A e dois A/B em `campaigns/rollout-release/ab-testing/results/`. Leitores sintéticos: prova o mecanismo, não a preferência de leitores reais. Falta correr no servidor real (`ISSUE-16`).
 - **Critérios de Aceitação (Nível 5):** Variantes A e B operacionalmente verificadas, atribuição justificada, dados brutos/resumidos das métricas e análise crítica rigorosa de enviesamentos.
 
 ---

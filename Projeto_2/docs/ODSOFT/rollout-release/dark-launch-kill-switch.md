@@ -104,7 +104,7 @@ As execuções r1 a r4 são da primeira versão, com as políticas da configura�
 | A versão nova não arranca ou bloqueia | *Rollback* automático do [Rolling Update](rolling-update.md) | O *health check* vê a falha |
 | A funcionalidade responde mal, mas o serviço está saudável | *Kill switch* | O Swarm não vê respostas erradas; o corte demora menos de 1 s, contra minutos de um *deployment* |
 | Falta saber se o código novo está certo | *Dark launch* | Usa dados reais sem afetar ninguém |
-| Falta saber se é útil para as pessoas | [Beta](beta-release.md), [gradual](gradual-release.md) ou A/B (`#53`) | No *dark launch* não há utilizadores que a avaliem |
+| Falta saber se é útil para as pessoas | [Beta](beta-release.md), [gradual](gradual-release.md) ou [A/B](ab-testing.md) | No *dark launch* não há utilizadores que a avaliem |
 
 ## 5. Limites
 

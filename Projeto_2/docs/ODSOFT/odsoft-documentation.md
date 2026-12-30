@@ -44,6 +44,7 @@ Projeto_2/
 ├── infra/rollout/canary/               Canary do lms-books: stack Swarm, canary.sh, validação, job Jenkins
 ├── infra/release/beta/                 Release beta do lms-books: audiências, critérios, beta.sh, job Jenkins
 ├── infra/release/dark-launch/          Kill switch do lms-lendings: estado, corte imediato e histórico (#50)
+├── infra/release/ab-testing/           A/B do lms-lendings: iniciar, decidir, parar e estatística (#53)
 ├── infra/scaling/                      Escalabilidade em Swarm: policy.json, evaluate-scaling.py, scale-service.sh, autoscale-loop.sh (#57)
 ├── campaigns/                          Scripts comuns de recolha e sumarização; tráfego e resultados das campanhas
 └── docs/ODSOFT/
@@ -56,6 +57,7 @@ Projeto_2/
     ├── rollout-release/rolling-update.md   3.8 (rolling, Gonçalo): atualização faseada, drain e rollback
     ├── rollout-release/dark-launch-kill-switch.md  4.3 (Gonçalo): elegibilidade em sombra, preview restrita e kill switch
     ├── rollout-release/beta-release.md     4.4 (beta, Rafael): audiências, inclusão/exclusão, critérios de progressão
+    ├── rollout-release/ab-testing.md       4.4 (A/B, Gonçalo): variantes, atribuição, regras de decisão e enviesamentos
     ├── rollout-release/gradual-release.md  4.1 e 4.4 (gradual, Daniel): release gradual por feature flags partilhadas
     ├── pipelines/promotion.md          3.1 e 3.2 (Rafael): promoção Dev → Staging → Produção, notificação e aprovação
     ├── pipelines/smoke-and-validation.md  Critério 3.6 (base de 3.1, 3.8 e 4.2): smoke tests e validação pós-deploy
@@ -90,7 +92,7 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | **4. Exposição / release** (45%) | 4.1 Exposição gradual sem interrupção | Daniel (`#52`) | [gradual-release](rollout-release/gradual-release.md) | 🟡 Medida com 2 réplicas, em Swarm local e no Staging: 0 erros em 9004 pedidos, de `0%` a `100%` e no recuo; medições preliminares, campanha oficial aguarda `#31`, `#45` e `#47` |
 | | 4.2 Revogação automática | Rafael (`#49`) | [canary-rollout](rollout-release/canary-rollout.md) | 🟢 Falha induzida revogada automaticamente, localmente e no Jenkins (`lms-books-canary` #3, `UNSTABLE`); falta nos ambientes da `#43` |
 | | 4.3 *Dark launch* e *kill switch* | Gonçalo (`#50`) | [dark-launch-kill-switch](rollout-release/dark-launch-kill-switch.md) | 🟢 Medido no *staging* local: 6 execuções, corte confirmado em menos de 0,4 s, sem *deployment*; falta no servidor real (`#45`) |
-| | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | [gradual-release](rollout-release/gradual-release.md) (Daniel), [beta-release](rollout-release/beta-release.md) (Rafael) | 🟡 Beta feita em Swarm local e no Jenkins (`lms-books-beta` #4 e #5), com inclusão e exclusão verificadas e progressão, retenção e redução automáticas. Gradual medida em Swarm local e no Staging, com inclusão, exclusão e recuo automático verificados; faltam medições oficiais (`#31`, `#45`, `#47`). A/B por fazer |
+| | 4.4 *Release* por estudante | Daniel gradual (`#52`), Rafael beta (`#51`), Gonçalo A/B (`#53`) | [gradual-release](rollout-release/gradual-release.md) (Daniel), [beta-release](rollout-release/beta-release.md) (Rafael), [ab-testing](rollout-release/ab-testing.md) (Gonçalo) | 🟡 Beta feita em Swarm local e no Jenkins (`lms-books-beta` #4 e #5), com inclusão e exclusão verificadas e progressão, retenção e redução automáticas. Gradual medida em Swarm local e no Staging, com inclusão, exclusão e recuo automático verificados; faltam medições oficiais (`#31`, `#45`, `#47`). A/B medido no *staging* local: um A/A e dois A/B com leitores sintéticos, atribuição verificada; falta no servidor real (`#45`) |
 
 Transversais: [cenários de avaliação](measurement/evaluation-scenarios.md) (`#31`, 🟡 pressupostos do grupo, sem resposta do PO), protocolo de medição (`#47`, 🟡) e estabilização da base (`#30`, 🟢, [system-fixes](system-fixes/system-fixes.md)).
 
