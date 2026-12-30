@@ -49,7 +49,20 @@ No fim, cada build arquiva o `promotion.md`: candidata, versão anterior, verifi
 
 ## 4. Resultados
 
-Ensaio de 29/12/2026 num Jenkins temporário com os mesmos *plugins* (2.580.3), agente Windows e Docker Desktop. Usou imagens reais do CI num registo local, uma cópia do Pact Broker e um servidor de email de teste (Mailpit). **Diferenças para o uso real:** uma réplica por serviço e 10 s de vigilância por réplica, em vez de duas e 90 s, por falta de memória com o *stack* do *canary* ligado. Dois contratos por verificar entre versões antigas foram marcados como cumpridos nessa cópia do Broker, para chegar aos cenários seguintes.
+### 4.1 No Jenkins do grupo (30/12/2026)
+
+Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e a vigilância real de 120 s por réplica; `lms-readers` e `lms-lendings` sem réplicas, por falta de memória. A produção foi criada pelo `lms-environments` #2 com as imagens do *commit* anterior (`784f355`), para a promoção ser uma atualização verdadeira.
+
+| Build | Resultado | Produção |
+|---|---|---|
+| `lms-books-cd` #1 (serviço A), imagem do `lms-books-ci` #18 | `SUCCESS` em 41 min, sem intervenção manual. *Smoke tests*: 9/9 em Dev e 13/13 em *Staging*; validação pós-deploy: 19/19 | `784f355` → `37c7cdf` |
+| `lms-authnusers-cd` #1 (serviço B), imagem do `lms-authnusers-ci` #12 | `SUCCESS` em 20 min. *Smoke tests*: 6/6 em Dev e 8/8 em *Staging*; email com os links; aprovado pelo Rafael 73 s depois; validação pós-deploy: 13/13 | `784f355` → `a5cb82f` |
+
+Quase todo o tempo é vigilância: no serviço A, cerca de 14 dos 41 min foram a atualizar e validar 4 réplicas em produção, uma de cada vez; no B, 7 dos 20 min foram para 2 réplicas. A rejeição e a expiração só foram exercitadas no ensaio seguinte.
+
+### 4.2 Ensaio com falhas induzidas
+
+Ensaio de 29/12/2026 num Jenkins temporário com os mesmos *plugins* (2.580.3), agente Windows e Docker Desktop. Usou imagens reais do CI num registo local, uma cópia do Pact Broker e um servidor de email de teste (Mailpit). **Diferenças para o uso real:** uma réplica por serviço e 10 s de vigilância por réplica, em vez de duas e 120 s, por falta de memória com o *stack* do *canary* ligado. Dois contratos por verificar entre versões antigas foram marcados como cumpridos nessa cópia do Broker, para chegar aos cenários seguintes.
 
 | Cenário | Resultado | Produção |
 |---|---|---|
@@ -75,7 +88,7 @@ Ensaio de 29/12/2026 num Jenkins temporário com os mesmos *plugins* (2.580.3), 
 
 **O que o ensaio mostrou**
 - **O *gate* de contratos recusou uma versão realmente incompatível.** O `lms-authnusers` `c0c29b8` espera `ReaderClosureCancelled`, que nenhuma versão publicada do `lms-readers` emitia. O CI do `lms-readers` estava verde, porque o contrato ainda estava *pending*: só o `can-i-deploy` o apanhou.
-- **Repor com uma atualização normal era lento.** Cada réplica era vigiada enquanto a versão má servia (113 s para o `lms-books`, com vigilância de 10 s; com os 90 s reais seriam vários minutos). A reposição usa agora o *rollback* do Swarm, sem essa espera: 81 s, incluindo a validação.
+- **Repor com uma atualização normal era lento.** Cada réplica era vigiada enquanto a versão má servia (113 s para o `lms-books`, com vigilância de 10 s; com os 120 s reais seriam vários minutos). A reposição usa agora o *rollback* do Swarm, sem essa espera: 81 s, incluindo a validação.
 - **O *branch* avançou durante um build do serviço B** e as etapas seguintes continuaram com os scripts do *commit* inicial.
 - **Uma aprovação pendente ocupa memória.** O *lock* é libertado, mas *Staging* fica ligado, e nesta máquina o serviço A não tem então memória para criar Dev: para com o valor em falta, sem tocar em nada.
 
@@ -105,7 +118,7 @@ Ensaio de 29/12/2026 num Jenkins temporário com os mesmos *plugins* (2.580.3), 
 1. **Plugin** *Lockable Resources* (Manage Jenkins → Plugins).
 2. **Email:** as mensagens vão para o [Mailpit](../../../infra/MailpitDockerCompose.yml), um servidor SMTP local que as mostra em <http://localhost:8025> e não as envia para fora, como o Mailtrap no P1.
    - A partir de `Projeto_2/`: `docker compose -p mailpit -f infra/MailpitDockerCompose.yml up -d --wait`.
-   - Manage Jenkins → System → *E-mail Notification*: *SMTP server* `localhost`; em *Advanced*, porta `1025`, sem autenticação, SSL nem TLS.
+   - Manage Jenkins → System → *E-mail Notification* (não a *Extended E-mail Notification*, que o *pipeline* não usa): *SMTP server* `localhost`; em *Advanced*, porta `1025`, sem autenticação, SSL nem TLS.
    - Preencher o *System Admin e-mail address* e, em cada utilizador, *Security/Account → E-mail address*. Com o Mailpit serve qualquer endereço.
    - Para enviar emails reais basta mudar o servidor SMTP nesta página; o pipeline é o mesmo.
 3. **Jobs**, *Pipeline script from SCM*, branch `*/main`, sem *trigger* de SCM:

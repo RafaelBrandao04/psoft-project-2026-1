@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46))  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (*Deployment automático Serviço A*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
-> **Estado atual:** 🟡 **Suites concluídas e executadas nos ambientes separados Dev e Staging** da `#43`, com falhas controladas a bloquear (secção 4). Usadas pelo Canary (`#49`), pelo Blue/Green (`#48`) e pela [promoção](promotion.md) da `#44`, ensaiada num Jenkins temporário. Faltam os *builds* no Jenkins do grupo.
+> **Estado atual:** 🟡 **Suites concluídas e executadas nos ambientes separados Dev e Staging** da `#43`, com falhas controladas a bloquear (secção 4). Usadas pelo Canary (`#49`), pelo Blue/Green (`#48`) e pela [promoção](promotion.md) da `#44`, no Jenkins do grupo (`lms-books-cd` #1 e `lms-authnusers-cd` #1). Falta lá um *build* com falha controlada, já ensaiada num Jenkins temporário.
 
 ---
 
@@ -259,5 +259,5 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 ## 6. Pendências para fechar a `ISSUE-17` a 100% (Parte B)
 
 - ✅ **`#43` (`ISSUE-14`, Gonçalo):** `smoke_test.py` e `post_deploy_validation.py` executados nos ambientes Dev e Staging, em todas as réplicas (secção 4).
-- **`#44` (`ISSUE-15`, Rafael):** `ci.smokeTest` em Dev e *Staging* e `ci.postDeployValidation` em produção já estão ligados à [promoção](promotion.md), com falha induzida a bloquear a progressão, num Jenkins temporário. Faltam os números dos *builds* no Jenkins do grupo.
+- **`#44` (`ISSUE-15`, Rafael):** `ci.smokeTest` em Dev e *Staging* e `ci.postDeployValidation` em produção já estão ligados à [promoção](promotion.md), com falha induzida a bloquear a progressão, num Jenkins temporário. No Jenkins do grupo, o `lms-books-cd` #1 passou 9/9 em Dev, 13/13 em *Staging* e 19/19 em produção, e o `lms-authnusers-cd` #1 6/6, 8/8 e 13/13; falta um *build* com falha controlada.
 - **`TODO(#48/#49)`:** a suite já foi usada em três fluxos executados: a promoção (`#44`), o Canary (`#49`) e o [Blue/Green](../rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze) (`#48`), os dois últimos em Swarm local. No Jenkins, falta correr o job do Blue/Green e repetir o do Canary, porque os *builds* #1 a #4 correram com o `validate-release.sh`.

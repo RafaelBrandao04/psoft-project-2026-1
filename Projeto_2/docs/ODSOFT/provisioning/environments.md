@@ -117,7 +117,7 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 - O Swarm mantém o estado do último *rollback*, o que fazia falhar a atualização seguinte de outro serviço.
 - Depois de um `docker service update`, o `docker stack deploy` ignora em silêncio o pedido para voltar à imagem anterior. O `up` confirma agora que as imagens em execução são as pedidas.
 
-**Por verificar:** as imagens do GHCR não foram usadas nestes ensaios porque são privadas. O `Jenkinsfile` criou produção num Jenkins temporário (`#44`), com imagens de um registo local; falta no Jenkins do grupo.
+**No Jenkins do grupo:** o `lms-environments` #2 criou produção com as imagens privadas do GHCR, com `SERVICES=supplied`, e passou todas as verificações do `verify.sh`. O #1 só deu a conhecer os parâmetros ao Jenkins e falhou, como previsto. Dev e *Staging* foram criados pela [promoção](../pipelines/promotion.md#4-resultados).
 
 ## 7. Limites
 
