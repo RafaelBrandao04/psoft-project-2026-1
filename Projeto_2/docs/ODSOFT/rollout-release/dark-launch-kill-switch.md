@@ -2,7 +2,7 @@
 
 **Autor:** Gonçalo Neto · **Issue:** [`#50`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/50) (`ISSUE-21`) · **Critério:** ODSOFT `4.3` · **Campanha:** `C-REL-TEAM` do [protocolo de medição](../measurement/measurement-protocol.md)
 
-A funcionalidade nova é a **elegibilidade para empréstimo** (`GET /api/lendings/eligibility?readerNumber=`): diz se um leitor pode requisitar um livro e até quando, sem criar o empréstimo. Está implantada e corre com dados reais, mas o público não a vê. Pode ser desligada em qualquer momento, sem novo *deployment*.
+A funcionalidade nova é a **elegibilidade para empréstimo** (`GET /api/lendings/eligibility?readerNumber=&isbn=`): diz se um leitor pode requisitar um livro e até quando, sem criar o empréstimo. O `isbn` é opcional; sem ele, ficam de fora as políticas que dependem do género do livro. Está implantada e corre com dados reais, mas o público não a vê. Pode ser desligada em qualquer momento, sem novo *deployment*.
 
 | Artefacto | Função |
 |---|---|
@@ -54,11 +54,12 @@ stateDiagram-v2
 | Ligar e expor são campos separados | Um só campo com três valores | Voltar a ligar repõe a exposição anterior; nunca a alarga por engano |
 | Papel do JWT **e** cabeçalho | Só o cabeçalho | Um cabeçalho não é segredo: qualquer cliente o pode enviar. Serve só para que os bibliotecários não vejam a funcionalidade sem querer |
 | Código novo ao lado do que cria empréstimos | Extrair já uma parte comum | O código em uso não muda enquanto a funcionalidade não está provada; a sombra mostra se os dois concordam |
+| Usar as políticas em vigor (`LendingPolicyService`), como o empréstimo real | As da configuração, como na primeira versão | Os bibliotecários podem mudar as políticas em execução. Com as da configuração, a resposta ficava errada a partir da primeira mudança |
 | `If-Match` opcional | Obrigatório | Uma emergência não deve falhar por falta de uma leitura prévia. Quem o envia recebe `409` se o estado mudou entretanto |
 
 ## 3. Resultados
 
-Ensaios de 29/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`), com empréstimos e consultas reais em simultâneo. Reproduzir: `./campaigns/rollout-release/dark-launch/run-dark-launch.sh staging <n>`, cerca de 1 min.
+Ensaios de 29 e 30/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`), com empréstimos e consultas reais em simultâneo. Reproduzir: `./campaigns/rollout-release/dark-launch/run-dark-launch.sh staging <n>`, cerca de 1 min.
 
 Cada execução percorre seis estados: escura, desligada, escura, pública, desligada, escura. Em cada um, verifica o que vê cada audiência, pelo *gateway* e diretamente em cada réplica.
 
@@ -68,10 +69,16 @@ Cada execução percorre seis estados: escura, desligada, escura, pública, desl
 | [r2](../../../campaigns/rollout-release/dark-launch/results/20261229-184310_dark-launch_r2/dark-launch.json) | 159 de 159 | 10 a 59 ms | 0 de 1986 | 22 de 595 |
 | [r3](../../../campaigns/rollout-release/dark-launch/results/20261229-184523_dark-launch_r3/dark-launch.json) | 159 de 159 | 8 a 100 ms | 0 de 2247 | 0 de 464 |
 | [r4](../../../campaigns/rollout-release/dark-launch/results/20261229-184621_dark-launch_r4/dark-launch.json) | 159 de 159 | 7 a 66 ms | 0 de 2585 | 0 de 459 |
+| [r5](../../../campaigns/rollout-release/dark-launch/results/20261230-131006_dark-launch_r5/dark-launch.json) | 159 de 159 | 9 a 315 ms | 0 de 871 | 0 de 487 |
+| [r6](../../../campaigns/rollout-release/dark-launch/results/20261230-131113_dark-launch_r6/dark-launch.json) | 159 de 159 | 13 a 71 ms | 0 de 1300 | 0 de 465 |
+
+As execuções r1 a r4 são da primeira versão, com as políticas da configuração. A r5 e a r6 são da versão atual, que usa as políticas em vigor.
 
 - **Antes e depois do corte.** Com a funcionalidade pública e em uso, o leitor passou de `200` para `404` nas duas réplicas.
 - **Sem *deployment*.** Os contentores, as horas de arranque e a versão do serviço no Swarm são os mesmos antes e depois (`replicas-before.txt`, `replicas-after.txt`).
-- **Sombra.** Nas duas réplicas, desde que arrancaram, 396 comparações concordaram com o empréstimo real, sem divergências, erros ou descartes. Cada uma demorou cerca de 9 ms. Com a funcionalidade desligada ou pública, não houve comparações novas.
+- **Sombra.** Todas as comparações concordaram com o empréstimo real, sem divergências, erros ou descartes: 396 na primeira versão e 53 na atual. O *staging* não tinha políticas alteradas; esse caso só está coberto pelos testes de integração.
+- **Custo da sombra.** Cada comparação demorou em média 9 ms na primeira versão e 60 ms na atual. A atual lê mais dados, mas foi medida com as réplicas acabadas de arrancar e poucas comparações: não se separou um efeito do outro. Corre fora do pedido, por isso não atrasa o empréstimo.
+- **Sem sombra quando não deve.** Com a funcionalidade desligada ou pública, não houve comparações novas.
 - **Resto do serviço.** As outras rotas responderam sempre como antes da mudança.
 
 **A execução 2 foi perturbada.** O Docker da máquina parou cerca de 7 s: as quatro bases de dados, independentes entre si, falharam o *health check* no mesmo intervalo. Uma réplica do `lms-lendings` demorou mais 12 s a recuperar, sem causa confirmada, e 22 pedidos de fundo expiraram. As verificações passaram na mesma. Os dados foram mantidos e fizeram-se mais duas execuções, que não repetiram o problema.

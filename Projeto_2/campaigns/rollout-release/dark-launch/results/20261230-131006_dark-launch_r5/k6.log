@@ -1,0 +1,24 @@
+
+     data_received..................: 246 kB 5.0 kB/s
+     data_sent......................: 334 kB 6.8 kB/s
+     http_req_blocked...............: avg=41.24µs min=3.64µs  med=7.27µs  max=6.27ms   p(90)=12.43µs  p(95)=83.35µs  p(99)=537.64µs
+     http_req_connecting............: avg=12.61µs min=0s      med=0s      max=493µs    p(90)=0s       p(95)=0s       p(99)=346.98µs
+     http_req_duration..............: avg=43.18ms min=4.09ms  med=10.63ms max=1.76s    p(90)=85.68ms  p(95)=166.88ms p(99)=426.7ms 
+       { expected_response:true }...: avg=43.18ms min=4.09ms  med=10.63ms max=1.76s    p(90)=85.68ms  p(95)=166.88ms p(99)=426.7ms 
+     ✓ { phase:measure }............: avg=42.84ms min=4.09ms  med=10.62ms max=1.76s    p(90)=85.11ms  p(95)=168.63ms p(99)=427.24ms
+     http_req_failed................: 0.00%  0 out of 494
+     ✓ { phase:measure }............: 0.00%  0 out of 487
+     http_req_receiving.............: avg=1ms     min=33.24µs med=396.4µs max=82.04ms  p(90)=930.54µs p(95)=1.28ms   p(99)=7.08ms  
+     http_req_sending...............: avg=50.3µs  min=14.14µs med=43.34µs max=440.54µs p(90)=74.75µs  p(95)=88.76µs  p(99)=155.23µs
+     http_req_tls_handshaking.......: avg=0s      min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=42.12ms min=3.86ms  med=10.12ms max=1.76s    p(90)=84.72ms  p(95)=166.61ms p(99)=426.28ms
+     http_reqs......................: 494    10.080885/s
+     ✓ { phase:measure }............: 487    9.938038/s
+     http_status_2xx................: 487    9.938038/s
+     http_status_unexpected_4xx.....: 0      0/s
+     iteration_duration.............: avg=48.1ms  min=4.36ms  med=10.05ms max=1.96s    p(90)=99.43ms  p(95)=221.66ms p(99)=517.42ms
+     iterations.....................: 438    8.938113/s
+     vus............................: 0      min=0        max=3 
+     vus_max........................: 19     min=19       max=19
+
+time="2026-12-30T13:11:11Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"
