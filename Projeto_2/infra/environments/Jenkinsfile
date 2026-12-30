@@ -88,6 +88,8 @@ pipeline {
             steps {
                 script {
                     onServer("./verify.sh ${params.TARGET}", "verify-${params.TARGET}.txt")
+                    // No password or key in the repository, in the definitions of the containers or in their logs
+                    onServer("./secrets-check.sh ${params.TARGET}", "secrets-${params.TARGET}.txt")
                 }
             }
         }
@@ -95,7 +97,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'Projeto_2/infra/environments/verify-*.txt', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'Projeto_2/infra/environments/verify-*.txt, Projeto_2/infra/environments/secrets-*.txt', allowEmptyArchive: true
             script { currentBuild.description = "${params.ACTION} ${params.TARGET} (${params.SERVER})" }
         }
     }
