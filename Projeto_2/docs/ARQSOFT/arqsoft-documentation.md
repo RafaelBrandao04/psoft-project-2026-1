@@ -46,7 +46,8 @@ Projeto_2/docs/
 │   │   ├── Vista Processos/            png/ + puml/ (Sagas por nível e estados; escrita com CQRS e réplicas)
 │   │   ├── ADD/
 │   │   │   ├── add-iteracao-1-perf-apiled.md    Iteração 1: ASR-PERF, ASR-API-LED; Strangler Fig, CQRS, Polyglot (Rafael)
-│   │   │   └── add-iteracao-2-avail-compat.md   Iteração 2: ASR-AVAIL, ASR-COMPAT; DB-per-Service, Outbox, Events (Daniel)
+│   │   │   ├── add-iteracao-2-avail-compat.md   Iteração 2: ASR-AVAIL, ASR-COMPAT; DB-per-Service, Outbox, Events (Daniel)
+│   │   │   └── add-iteracao-3-elast-messaging-saga.md   Iteração 3: ASR-ELAST; Messaging, Saga (Gonçalo)
 │   │   ├── domain-events-catalog.md    Eventos, esquemas JSON, routing keys
 │   │   ├── functional-requirements/
 │   │   │   ├── p1-capacidades.md                Capacidades do P1 preservadas: onde estão e o que mudou
@@ -65,9 +66,9 @@ Projeto_2/docs/
 
 | Critério (peso) | Documentos | Responsáveis | Estado |
 |---|---|---|---|
-| **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1; [quality-scenarios](system-to-be/quality-scenarios.md) | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
-| **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
-| **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
+| **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1; Iteração 3, secção 1; [quality-scenarios](system-to-be/quality-scenarios.md) | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟢 |
+| **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [Iteração 3](system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟢 |
+| **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟢 Oito padrões justificados; [dois casos de ordem](system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq) por corrigir no Messaging |
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` e as políticas do P1 (`#39`); [capacidades do P1](system-to-be/functional-requirements/p1-capacidades.md) todas nos serviços |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), [RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), [RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟢 RF2 ensaiada com os 4 serviços pelo *gateway*; [limites](system-to-be/functional-requirements/rf2-encerramento-leitor.md#6-limites-conhecidos) · 🟢 RF3 |
 | **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟢 15 *pacts* (60 interações, 9 delas [REST](../ODSOFT/pipelines/cdc-contracts.md#32-contrato-rest-entre-lms-readers-e-lms-authnusers)) entre os 4 serviços, todos verificados no Jenkins, 2 falhas *breaking* (uma a bloquear um *build* na etapa `Contracts`) e análise crítica |
@@ -81,7 +82,7 @@ Projeto_2/docs/
 | `ASR-API-LED` | `TM-03` camadas API-led e Strangler Fig (Iteração 1) | Strangler Fig | VL/VA N2, rotas do *gateway*, camadas API-led, ALT_TM03 | Traefik com rotas por prioridade (`#35`), ambientes (`#43`); Process APIs com `202` | Ensaio ponta a ponta pelo *gateway* em local; coleção P1 completa por correr | 🟡 Rotas, Process APIs e ambientes feitos; falta a coleção P1 |
 | `ASR-AVAIL` | `TM-04` DB-per-Service + Outbox + idempotência + Traefik/MongoDB (Iteração 2) | DB-per-Service, Outbox, Domain Events | VA/VI/Manifestação N3 `lms-readers` e `lms-authnusers`, VA_N2_EventFlow, ALT_TM04 | `shared/outbox` e consumidores nos 4 serviços | [`EXP-AVAIL-01..03`](evaluation/availability-experiments.md) (`#56`); testes de Outbox e das Sagas RF1/RF2 | 🟡 Medido: falhas contidas, 0 escritas perdidas; com 2 réplicas do *gateway* (`#43`), a queda de uma já não pára o sistema; as falhas vistas pela porta publicada estão por explicar (ensaio a repetir no servidor da `#45`); falta medir o `QA-AVAIL-03` com o `lms-lendings` |
 | `ASR-COMPAT` | `TM-05` REST *non-breaking* + Tolerant Reader + CDC, `TM-06` contas (Iteração 2) | Domain Events | VA_N2_EventFlow | Envelope versionado; contratos (`#41`) | `EXP-COMPAT-01`; matriz de contratos dos 4 serviços verificada | 🟡 |
-| `ASR-ELAST` | Iteração 3 (`#34`) | Messaging | — | Réplicas *stateless*, scripts de escala | `EXP-ELAST-01` (`#55`) | 🔴 |
+| `ASR-ELAST` | `TM-07` escala horizontal por serviço, `TM-08` Messaging (Iteração 3) | Messaging | VF N2, VA/VI/Manifestação N3 `lms-lendings`, ALT_TM07 | Serviços *stateless*, [`infra/scaling`](../../infra/scaling/) (`#57`) | Ensaio da `#57` com 1 repetição; `EXP-ELAST-01` (`#55`) por correr | 🟡 Só escala o gargalo; o arranque (61 s) não cumpre os 60 s do `QA-ELAST-01` |
 | RF1 | Saga coreografada, catálogo só muda na confirmação | Saga, Outbox, Domain Events | VP N1–N3 e estados RF1 | `GenreConsolidationService`, consumidores em `lms-books` e `lms-readers` | 17 testes + execução real ([RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), secção 7) | 🟢 |
 | RF2 | Saga coreografada *fan-out/fan-in* (`#38`), JWT *stateless* (`D5`) | Saga, Outbox, Domain Events | VP N1–N3 e estados RF2 | `ReaderClosureSagaService` em `lms-readers` + `ReaderClosureService` em `lms-lendings` + `UserSagaEventConsumer` em `lms-authnusers` | 22 testes RF2/domínio, contratos e ensaio com os 4 serviços pelo *gateway* ([RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), secção 7) | 🟢 |
 | RF3 | Saga coreografada em paralelo (`#40`), empréstimo só fecha com as duas confirmações | Saga, Outbox, Domain Events | VP N1–N3 e estados RF3 | `BookCopyLossService` no `lms-lendings`; participantes em `lms-books` e `lms-readers` | 26+ testes do serviço e execução real pelo *gateway* ([RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md), secção 7) | 🟢 |
@@ -94,11 +95,11 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 |---|---|---|
 | 1 — `ASR-PERF`, `ASR-API-LED` | `TM-01` CQRS no `lms-books`; `TM-02` MongoDB no lado *query*; `TM-03` camadas API-led lógicas com Strangler Fig no Traefik | Implementadas (`#35`); ganho por verificar em `EXP-PERF-01`. Transitam: disponibilidade do *gateway* e do MongoDB e compatibilidade dos eventos de catálogo (Iteração 2); regras de escala do lado *query* (Iteração 3) |
 | 2 — `ASR-AVAIL`, `ASR-COMPAT` | `TM-04` BD por serviço, Outbox e idempotência; `TM-05` REST *non-breaking*, Tolerant Reader e CDC; `TM-06` contas do leitor | Outbox e idempotência implementados e testados na RF1/RF2/RF3; CDC feito entre os 4 serviços, com 2 falhas *breaking* bloqueadas. Disponibilidade medida (`#56`): o *gateway* e o consumo da fila do catálogo foram revistos. Transitam: *gateway* replicado, escala e elasticidade (Iteração 3) |
-| 3 — `ASR-ELAST` | Por fazer (`#34`) | — |
+| 3 — `ASR-ELAST` | `TM-07` escala horizontal por serviço com política declarativa; `TM-08` RabbitMQ com filas duráveis por serviço e assunto; `TM-09` padrão comum das Sagas, por coreografia | Implementadas. O ensaio de escala mostrou que, num só *host*, mais réplicas tiram CPU aos vizinhos. Transitam para a revisão (`#58`): tempo de arranque, profundidade das filas como gatilho, alertas das DLQ e os dois casos de ordem dos eventos |
 
 ## 6. Pendentes
 
 - `#31`: respostas do PO. Até lá, os valores são [pressupostos do grupo](system-to-be/quality-scenarios.md).
-- `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
+- Dois casos de ordem dos eventos por corrigir, no `lms-books` e no `lms-lendings` ([Iteração 3, secção 4.1](system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)).
 - `#54`, `#55`: experiências de carga e elasticidade.
 - `#58`: revisão crítica das decisões ADD com os resultados.

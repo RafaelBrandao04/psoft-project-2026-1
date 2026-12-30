@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Autor:** Daniel Silva (`1231046`)  
 > **Documento pai:** [add-iteracao-2-avail-compat.md](ADD/add-iteracao-2-avail-compat.md)  
 > **Alinhamento direto:** `ISSUE-05` (`#34` Topologia RabbitMQ & Sagas — Gonçalo) · `ISSUE-08` (`#37` `lms-readers`/`lms-authnusers`) · `ISSUE-12` (`#41` Contratos CDC / Pact)  
-> **Estado:** 🟢 **Em uso nos 4 serviços** — nomes de eventos, *exchanges*, filas e *routing keys* confirmados no código e num *broker* real em `2026-12-29` (secção 2.1). A justificação da escolha (Messaging e padrão comum das Sagas) pertence à Iteração 3 (`#34`).
+> **Estado:** 🟢 **Em uso nos 4 serviços** — nomes de eventos, *exchanges*, filas e *routing keys* confirmados no código e num *broker* real em `2026-12-29` (secção 2.1). A escolha do Messaging e o padrão comum das Sagas estão justificados na [Iteração 3](ADD/add-iteracao-3-elast-messaging-saga.md) (`#34`).
 
 ---
 

@@ -389,10 +389,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 1.1, 1.2, 1.3` (`ASR-ELAST`)
 - **Dependências:** `ISSUE-02`
 - **Tarefas:**
-  - [ ] Redigir technical memos ADD para `ASR-ELAST` (táticas de ajustamento de capacidade, escalabilidade horizontal stateless, uso parcimonioso de hardware e overhead de infraestrutura).
-  - [ ] Documentar e justificar **Messaging via Message Broker (RabbitMQ)** (topologia de exchanges, queues, routing keys, DLQ, retries) e **Saga** (comparação fundamentada entre Coreografia e Orquestração + compensações).
-  - [ ] Fixar o padrão comum das Sagas segundo as **regras obrigatórias** (Fase 1, ponto 5): coreografia, `202 Accepted`, estado `PENDING`, compensação só de quem alterou estado, timeout pelo serviço que espera, Outbox, consumidores idempotentes e IDs gerados no backend. Definir os nomes e esquemas dos eventos de pedido, confirmação e cancelamento. Os diagramas de cada Saga ficam com o responsável do respetivo RF.
+  - [x] Redigir technical memos ADD para `ASR-ELAST` (táticas de ajustamento de capacidade, escalabilidade horizontal stateless, uso parcimonioso de hardware e overhead de infraestrutura).
+  - [x] Documentar e justificar **Messaging via Message Broker (RabbitMQ)** (topologia de exchanges, queues, routing keys, DLQ, retries) e **Saga** (comparação fundamentada entre Coreografia e Orquestração + compensações).
+  - [x] Fixar o padrão comum das Sagas segundo as **regras obrigatórias** (Fase 1, ponto 5): coreografia, `202 Accepted`, estado `PENDING`, compensação só de quem alterou estado, timeout pelo serviço que espera, Outbox, consumidores idempotentes e IDs gerados no backend. Definir os nomes e esquemas dos eventos de pedido, confirmação e cancelamento. Os diagramas de cada Saga ficam com o responsável do respetivo RF.
 - **Critérios de Aceitação (Nível 5):** Topologia RabbitMQ e padrão comum das Sagas completamente especificados, com análise crítica de consistência eventual, idempotência e isolamento.
+- **Estado:** feito em `2026-12-30` ([Iteração 3](../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md)). A análise encontrou dois casos em que a ordem dos eventos ainda conta, no `lms-books` e no `lms-lendings` (secção 4.1), por corrigir.
 
 ---
 

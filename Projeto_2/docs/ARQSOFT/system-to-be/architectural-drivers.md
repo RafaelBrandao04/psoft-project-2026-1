@@ -22,7 +22,7 @@ Os três atravessam serviços, por isso são Sagas coreografadas que cumprem as 
 | `ASR-API-LED` | Restrição | *"adhere to the company's SOA strategy of API-led connectivity"* | (H, M) | `QA-API-01..03` | [Iteração 1](ADD/add-iteracao-1-perf-apiled.md) (Rafael) |
 | `ASR-AVAIL` | Atributo de qualidade | *"improve its availability"* | (H, M) | `QA-AVAIL-01..04` | [Iteração 2](ADD/add-iteracao-2-avail-compat.md) (Daniel) |
 | `ASR-COMPAT` | Atributo de qualidade | *"clients should not be affected by the changes (if any) in the API, except in extreme cases"* | (H, M) | `QA-COMPAT-01..02` | [Iteração 2](ADD/add-iteracao-2-avail-compat.md) (Daniel) |
-| `ASR-ELAST` | Atributo de qualidade | *"use hardware parsimoniously, according to the runtime demand"*; picos raros | (M, H) | `QA-ELAST-01..03` | [Cenários](quality-scenarios.md#4-cenários-de-elasticidade-asr-elast); Iteração 3 (`#34`, Gonçalo) |
+| `ASR-ELAST` | Atributo de qualidade | *"use hardware parsimoniously, according to the runtime demand"*; picos raros | (M, H) | `QA-ELAST-01..03` | [Cenários](quality-scenarios.md#4-cenários-de-elasticidade-asr-elast) e [Iteração 3](ADD/add-iteracao-3-elast-messaging-saga.md) (Gonçalo) |
 
 A prioridade é do grupo e está justificada em [quality-scenarios.md](quality-scenarios.md#3-prioridades). `C2` lembra que nenhum ASR implica um ganho numérico universal: um resultado abaixo dos 25% é admissível se for medido e explicado (`C1`).
 
