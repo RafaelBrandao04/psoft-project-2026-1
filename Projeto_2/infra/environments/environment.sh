@@ -166,6 +166,19 @@ deploy_service() {                                         # deploy_service <ser
   log "$1 updated to $2"
 }
 
+# wait_replicas <swarm-service> <timeout-s>. Swarm says "rollback_completed" while the last old replica still drains, and
+# counts it (3/2) until it stops, so one look at the number of replicas is not enough.
+wait_replicas() {
+  local t0 replicas; t0="$(now_s)"
+  while true; do
+    replicas="$(docker service inspect "${STACK}_$1" --format '{{.Spec.Mode.Replicated.Replicas}}' || true)"
+    [[ -z "$replicas" || "$(docker service ls --format '{{.Name}} {{.Replicas}}' --filter "name=${STACK}_$1" \
+      | awk -v s="${STACK}_$1" '$1 == s { print $2 }')" != "$replicas/$replicas" ]] || return 0
+    (( $(now_s) - t0 < $2 )) || return 1
+    sleep 2
+  done
+}
+
 # rollback_service <service> <image>: for a version that is healthy but answers wrong, which Swarm does not see. The
 # image already ran here, so there is no need to watch each replica for UPDATE_SOAK while the bad version serves.
 rollback_service() {
@@ -185,8 +198,7 @@ rollback_service() {
     docker service rollback --detach --quiet "${STACK}_$s" >/dev/null
     wait_ready 600 >/dev/null || true                      # it reports every rollback as an update that was refused
     check_image "$s" "$2"
-    [[ "$(docker service ls --filter "name=${STACK}_$s" --format '{{.Replicas}}' | awk -F/ '$1 != $2')" == "" ]] \
-      || die "$s went back to $2, but not all its replicas are healthy"
+    wait_replicas "$s" 180 || die "$s went back to $2, but not all its replicas are healthy"
   done
   log "$1 is back to $2"
 }

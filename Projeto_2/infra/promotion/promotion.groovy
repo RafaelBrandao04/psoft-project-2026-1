@@ -173,8 +173,13 @@ def restore(String environment, Map previous) {
         note "${environment}: it already ran this version, so there is no previous one to go back to"
         return
     }
-    withRegistry { bash("./environment.sh rollback ${environment} ${env.SERVICE} ${previous.image}") }
-    test(environment, "${environment}-restored", previous.commit)
+    try {
+        withRegistry { bash("./environment.sh rollback ${environment} ${env.SERVICE} ${previous.image}") }
+        test(environment, "${environment}-restored", previous.commit)
+    } catch (e) {
+        note "${environment}: **`${shortCommit(previous.commit)}` not confirmed after going back**, check the environment"
+        throw e
+    }
     note "${environment}: back to `${shortCommit(previous.commit)}`, tested"
 }
 
