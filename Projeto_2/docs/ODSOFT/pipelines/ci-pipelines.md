@@ -35,7 +35,7 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 | Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 58, readers 50 + 30, lendings 106 + 38 |
 | Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 92 %, readers 85 %, lendings 98 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
-| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 15 *pacts*, 51 interações verificadas no Jenkins (30/12), e um *build* bloqueado por um contrato incompatível ([registo](cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)) |
+| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 15 *pacts*, 60 interações verificadas no Jenkins (30/12), 9 delas [REST](cdc-contracts.md#32-contrato-rest-entre-lms-readers-e-lms-authnusers), e um *build* bloqueado por um contrato incompatível ([registo](cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)) |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 

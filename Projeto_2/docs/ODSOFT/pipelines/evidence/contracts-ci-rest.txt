@@ -1,0 +1,139 @@
+Excerto da consola do Jenkins local do Daniel (30/12/2026). Foram retiradas linhas e os caminhos do workspace; os títulos '--- etapa' foram acrescentados.
+Contexto: ../cdc-contracts.md, secção 3.2.
+
+===== lms-readers-ci #5, branch main =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe (refs/remotes/origin/main)
+
+--- etapa: Prepare
+>>> lms-readers will be built whatever changed: started by hand.
+>>> lms-readers @ commit 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe (origin/main)
+
+--- etapa: Build, Test & Analyse
+[INFO] Tests run: 108, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 4 pact(s) of lms-readers as version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe (branch main)
+Pact successfully published for lms-readers version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe and provider lms-authnusers.
+Pact successfully published for lms-readers version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe and provider lms-books-query.
+Pact successfully published for lms-readers version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe and provider lms-books.
+Pact successfully published for lms-readers version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe and provider lms-lendings.
+>>> Verifying lms-readers as provider against the broker: ReadersProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=ReadersProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=5a4deb85a9848c5a7f640b5e7b73a4931712f6fe -Dpact.provider.branch=main
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Container Image
+>>> Built ghcr.io/daniel41silva05/lms-readers:0.0.1-SNAPSHOT-5a4deb8 (sha256:3679af8a2b0104587f8cace8b09eed26862e860526759bc78f6dec03ce85d3ce) from commit 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe
+
+--- etapa: Publish Image
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-readers@sha256:3679af8a2b0104587f8cace8b09eed26862e860526759bc78f6dec03ce85d3ce has the same image ID as the build (sha256:3679af8a2b0104587f8cace8b09eed26862e860526759bc78f6dec03ce85d3ce).
+>>> Published ghcr.io/daniel41silva05/lms-readers:0.0.1-SNAPSHOT-5a4deb8
+
+--- etapa: Declarative: Post Actions
+>>> lms-readers: ghcr.io/daniel41silva05/lms-readers@sha256:3679af8a2b0104587f8cace8b09eed26862e860526759bc78f6dec03ce85d3ce (tag 0.0.1-SNAPSHOT-5a4deb8, commit 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe)
+Finished: SUCCESS
+
+===== lms-authnusers-ci #4, branch main =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe (refs/remotes/origin/main)
+
+--- etapa: Prepare
+>>> lms-authnusers will be built whatever changed: started by hand.
+>>> lms-authnusers @ commit 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe (origin/main)
+
+--- etapa: Build, Test & Analyse
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 2 pact(s) of lms-authnusers as version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe (branch main)
+Pact successfully published for lms-authnusers version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe and provider lms-lendings.
+Pact successfully published for lms-authnusers version 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe and provider lms-readers.
+>>> Verifying lms-authnusers as provider against the broker: UsersProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=UsersProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=5a4deb85a9848c5a7f640b5e7b73a4931712f6fe -Dpact.provider.branch=main
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisableFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisabled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a UserUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a request to change the own account with an invalid token
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given the username belongs to another account
+  Given there is a reader account
+  a request to change the own username to one that is taken
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a login with the credentials of a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a login with the wrong password
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a request to register a username that already exists
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a request to register an existing username with another password
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  Given there is a reader account
+  a request to change the own account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  a request to register a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (5a4deb85a9848c5a7f640b5e7b73a4931712f6fe) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  a request to register an account with an invalid password
+      has status code 400 (OK)
+      has a matching body (OK)
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Container Image
+>>> Built ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8 (sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4) from commit 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe
+
+--- etapa: Publish Image
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-authnusers@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4 has the same image ID as the build (sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4).
+>>> Published ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8
+
+--- etapa: Declarative: Post Actions
+>>> lms-authnusers: ghcr.io/daniel41silva05/lms-authnusers@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4 (tag 0.0.1-SNAPSHOT-5a4deb8, commit 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe)
+Finished: SUCCESS
