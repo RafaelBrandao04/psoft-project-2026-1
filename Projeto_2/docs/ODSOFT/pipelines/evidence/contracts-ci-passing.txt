@@ -1,0 +1,425 @@
+Excerto da consola do Jenkins local do Daniel (30/12/2026). Foram retiradas linhas e os caminhos do workspace; os títulos '--- etapa' foram acrescentados.
+Contexto: ../cdc-contracts.md, secção 4.5.
+
+===== lms-readers-ci #1, branch main =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision ae135ab52e22f46caf949aacfbc1b1f874045842 (refs/remotes/origin/main)
+
+--- etapa: Prepare
+>>> lms-readers will be built whatever changed: started by hand.
+>>> lms-readers @ commit ae135ab52e22f46caf949aacfbc1b1f874045842 (origin/main)
+
+--- etapa: Build, Test & Analyse
+[INFO] Tests run: 101, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 4 pact(s) of lms-readers as version ae135ab52e22f46caf949aacfbc1b1f874045842 (branch main)
+Created lms-readers version ae135ab52e22f46caf949aacfbc1b1f874045842 with branch main
+Pact successfully published for lms-readers version ae135ab52e22f46caf949aacfbc1b1f874045842 and provider lms-authnusers.
+Pact successfully published for lms-readers version ae135ab52e22f46caf949aacfbc1b1f874045842 and provider lms-books-query.
+Pact successfully published for lms-readers version ae135ab52e22f46caf949aacfbc1b1f874045842 and provider lms-books.
+Pact successfully published for lms-readers version ae135ab52e22f46caf949aacfbc1b1f874045842 and provider lms-lendings.
+>>> Verifying lms-readers as provider against the broker: ReadersProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=ReadersProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=ae135ab52e22f46caf949aacfbc1b1f874045842 -Dpact.provider.branch=main
+Verifying a pact between lms-authnusers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderClosureCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidationReadersFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidationReadersUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderRegistered event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderBlockFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderBlocked event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderClosureCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderClosureRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderMembershipClosed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderRegistered event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers [PENDING]
+    2) This pact is in pending state for this version of lms-readers because a successful verification result for a version of lms-readers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Container Image
+>>> Built ghcr.io/daniel41silva05/lms-readers:0.0.1-SNAPSHOT-ae135ab (sha256:75f467e9cb0ffc41b80d15f35036830ef51abfc78c334d127fd9ac23db5a1788) from commit ae135ab52e22f46caf949aacfbc1b1f874045842
+
+--- etapa: Publish Image
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-readers@sha256:75f467e9cb0ffc41b80d15f35036830ef51abfc78c334d127fd9ac23db5a1788 has the same image ID as the build (sha256:75f467e9cb0ffc41b80d15f35036830ef51abfc78c334d127fd9ac23db5a1788).
+>>> Published ghcr.io/daniel41silva05/lms-readers:0.0.1-SNAPSHOT-ae135ab
+
+--- etapa: Declarative: Post Actions
+>>> lms-readers: ghcr.io/daniel41silva05/lms-readers@sha256:75f467e9cb0ffc41b80d15f35036830ef51abfc78c334d127fd9ac23db5a1788 (tag 0.0.1-SNAPSHOT-ae135ab, commit ae135ab52e22f46caf949aacfbc1b1f874045842)
+Finished: SUCCESS
+
+===== lms-authnusers-ci #2, branch main =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision ae135ab52e22f46caf949aacfbc1b1f874045842 (refs/remotes/origin/main)
+
+--- etapa: Prepare
+>>> lms-authnusers will be built whatever changed: started by hand.
+>>> lms-authnusers @ commit ae135ab52e22f46caf949aacfbc1b1f874045842 (origin/main)
+
+--- etapa: Build, Test & Analyse
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 2 pact(s) of lms-authnusers as version ae135ab52e22f46caf949aacfbc1b1f874045842 (branch main)
+>>> Verifying lms-authnusers as provider against the broker: UsersProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=UsersProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=ae135ab52e22f46caf949aacfbc1b1f874045842 -Dpact.provider.branch=main
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisableFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisabled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-authnusers [PENDING]
+    2) This pact is in pending state for this version of lms-authnusers because a successful verification result for a version of lms-authnusers from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a UserUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Container Image
+>>> Built ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-ae135ab (sha256:f2655d8fa13e528c0d5ddf81bb9998ce54b7020ea181c5610de4a0a225a02dd3) from commit ae135ab52e22f46caf949aacfbc1b1f874045842
+
+--- etapa: Publish Image
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-authnusers@sha256:f2655d8fa13e528c0d5ddf81bb9998ce54b7020ea181c5610de4a0a225a02dd3 has the same image ID as the build (sha256:f2655d8fa13e528c0d5ddf81bb9998ce54b7020ea181c5610de4a0a225a02dd3).
+>>> Published ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-ae135ab
+
+--- etapa: Declarative: Post Actions
+>>> lms-authnusers: ghcr.io/daniel41silva05/lms-authnusers@sha256:f2655d8fa13e528c0d5ddf81bb9998ce54b7020ea181c5610de4a0a225a02dd3 (tag 0.0.1-SNAPSHOT-ae135ab, commit ae135ab52e22f46caf949aacfbc1b1f874045842)
+Finished: SUCCESS
+
+===== lms-books-ci #3, branch main =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision ae135ab52e22f46caf949aacfbc1b1f874045842 (refs/remotes/origin/main)
+
+--- etapa: Prepare
+>>> lms-books will be built whatever changed: started by hand.
+>>> lms-books @ commit ae135ab52e22f46caf949aacfbc1b1f874045842 (origin/main)
+
+--- etapa: Build, Test & Analyse
+[WARNING] Tests run: 236, Failures: 0, Errors: 0, Skipped: 1
+Verifying a pact between lms-books-query
+  a BOOK_CREATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  a BOOK_UPDATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  a BookCopyAdded event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  a BookCopyMarkedLost event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  a BookCopyStatusChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  a FeatureReleaseChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  a GenreConsolidated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  an AuthorCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query
+  an AuthorUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books and lms-books-query
+  a CatalogSnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 6 pact(s) of lms-books as version ae135ab52e22f46caf949aacfbc1b1f874045842 (branch main)
+>>> Verifying lms-books as provider against the broker: BooksProducerFromPactBrokerCDCIT, QueryProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=BooksProducerFromPactBrokerCDCIT,QueryProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=ae135ab52e22f46caf949aacfbc1b1f874045842 -Dpact.provider.branch=main
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BOOK_CREATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BOOK_UPDATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BookCopyAdded event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BookCopyMarkedLost event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BookCopyStatusChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a FeatureReleaseChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  an AuthorCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  an AuthorUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BOOK_CREATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BOOK_UPDATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BookCopyAdded event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BookCopyMarkLostFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BookCopyMarkedLost event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BookCopyStatusChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidationCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books [PENDING]
+    2) This pact is in pending state for this version of lms-books because a successful verification result for a version of lms-books from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidationRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books-query
+    2) This pact has previously been successfully verified by a version of lms-books-query from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a CatalogSnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books-query [PENDING]
+    2) This pact is in pending state for this version of lms-books-query because a successful verification result for a version of lms-books-query from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a LibrarySnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-books-query [PENDING]
+    2) This pact is in pending state for this version of lms-books-query because a successful verification result for a version of lms-books-query from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a LibrarySnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Container Image
+>>> Built ghcr.io/daniel41silva05/lms-books:2.0.2-ae135ab (sha256:283b103a8d1ba877ed9514849033961774ba711b53ad6f9e14fef39917c40cba) from commit ae135ab52e22f46caf949aacfbc1b1f874045842
+
+--- etapa: Publish Image
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-books@sha256:283b103a8d1ba877ed9514849033961774ba711b53ad6f9e14fef39917c40cba has the same image ID as the build (sha256:283b103a8d1ba877ed9514849033961774ba711b53ad6f9e14fef39917c40cba).
+>>> Published ghcr.io/daniel41silva05/lms-books:2.0.2-ae135ab
+
+--- etapa: Declarative: Post Actions
+>>> lms-books: ghcr.io/daniel41silva05/lms-books@sha256:283b103a8d1ba877ed9514849033961774ba711b53ad6f9e14fef39917c40cba (tag 2.0.2-ae135ab, commit ae135ab52e22f46caf949aacfbc1b1f874045842)
+Finished: SUCCESS
+
+===== lms-lendings-ci #2, branch main =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision ae135ab52e22f46caf949aacfbc1b1f874045842 (refs/remotes/origin/main)
+
+--- etapa: Prepare
+>>> lms-lendings will be built whatever changed: started by hand.
+>>> lms-lendings @ commit ae135ab52e22f46caf949aacfbc1b1f874045842 (origin/main)
+
+--- etapa: Build, Test & Analyse
+[INFO] Tests run: 127, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 51, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 3 pact(s) of lms-lendings as version ae135ab52e22f46caf949aacfbc1b1f874045842 (branch main)
+>>> Verifying lms-lendings as provider against the broker: LendingsProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=LendingsProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=ae135ab52e22f46caf949aacfbc1b1f874045842 -Dpact.provider.branch=main
+Verifying a pact between lms-authnusers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderLoansVerified event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BookCopyLossCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a BookCopyLossReported event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a LendingCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a LendingReturned event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a LendingCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a LendingHistorySnapshot event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings
+    2) This pact has previously been successfully verified by a version of lms-lendings from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a LendingReturned event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BookCopyLossCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a BookCopyLossReported event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a LendingCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a LendingOverdue event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a LendingRenewed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a LendingReturned event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderHasActiveLoans event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-lendings [PENDING]
+    2) This pact is in pending state for this version of lms-lendings because a successful verification result for a version of lms-lendings from branch 'main' has not yet been published. If this verification fails, it will not cause the overall build to fail. Read more at https://docs.pact.io/go/pending
+  a ReaderLoansVerified event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Container Image
+>>> Built ghcr.io/daniel41silva05/lms-lendings:0.0.1-SNAPSHOT-ae135ab (sha256:7bdce2f9e371913e97ebebd0ec9b036b868cc800a4738b6cf4c4f35f86b33c69) from commit ae135ab52e22f46caf949aacfbc1b1f874045842
+
+--- etapa: Publish Image
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-lendings@sha256:7bdce2f9e371913e97ebebd0ec9b036b868cc800a4738b6cf4c4f35f86b33c69 has the same image ID as the build (sha256:7bdce2f9e371913e97ebebd0ec9b036b868cc800a4738b6cf4c4f35f86b33c69).
+>>> Published ghcr.io/daniel41silva05/lms-lendings:0.0.1-SNAPSHOT-ae135ab
+
+--- etapa: Declarative: Post Actions
+>>> lms-lendings: ghcr.io/daniel41silva05/lms-lendings@sha256:7bdce2f9e371913e97ebebd0ec9b036b868cc800a4738b6cf4c4f35f86b33c69 (tag 0.0.1-SNAPSHOT-ae135ab, commit ae135ab52e22f46caf949aacfbc1b1f874045842)
+Finished: SUCCESS

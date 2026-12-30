@@ -69,7 +69,7 @@ Projeto_2/docs/
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` e as políticas do P1 (`#39`); [capacidades do P1](system-to-be/functional-requirements/p1-capacidades.md) todas nos serviços |
 | **2.2** Requisitos funcionais (0.3) | [RF1](system-to-be/functional-requirements/rf1-consolidacao-genero.md), [RF2](system-to-be/functional-requirements/rf2-encerramento-leitor.md), [RF3](system-to-be/functional-requirements/rf3-perda-exemplar.md) | Rafael (`#36`), Daniel (`#38`), Gonçalo (`#40`) | 🟢 RF1 · 🟢 RF2 ensaiada com os 4 serviços pelo *gateway*; [limites](system-to-be/functional-requirements/rf2-encerramento-leitor.md#6-limites-conhecidos) · 🟢 RF3 |
-| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟡 15 *pacts* (51 interações) entre os 4 serviços, todos verificados num Broker de ensaio local, 2 falhas *breaking* e análise crítica; no Jenkins falta correr os *builds* com a RF2 e as estatísticas e um *build* bloqueado na etapa `Contracts` |
+| **2.3** Validação por CDC (0.3) | [catálogo de eventos](system-to-be/domain-events-catalog.md) (§4), [cdc-contracts](../ODSOFT/pipelines/cdc-contracts.md) | Todos (`#41`, coord. Daniel) | 🟢 15 *pacts* (60 interações, 9 delas [REST](../ODSOFT/pipelines/cdc-contracts.md#32-contrato-rest-entre-lms-readers-e-lms-authnusers)) entre os 4 serviços, todos verificados no Jenkins, 2 falhas *breaking* (uma a bloquear um *build* na etapa `Contracts`) e análise crítica |
 | **2.4** Desempenho / carga vs. monólito (0.3) | [experimental-evaluation-design](evaluation/experimental-evaluation-design.md), [performance-experiments](evaluation/performance-experiments.md), [availability-experiments](evaluation/availability-experiments.md) | Daniel (`#54`), Gonçalo (`#55`), Rafael (`#56`) | 🟡 Disponibilidade medida; carga e comparação com o P1 (`#54`) ensaiadas com 1 repetição, medições oficiais e elasticidade (`#55`) por correr |
 
 ## 4. Matriz de rastreabilidade
@@ -99,6 +99,5 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 
 - `#31`: cenários acordados com o PO, a substituir os valores `[PROVISÓRIO #31]`.
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
-- `#41`: etapa `Contracts` no Jenkins com os contratos da RF2 e do `lms-lendings`, e um *build* bloqueado por ela.
 - `#54`, `#55`: experiências de carga e elasticidade.
 - `#58`: revisão crítica das decisões ADD com os resultados.

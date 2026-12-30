@@ -86,4 +86,4 @@ Nenhuma impede o fecho da issue `#38`:
 ## 4. Como fechar
 
 1. Fechar a issue `#38` no GitHub. As tarefas em [`planeamento.md`](../planeamento.md) estão todas feitas.
-2. A verificação dos contratos no Pact Broker do projeto, pela etapa `Contracts` do Jenkins, segue na `#41`.
+2. A verificação dos contratos pela etapa `Contracts` do Jenkins foi feita na `#41`, a `2026-12-30` ([registo](../../ODSOFT/pipelines/cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)).
