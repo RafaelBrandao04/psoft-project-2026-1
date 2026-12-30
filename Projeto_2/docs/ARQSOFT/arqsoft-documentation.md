@@ -38,6 +38,7 @@ Projeto_2/docs/
 │   │   └── Vista Arquitetural/         VA N2 do ponto de partida (PNG + drawio/)
 │   ├── system-to-be/
 │   │   ├── architectural-drivers.md    RF1–RF3, ASR, cenários, restrições, prioridades
+│   │   ├── quality-scenarios.md        Perguntas ao PO, pressupostos, prioridades e cenários de elasticidade (#31)
 │   │   ├── architectural-patterns.md   Os 8 padrões: onde são decididos e onde estão no código
 │   │   ├── architectural-views.md      Vistas 4+1 × níveis C4: que diagramas e porquê (modelo das aulas)
 │   │   ├── Vista Lógica/ · Vista Arquitetural/ · Vista Implementação/ · Vista Fisica/ · Manifestação/ · Alternativas/
@@ -64,7 +65,7 @@ Projeto_2/docs/
 
 | Critério (peso) | Documentos | Responsáveis | Estado |
 |---|---|---|---|
-| **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1 | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
+| **1.1** Alinhamento com o negócio e migração progressiva (0.4) | [system-as-is](system-as-is/system-as-is.md); Iteração 1, secção 1; Iteração 2, secção 1; [quality-scenarios](system-to-be/quality-scenarios.md) | Rafael (`#32`), Daniel (`#33`), Gonçalo (`#31`, `#34`) | 🟡 Falta o âmbito do `lms-lendings` |
 | **1.2** ADD, modelos visuais e alternativas (0.4) | [Iteração 1](system-to-be/ADD/add-iteracao-1-perf-apiled.md), [Iteração 2](system-to-be/ADD/add-iteracao-2-avail-compat.md), [vistas](system-to-be/architectural-views.md) | Rafael, Daniel, Gonçalo (Iteração 3, `#34`) | 🟡 Falta a Iteração 3 |
 | **1.3** Padrões de microserviços (0.4) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (Strangler, CQRS, Polyglot), Daniel (DB-per-Service, Outbox, Events), Gonçalo (Messaging, Saga) | 🟡 Messaging e Saga por justificar (`#34`) |
 | **2.1** Implementação fiel às decisões (0.3) | [architectural-patterns](system-to-be/architectural-patterns.md) | Rafael (`#35`), Daniel (`#37`), Gonçalo (`#39`) | 🟡 CQRS, Polyglot e Strangler implementados (`#35`); `lms-lendings` a servir `/api/lendings` e as políticas do P1 (`#39`); [capacidades do P1](system-to-be/functional-requirements/p1-capacidades.md) todas nos serviços |
@@ -97,7 +98,7 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 
 ## 6. Pendentes
 
-- `#31`: cenários acordados com o PO, a substituir os valores `[PROVISÓRIO #31]`.
+- `#31`: respostas do PO. Até lá, os valores são [pressupostos do grupo](system-to-be/quality-scenarios.md).
 - `#34`: Iteração 3 (elasticidade, Messaging, padrão comum das Sagas).
 - `#54`, `#55`: experiências de carga e elasticidade.
 - `#58`: revisão crítica das decisões ADD com os resultados.

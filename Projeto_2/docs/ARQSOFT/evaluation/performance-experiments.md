@@ -14,7 +14,7 @@
 |---|---|---|
 | **`QA-PERF-01`** (`TM-01` CQRS + `TM-02` MongoDB) | Em pico `>Y` (`60 req/s`, mix 90% leituras), o paralelismo multi-instância e a desnormalização no MongoDB compensam o *overhead* de rede/gateway/serialização face ao monólito `Projeto_1`? | Comparação `P1` vs. `P2 (1 inst.)` vs. `P2 (2 réplicas)`, discriminando `op_get_book_ms` vs. `op_search_books_ms` (gargalo **B3** `LIKE '%x%'` do P1). |
 | **`QA-PERF-02`** (`TM-01` CQRS isolamento) | Durante pico de leituras, as escritas (`PATCH /api/books/9789720000019`) permanecem isoladas e dentro do SLA? | `op_write_book_ms` (cenário `catalog_writes`, VU único, `If-Match`) sob carga nominal e pico. |
-| **`QA-PERF-03`** (`TM-01` consistência eventual) | Qual o atraso de propagação *command → Outbox → RabbitMQ → query/MongoDB*? | [`measure_propagation_lag.py`](../../../campaigns/load/measure_propagation_lag.py) em carga nominal (`≤ 1 s` `[PROVISÓRIO #31]`) e pico (`≤ 5 s` `[PROVISÓRIO #31]`). |
+| **`QA-PERF-03`** (`TM-01` consistência eventual) | Qual o atraso de propagação *command → Outbox → RabbitMQ → query/MongoDB*? | [`measure_propagation_lag.py`](../../../campaigns/load/measure_propagation_lag.py) em carga nominal (`≤ 1 s` `[PRESSUPOSTO #31]`) e pico (`≤ 5 s` `[PRESSUPOSTO #31]`). |
 
 ---
 

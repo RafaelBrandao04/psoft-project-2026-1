@@ -2,7 +2,7 @@
 
 Requisitos do [enunciado](../../enunciado/ARQSOFT%202026-2027%20Project%202%20for%20Students.pdf), ASR do [`C2`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) e requisitos de desenho da [grelha](../../enunciado/ARQSOFT%202026-2027%20Evaluation%20Criteria.xlsx). Os cenários de qualidade estão especificados nas iterações ADD que os tratam; aqui fica o mapa.
 
-> **Estado da elicitação com o PO (`#31`, Gonçalo):** ainda aberta. Os valores dos cenários são pressupostos do grupo, marcados `[PROVISÓRIO #31]`, alinhados com o [protocolo de medição](../../ODSOFT/measurement/measurement-protocol.md) (`Y = 40 req/s`, ensaio de pico a 60 req/s, 90% de leituras).
+> **Requisitos do PO (`#31`):** sem respostas registadas. Os valores são pressupostos do grupo, justificados em [quality-scenarios.md](quality-scenarios.md), com as perguntas a fazer e o que muda se a resposta for outra.
 
 ## 1. Requisitos funcionais
 
@@ -22,9 +22,9 @@ Os três atravessam serviços, por isso são Sagas coreografadas que cumprem as 
 | `ASR-API-LED` | Restrição | *"adhere to the company's SOA strategy of API-led connectivity"* | (H, M) | `QA-API-01..03` | [Iteração 1](ADD/add-iteracao-1-perf-apiled.md) (Rafael) |
 | `ASR-AVAIL` | Atributo de qualidade | *"improve its availability"* | (H, M) | `QA-AVAIL-01..04` | [Iteração 2](ADD/add-iteracao-2-avail-compat.md) (Daniel) |
 | `ASR-COMPAT` | Atributo de qualidade | *"clients should not be affected by the changes (if any) in the API, except in extreme cases"* | (H, M) | `QA-COMPAT-01..02` | [Iteração 2](ADD/add-iteracao-2-avail-compat.md) (Daniel) |
-| `ASR-ELAST` | Atributo de qualidade | *"use hardware parsimoniously, according to the runtime demand"*; picos raros | (M, H) | por definir | Iteração 3 (`#34`, Gonçalo) |
+| `ASR-ELAST` | Atributo de qualidade | *"use hardware parsimoniously, according to the runtime demand"*; picos raros | (M, H) | `QA-ELAST-01..03` | [Cenários](quality-scenarios.md#4-cenários-de-elasticidade-asr-elast); Iteração 3 (`#34`, Gonçalo) |
 
-A prioridade é a proposta do grupo, a confirmar em `#31`. `C2` lembra que nenhum ASR implica um ganho numérico universal: um resultado abaixo dos 25% é admissível se for medido e explicado (`C1`).
+A prioridade é do grupo e está justificada em [quality-scenarios.md](quality-scenarios.md#3-prioridades). `C2` lembra que nenhum ASR implica um ganho numérico universal: um resultado abaixo dos 25% é admissível se for medido e explicado (`C1`).
 
 ## 3. Restrições e requisitos de desenho
 

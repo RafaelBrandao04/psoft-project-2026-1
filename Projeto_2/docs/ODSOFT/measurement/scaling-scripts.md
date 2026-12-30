@@ -19,7 +19,7 @@ Para respeitar o orçamento de hardware (`ODSOFT NFR 2`) — um ambiente complet
 
 ## 2. Política Declarativa e Justificação dos Parâmetros (`policy.json`)
 
-Os parâmetros residem em [`infra/scaling/policy.json`](../../../infra/scaling/policy.json) (`policy_version: 0.1-provisional`, `[PROVISÓRIO #31/#54]` até à calibração pós-`#54`):
+Os parâmetros residem em [`infra/scaling/policy.json`](../../../infra/scaling/policy.json) (`policy_version: 0.1-provisional`, provisória até à calibração pós-`#54`; `Y` e limites fechados na [`#31`](evaluation-scenarios.md)):
 
 | Parâmetro | `scale_up` (OR) | `scale_down` (AND) | Justificação Operacional |
 |---|---|---|---|

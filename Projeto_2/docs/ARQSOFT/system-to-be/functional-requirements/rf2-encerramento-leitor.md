@@ -1,7 +1,7 @@
 # RF2 — Encerramento de Filiação de Leitor e Desativação de Conta (Saga coreografada)
 
 > **Issue:** `ISSUE-09` ([#38](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/38)) · **Cadeira:** ARQSOFT (Projeto 2)  
-> **Autor:** Daniel Silva (`1231046`) · *Student B\** (confirmar gralha do enunciado em `#31`)  
+> **Autor:** Daniel Silva (`1231046`) · *Student B\** (o enunciado repete "Student A": [`#31`, Q9](../quality-scenarios.md#1-perguntas-ao-po))  
 > **Critérios da Grelha P2:** `2.1` Implementação das decisões e padrões · `2.2` Requisitos funcionais · `2.3` CDC (Pact)  
 > **Estado:** 🟢 **Implementado nos 3 serviços e ensaiado com serviços reais pelo *gateway*** (sucesso, rejeição, falha em `lms-authnusers` e *timeout* com compensação, secção 7).
 

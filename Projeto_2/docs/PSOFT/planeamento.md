@@ -350,10 +350,11 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `C1`, `C2` (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`, `ASR-COMPAT`, `ASR-API-LED`), `ARQSOFT 1.1`
 - **Dependências:** Nenhuma
 - **Tarefas:**
-  - [ ] Elaborar guião de questões ao PO (limiar `Y req/período`, SLAs, falhas controladas, detalhes de RF1–RF3, clarificação da gralha "Student A" em ARQSOFT e "Service A vs. B" em ODSOFT).
+  - [x] Elaborar guião de questões ao PO (limiar `Y req/período`, SLAs, falhas controladas, detalhes de RF1–RF3, clarificação da gralha "Student A" em ARQSOFT e "Service A vs. B" em ODSOFT).
   - [ ] Registar atas/respostas do PO e distinguir explicitamente expectativas de negócio, condições experimentais e escolhas de implementação.
-  - [ ] Documentar ASR priorizados e cenários de qualidade completos em `Projeto_2/docs/ARQSOFT/` (Rafael refina `ASR-PERF`/`ASR-API-LED`; Daniel `ASR-AVAIL`/`ASR-COMPAT`; Gonçalo `ASR-ELAST`).
-  - [ ] Documentar cenários de avaliação operacional em `Projeto_2/docs/ODSOFT/`.
+  - [x] Documentar ASR priorizados e cenários de qualidade completos em `Projeto_2/docs/ARQSOFT/` (Rafael refina `ASR-PERF`/`ASR-API-LED`; Daniel `ASR-AVAIL`/`ASR-COMPAT`; Gonçalo `ASR-ELAST`).
+  - [x] Documentar cenários de avaliação operacional em `Projeto_2/docs/ODSOFT/`.
+- **Estado:** cenários e perguntas em [quality-scenarios.md](../ARQSOFT/system-to-be/quality-scenarios.md) e [evaluation-scenarios.md](../ODSOFT/measurement/evaluation-scenarios.md). Sem respostas do PO registadas: os valores são pressupostos justificados. Falta a revisão do Rafael e do Daniel.
 - **Critérios de Aceitação (Nível 5):** Cenários mensuráveis, acordados com o PO (ou documentados como pressupostos explícitos e justificados), com rastreabilidade preparada para ADD (ARQSOFT) e para o protocolo de medição (ODSOFT).
 - **Nota sobre o papel do PO:** Caso o grupo não coloque questões aos docentes (ou não existam aulas/fórum para o efeito), na prática isso significa que, na `ISSUE-02`, o próprio grupo tem de assumir e documentar esses valores como **pressupostos explícitos e justificados** (ex.: definir um valor concreto para `Y`, o SLA de latência p95, taxa de erro aceitável, duração das falhas controladas e as regras de negócio de RF1–RF3), distinguindo claramente o que são pressupostos de negócio do que são condições experimentais — que é exatamente o que o documento `C2` avalia.
 
@@ -596,7 +597,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Implementar e demonstrar **Dark Launch** (nova funcionalidade/versão implantada em produção sem exposição funcional ao público — ex.: rota/header restrito ou execução em sombra) (`ODSOFT 4.3`).
   - [x] Implementar e demonstrar **Kill Switch** (flag/configuração dinâmica versionada que desativa imediatamente a funcionalidade em runtime **sem novo deployment**), validando estados antes e depois (`ODSOFT 4.3`).
   - [x] Analisar riscos de exposição indevida, gestão/retirada de flags, disponibilidade durante Rolling Update e compromissos.
-- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): seis trocas sem pedidos falhados e duas falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): quatro execuções. Falta correr no servidor real da `ISSUE-16`.
+- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): seis trocas sem pedidos falhados e duas falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): seis execuções. Falta correr no servidor real da `ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Rolling Update com falha controlada + rollback reproduzível; Dark Launch e Kill Switch verificados independentemente com logs de estado antes/depois sem redeploy.
 
 #### `ISSUE-22` ([#51](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/51)) `[ODSOFT]` — Release Individual (Rafael): Acesso Interno / Beta (Internal / Beta Access)

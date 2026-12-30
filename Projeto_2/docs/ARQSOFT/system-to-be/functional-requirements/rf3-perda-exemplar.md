@@ -76,7 +76,7 @@ Mesmo estilo da [RF1](rf1-consolidacao-genero.md). Fontes PlantUML em [`Vista Pr
 ## 6. Limites conhecidos
 
 - **Janela visível nos participantes:** o exemplar fica `LOST`, o leitor bloqueado e o empréstimo dado como perdido na cópia `reader_lendings` antes de a Saga terminar. Se for cancelada, ficam assim até à compensação: menos de 1 s numa recusa, até cerca de 65 s num *timeout* (prazo de 60 s mais o intervalo de 5 s do *scheduler*).
-- **Regularização:** não existe operação para desbloquear o leitor depois de resolvida a perda, nem o valor do exemplar é cobrado. O enunciado não o pede; a confirmar com o PO (`#31`).
+- **Regularização:** não existe operação para desbloquear o leitor depois de resolvida a perda, nem o valor do exemplar é cobrado. O enunciado não o pede; assumido fora do âmbito, por falta de resposta do PO ([`#31`, Q11](../quality-scenarios.md#1-perguntas-ao-po)).
 
 ## 7. Evidência
 

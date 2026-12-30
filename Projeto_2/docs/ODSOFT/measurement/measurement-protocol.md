@@ -4,7 +4,7 @@
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
 > **Versão do protocolo:** `v0.11-pre-freeze` (`2026-12-29`); histórico na secção 1.3  
-> **Estado:** 🟡 **Parte A concluída (~85%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts concluídos e validados no Staging; aguardam-se `TODO(#31)` (`ISSUE-02`), `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** das campanhas oficiais. As execuções já feitas são preliminares (secção 1.3).
+> **Estado:** 🟡 **Parte A concluída (~85%)** — estrutura metodológica, métricas, procedimentos, formatos de saída, limites e scripts concluídos e validados no Staging; valores da `#31` fechados como pressupostos ([cenários](evaluation-scenarios.md)); aguardam-se `TODO(#45)` (`ISSUE-16`) e a revisão de Rafael e Gonçalo para congelamento (`v1.0-frozen`) **antes** das campanhas oficiais. As execuções já feitas são preliminares (secção 1.3).
 
 ---
 
@@ -111,12 +111,12 @@ A inspeção direta do repositório em `2026-12-22` (atualizada em `2026-12-25` 
 
 ### 4.1 Ambiente e hardware sob teste (`[EXPERIMENTAL]`)
 
-> **[TODO(#31) / TODO(#45) — Dependência `ISSUE-02` e `ISSUE-16` (Gonçalo):]** Confirmar formalmente qual é o ambiente oficial de execução das campanhas (Docker Swarm local vs. VM/servidor Docker remoto da `ISSUE-16`) e preencher as especificações exatas do host (CPU, RAM, SO, versão Docker, rede entre gerador k6 e SUT). Os nomes dos *stacks* e serviços estão definidos em [environments](../provisioning/environments.md).
+> **Ambiente (`#31`, `#45`):** as campanhas correm no *Staging* em Swarm local, numa só máquina, sempre a mesma para tudo o que se compara, enquanto não houver servidor real ([cenários de avaliação](evaluation-scenarios.md#3-condições-fixadas)). As especificações do host ficam no `run-meta.json` de cada execução. Os nomes dos *stacks* e serviços estão definidos em [environments](../provisioning/environments.md).
 
 | Parâmetro de Ambiente | Ambiente Local Atual (`ISSUE-01`, para *dry-run* e Baseline) | Ambiente Oficial de Campanhas (`Staging` / `Prod`) |
 |---|---|---|
 | **Orquestrador** | Docker Compose (`./infra/dev-up.sh`) | Docker Swarm, *stacks* `lms-staging` e `lms-production` ([environments](../provisioning/environments.md)) |
-| **Host / Localização** | Máquina local do executante | `[TODO(#31/#45)]` Confirmar Swarm local vs. Servidor Docker Remoto (`ISSUE-16`) |
+| **Host / Localização** | Máquina local do executante | Swarm local; servidor remoto quando existir (`ISSUE-16`), sem misturar resultados |
 | **Ponto de Entrada HTTP** | `lms-books`: `http://localhost:8087` e `:8088`; `lms-authnusers`: `http://localhost:8084`; `lms-readers`: `http://localhost:8085`; `Projeto_1`: `http://localhost:8080` | Traefik: `http://<host>:8300` (Staging) e `http://<host>:8400` (Production) |
 | **Réplicas Base** | 2 contentores `lms-books`, 1 `lms-authnusers`, 1 `lms-readers` | `≥ 2` réplicas concorrentes por serviço em Staging e `≥ 2` separadas em Production (`ODSOFT §1.4.2`) |
 | **Posição do Gerador k6** | Mesmo host (com limitação declarada na Secção 7) | Preferencialmente máquina/nó separado; se no mesmo host, limitar CPU do k6 e registar em `run-meta.json` |
@@ -127,7 +127,7 @@ Tanto o monólito [`Projeto_1`](../../../../Projeto_1/src/main/java/pt/psoft/g1/
 
 **Mix de operações padrão para campanhas de carga (`C-LOAD-*`, `C-SCALE`, `C-ELAST`)** *(ajustável se o PO alterar rácio leitura/escrita em `#31`)*:
 
-| Peso `[PROVISÓRIO #31]` | Operação | Endpoint (comum a P1 e P2) | Perfil / Papel |
+| Peso `[PRESSUPOSTO #31]` | Operação | Endpoint (comum a P1 e P2) | Perfil / Papel |
 |---:|---|---|---|
 | **50%** | Consulta de livro por ISBN | `GET /api/books/{isbn}` *(rotação determinística sobre os 10 ISBNs de bootstrap)* | `READER` / `LIBRARIAN` (JWT obtido 1× no `setup()` do k6) |
 | **25%** | Pesquisa paginada no catálogo | `POST /api/books/search` *(filtros determinísticos de título/género/autor)* | `READER` / `LIBRARIAN` |
@@ -164,17 +164,17 @@ Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permiti
 
 ## 5. Critérios de Aceitação Provisórios por Campanha
 
-> **[TODO(#31) — Dependência `ISSUE-02` (Gonçalo):]** Todos os limiares numéricos marcados com `[PROVISÓRIO #31]` devem ser substituídos pelos valores oficiais acordados com o PO / equipa na `ISSUE-02` antes do congelamento (`v1.0-frozen`).  
+> **Valores (`#31`):** os limites marcados `[PRESSUPOSTO #31]` são pressupostos do grupo, sem resposta do PO, e valem para o congelamento (`v1.0-frozen`). Os cenários e as razões estão em [evaluation-scenarios.md](evaluation-scenarios.md) e [quality-scenarios.md](../../ARQSOFT/system-to-be/quality-scenarios.md).  
 > **Nota `C1` (Fronteiras de Avaliação):** um resultado abaixo do objetivo (ex.: ganho de desempenho `< 25%` ou regressão medida entre P1 e P2) **não invalida a avaliação** se o protocolo for seguido rigorosamente e a causa for analisada com base nos dados recolhidos.
 
-| Campanha | Cenário / ASR | Critérios de Aceitação (`[NEGÓCIO — PROVISÓRIO #31]`) | Regra de Classificação |
+| Campanha | Cenário / ASR | Critérios de Aceitação (`[NEGÓCIO — PRESSUPOSTO #31]`) | Regra de Classificação |
 |---|---|---|---|
-| **C-LOAD-STG (Nominal)** | `ASR-PERF`, `ODSOFT 3.4` | Carga nominal `[PROVISÓRIO #31: ex. 20 req/s]`; `p95 ≤ 300 ms`; `p99 ≤ 600 ms`; taxa de erro HTTP `< 1%`. | Gate de aprovação em Staging |
-| **C-LOAD-STG (Pico `>Y`)** | `ASR-PERF`, `ODSOFT NFR 1` | Pico `>Y` `[PROVISÓRIO #31: ex. Y = 40 req/s, ensaio a 60 req/s]`; medir débito efetivo, p95/p99 e ponto de saturação; comparar P2 (≥2 réplicas) vs. P1 (baseline) e vs. pós-scaling (referência: alvo enunciado +25%, interpretado criticamente à luz de `C1`). | Comparativo (sem limiar rígido de nota; requer análise causal) |
+| **C-LOAD-STG (Nominal)** | `ASR-PERF`, `ODSOFT 3.4` | Carga nominal `[PRESSUPOSTO #31: 20 req/s]`; `p95 ≤ 300 ms`; `p99 ≤ 600 ms`; taxa de erro HTTP `< 1%`. | Gate de aprovação em Staging |
+| **C-LOAD-STG (Pico `>Y`)** | `ASR-PERF`, `ODSOFT NFR 1` | Pico `>Y` `[PRESSUPOSTO #31: Y = 40 req/s, ensaio a 60 req/s]`; medir débito efetivo, p95/p99 e ponto de saturação; comparar P2 (≥2 réplicas) vs. P1 (baseline) e vs. pós-scaling (referência: alvo enunciado +25%, interpretado criticamente à luz de `C1`). | Comparativo (sem limiar rígido de nota; requer análise causal) |
 | **C-SCALE** | `ODSOFT 3.5` | Regra de *scale-up* / *scale-down* explicitamente derivada dos números de `C-LOAD-STG`; após executar o script de scaling, nova medição sob a mesma carga de pico demonstra variação mensurável de p95/throughput/CPU e confirma contagem de réplicas saudáveis. | Obrigatória nova medição pós-scaling |
-| **C-ELAST** | `ASR-ELAST`, `ODSOFT NFR 2` | Sob perfil `base → >Y → base`: *scale-up* acionado e saudável em `[PROVISÓRIO #31: ≤ 60 s]`; após descida de carga, *scale-down* concluído em `[PROVISÓRIO #31: ≤ 120 s]` com redução observável de CPU/RAM alocada. | Série temporal completa obrigatória |
-| **C-AVAIL** | `ASR-AVAIL` (`QA-AVAIL-01..04` de `#33`), `ODSOFT NFR 6–7` | Queda de 1/2 réplicas: erro HTTP `[PROVISÓRIO #31: ≤ 1%]`, recuperação `≤ 30 s`. Falha induzida de *health check* em Prod: rollback automático confirmado para versão anterior dentro da política configurada (`ODSOFT 3.7`). Queda controlada do RabbitMQ (`≤ 60 s`): `0` eventos perdidos (Outbox) e reconciliação em `≤ 15 s`. Reinício/perda do MongoDB (`books_query`): leituras do catálogo com `503` + `Retry-After` durante a queda (nunca `500`), `0` erros nos restantes serviços, `0` dados perdidos na fonte de verdade e reconstrução em `[PROVISÓRIO #31: ≤ 15 s]` após o pedido de *snapshot*, que a verificação periódica das réplicas *query* faz sozinha (≤ 10 s depois de o MongoDB voltar, com ou sem os dados); `0` intervenções manuais. | Evidência de deteção + reação automática + logs |
-| **C-ROLLOUT-REL** | `ODSOFT 3.8`, `4.1`, `4.4` | Sob tráfego contínuo `[PROVISÓRIO #31: ex. 10 req/s]` durante Blue→Green (`ISSUE-19`) e durante todas as etapas da Release Gradual `0%→10%→25%→50%→100%` (`ISSUE-23`): **`0` erros `5xx`/transporte observados** (`disponibilidade observada = 100%` nas condições testadas), inclusão/exclusão verificada e switch-back/recuo validado. | Obrigatório reportar condições e limites da medição |
+| **C-ELAST** | `ASR-ELAST` (`QA-ELAST-01..03`), `ODSOFT NFR 2` | Sob perfil `base → >Y → base`, com um pico que ultrapasse um limiar da política (a 60 req/s, 2 réplicas chegam e o sistema não deve escalar): *scale-up* acionado e saudável em `[PRESSUPOSTO #31: ≤ 60 s]`; após descida de carga, *scale-down* concluído em `[PRESSUPOSTO #31: ≤ 120 s]` com redução observável de CPU/RAM alocada. | Série temporal completa obrigatória |
+| **C-AVAIL** | `ASR-AVAIL` (`QA-AVAIL-01..04` de `#33`), `ODSOFT NFR 6–7` | Queda de 1/2 réplicas: erro HTTP `[PRESSUPOSTO #31: ≤ 1%]`, recuperação `≤ 30 s`. Falha induzida de *health check* em Prod: rollback automático confirmado para versão anterior dentro da política configurada (`ODSOFT 3.7`). Queda controlada do RabbitMQ (`≤ 60 s`): `0` eventos perdidos (Outbox) e reconciliação em `≤ 15 s`. Reinício/perda do MongoDB (`books_query`): leituras do catálogo com `503` + `Retry-After` durante a queda (nunca `500`), `0` erros nos restantes serviços, `0` dados perdidos na fonte de verdade e reconstrução em `[PRESSUPOSTO #31: ≤ 15 s]` após o pedido de *snapshot*, com o catálogo de referência (10 livros), que a verificação periódica das réplicas *query* faz sozinha (≤ 10 s depois de o MongoDB voltar, com ou sem os dados); `0` intervenções manuais. | Evidência de deteção + reação automática + logs |
+| **C-ROLLOUT-REL** | `ODSOFT 3.8`, `4.1`, `4.4` | Sob tráfego contínuo `[PRESSUPOSTO #31: 10 req/s]` durante Blue→Green (`ISSUE-19`) e durante todas as etapas da Release Gradual `0%→10%→25%→50%→100%` (`ISSUE-23`): **`0` erros `5xx`/transporte observados** (`disponibilidade observada = 100%` nas condições testadas), inclusão/exclusão verificada e switch-back/recuo validado. | Obrigatório reportar condições e limites da medição |
 | **C-REL-TEAM** | `ODSOFT 3.8`, `4.2`, `4.3`, `4.4` | Canary (`ISSUE-20`): revogação automática verificável com tempos de deteção/retirada registados. Rolling/Dark/Kill (`ISSUE-21`): rollback automático e desativação sem redeploy. Beta (`ISSUE-22`) e A/B (`ISSUE-24`): inclusão/exclusão determinística, métricas por segmento/variante e análise de enviesamentos. | Autoria individual e dados brutos arquivados |
 
 ---
@@ -242,7 +242,7 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 
 Antes de correr a primeira campanha oficial, confirmar todos os pontos:
 
-- [ ] `TODO(#31)` — Preencher limiares oficiais (`Y`, SLA p95/p99, mix leitura/escrita, duração/escopo de falhas) e IDs dos cenários fechados na `ISSUE-02` (Gonçalo).
+- [x] `#31` — Limites, proporção de operações, falhas e IDs dos cenários fechados como pressupostos do grupo, sem alterar nenhum valor numérico; o `QA-AVAIL-04` passou a indicar a dimensão do catálogo ([evaluation-scenarios.md](evaluation-scenarios.md), 30/12/2026).
 - [x] Nomes definitivos dos stacks e pontos de entrada de Staging e Production na Secção 4.1 (`#43`, Gonçalo).
 - [x] `collect-meta.sh` e `collect-metrics.sh` validados contra o stack `lms-staging` da `#43` (`2026-12-29`), com `--filter '^lms-staging_'`: os 18 contentores e as réplicas ativas e pedidas de cada serviço, e os 10 *probes* por réplica, todos com `200`. As portas por réplica vêm do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh).
 - [ ] `TODO(#45)` — Fixar na Secção 4.1 se as campanhas oficiais correm em Swarm local ou no servidor Docker remoto da `ISSUE-16` (Gonçalo).

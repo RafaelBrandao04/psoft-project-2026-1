@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-03` ([#32](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/32)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Rafael Brandão (`1220879`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Strangler Fig**, **CQRS**, **Polyglot Persistence**)  
-> **Estado:** 🟡 Desenho fechado. Os valores dos cenários marcados `[PROVISÓRIO #31]` aguardam a `ISSUE-02`; a concretização em código está na `ISSUE-06` (`#35`) e a verificação experimental na `ISSUE-25` (`#54`).
+> **Estado:** 🟡 Desenho fechado. Os valores dos cenários são pressupostos do grupo, justificados na [`#31`](../quality-scenarios.md); a concretização em código está na `ISSUE-06` (`#35`) e a verificação experimental na `ISSUE-25` (`#54`).
 
 Esta iteração é a primeira das três do P2: decompõe o sistema e fixa a fronteira externa. A [Iteração 2](add-iteracao-2-avail-compat.md) (Daniel) trata disponibilidade e compatibilidade; a Iteração 3 (`ISSUE-05`, Gonçalo) trata elasticidade, messaging e o padrão comum das Sagas.
 
@@ -49,13 +49,13 @@ A migração é feita por contexto delimitado, desviando rotas no *gateway* (Str
 
 ## 2. Drivers e Cenários de Qualidade (`ASR-PERF` e `ASR-API-LED`)
 
-> **[TODO(#31) — `ISSUE-02`]:** os valores marcados `[PROVISÓRIO #31]` são pressupostos do grupo, alinhados com o [protocolo de medição](../../../ODSOFT/measurement/measurement-protocol.md) (`Y = 40 req/s`, ensaio de pico a 60 req/s). Substituir pelos valores acordados com o PO quando a `ISSUE-02` fechar.
+> **Valores (`#31`):** os marcados `[PRESSUPOSTO #31]` são pressupostos do grupo, sem resposta do PO. A razão de cada um está em [quality-scenarios.md](../quality-scenarios.md#2-pressupostos-de-negócio).
 
 | ID | ASR (`C2`) | Fonte | Estímulo | Artefacto | Ambiente | Resposta | Medida |
 |---|---|---|---|---|---|---|---|
-| **QA-PERF-01** | `ASR-PERF` | Leitores e bibliotecários | Pico de pedidos acima de `Y` com o *mix* padrão (90% leituras) | Catálogo (`lms-books`) | Produção, ≥2 réplicas, mesmo *hardware* que o *baseline* | Os pedidos são servidos sem erros | `[PROVISÓRIO #31]` Débito ≥ 1,25× o do P1 **ou** p95 ≤ 0,75× o do P1, no mesmo *hardware*; erros < 1% |
-| **QA-PERF-02** | `ASR-PERF` | Bibliotecário | Escritas no catálogo (`POST`/`PATCH /api/books`) durante um pico de leitura | `lms-books` *command* | Pico de leitura em curso | As escritas não são atrasadas pelas leituras | `[PROVISÓRIO #31]` p95 das escritas ≤ 300 ms com o pico de leitura ativo |
-| **QA-PERF-03** | `ASR-PERF` | Bibliotecário | Alteração confirmada no catálogo | Modelo de leitura (`TM-01`) | Carga nominal / pico | A alteração fica visível nas consultas | `[PROVISÓRIO #31]` Atraso de propagação p95 ≤ 1 s (nominal) e ≤ 5 s (pico) |
+| **QA-PERF-01** | `ASR-PERF` | Leitores e bibliotecários | Pico de pedidos acima de `Y` com o *mix* padrão (90% leituras) | Catálogo (`lms-books`) | Produção, ≥2 réplicas, mesmo *hardware* que o *baseline* | Os pedidos são servidos sem erros | `[PRESSUPOSTO #31]` Débito ≥ 1,25× o do P1 **ou** p95 ≤ 0,75× o do P1, no mesmo *hardware*; erros < 1% |
+| **QA-PERF-02** | `ASR-PERF` | Bibliotecário | Escritas no catálogo (`POST`/`PATCH /api/books`) durante um pico de leitura | `lms-books` *command* | Pico de leitura em curso | As escritas não são atrasadas pelas leituras | `[PRESSUPOSTO #31]` p95 das escritas ≤ 300 ms com o pico de leitura ativo |
+| **QA-PERF-03** | `ASR-PERF` | Bibliotecário | Alteração confirmada no catálogo | Modelo de leitura (`TM-01`) | Carga nominal / pico | A alteração fica visível nas consultas | `[PRESSUPOSTO #31]` Atraso de propagação p95 ≤ 1 s (nominal) e ≤ 5 s (pico) |
 | **QA-API-01** | `ASR-API-LED` | Equipa de desenvolvimento | Uma capacidade muda de serviço (ex.: empréstimos saem do monólito para `lms-lendings`) | *Gateway* (camada *Experience*) | Evolução / coexistência | Os clientes continuam a usar os mesmos *paths* | 0 alterações nos clientes; só muda a configuração de rotas |
 | **QA-API-02** | `ASR-API-LED` | Bibliotecário | Processo de negócio que envolve vários serviços (RF1–RF3) | Camada *Process* | Operação normal | O processo inicia-se com um único pedido | 1 pedido por processo, com `202 Accepted` e `Location` para o estado |
 | **QA-API-03** | `ASR-API-LED` | Equipa de desenvolvimento | Alteração de uma regra de negócio | *Gateway* | Evolução | O *gateway* não é alterado nem reimplantado | 0 regras de negócio na configuração do *gateway* (verificável por inspeção) |
@@ -302,6 +302,6 @@ A estrutura interna de cada lado (N3) e a mesma escrita ao nível dos componente
 - [x] Technical memos `TM-01`, `TM-02` e `TM-03` com alternativas, decisão e compromissos.
 - [x] Análise crítica de Strangler Fig, CQRS e Polyglot Persistence (Secção 4).
 - [x] Vistas N1 e N2 (Lógica, Arquitetural, Implementação, Física, Manifestação), rotas do *gateway* e camadas API-led (Secção 5 e [architectural-views.md](../architectural-views.md)).
-- [ ] `TODO(#31)`: substituir os valores provisórios dos cenários pelos acordados na `ISSUE-02`.
+- [x] `#31`: valores dos cenários fechados como pressupostos justificados; reabrir se o PO responder ([quality-scenarios.md](../quality-scenarios.md#1-perguntas-ao-po)).
 - [x] Coluna "Estado" da Secção 3.6 atualizada com a `ISSUE-06`.
 - [ ] Acrescentar os resultados da `EXP-PERF-01` à Secção 3.6.

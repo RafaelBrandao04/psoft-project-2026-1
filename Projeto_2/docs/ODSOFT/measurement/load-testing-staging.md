@@ -12,10 +12,10 @@
 
 - **Alvo:** *stack* Docker Swarm `lms-staging` (`http://localhost:8300`, definido em [`staging.env`](../../../infra/environments/staging.env)), com **2 réplicas concorrentes** por serviço aplicacional (`gateway`, `books-command`, `books-query`, `authnusers`, `readers`, `lendings`), limites de `1.0` CPU e `640M` RAM (`-XX:MaxRAMPercentage=55`) e 1 base de dados isolada por serviço.
 - **Perfil de carga:** [`load-mix.js`](../../../campaigns/load/load-mix.js) em malha aberta (`constant-arrival-rate`), *warm-up* separado de `30 s`, janela estável de `120 s`, *cool-down* de `30 s`, `n = 3` repetições por nível de carga.
-- **Mix `[PROVISÓRIO #31]`:** 90% leituras de catálogo (`GET /api/books/{isbn}`, `POST /api/books/search`, `GET /api/authors?name=...`) e 10% autenticação/escritas (`POST /api/public/login`, `PATCH /api/books/9789720000019` com VU único e *form-encoding*).
+- **Mix `[PRESSUPOSTO #31]`:** 90% leituras de catálogo (`GET /api/books/{isbn}`, `POST /api/books/search`, `GET /api/authors?name=...`) e 10% autenticação/escritas (`POST /api/public/login`, `PATCH /api/books/9789720000019` com VU único e *form-encoding*).
 - **Dataset:** 10 livros de *bootstrap* comuns a `Projeto_1` e `lms-books` + 1 ISBN dedicado (`9789720000019`) para escritas de carga + 1 ISBN dedicado (`9789720000026`) para sonda `QA-PERF-03`.
 
-| Perfil | Taxa `[PROVISÓRIO #31]` | Latência `p95` | Latência `p99` | Taxa de erro (`M3`) | Disponibilidade (`M4` / `M4u`) | Papel |
+| Perfil | Taxa `[PRESSUPOSTO #31]` | Latência `p95` | Latência `p99` | Taxa de erro (`M3`) | Disponibilidade (`M4` / `M4u`) | Papel |
 |---|---|---|---|---|---|---|
 | **Nominal** | `20 req/s` | `≤ 300 ms` | `≤ 600 ms` | `< 1%` | Reportar `M4` e `M4u` | Gate de aprovação em *Staging* (`--ci-gate`) |
 | **Pico (`>Y`)** | `60 req/s` (`Y = 40 req/s`) | Comparativo | Comparativo | Monitorizar | Reportar `M4` e `M4u` | Saturação, gargalos e base para `ISSUE-28` (`3.5`) |
@@ -78,4 +78,4 @@ Os limiares de *scale-up* e *scale-down* da `ISSUE-28` (definidos em [`infra/sca
 1. **Gerador no mesmo host:** quando `k6` e `lms-staging` partilham máquina/VM, registar CPU/RAM em `run-meta.json` e considerar contenção nas latências de cauda (`p99`).
 2. **Amostragem de `docker stats` (~2 s):** micro-picos `< 1 s` não são capturados; `M4`/`M4u` assentam no fluxo contínuo de pedidos do `k6`.
 3. ***Dataset* sintético reduzido (10 livros):** não representa volume de produção; útil para comparação controlada entre versões/configurações (`2` vs. `4` réplicas na `ISSUE-28`).
-4. **Protocolo ainda em `v0.11-pre-freeze`:** limiares `[PROVISÓRIO #31]` e *host* oficial (`#45`) ainda por congelar em `#47`.
+4. **Protocolo ainda em `v0.11-pre-freeze`:** limiares fechados na `#31` como pressupostos; falta congelar em `#47`.
