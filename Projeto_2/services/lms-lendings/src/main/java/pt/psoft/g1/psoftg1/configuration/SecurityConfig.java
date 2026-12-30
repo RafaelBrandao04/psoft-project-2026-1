@@ -53,6 +53,7 @@ public class SecurityConfig {
                 .requestMatchers(format("%s/**", restApiDocPath)).permitAll()
                 .requestMatchers(format("%s/**", swaggerPath)).permitAll()
                 .requestMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                .requestMatchers("/api/lendings/features/**").hasAnyRole(Role.ADMIN, Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/lendings/overdue").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.GET, "/api/lendings/avgDuration").hasRole(Role.LIBRARIAN)
                 .requestMatchers(HttpMethod.POST, "/api/lendings/search").hasRole(Role.LIBRARIAN)

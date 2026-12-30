@@ -29,6 +29,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import io.micrometer.core.instrument.MeterRegistry;
+import pt.psoft.g1.psoftg1.features.repositories.FeatureChangeRepository;
+import pt.psoft.g1.psoftg1.features.repositories.FeatureSwitchRepository;
 import pt.psoft.g1.psoftg1.lendingmanagement.messaging.LendingSagaEventsConsumer;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.LendingOutcome;
@@ -124,6 +128,12 @@ class LMSLendingsIntegrationIT {
     private OutboxEventRepository outboxRepository;
     @Autowired
     private ProcessedEventRepository processedEventRepository;
+    @Autowired
+    private FeatureSwitchRepository featureRepository;
+    @Autowired
+    private FeatureChangeRepository featureChangeRepository;
+    @Autowired
+    private MeterRegistry meters;
 
     @MockBean
     private RabbitTemplate rabbitTemplate;
@@ -136,6 +146,8 @@ class LMSLendingsIntegrationIT {
     @BeforeEach
     void setUp() {
         clock.set(TODAY);
+        featureRepository.deleteAll();
+        featureChangeRepository.deleteAll();
         outboxRepository.deleteAll();
         processedEventRepository.deleteAll();
         lossRepository.deleteAll();
@@ -996,6 +1008,151 @@ class LMSLendingsIntegrationIT {
         private String replyJson(UUID eventId, UUID sagaId, String eventType, String fields) {
             return String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"occurredAt\":\"%s\","
                     + "\"payload\":{\"sagaId\":\"%s\",%s}}", eventId, eventType, REPLY_AT, sagaId, fields);
+        }
+    }
+
+    // ---------------------------------------------------------------- dark launch and kill switch (#50)
+
+    @Nested
+    class LendingEligibilityFeature {
+
+        private static final String FEATURE = "/api/lendings/features/lending-eligibility";
+
+        @Test
+        void aDarkFeatureLooksLikeARouteThatDoesNotExist() throws Exception {
+            String unknown = body(mockMvc.perform(get("/api/lendings/nothing").header("Authorization", librarian()))
+                    .andExpect(status().isNotFound()).andReturn());
+
+            for (String token : List.of(librarian(), reader(READER_USER))) {
+                String hidden = body(mockMvc.perform(get("/api/lendings/eligibility").header("Authorization", token))
+                        .andExpect(status().isNotFound()).andReturn());
+                assertThat(hidden).isEqualTo(unknown.replace("nothing", "eligibility"));
+            }
+            // The header alone is not enough: a reader does not become staff with it
+            mockMvc.perform(check(reader(READER_USER), READER).header("X-LMS-Preview", "lending-eligibility"))
+                    .andExpect(status().isNotFound());
+            mockMvc.perform(check(librarian(), READER).header("X-LMS-Preview", "other")).andExpect(status().isNotFound());
+            mockMvc.perform(get("/api/lendings/eligibility")).andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void theStaffPreviewsTheDarkFeature() throws Exception {
+            preview(READER).andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.eligible").value(true))
+                    .andExpect(jsonPath("$.policy").value("STANDARD"))
+                    .andExpect(jsonPath("$.limitDate").value("2026-12-30"))
+                    .andExpect(jsonPath("$.activeLendings").value(0));
+            preview("2026/999").andExpect(status().isNotFound());
+            preview(" ").andExpect(status().isBadRequest());
+
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", true, Instant.parse("2026-12-02T10:00:00Z"));
+            preview(READER).andExpect(jsonPath("$.eligible").value(false))
+                    .andExpect(jsonPath("$.refusal").value("Reader 2026/4 is blocked for new lendings"))
+                    .andExpect(jsonPath("$.limitDate").doesNotExist());
+        }
+
+        @Test
+        void aPublicFeatureShowsEachReaderHisOwnAnswer() throws Exception {
+            change("{\"exposure\":\"PUBLIC\",\"reason\":\"release\"}").andExpect(status().isOk());
+            mockMvc.perform(check(librarian(), READER)).andExpect(status().isOk());
+            mockMvc.perform(check(reader(READER_USER), READER)).andExpect(status().isOk());
+            mockMvc.perform(check(reader(READER_USER), OTHER_READER)).andExpect(status().isForbidden());
+        }
+
+        @Test
+        void theKillSwitchHidesItFromEveryoneAndTurningItOnKeepsTheExposure() throws Exception {
+            change("{\"enabled\":false,\"reason\":\"wrong dates\"}").andExpect(status().isOk())
+                    .andExpect(header().string("ETag", "\"1\""))
+                    .andExpect(jsonPath("$.exposure").value("DARK"));
+            preview(READER).andExpect(status().isNotFound());
+            createLending(READER); // the rest of the service does not notice
+
+            change("{\"enabled\":true,\"reason\":\"fixed\"}").andExpect(status().isOk());
+            preview(READER).andExpect(status().isOk());
+            mockMvc.perform(check(librarian(), READER)).andExpect(status().isNotFound());
+
+            mockMvc.perform(get(FEATURE + "/history").header("Authorization", librarian()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2))
+                    .andExpect(jsonPath("$[0].enabled").value(false))
+                    .andExpect(jsonPath("$[0].changedBy").value("maria@gmail.com"))
+                    .andExpect(jsonPath("$[0].reason").value("wrong dates"))
+                    .andExpect(jsonPath("$[1].revision").value(2));
+        }
+
+        @Test
+        void onlyTheStaffChangesAFeatureAndSaysWhy() throws Exception {
+            mockMvc.perform(get(FEATURE).header("Authorization", reader(READER_USER))).andExpect(status().isForbidden());
+            mockMvc.perform(patch(FEATURE).header("Authorization", reader(READER_USER))
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"exposure\":\"PUBLIC\",\"reason\":\"x\"}"))
+                    .andExpect(status().isForbidden());
+            change("{\"enabled\":false}").andExpect(status().isBadRequest());
+            change("{\"reason\":\"nothing to change\"}").andExpect(status().isBadRequest());
+            mockMvc.perform(get("/api/lendings/features/other").header("Authorization", librarian()))
+                    .andExpect(status().isNotFound());
+            mockMvc.perform(get(FEATURE).header("Authorization", librarian()))
+                    .andExpect(jsonPath("$.revision").value(0)).andExpect(jsonPath("$.exposure").value("DARK"));
+        }
+
+        @Test
+        void aChangeOverAnotherRevisionIsRefused() throws Exception {
+            change("{\"enabled\":false,\"reason\":\"kill\"}").andExpect(status().isOk());
+            mockMvc.perform(patch(FEATURE).header("Authorization", librarian()).header("If-Match", "\"0\"")
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true,\"reason\":\"on\"}"))
+                    .andExpect(status().isConflict());
+            mockMvc.perform(get(FEATURE).header("Authorization", librarian()))
+                    .andExpect(jsonPath("$.enabled").value(false));
+        }
+
+        @Test
+        void theShadowAgreesWithTheRealLendingsAndStopsWithTheKillSwitch() throws Exception {
+            double matches = comparisons("match");
+            double mismatches = comparisons("mismatch");
+            createLending(READER);
+            createLending(READER);
+            awaitMatches(matches + 2);
+            readerEvent("ReaderUpdated", READER, READER_USER, "ACTIVE", true, Instant.parse("2026-12-02T10:00:00Z"));
+            refuse(READER);
+            awaitMatches(matches + 3);
+
+            change("{\"enabled\":false,\"reason\":\"kill\"}").andExpect(status().isOk());
+            refuse(READER);
+            change("{\"enabled\":true,\"reason\":\"on\"}").andExpect(status().isOk());
+            refuse(READER);
+            awaitMatches(matches + 4); // the queue is in order: the one in the middle did not count
+            assertThat(comparisons("mismatch")).isEqualTo(mismatches);
+        }
+
+        private void refuse(String readerNumber) throws Exception {
+            mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"isbn\":\"" + ISBN + "\",\"readerNumber\":\"" + readerNumber + "\"}"))
+                    .andExpect(status().isForbidden());
+        }
+
+        private void awaitMatches(double expected) throws InterruptedException {
+            for (int i = 0; i < 100 && comparisons("match") < expected; i++) {
+                Thread.sleep(50);
+            }
+            assertThat(comparisons("match")).isEqualTo(expected);
+        }
+
+        private double comparisons(String outcome) {
+            return meters.get("feature_shadow_comparisons").tag("outcome", outcome).counter().count();
+        }
+
+        private ResultActions preview(String readerNumber) throws Exception {
+            return mockMvc.perform(check(librarian(), readerNumber).header("X-LMS-Preview", "lending-eligibility"));
+        }
+
+        private MockHttpServletRequestBuilder check(String token, String readerNumber) {
+            return get("/api/lendings/eligibility").param("readerNumber", readerNumber).header("Authorization", token);
+        }
+
+        private ResultActions change(String json) throws Exception {
+            return mockMvc.perform(patch(FEATURE).header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON).content(json));
         }
     }
 

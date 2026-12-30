@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import pt.psoft.g1.psoftg1.exceptions.LendingForbiddenException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
+import pt.psoft.g1.psoftg1.lendingmanagement.eligibility.LendingEligibilityShadow;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.CreateLendingRequest;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingService;
@@ -49,11 +51,19 @@ public class LendingController {
     private final LendingService lendingService;
     private final ConcurrencyService concurrencyService;
     private final LendingViewMapper viewMapper;
+    private final LendingEligibilityShadow eligibilityShadow;
 
     @Operation(summary = "Creates a new Lending")
     @PostMapping
     public ResponseEntity<LendingView> create(@Valid @RequestBody final CreateLendingRequest resource) {
-        Lending lending = lendingService.create(resource);
+        Lending lending;
+        try {
+            lending = lendingService.create(resource);
+        } catch (LendingForbiddenException ex) {
+            eligibilityShadow.afterRefused(resource.getReaderNumber());
+            throw ex;
+        }
+        eligibilityShadow.afterCreated(lending);
         var location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .path("/" + lending.getLendingNumber()).build().toUri();
         return ResponseEntity.created(location)
