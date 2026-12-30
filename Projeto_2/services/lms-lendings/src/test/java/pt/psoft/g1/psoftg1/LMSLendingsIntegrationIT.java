@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import io.micrometer.core.instrument.MeterRegistry;
 import pt.psoft.g1.psoftg1.experiments.model.Exposure;
@@ -57,11 +58,15 @@ import pt.psoft.g1.psoftg1.shared.outbox.ProcessedEventRepository;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -109,6 +114,9 @@ class LMSLendingsIntegrationIT {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private ReplicaEventsConsumer replicaConsumer;
+    /** Of the same context as the consumers: the nested classes get another one. */
+    @Autowired
+    private PlatformTransactionManager consumerTransactions;
     @Autowired
     private LendingSagaEventsConsumer sagaConsumer;
     @Autowired
@@ -649,6 +657,35 @@ class LMSLendingsIntegrationIT {
 
             assertThat(replicaConsumer.handleCatalogEvent(parse(raw))).isTrue();
             assertThat(replicaConsumer.handleCatalogEvent(parse(raw))).isFalse();
+        }
+
+        @Test
+        void anOlderCopyStateHandledAtTheSameTimeByAnotherReplicaDoesNotWin() throws Exception {
+            whileAnotherReplicaApplies(() -> copyEvent("BookCopyStatusChanged", COPY_1, "LOST", 3),
+                    () -> copyEvent("BookCopyStatusChanged", COPY_1, "LENT", 2));
+
+            assertThat(copyRepository.findById(COPY_1).orElseThrow().isLost()).isTrue();
+        }
+
+        @Test
+        void anOlderBookStateHandledAtTheSameTimeByAnotherReplicaDoesNotWin() throws Exception {
+            whileAnotherReplicaApplies(() -> bookEvent("BOOK_UPDATED", ISBN, "Le Petit Prince", "Infantil", 3),
+                    () -> bookEvent("BOOK_UPDATED", ISBN, "Old title", "Infantil", 2));
+
+            assertThat(bookRepository.findById(ISBN).orElseThrow().getTitle()).isEqualTo("Le Petit Prince");
+        }
+
+        /** The newer event is applied but not committed yet when the older one starts, as with two replicas. */
+        private void whileAnotherReplicaApplies(Runnable newer, Runnable older) throws Exception {
+            CompletableFuture<Void> late = new TransactionTemplate(consumerTransactions).execute(tx -> {
+                newer.run();
+                copyRepository.flush();
+                CompletableFuture<Void> started = CompletableFuture.runAsync(older);
+                // Without the row lock it reads the old version here and overwrites the newer one after the commit.
+                assertThat(started).failsWithin(Duration.ofMillis(500)).withThrowableOfType(TimeoutException.class);
+                return started;
+            });
+            late.get(10, TimeUnit.SECONDS);
         }
     }
 

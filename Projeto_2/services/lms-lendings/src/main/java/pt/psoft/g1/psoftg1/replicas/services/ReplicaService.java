@@ -1,5 +1,6 @@
 package pt.psoft.g1.psoftg1.replicas.services;
 
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -12,10 +13,16 @@ import pt.psoft.g1.psoftg1.replicas.repositories.BookReplicaRepository;
 import pt.psoft.g1.psoftg1.replicas.repositories.ReaderReplicaRepository;
 
 import java.time.Instant;
+import java.util.Optional;
 
 /**
  * Keeps the local replicas of readers, books and copies (CQRS projections fed by events). Each update applies only
  * newer state, so duplicated and out-of-order events change nothing. Runs in the consumer's transaction.
+ *
+ * <p>Two replicas of this service may handle two events of the same entity at the same time. Books and copies are read
+ * with the row locked, so the second one compares its version with the state the first one left. Readers have a
+ * {@code @Version}: the second one fails and the event is handled again. New rows are always inserted ({@code persist}):
+ * if another replica created the row meanwhile, the insert fails and the event is handled again as an update.
  */
 @Service
 @RequiredArgsConstructor
@@ -25,6 +32,7 @@ public class ReplicaService {
     private final ReaderReplicaRepository readerRepository;
     private final BookReplicaRepository bookRepository;
     private final BookCopyReplicaRepository copyRepository;
+    private final EntityManager entityManager;
 
     public boolean applyReader(String readerNumber, String username, String fullName, String membershipStatus,
             boolean blockedForLending, Instant occurredAt) {
@@ -38,20 +46,21 @@ public class ReplicaService {
     }
 
     public boolean applyBook(String isbn, String title, String genre, Long version) {
-        BookReplica book = bookRepository.findById(requireKey(isbn, "isbn")).orElseGet(() -> new BookReplica(isbn));
+        Optional<BookReplica> known = bookRepository.findForUpdate(requireKey(isbn, "isbn"));
+        BookReplica book = known.orElseGet(() -> new BookReplica(isbn));
         boolean applied = book.apply(title, genre, requireVersion(version, "book " + isbn));
-        if (applied) {
-            bookRepository.save(book);
+        if (applied && known.isEmpty()) {
+            entityManager.persist(book);
         }
         return applied;
     }
 
     public boolean applyCopy(String copyId, String isbn, String status, Long version) {
-        BookCopyReplica copy = copyRepository.findById(requireKey(copyId, "copyId"))
-                .orElseGet(() -> new BookCopyReplica(copyId, requireKey(isbn, "isbn")));
+        Optional<BookCopyReplica> known = copyRepository.findForUpdate(requireKey(copyId, "copyId"));
+        BookCopyReplica copy = known.orElseGet(() -> new BookCopyReplica(copyId, requireKey(isbn, "isbn")));
         boolean applied = copy.apply(status, requireVersion(version, "copy " + copyId));
-        if (applied) {
-            copyRepository.save(copy);
+        if (applied && known.isEmpty()) {
+            entityManager.persist(copy);
         }
         return applied;
     }
