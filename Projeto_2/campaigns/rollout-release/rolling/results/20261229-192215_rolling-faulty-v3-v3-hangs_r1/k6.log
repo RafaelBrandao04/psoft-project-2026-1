@@ -1,0 +1,53 @@
+time="2026-12-29T19:24:14Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:15Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:15Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:15Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:15Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings\": request timeout"
+time="2026-12-29T19:24:16Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:16Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:16Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:16Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:16Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:17Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:17Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:17Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:17Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:17Z" level=warning msg="Request Failed" error="Patch \"http://gateway/api/lendings/2026/2101\": request timeout"
+time="2026-12-29T19:24:18Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:18Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:18Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:18Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:18Z" level=warning msg="Request Failed" error="Patch \"http://gateway/api/lendings/2026/2102\": request timeout"
+time="2026-12-29T19:24:19Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:19Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:19Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:20Z" level=warning msg="Request Failed" error="Post \"http://gateway/api/lendings/search\": request timeout"
+time="2026-12-29T19:24:20Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+time="2026-12-29T19:24:20Z" level=warning msg="Request Failed" error="Patch \"http://gateway/api/lendings/2026/2103\": request timeout"
+time="2026-12-29T19:24:21Z" level=warning msg="Request Failed" error="Get \"http://gateway/api/lendings/avgDuration\": request timeout"
+
+     data_received..................: 1.7 MB 6.8 kB/s
+     data_sent......................: 1.7 MB 6.8 kB/s
+     dropped_iterations.............: 10     0.039057/s
+     http_req_blocked...............: avg=18.77µs  min=3.31µs  med=7.58µs   max=1.3ms    p(90)=11.36µs  p(95)=14.27µs p(99)=411.78µs
+     http_req_connecting............: avg=7.87µs   min=0s      med=0s       max=756.83µs p(90)=0s       p(95)=0s      p(99)=299.07µs
+     http_req_duration..............: avg=122.03ms min=3.54ms  med=8.1ms    max=10s      p(90)=28.13ms  p(95)=50.53ms p(99)=10s     
+       { expected_response:true }...: avg=16.36ms  min=3.54ms  med=8.05ms   max=1.68s    p(90)=26.69ms  p(95)=39.68ms p(99)=140.17ms
+     ✓ { phase:measure }............: avg=122.19ms min=3.54ms  med=8.09ms   max=10s      p(90)=27.97ms  p(95)=48.08ms p(99)=10s     
+     http_req_failed................: 1.05%  27 out of 2551
+     ✓ { phase:measure }............: 1.06%  27 out of 2544
+     http_req_receiving.............: avg=643.21µs min=0s      med=398.26µs max=87.89ms  p(90)=884.25µs p(95)=1.21ms  p(99)=2.95ms  
+     http_req_sending...............: avg=53.42µs  min=10.55µs med=44.1µs   max=5.62ms   p(90)=82.74µs  p(95)=95.32µs p(99)=143.85µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s      p(99)=0s      
+     http_req_waiting...............: avg=121.33ms min=3.23ms  med=7.57ms   max=10s      p(90)=27.3ms   p(95)=47.62ms p(99)=10s     
+     http_reqs......................: 2551   9.963441/s
+     ✓ { phase:measure }............: 2544   9.936101/s
+     http_status_2xx................: 2517   9.830647/s
+     http_status_transport..........: 27     0.105454/s
+     http_status_unexpected_4xx.....: 0      0/s
+     iteration_duration.............: avg=136.12ms min=3.77ms  med=8.03ms   max=10.03s   p(90)=42.35ms  p(95)=62.46ms p(99)=10s     
+     iterations.....................: 2291   8.947959/s
+     vus............................: 0      min=0          max=27
+     vus_max........................: 29     min=19         max=29
+
+time="2026-12-29T19:26:39Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

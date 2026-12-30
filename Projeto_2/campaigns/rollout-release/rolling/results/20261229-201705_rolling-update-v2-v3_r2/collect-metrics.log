@@ -1,0 +1,2 @@
+[collect-metrics] Início: output=C:\ISEP\ODSOFT\psoft-project-2026-1\Projeto_2\campaigns\rollout-release\rolling\results\20261229-201705_rolling-update-v2-v3_r2\container-metrics.csv mode=swarm interval=5.0s duration=0.0s probes=0
+[collect-metrics] Concluído: 375 linhas gravadas em C:\ISEP\ODSOFT\psoft-project-2026-1\Projeto_2\campaigns\rollout-release\rolling\results\20261229-201705_rolling-update-v2-v3_r2\container-metrics.csv

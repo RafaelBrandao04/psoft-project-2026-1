@@ -1,0 +1,77 @@
+{
+  "checks": 159,
+  "failed": 0,
+  "switches": [
+    {
+      "stage": "2 killed while dark",
+      "change": {
+        "enabled": false
+      },
+      "revision": 1,
+      "status_before": [
+        200
+      ],
+      "status_after": 404,
+      "change_confirmed_ms": 395,
+      "first_new_answer_ms": 389,
+      "last_old_answer_ms": 421,
+      "requests": 639,
+      "requests_after_confirmation": 408
+    },
+    {
+      "stage": "3 dark again",
+      "change": {
+        "enabled": true
+      },
+      "revision": 2,
+      "status_before": [
+        404
+      ],
+      "status_after": 200,
+      "change_confirmed_ms": 15,
+      "first_new_answer_ms": 25,
+      "last_old_answer_ms": 15,
+      "requests": 582,
+      "requests_after_confirmation": 323
+    },
+    {
+      "stage": "4 public",
+      "change": {
+        "exposure": "PUBLIC"
+      },
+      "revision": 3,
+      "status_before": [
+        404
+      ],
+      "status_after": 200,
+      "change_confirmed_ms": 52,
+      "first_new_answer_ms": 61,
+      "last_old_answer_ms": 49,
+      "requests": 594,
+      "requests_after_confirmation": 320
+    },
+    {
+      "stage": "5 killed while public",
+      "change": {
+        "enabled": false
+      },
+      "revision": 4,
+      "status_before": [
+        200
+      ],
+      "status_after": 404,
+      "change_confirmed_ms": 132,
+      "first_new_answer_ms": 139,
+      "last_old_answer_ms": 133,
+      "requests": 648,
+      "requests_after_confirmation": 521
+    }
+  ],
+  "shadow_at_the_end": {
+    "match": 316,
+    "mismatch": 0,
+    "error": 0,
+    "dropped": 0,
+    "average_ms": 10.42
+  }
+}

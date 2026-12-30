@@ -1,0 +1,37 @@
+{
+  "from_image": "lms-lendings:v3",
+  "to_image": "lms-lendings:v1",
+  "expected": "accepted",
+  "outcome": "accepted",
+  "as_expected": true,
+  "update_seconds": 466,
+  "new_version_ready_after_seconds": [
+    47,
+    222
+  ],
+  "first_request_on_new_version_seconds": 51,
+  "coexistence_seconds": 175,
+  "healthy_replicas_during_update": {
+    "min": 2,
+    "max": 3
+  },
+  "requests": 5314,
+  "failed": 0,
+  "availability_percent": 100.0,
+  "requests_by_operation": {
+    "average": 2657,
+    "lend": 532,
+    "return": 532,
+    "search": 1593
+  },
+  "failures_by_operation": {},
+  "failures_seconds_from_update": [],
+  "answered_by_version": {
+    "from": 1727,
+    "to": 3587
+  },
+  "server_errors_by_version": {},
+  "lendings_confirmed": 532,
+  "lendings_in_database": 532,
+  "confirmed_lendings_lost": 0
+}

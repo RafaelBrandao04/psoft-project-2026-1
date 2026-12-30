@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2026-12-29T19:22:22.270Z,lendings_before,"1997"
+2026-12-29T19:22:58.511Z,update_started,"lms-lendings:v3 -> lms-lendings:v3-hangs"
+2026-12-29T19:26:09.200Z,update_finished,"rolled_back"

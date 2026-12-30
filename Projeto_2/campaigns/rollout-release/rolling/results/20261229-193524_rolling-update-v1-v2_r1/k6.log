@@ -1,0 +1,24 @@
+
+     data_received..................: 2.5 MB 4.9 kB/s
+     data_sent......................: 3.5 MB 6.8 kB/s
+     http_req_blocked...............: avg=10.5µs   min=2.65µs  med=7.69µs   max=1.24ms   p(90)=11.12µs  p(95)=12.89µs  p(99)=41.71µs 
+     http_req_connecting............: avg=1.38µs   min=0s      med=0s       max=704.88µs p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_duration..............: avg=11.82ms  min=3.13ms  med=7.44ms   max=1.34s    p(90)=21.84ms  p(95)=30.94ms  p(99)=67.01ms 
+       { expected_response:true }...: avg=11.82ms  min=3.13ms  med=7.44ms   max=1.34s    p(90)=21.84ms  p(95)=30.94ms  p(99)=67.01ms 
+     ✓ { phase:measure }............: avg=11.76ms  min=3.13ms  med=7.44ms   max=1.34s    p(90)=21.74ms  p(95)=30.84ms  p(99)=64.05ms 
+     http_req_failed................: 0.00%  0 out of 5152
+     ✓ { phase:measure }............: 0.00%  0 out of 5145
+     http_req_receiving.............: avg=450.25µs min=37.35µs med=353.52µs max=10.89ms  p(90)=719.44µs p(95)=948.46µs p(99)=1.93ms  
+     http_req_sending...............: avg=54.43µs  min=10.21µs med=47.42µs  max=605.55µs p(90)=87.14µs  p(95)=100.04µs p(99)=151.58µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=11.31ms  min=2.89ms  med=6.95ms   max=1.34s    p(90)=21.28ms  p(95)=30.35ms  p(99)=65.99ms 
+     http_reqs......................: 5152   10.011801/s
+     ✓ { phase:measure }............: 5145   9.998198/s
+     http_status_2xx................: 5145   9.998198/s
+     http_status_unexpected_4xx.....: 0      0/s
+     iteration_duration.............: avg=13.48ms  min=3.37ms  med=7.5ms    max=1.55s    p(90)=31.91ms  p(95)=46.06ms  p(99)=79.11ms 
+     iterations.....................: 4630   8.997406/s
+     vus............................: 0      min=0         max=2 
+     vus_max........................: 19     min=19        max=19
+
+time="2026-12-29T19:44:07Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"
