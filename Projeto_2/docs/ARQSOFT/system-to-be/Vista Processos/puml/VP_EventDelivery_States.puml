@@ -1,0 +1,34 @@
+@startuml VP_EventDelivery_States
+title Process View - Life cycle of an event (Outbox, broker, retries and DLQ)
+
+skinparam shadowing false
+hide empty description
+
+state "Producer (outbox_events)" as P {
+  state PENDING
+  state PUBLISHED
+  state FAILED
+}
+state "RabbitMQ" as B {
+  state "In queue\nlms.<service>.<subject>.queue" as Q
+  state "Dead letter\n….queue.dlq" as DLQ
+}
+state "Consumer replica" as C {
+  state "Handling\n(attempt 1..5)" as H
+  state "Applied\n(processed_events)" as A
+}
+
+[*] --> PENDING : same transaction as the change
+PENDING --> PENDING : NACK: wait 2, 4, 8, 16 s;\nbroker unreachable: wait 1 … 10 s,\nnot counted as an attempt
+PENDING --> PUBLISHED : publisher confirm
+PENDING --> FAILED : 5th NACK
+FAILED --> PENDING : manual reset by the operator
+PUBLISHED --> Q : routing key matches a binding
+Q --> H : delivered to one replica
+H --> H : error: wait 1, 2, 4, 8 s
+H --> A : commit, then ACK
+H --> Q : replica dies before the ACK
+H --> DLQ : 5th error, or malformed message
+DLQ --> Q : manual resend by the operator
+A --> [*]
+@enduml

@@ -1,0 +1,69 @@
+@startuml VP_N2_SagaPattern
+title Process View (Level 2) - Common pattern of the three Sagas (RF1, RF2, RF3)
+
+autonumber
+skinparam shadowing false
+
+participant ":HTTP Client" as Client
+participant ":Initiator" as Init
+participant ":MessageBroker" as Broker
+participant ":Participant [1..n]" as Part
+
+Client -> Init : POST (single request)
+activate Init
+Init -> Init : check local rules, generate sagaId\nSaga(PENDING, deadline = now + 60 s)\n+ outbox «event» Request\n(same local transaction)
+Init --> Client : 202 Accepted {sagaId}\nLocation: status resource, Retry-After: 2
+deactivate Init
+
+Init -> Broker : «event» Request {sagaId, business keys}
+
+par fan-out: one durable queue per participant
+    Broker -> Part : «event» Request
+    activate Part
+    Part -> Part : claim eventId in processed_events\napply the step, tagged with sagaId\n+ outbox «event» reply\n(same local transaction)
+    Part -> Broker : «event» Confirmation {sagaId}\n<color:#D35400>or «event» Failure {sagaId, errorReason}</color>
+    deactivate Part
+end
+
+alt every participant confirmed (fan-in, any order)
+    Broker -> Init : «event» Confirmation
+    activate Init
+    Init -> Init : lock the Saga row, count the confirmations\nSaga(PENDING → COMPLETED)
+    deactivate Init
+else a participant refused
+    Broker -> Init : <color:#D35400>«event» Failure</color>
+    activate Init
+    Init -> Init : Saga(PENDING → FAILED or REJECTED)
+    Init -> Broker : <color:#D35400>«event» Cancelled</color>\n(only if some participant may have changed state)
+    deactivate Init
+else the deadline passed
+    Init -> Init : check every 5 s, SKIP LOCKED\nSaga(PENDING → CANCELLED)
+    activate Init
+    Init -> Broker : <color:#D35400>«event» Cancelled {reason: SAGA_TIMEOUT}</color>
+    deactivate Init
+end
+
+opt Cancelled was published
+    Broker -> Part : <color:#D35400>«event» Cancelled {sagaId}</color>
+    activate Part
+    opt this participant changed state for this sagaId
+        Part -> Part : compensate
+    end
+    deactivate Part
+end
+
+opt confirmation arrives after FAILED or CANCELLED
+    Broker -> Init : «event» Confirmation (late)
+    activate Init
+    Init -> Broker : <color:#D35400>«event» Cancelled</color> (sent again)
+    deactivate Init
+end
+
+legend right
+  **Roles**
+  RF1: Initiator = BooksCmd; Participant = Readers
+  RF2: Initiator = Readers; Participants = Lendings, then Users
+  RF3: Initiator = Lendings; Participants = BooksCmd, Readers
+endlegend
+
+@enduml
