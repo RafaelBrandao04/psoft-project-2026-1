@@ -170,10 +170,13 @@ Mapeamento de classes do `lms-lendings` na [ADD Iteração 3](ADD/add-iteracao-3
 
 ### 5.1 Nível 2
 
-- **Docker Swarm num servidor remoto**, com uma rede *overlay* interna: só o Traefik publica portas (80/443) e nenhuma base de dados é acessível de fora.
-- **Réplicas:** dois contentores por serviço; o `lms-books-query` é o que varia com a procura (`ASR-ELAST`).
-- **Estado:** um PostgreSQL por serviço, o MongoDB do modelo de leitura e o RabbitMQ, todos com volume persistente. As fotografias ficam num volume partilhado pelas réplicas do `lms-books` (B5).
+- **Docker Swarm**, com a mesma topologia em Staging e Produção ([`stack.yml`](../../../infra/environments/stack.yml)). Só o Traefik publica uma porta: 8300 em Staging e 8400 em Produção, ainda em HTTP. O servidor remoto está por instalar (`#45`), e o HTTPS deve entrar com ele.
+- **Redes:** o *gateway* e os serviços partilham a `edge`; o *broker* tem uma rede interna e cada BD tem a sua. Um serviço não chega à BD de outro.
+- **Réplicas:** duas de cada serviço sem estado e do *gateway*. A política pode levar o que estiver saturado até quatro (`ASR-ELAST`); nas medições foi o `lms-authnusers`.
+- **Estado:** um PostgreSQL por serviço, o MongoDB do modelo de leitura e o RabbitMQ, todos com volume persistente. As fotografias ficam em volumes partilhados pelas réplicas do `lms-books-command` e do `lms-readers` (B5).
 - **Exterior:** fontes bibliográficas a partir do `lms-books-command`; Ninja e notificações a partir do `lms-readers`.
+- **Entre serviços:** a única chamada HTTP é a do `lms-readers` ao `lms-authnusers`, no registo de contas (`TM-06`).
+- **Monólito:** não aparece porque não faz parte destes ambientes. Só corre em desenvolvimento, com o [`dev-up.sh`](../../../infra/dev-up.sh).
 
 ![VF_N2.png](Vista%20Fisica/VF_N2.png)
 

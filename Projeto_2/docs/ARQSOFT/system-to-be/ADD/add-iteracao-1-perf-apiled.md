@@ -282,7 +282,7 @@ flowchart TB
 
 ![VF_N2.png](../Vista%20Fisica/VF_N2.png)
 
-As réplicas de um mesmo serviço partilham a BD desse serviço (resolve B6); nenhuma BD é exposta fora da rede interna. O número de réplicas `query` é o que varia com a procura (Iteração 3).
+As réplicas de um mesmo serviço partilham a BD desse serviço (resolve B6); nenhuma BD é exposta fora da rede interna. O número de réplicas de cada serviço pode variar com a procura (Iteração 3).
 
 ### 5.6 Vista de Processos — escrita no catálogo com CQRS
 
