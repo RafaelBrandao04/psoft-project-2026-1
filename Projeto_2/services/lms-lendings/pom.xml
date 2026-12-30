@@ -279,11 +279,15 @@
                         <param>pt.psoft.g1.psoftg1.lendingmanagement.model.*</param>
                         <param>pt.psoft.g1.psoftg1.lendingmanagement.policies.*</param>
                         <param>pt.psoft.g1.psoftg1.features.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.experiments.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.lendingmanagement.recommendations.RecommendationRanking*</param>
                     </targetClasses>
                     <targetTests>
                         <param>pt.psoft.g1.psoftg1.lendingmanagement.model.*</param>
                         <param>pt.psoft.g1.psoftg1.lendingmanagement.policies.*</param>
                         <param>pt.psoft.g1.psoftg1.features.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.experiments.model.*</param>
+                        <param>pt.psoft.g1.psoftg1.lendingmanagement.recommendations.*</param>
                     </targetTests>
                     <excludedClasses>
                         <param>pt.psoft.g1.psoftg1.configuration.*</param>

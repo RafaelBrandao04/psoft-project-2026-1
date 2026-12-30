@@ -31,6 +31,9 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import io.micrometer.core.instrument.MeterRegistry;
+import pt.psoft.g1.psoftg1.experiments.model.Exposure;
+import pt.psoft.g1.psoftg1.experiments.repositories.ExperimentRunRepository;
+import pt.psoft.g1.psoftg1.experiments.repositories.ExposureRepository;
 import pt.psoft.g1.psoftg1.features.repositories.FeatureChangeRepository;
 import pt.psoft.g1.psoftg1.features.repositories.FeatureSwitchRepository;
 import pt.psoft.g1.psoftg1.lendingmanagement.messaging.LendingSagaEventsConsumer;
@@ -133,6 +136,10 @@ class LMSLendingsIntegrationIT {
     @Autowired
     private FeatureChangeRepository featureChangeRepository;
     @Autowired
+    private ExperimentRunRepository experimentRepository;
+    @Autowired
+    private ExposureRepository exposureRepository;
+    @Autowired
     private MeterRegistry meters;
 
     @MockBean
@@ -148,6 +155,8 @@ class LMSLendingsIntegrationIT {
         clock.set(TODAY);
         featureRepository.deleteAll();
         featureChangeRepository.deleteAll();
+        experimentRepository.deleteAll();
+        exposureRepository.deleteAll();
         outboxRepository.deleteAll();
         processedEventRepository.deleteAll();
         lossRepository.deleteAll();
@@ -1184,6 +1193,244 @@ class LMSLendingsIntegrationIT {
         }
     }
 
+    /**
+     * GET /api/lendings/recommendations and its A/B experiment (ISSUE-24 / #53). In run 1, READER and OTHER_READER are
+     * in the group A (samples 25 and 8) and READER_B in the group B (sample 43): see BucketTest.
+     */
+    @Nested
+    class RecommendationsExperiment {
+
+        private static final String RUNS = "/api/lendings/experiments/lending-recommendations/runs";
+        private static final String READER_B = "2026/9";
+        private static final String USER_B = "reader9@mail.com";
+        private static final String POPULAR = "9782826012001";
+        private static final String POPULAR_2 = "9782826012002";
+        private static final String POPULAR_3 = "9782826012003";
+        private static final String CHILDREN = "9782826012004";
+
+        /** ISBN is "Infantil"; the others are more popular, except the only one left of that genre. */
+        @BeforeEach
+        void books() throws Exception {
+            readerEvent("ReaderRegistered", READER_B, USER_B, "ACTIVE", false, Instant.parse("2026-12-01T10:00:00Z"));
+            book(POPULAR, "Thriller");
+            book(POPULAR_2, "Thriller");
+            book(POPULAR_3, "Fantasia");
+            book(CHILDREN, "Infantil");
+            readerEvent("ReaderRegistered", "2026/100", "x@mail.com", "ACTIVE", false,
+                    Instant.parse("2026-12-01T10:00:00Z"));
+            for (String isbn : List.of(POPULAR, POPULAR_2, POPULAR_3)) {
+                borrow("2026/100", isbn);
+            }
+        }
+
+        @Test
+        void beforeTheExperimentEveryoneGetsTheControl() throws Exception {
+            borrow(READER_B, ISBN);
+            recommended(USER_B, POPULAR, POPULAR_2, POPULAR_3);
+            assertThat(exposureRepository.count()).isZero();
+        }
+
+        @Test
+        void eachGroupGetsItsVariantAndKeepsIt() throws Exception {
+            borrow(READER, ISBN);
+            borrow(READER_B, ISBN);
+            start(100, false).andExpect(status().isCreated()).andExpect(jsonPath("$.run").value(1))
+                    .andExpect(jsonPath("$.running").value(true));
+            for (int i = 0; i < 3; i++) {
+                recommended(READER_USER, POPULAR, POPULAR_2, POPULAR_3);
+                recommended(USER_B, CHILDREN, POPULAR, POPULAR_2);
+            }
+            results(1).andExpect(jsonPath("$.variants[0].variant").value("A"))
+                    .andExpect(jsonPath("$.variants[0].readers").value(1))
+                    .andExpect(jsonPath("$.variants[0].views").value(3))
+                    .andExpect(jsonPath("$.variants[1].readers").value(1))
+                    .andExpect(jsonPath("$.variants[1].views").value(3))
+                    .andExpect(jsonPath("$.variants[1].conversions").value(0));
+        }
+
+        @Test
+        void theAnswerDoesNotTellTheVariant() throws Exception {
+            borrow(READER_B, ISBN);
+            start(100, false);
+            mockMvc.perform(get("/api/lendings/recommendations").header("Authorization", reader(USER_B)))
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$.items[0].length()").value(3))
+                    .andExpect(jsonPath("$.items[0].title").value("Livro " + CHILDREN))
+                    .andExpect(jsonPath("$.items[0].genre").value("Infantil"));
+        }
+
+        @Test
+        void whoIsExcludedGetsTheControlAndIsNotCounted() throws Exception {
+            start(30, false);
+            // no history
+            recommended(READER_USER, POPULAR, POPULAR_2, POPULAR_3);
+            // outside the 30 %
+            borrow(READER_B, ISBN);
+            recommended(USER_B, POPULAR, POPULAR_2, POPULAR_3);
+            // cannot borrow
+            borrow(OTHER_READER, ISBN);
+            readerEvent("ReaderUpdated", OTHER_READER, OTHER_USER, "ACTIVE", true, Instant.parse("2026-12-02T10:00:00Z"));
+            recommended(OTHER_USER, POPULAR, POPULAR_2, POPULAR_3);
+            // staff, and a user whose reader did not reach this service yet
+            mockMvc.perform(get("/api/lendings/recommendations").header("Authorization", librarian()))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].isbn").value(POPULAR));
+            recommended("unknown@mail.com", POPULAR, POPULAR_2, POPULAR_3);
+            assertThat(exposureRepository.count()).isZero();
+            for (String reason : List.of("no_history", "not_sampled", "cannot_borrow", "not_a_reader")) {
+                assertThat(meters.get("experiment_requests").tag("group", "none").tag("reason", reason).counter()
+                        .count()).isPositive();
+            }
+        }
+
+        @Test
+        void whoIsAlreadyInStaysInEvenIfItCouldNoLongerEnter() throws Exception {
+            borrow(READER_B, ISBN);
+            start(100, false);
+            recommended(USER_B, CHILDREN, POPULAR, POPULAR_2);
+            readerEvent("ReaderUpdated", READER_B, USER_B, "ACTIVE", true, Instant.parse("2026-12-02T10:00:00Z"));
+            recommended(USER_B, CHILDREN, POPULAR, POPULAR_2);
+            assertThat(exposure(READER_B).getViews()).isEqualTo(2);
+        }
+
+        @Test
+        void onlyTheFirstLendingOfARecommendedBookIsAConversion() throws Exception {
+            borrow(READER_B, ISBN);
+            start(100, false);
+            borrow(READER_B, POPULAR_3); // before the first view: does not count
+            recommended(USER_B, CHILDREN, POPULAR, POPULAR_2);
+            borrow(READER_B, CHILDREN);
+            Exposure converted = exposure(READER_B);
+            assertThat(converted.getConvertedItem()).isEqualTo(CHILDREN);
+            assertThat(converted.getLendings()).isEqualTo(1);
+            assertThat(converted.getReaderNumber()).isEqualTo(READER_B);
+            results(1).andExpect(jsonPath("$.variants[1].conversions").value(1))
+                    .andExpect(jsonPath("$.variants[1].borrowers").value(1))
+                    .andExpect(jsonPath("$.variants[1].lendings").value(1))
+                    .andExpect(jsonPath("$.variants[0].conversions").value(0));
+        }
+
+        @Test
+        void aLendingOfAnotherBookOrTooLateIsNotAConversion() throws Exception {
+            borrow(READER_B, ISBN);
+            borrow(READER, ISBN);
+            start(100, false);
+            recommended(USER_B, CHILDREN, POPULAR, POPULAR_2);
+            recommended(READER_USER, POPULAR, POPULAR_2, POPULAR_3);
+            borrow(READER_B, POPULAR_3);
+            clock.set(TODAY.plusDays(8));
+            borrow(READER, POPULAR);
+            assertThat(exposureRepository.findAll()).hasSize(2)
+                    .allMatch(e -> e.getConvertedAt() == null && e.getLendings() == 1);
+        }
+
+        @Test
+        void inAnAaTestBothGroupsGetTheControlAndAreCounted() throws Exception {
+            borrow(READER_B, ISBN);
+            start(100, true).andExpect(jsonPath("$.aaTest").value(true));
+            recommended(USER_B, POPULAR, POPULAR_2, POPULAR_3);
+            results(1).andExpect(jsonPath("$.variants[1].readers").value(1));
+        }
+
+        @Test
+        void theDecisionAppliesToEveryoneAtOnceAndNothingElseIsCounted() throws Exception {
+            borrow(READER, ISBN);
+            borrow(READER_B, ISBN);
+            start(100, false);
+            recommended(USER_B, CHILDREN, POPULAR, POPULAR_2);
+            decide(1, "A", "stopped to analyse").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.running").value(false));
+            recommended(USER_B, POPULAR, POPULAR_2, POPULAR_3);
+            borrow(READER_B, POPULAR);
+            assertThat(exposure(READER_B).getViews()).isEqualTo(1);
+            assertThat(exposure(READER_B).getLendings()).isZero();
+
+            decide(1, "B", "B is better").andExpect(jsonPath("$.decision").value("B"))
+                    .andExpect(jsonPath("$.decidedBy").exists());
+            // POPULAR has no copy left
+            recommended(READER_USER, CHILDREN, POPULAR_2, POPULAR_3);
+
+            start(100, false).andExpect(jsonPath("$.run").value(2)).andExpect(jsonPath("$.baseline").value("B"));
+            mockMvc.perform(get(RUNS).header("Authorization", librarian())).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[0].run").value(2));
+            decide(1, "A", "too late").andExpect(status().isConflict());
+        }
+
+        @Test
+        void refusesInvalidChanges() throws Exception {
+            start(0, false).andExpect(status().isBadRequest());
+            start(101, false).andExpect(status().isBadRequest());
+            decide(1, "A", "nothing to decide").andExpect(status().isNotFound());
+            start(50, false).andExpect(status().isCreated());
+            start(50, false).andExpect(status().isConflict());
+            decide(1, "A", "").andExpect(status().isBadRequest());
+            mockMvc.perform(get(RUNS.replace("recommendations", "other")).header("Authorization", librarian()))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        void onlyTheStaffControlsAndMeasures() throws Exception {
+            mockMvc.perform(get(RUNS).header("Authorization", reader(READER_USER))).andExpect(status().isForbidden());
+            mockMvc.perform(get(RUNS + "/1/results").header("Authorization", reader(READER_USER)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(post(RUNS).header("Authorization", reader(READER_USER))
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"participation\":50,\"reason\":\"x\"}"))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/lendings/recommendations")).andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void neverRecommendsWhatCannotBeBorrowedNorWhatWasAlreadyBorrowed() throws Exception {
+            copyEvent("BookCopyStatusChanged", POPULAR, POPULAR + "-1", "LOST", 2);
+            copyEvent("BookCopyStatusChanged", POPULAR, POPULAR + "-2", "LOST", 2);
+            borrow(OTHER_READER, CHILDREN);
+            borrow(READER_B, CHILDREN); // the two copies are lent
+            borrow(READER, POPULAR_2);
+            recommended(READER_USER, POPULAR_3, ISBN);
+        }
+
+        private void book(String isbn, String genre) {
+            bookEvent("BOOK_CREATED", isbn, "Livro " + isbn, genre, 1);
+            copyEvent("BookCopyAdded", isbn, isbn + "-1", "AVAILABLE", 1);
+            copyEvent("BookCopyAdded", isbn, isbn + "-2", "AVAILABLE", 1);
+        }
+
+        private void borrow(String readerNumber, String isbn) throws Exception {
+            mockMvc.perform(post("/api/lendings").header("Authorization", librarian())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"isbn\":\"" + isbn + "\",\"readerNumber\":\"" + readerNumber + "\"}"))
+                    .andExpect(status().isCreated());
+        }
+
+        private void recommended(String user, String... isbns) throws Exception {
+            JsonNode body = objectMapper.readTree(mockMvc.perform(get("/api/lendings/recommendations")
+                    .header("Authorization", reader(user))).andExpect(status().isOk()).andReturn().getResponse()
+                    .getContentAsString());
+            assertThat(body.path("items").findValuesAsText("isbn")).containsExactly(isbns);
+        }
+
+        private Exposure exposure(String readerNumber) {
+            return exposureRepository.findById("lending-recommendations#1:" + readerNumber).orElseThrow();
+        }
+
+        private ResultActions start(int participation, boolean aaTest) throws Exception {
+            return mockMvc.perform(post(RUNS).header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"participation\":" + participation
+                            + ",\"aaTest\":" + aaTest + ",\"reason\":\"test\"}"));
+        }
+
+        private ResultActions decide(int run, String decision, String reason) throws Exception {
+            return mockMvc.perform(patch(RUNS + "/" + run).header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"decision\":\"" + decision + "\",\"reason\":\"" + reason + "\"}"));
+        }
+
+        private ResultActions results(int run) throws Exception {
+            return mockMvc.perform(get(RUNS + "/" + run + "/results").header("Authorization", librarian()))
+                    .andExpect(status().isOk());
+        }
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private void createLending(String readerNumber) throws Exception {
@@ -1221,9 +1468,13 @@ class LMSLendingsIntegrationIT {
     }
 
     private void copyEvent(String type, String copyId, String copyStatus, long version) {
+        copyEvent(type, ISBN, copyId, copyStatus, version);
+    }
+
+    private void copyEvent(String type, String isbn, String copyId, String copyStatus, long version) {
         replicaConsumer.onCatalogMessage(String.format("{\"eventId\":\"%s\",\"eventType\":\"%s\",\"payload\":{"
                         + "\"isbn\":\"%s\",\"copyId\":\"%s\",\"status\":\"%s\",\"version\":%d}}",
-                UUID.randomUUID(), type, ISBN, copyId, copyStatus, version));
+                UUID.randomUUID(), type, isbn, copyId, copyStatus, version));
     }
 
     private void readerEvent(String type, String readerNumber, String username, String membership, boolean blocked,

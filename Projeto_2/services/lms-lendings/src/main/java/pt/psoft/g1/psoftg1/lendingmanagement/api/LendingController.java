@@ -22,6 +22,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pt.psoft.g1.psoftg1.exceptions.LendingForbiddenException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.lendingmanagement.eligibility.LendingEligibilityShadow;
+import pt.psoft.g1.psoftg1.lendingmanagement.recommendations.RecommendationService;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.CreateLendingRequest;
 import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingService;
@@ -52,6 +53,7 @@ public class LendingController {
     private final ConcurrencyService concurrencyService;
     private final LendingViewMapper viewMapper;
     private final LendingEligibilityShadow eligibilityShadow;
+    private final RecommendationService recommendations;
 
     @Operation(summary = "Creates a new Lending")
     @PostMapping
@@ -64,6 +66,7 @@ public class LendingController {
             throw ex;
         }
         eligibilityShadow.afterCreated(lending);
+        recommendations.afterLending(lending);
         var location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .path("/" + lending.getLendingNumber()).build().toUri();
         return ResponseEntity.created(location)
