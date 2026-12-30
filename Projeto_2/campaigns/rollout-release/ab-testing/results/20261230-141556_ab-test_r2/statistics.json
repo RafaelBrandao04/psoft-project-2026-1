@@ -1,0 +1,59 @@
+{
+  "experiment": "lending-recommendations",
+  "run": 5,
+  "aa_test": false,
+  "participation": 80,
+  "mde": 0.15,
+  "variants": {
+    "A": {
+      "variant": "A",
+      "readers": 224,
+      "views": 672,
+      "conversions": 68,
+      "borrowers": 87,
+      "lendings": 87,
+      "conversion_rate": 0.30357142857142855,
+      "conversion_ci95": [
+        0.247087882705321,
+        0.36667863532839884
+      ],
+      "borrower_rate": 0.38839285714285715,
+      "views_per_reader": 3.0
+    },
+    "B": {
+      "variant": "B",
+      "readers": 213,
+      "views": 639,
+      "conversions": 95,
+      "borrowers": 106,
+      "lendings": 106,
+      "conversion_rate": 0.4460093896713615,
+      "conversion_ci95": [
+        0.3807982409985044,
+        0.5131334816588737
+      ],
+      "borrower_rate": 0.49765258215962443,
+      "views_per_reader": 3.0
+    }
+  },
+  "srm_p_value": 0.5987483088029888,
+  "readers_needed_per_group": 163,
+  "conversion": {
+    "difference": 0.14243796109993295,
+    "ci95": [
+      0.05169098618671357,
+      0.23016500754945546
+    ],
+    "p_value": 0.0020867966890787317
+  },
+  "borrowers": {
+    "difference": 0.10925972501676728,
+    "ci95": [
+      0.01612728214804951,
+      0.19985867202037205
+    ],
+    "p_value": 0.021504309993437262
+  },
+  "verdict": "B",
+  "reason": "more conversion, and the readers who borrow did not go down"
+}

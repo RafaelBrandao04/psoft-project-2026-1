@@ -1,0 +1,8 @@
+lending-recommendations run 3 (A/A test), 80 % of the eligible readers
+    readers  views  converted     rate             95 % CI  borrowed any
+A       203    609         62   30.5 %        [24.6, 37.2]        37.4 %
+B       223    669         72   32.3 %        [26.5, 38.7]        39.5 %
+conversion, B - A:   +1.7 pp, 95 % CI [-7.1, +10.5], p = 0.6984
+borrowed any, B - A: +2.0 pp, 95 % CI [-7.2, +11.2], p = 0.6682
+split: p = 0.333 · readers needed per group to see 15 pp: 164
+=> PASS: no difference between two equal groups

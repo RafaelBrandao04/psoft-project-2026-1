@@ -1,0 +1,8 @@
+lending-recommendations run 4, 80 % of the eligible readers
+    readers  views  converted     rate             95 % CI  borrowed any
+A       216    648         71   32.9 %        [27.0, 39.4]        38.9 %
+B       223    669        117   52.5 %        [45.9, 58.9]        57.8 %
+conversion, B - A:   +19.6 pp, 95 % CI [+10.4, +28.4], p = 0.0000
+borrowed any, B - A: +19.0 pp, 95 % CI [+9.6, +27.8], p = 0.0001
+split: p = 0.738 · readers needed per group to see 15 pp: 167
+=> B: more conversion, and the readers who borrow did not go down
