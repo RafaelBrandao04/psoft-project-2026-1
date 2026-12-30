@@ -59,7 +59,7 @@ ensure_secrets() {
   for db in books users readers lendings; do random_password | create_secret "postgres_${db}_password"; done
   value="$(random_password)"
   printf '%s' "$value" | create_secret mongo_password
-  printf 'mongodb://lms:%s@mongo-books:27017/books_query?authSource=admin&serverSelectionTimeoutMS=3000' "$value" \
+  printf 'mongodb://lms:%s@mongo-books:27017/books_query?authSource=admin&serverSelectionTimeoutMS=3000&connectTimeoutMS=1000' "$value" \
     | create_secret mongo_uri
   value="$(random_password)"
   printf '%s' "$value" | create_secret rabbitmq_password

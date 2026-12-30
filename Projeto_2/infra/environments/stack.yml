@@ -12,9 +12,12 @@
 #   manager node.
 x-app-env: &app-env
     SERVER_PORT: "8080"
-    # Requests in progress have 15 s to finish, inside the 20 s of stop_grace_period
+    # After SIGTERM a replica says it is not ready but still answers for 5 s, while the gateway (check every 2 s) stops
+    # using it; then the requests in progress have 12 s to finish. Both fit in the 20 s of stop_grace_period. The delay
+    # exists in lms-books and lms-lendings (ShutdownDrain); the other services ignore the variable
     SERVER_SHUTDOWN: graceful
-    SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 15s
+    LMS_SHUTDOWN_DRAIN_DELAY: 5s
+    SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 12s
     SPRING_CONFIG_IMPORT: configtree:/run/lms/
     SPRING_DATASOURCE_USERNAME: lms
     SPRING_RABBITMQ_HOST: rabbitmq
@@ -53,8 +56,9 @@ x-app-deploy: &app-deploy
         parallelism: 1
         order: start-first
         # A version that starts well and then hangs only counts as failed after about 70 s: 48 s of failed checks and
-        # the 20 s of stop_grace_period, which a hung process never uses to stop. UPDATE_SOAK (90 s in staging
-        # and production) must be longer:
+        # the 20 s of stop_grace_period, which a hung process never uses to stop. UPDATE_SOAK (120 s in staging
+        # and production) must be longer, by as much as the version may take to hang once ready. With 90 s, one
+        # that hung after 20 s was counted too late, and both replicas were lost (#50):
         # - delay: the next replica is only replaced after the new one has survived that time, so a bad version
         #   never takes more than one replica;
         # - monitor: the same for the last replica, before the update is accepted.
@@ -72,6 +76,9 @@ x-app-deploy: &app-deploy
 
 x-db: &db
     image: postgres:16.6
+    # Swarm forgets a connection to a service after 15 min without traffic, and PostgreSQL would keep it open until
+    # max_connections (100) is reached. A probe per minute keeps it known
+    command: ["-c", "tcp_keepalives_idle=60", "-c", "tcp_keepalives_interval=10", "-c", "tcp_keepalives_count=3"]
     healthcheck:
         # -h: the temporary server of the first initialisation does not listen on TCP
         test: ["CMD-SHELL", "pg_isready -q -h localhost -U lms"]
@@ -106,6 +113,10 @@ services:
             - --providers.swarm.refreshseconds=5
             # Several environments can share a Swarm: each gateway sees only the services of its own stack
             - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${STACK}`)
+            # With every replica of a service unhealthy the route stays, and the answer is 503 instead of 404
+            - --providers.swarm.allowemptyservices=true
+            # A replica that died does not refuse the connection: do not wait the default 30 s for it
+            - --serverstransport.forwardingtimeouts.dialtimeout=500ms
             - --api.dashboard=${GATEWAY_DASHBOARD:-false}
             - --api.insecure=${GATEWAY_DASHBOARD:-false}
             - --ping=true
@@ -164,12 +175,12 @@ services:
                 traefik.enable: "true"
                 traefik.http.services.books-command.loadbalancer.server.port: "8080"
                 traefik.http.services.books-command.loadbalancer.healthcheck.path: /actuator/health/readiness
-                traefik.http.services.books-command.loadbalancer.healthcheck.interval: 5s
+                traefik.http.services.books-command.loadbalancer.healthcheck.interval: 2s
                 # Writes of the catalogue and copies
                 traefik.http.routers.books-command.rule: >-
                     (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/admin/catalog`)
                     || PathPrefix(`/api/admin/features`))
-                    && !Method(`GET`) && !Method(`HEAD`)
+                    && !Method(`GET`) && !Method(`HEAD`) && !Path(`/api/books/search`)
                 traefik.http.routers.books-command.entrypoints: web
                 traefik.http.routers.books-command.priority: "100"
                 traefik.http.routers.books-command.service: books-command
@@ -206,18 +217,22 @@ services:
                 traefik.enable: "true"
                 traefik.http.services.books-query.loadbalancer.server.port: "8080"
                 traefik.http.services.books-query.loadbalancer.healthcheck.path: /actuator/health/readiness
-                traefik.http.services.books-query.loadbalancer.healthcheck.interval: 5s
+                traefik.http.services.books-query.loadbalancer.healthcheck.interval: 2s
                 traefik.http.routers.books-query.rule: >-
                     (PathPrefix(`/api/books`) || PathPrefix(`/api/authors`) || PathPrefix(`/api/genres`)
                     || PathPrefix(`/api/admin/features`)) && (Method(`GET`) || Method(`HEAD`))
                 traefik.http.routers.books-query.entrypoints: web
                 traefik.http.routers.books-query.priority: "100"
                 traefik.http.routers.books-query.service: books-query
+                # Another replica when one does not answer. Only for reads: a write could be done twice
+                traefik.http.routers.books-query.middlewares: catalog-retry
+                traefik.http.middlewares.catalog-retry.retry.attempts: "4"
                 traefik.http.routers.books-search.rule: >-
                     (Path(`/api/books/search`) || Path(`/api/genres/avgLendingsPerGenre`)) && Method(`POST`)
                 traefik.http.routers.books-search.entrypoints: web
                 traefik.http.routers.books-search.priority: "300"
                 traefik.http.routers.books-search.service: books-query
+                traefik.http.routers.books-search.middlewares: catalog-retry
         networks:
             - edge
             - messaging
@@ -284,7 +299,7 @@ services:
                 traefik.enable: "true"
                 traefik.http.services.authnusers.loadbalancer.server.port: "8080"
                 traefik.http.services.authnusers.loadbalancer.healthcheck.path: /actuator/health/readiness
-                traefik.http.services.authnusers.loadbalancer.healthcheck.interval: 5s
+                traefik.http.services.authnusers.loadbalancer.healthcheck.interval: 2s
                 traefik.http.routers.authnusers.rule: >-
                     PathPrefix(`/api/public`) || PathPrefix(`/api/admin/users`) || PathPrefix(`/api/admin/feature-flags`)
                     || PathPrefix(`/api/users/me`)
@@ -343,7 +358,7 @@ services:
                 traefik.enable: "true"
                 traefik.http.services.readers.loadbalancer.server.port: "8080"
                 traefik.http.services.readers.loadbalancer.healthcheck.path: /actuator/health/readiness
-                traefik.http.services.readers.loadbalancer.healthcheck.interval: 5s
+                traefik.http.services.readers.loadbalancer.healthcheck.interval: 2s
                 traefik.http.routers.readers.rule: PathPrefix(`/api/readers`)
                 traefik.http.routers.readers.entrypoints: web
                 traefik.http.routers.readers.priority: "100"
@@ -387,11 +402,19 @@ services:
                 traefik.enable: "true"
                 traefik.http.services.lendings.loadbalancer.server.port: "8080"
                 traefik.http.services.lendings.loadbalancer.healthcheck.path: /actuator/health/readiness
-                traefik.http.services.lendings.loadbalancer.healthcheck.interval: 5s
+                traefik.http.services.lendings.loadbalancer.healthcheck.interval: 2s
                 traefik.http.routers.lendings.rule: PathPrefix(`/api/lendings`) || PathPrefix(`/api/admin/lending-policies`)
                 traefik.http.routers.lendings.entrypoints: web
                 traefik.http.routers.lendings.priority: "100"
                 traefik.http.routers.lendings.service: lendings
+                # Only the reads are repeated on the other replica: repeating a POST could create two lendings
+                traefik.http.routers.lendings-reads.rule: PathPrefix(`/api/lendings`) && Method(`GET`)
+                traefik.http.routers.lendings-reads.entrypoints: web
+                traefik.http.routers.lendings-reads.priority: "200"
+                traefik.http.routers.lendings-reads.middlewares: lendings-retry
+                traefik.http.routers.lendings-reads.service: lendings
+                traefik.http.middlewares.lendings-retry.retry.attempts: "2"
+                traefik.http.middlewares.lendings-retry.retry.initialinterval: 50ms
         networks:
             - edge
             - messaging
