@@ -60,10 +60,14 @@ Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e
 | `lms-authnusers-cd` #2, rejeitado pelo Rafael no formulário | `ABORTED` ao fim de 4 min, "rejected", com o motivo no registo; *Staging* removido | Intacta |
 | `lms-authnusers-cd` #3, prazo de 2 min sem resposta | `ABORTED`, "expired" ao fim de 120 s | Intacta |
 | `lms-books-cd` #2, falha induzida em *Staging* com a imagem do `lms-books-ci` #17 | `FAILURE` em 20 min: 13/14 *smoke tests* em *Staging* e etapa de produção saltada. A reposição de *Staging* também falhou (ver abaixo) | Intacta |
+| `lms-books-cd` #3, disparado por um push do Gonçalo | `SUCCESS` em 41 min, do push a produção sem ninguém intervir: 9/9, 13/13 e 19/19 | `37c7cdf` → `fe3eee9` |
+| `lms-authnusers-cd` #4, disparado pelo mesmo push | `SUCCESS`: 6/6 e 8/8, aprovado pelo Rafael 54 min depois do email, 13/13 em produção | `a5cb82f` → `fe3eee9` |
+| `lms-books-cd` #4, com a aprovação anterior ainda pendente | `FAILURE` em segundos: sem memória para criar Dev, porque *Staging* esperava pela decisão | Intacta |
+| `lms-books-cd` #5, a falha do #2 repetida com a correção | `FAILURE` em 21 min: 13/14 em *Staging*, versão anterior reposta e validada (13/13) em 133 s, etapa de produção saltada | Intacta |
 
 Quase todo o tempo é vigilância: no serviço A, cerca de 14 dos 41 min foram a atualizar e validar 4 réplicas em produção, uma de cada vez; no B, 7 dos 20 min foram para 2 réplicas.
 
-**Defeito encontrado no `lms-books-cd` #2.** O Swarm dá a reposição por concluída enquanto a última réplica antiga ainda encerra, e durante uns 5 s conta 3 réplicas em 2. O script olhava uma só vez, tomava isso por uma falha e parava: o `books-query` ficava na versão má. O ensaio anterior, com uma réplica por serviço, não o mostrou. O `environment.sh` espera agora até 180 s pelo número certo de réplicas, e o registo da promoção diz quando uma reposição não foi confirmada. Verificado localmente em *Staging* com duas réplicas (os dois papéis repostos em 124 s); falta repetir o build.
+**Defeito encontrado no `lms-books-cd` #2.** O Swarm dá a reposição por concluída enquanto a última réplica antiga ainda encerra, e durante uns 5 s conta 3 réplicas em 2. O script olhava uma só vez, tomava isso por uma falha e parava: o `books-query` ficava na versão má. O ensaio anterior, com uma réplica por serviço, não o mostrou. O `environment.sh` espera agora até 180 s pelo número certo de réplicas, e o registo da promoção diz quando uma reposição não foi confirmada. Confirmado no `lms-books-cd` #5.
 
 ### 4.2 Ensaio com falhas induzidas
 
