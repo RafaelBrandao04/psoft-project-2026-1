@@ -64,10 +64,14 @@ Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e
 | `lms-authnusers-cd` #4, disparado pelo mesmo push | `SUCCESS`: 6/6 e 8/8, aprovado pelo Rafael 54 min depois do email, 13/13 em produção | `a5cb82f` → `fe3eee9` |
 | `lms-books-cd` #4, com a aprovação anterior ainda pendente | `FAILURE` em segundos: sem memória para criar Dev, porque *Staging* esperava pela decisão | Intacta |
 | `lms-books-cd` #5, a falha do #2 repetida com a correção | `FAILURE` em 21 min: 13/14 em *Staging*, versão anterior reposta e validada (13/13) em 133 s, etapa de produção saltada | Intacta |
+| `lms-books-cd` #6 (disparado pelo CI) e #7, com um contrato que a versão em produção ainda não tinha verificado | `FAILURE` em Dev, antes de instalar a versão: recusada pelo `can-i-deploy` (ver abaixo) | Intacta |
+| `lms-books-cd` #8, a mesma imagem depois de atualizar o `lms-lendings` | `SUCCESS` em 33 min: contratos aceites nos três ambientes; 9/9, 13/13 e 19/19 | `fe3eee9` → `2976eaf` |
 
 Quase todo o tempo é vigilância: no serviço A, cerca de 14 dos 41 min foram a atualizar e validar 4 réplicas em produção, uma de cada vez; no B, 7 dos 20 min foram para 2 réplicas.
 
 **Defeito encontrado no `lms-books-cd` #2.** O Swarm dá a reposição por concluída enquanto a última réplica antiga ainda encerra, e durante uns 5 s conta 3 réplicas em 2. O script olhava uma só vez, tomava isso por uma falha e parava: o `books-query` ficava na versão má. O ensaio anterior, com uma réplica por serviço, não o mostrou. O `environment.sh` espera agora até 180 s pelo número certo de réplicas, e o registo da promoção diz quando uma reposição não foi confirmada. Confirmado no `lms-books-cd` #5.
+
+**Uma recusa verdadeira dos contratos (`lms-books-cd` #6 e #7).** O `lms-books` `2976eaf` passou a exigir o `occurredAt` do `LendingCreated`. A versão do `lms-lendings` em produção (`37c7cdf`) já o envia, mas nunca tinha verificado esse contrato, e o *gate* só aceita o que está provado. Publicar um `lms-lendings` novo no CI não chegou, porque a comparação é com a versão que está no ambiente. **A ordem certa é o fornecedor primeiro:** atualizar o `lms-lendings` em produção (`lms-environments` #3) e só depois promover o consumidor. Foi o que se fez no `lms-books-cd` #8.
 
 ### 4.2 Ensaio com falhas induzidas
 
@@ -120,7 +124,7 @@ Ensaio de 29/12/2026 num Jenkins temporário com os mesmos *plugins* (2.580.3), 
 - **Autoaprovação:** o enunciado pede que decida quem disparou o pipeline. Numa equipa maior, `LMS_APPROVERS` deve excluir o autor.
 - **Só o motor Docker local.** O `replica-probe.sh` abre portas nesta máquina; o servidor remoto (`#45`) precisa de outra forma de chegar a cada réplica.
 - **O link do email é `localhost`**, válido só nesta máquina. Com um servidor acessível, define-se `LMS_STAGING_URL`.
-- **`lms-readers` e `lms-lendings`** ainda não têm job de promoção: só entram num ambiente quando este é criado.
+- **`lms-readers` e `lms-lendings`** ainda não têm job de promoção. Para os atualizar: `lms-environments` com `TARGET=production`, `ACTION=up`, o *digest* novo em `READERS_IMAGE` ou `LENDINGS_IMAGE` e `IMAGES_FROM_CI` desligado (ligado, instalaria também o `lms-books` e o `lms-authnusers` sem passarem pela promoção). Este job não consulta o `can-i-deploy`: é preciso fazê-lo antes.
 
 ## 7. Configuração no Jenkins
 
