@@ -35,7 +35,7 @@ O pipeline pára na primeira condição que falhe; nada é publicado.
 | Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 58, readers 50 + 30, lendings 106 + 38 |
 | Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 92 %, readers 85 %, lendings 98 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
-| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 15 *pacts*, 51 interações verificadas num Broker de ensaio local (29/12); no Jenkins, `lms-lendings-ci` #1 verificou os *pacts* dos outros três |
+| Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 15 *pacts*, 51 interações verificadas no Jenkins (30/12), e um *build* bloqueado por um contrato incompatível ([registo](cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)) |
 | Imagem | etiqueta `revision` = commit do build; Java e JAR presentes | — |
 | Registo | digest encontrado e `pull` com o mesmo ID | — |
 
@@ -155,7 +155,7 @@ GitHub Container Registry: `ghcr.io/rafaelbrandao04/<serviço>`. Escolhido por e
    | `lms-lendings-ci` | `Projeto_2/services/lms-lendings/Jenkinsfile` | `Projeto_2/services/lms-lendings/.*` e `Projeto_2/ci/.*` |
 
    Com *GitHub hook trigger for GITScm polling* ativo, como o `lms-dev` do P1.
-4. **Pact Broker:** sobe com `docker compose -p pact-broker -f infra/PactDockerCompose.yml up -d --wait` (a partir de `Projeto_2/`) e os ambientes criam-se com `./infra/pact/create-environments.sh`, que pode correr várias vezes. Volta a subir com o Docker; se estiver parado, a etapa *Contracts* falha e a imagem não é publicada. Depois, em **Credentials → System → Global → Add**: *Username with password*, ID `pact-broker-credentials`, com o utilizador e a *password* do Broker. Se o Broker não estiver em `http://localhost:9292`, define-se `PACT_BROKER_URL` nas variáveis globais.
+4. **Pact Broker:** sobe com `docker compose -p pact-broker -f infra/PactDockerCompose.yml up -d --wait` (a partir de `Projeto_2/`) e os ambientes criam-se com `./infra/pact/create-environments.sh`, que pode correr várias vezes. Volta a subir com o Docker; se estiver parado, a etapa *Contracts* falha e a imagem não é publicada. Num Broker vazio, o `lms-readers-ci` tem de correr antes do `lms-authnusers-ci` ([ordem](cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)). Depois, em **Credentials → System → Global → Add**: *Username with password*, ID `pact-broker-credentials`, com o utilizador e a *password* do Broker. Se o Broker não estiver em `http://localhost:9292`, define-se `PACT_BROKER_URL` nas variáveis globais.
 5. Na primeira publicação o GitHub cria o pacote como privado: em **GitHub → Packages → <serviço> → Package settings** mudar para público, ou fazer `docker login ghcr.io` no destino antes do `pull`.
 
 ## Build local

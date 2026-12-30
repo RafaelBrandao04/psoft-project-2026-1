@@ -71,7 +71,7 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | **1. Integração contínua** (10%) | 1.1 Análise estática | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #15 |
 | | 1.2 Testes unitários | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #13 |
 | | 1.3 Testes de mutação | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #14 |
-| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟡 15 *pacts* (51 interações) entre os 4 serviços verificados num Broker de ensaio local + 2 falhas *breaking* + análise crítica; no Jenkins, `lms-lendings-ci` #1 passa a etapa `Contracts`; faltam os *builds* com a RF2 (`#38`) e as estatísticas (`#35`), um *build* bloqueado por essa etapa e o gate CD (`#44`) |
+| | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟢 15 *pacts* (51 interações) entre os 4 serviços verificados no Jenkins + 2 falhas *breaking*, uma a bloquear um *build* na etapa `Contracts` + análise crítica; o *gate* `can-i-deploy` segue na `#44` |
 | | 1.5 Imagem versionada | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | [environments](provisioning/environments.md) | 🟢 Três ambientes em Swarm criados e verificados localmente; falta o *job* no Jenkins e o servidor remoto (`#45`) |
 | | 2.2 Registo de contentores | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
@@ -108,7 +108,6 @@ Transversais: cenários de avaliação com o PO (`#31`, 🔴), protocolo de medi
 
 ## 5. Pendentes imediatos
 
-- **1.4:** correr no Jenkins os *builds* dos 4 serviços com os contratos da RF2, do `lms-lendings` e das estatísticas, registar um *build* bloqueado na etapa `Contracts`.
 - **2.1:** correr `infra/environments/Jenkinsfile` no Jenkins do grupo (`#43`) e ligar os ambientes ao servidor remoto (`#45`) e às campanhas.
 - **3.1 / 3.2:** criar os jobs `lms-environments`, `lms-books-cd` e `lms-authnusers-cd` ([configuração](pipelines/promotion.md#7-configuração-no-jenkins)) e registar os *builds* de cada desfecho.
 - **3.6:** `ci.smokeTest` e `ci.postDeployValidation` já estão ligados à promoção da `#44`; registar no Jenkins do grupo os *builds* de sucesso e de falha controlada.

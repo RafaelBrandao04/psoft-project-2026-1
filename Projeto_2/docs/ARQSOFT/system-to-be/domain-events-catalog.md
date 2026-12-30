@@ -58,10 +58,10 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 3b | `BookCopyAdded` / `BookCopyStatusChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*), `lms-lendings` | **CQRS** — exemplares e estado (`AVAILABLE`/`LENT`/`LOST`) | ✅ como em 1 |
 | 3c | `CatalogSnapshotRequested` | `1` | `lms-books` (*query*) | `lms-books` (*command*) | Reconstrução do modelo de leitura quando está vazio ou depois de uma falha do MongoDB (republica o catálogo) | ✅ `lms-books` → `lms-books-query` (os dois papéis fazem *deploy* separado) |
 | 3d | `FeatureReleaseChanged` | `1` | `lms-books` (*command*) | `lms-books` (*query*) | ***Release* Beta** (ODSOFT 4.4, `#51`) — estágio e audiências de uma funcionalidade, aplicados por todas as réplicas *query* sem *redeploy* | ✅ `lms-books-query` → `lms-books` |
-| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)*, `lms-books` (*query*) | **Notificações P1**; estado do exemplar; estatísticas | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados); ✅ `lms-books-query` → `lms-lendings` (local) |
+| 4 | `LendingCreated` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)*, `lms-books` (*query*) | **Notificações P1**; estado do exemplar; estatísticas | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados); ✅ `lms-books-query` → `lms-lendings` (verificado) |
 | 5 | `LendingReturned` | `1` | `lms-lendings` | `lms-readers`, `lms-books` *(com `copyId`)*, `lms-books` (*query*) | **Notificações P1**; estado do exemplar; estatísticas | ✅ como em 4 |
 | 6 | `LendingOverdue` | `1` | `lms-lendings` | `lms-readers` | **Notificações P1** | ✅ `lms-readers` → `lms-lendings` (verificados) |
-| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings`, `lms-books` (*query*) | Replicação projeção leitor; interesses para as sugestões | ✅ `lms-lendings` → `lms-readers` (verificado); ✅ `lms-books-query` → `lms-readers` (local) |
+| 7 | `ReaderRegistered` | `1` | `lms-readers` | `lms-lendings`, `lms-books` (*query*) | Replicação projeção leitor; interesses para as sugestões | ✅ `lms-lendings` → `lms-readers` (verificado); ✅ `lms-books-query` → `lms-readers` (verificado) |
 | 8 | `ReaderUpdated` | `1` | `lms-readers` | `lms-lendings`, `lms-books` (*query*) | Atualização projeção leitor; também sai quando uma Saga RF2 ou RF3 é desfeita, para a cópia não ficar com o estado intermédio, e para todos os leitores quando o `lms-readers` arranca ou recebe `LibrarySnapshotRequested` (*snapshot*) | ✅ como em 7 |
 | 9 | `UserUpdated` | `1` | `lms-authnusers` | `lms-readers` | Sincronização `email`/`fullName` | ✅ `lms-readers` → `lms-authnusers` (verificado no Broker) |
 | 10 | `GenreConsolidationRequested` | `1` | `lms-books` | `lms-readers` | **Saga RF1** (pedido) | ✅ `lms-readers` → `lms-books` (verificado no Broker) |
@@ -78,11 +78,11 @@ Todos os novos eventos de domínio e de Saga publicados via **Transactional Outb
 | 21 | `ReaderBlocked` / `ReaderBlockFailed` | `1` | `lms-readers` | `lms-lendings` | **Saga RF3** (confirmação / falha) | ✅ `lms-lendings` → `lms-readers` (verificado) |
 | 22 | `BookCopyLossCancelled` | `1` | `lms-lendings` | `lms-books`, `lms-readers` *(só quem alterou estado compensa)* | **Saga RF3** (compensação / timeout) | ✅ `lms-books` → `lms-lendings` e ✅ `lms-readers` → `lms-lendings` (verificados) |
 | 23 | `LendingRenewed` | `1` | `lms-lendings` | `lms-readers` | Atualização da cópia local de empréstimos | ✅ `lms-readers` → `lms-lendings` (verificados) |
-| 24 | `GenreConsolidated` | `1` | `lms-books` | `lms-books` (*query*), que muda os interesses dos leitores; os livros chegam por `BOOK_UPDATED` | **Saga RF1** (facto final: livros reclassificados) | ✅ `lms-books-query` → `lms-books` (local) |
-| 25 | `LibrarySnapshotRequested` | `1` | `lms-books` (*query*) | `lms-lendings`, `lms-readers` | Pedido do histórico para as estatísticas e as sugestões | ✅ `lms-lendings` → `lms-books-query` e ✅ `lms-readers` → `lms-books-query` (local) |
-| 26 | `LendingHistorySnapshot` | `1` | `lms-lendings` | `lms-books` (*query*) | Resposta: histórico de empréstimos, em páginas | ✅ `lms-books-query` → `lms-lendings` (local) |
+| 24 | `GenreConsolidated` | `1` | `lms-books` | `lms-books` (*query*), que muda os interesses dos leitores; os livros chegam por `BOOK_UPDATED` | **Saga RF1** (facto final: livros reclassificados) | ✅ `lms-books-query` → `lms-books` (verificado) |
+| 25 | `LibrarySnapshotRequested` | `1` | `lms-books` (*query*) | `lms-lendings`, `lms-readers` | Pedido do histórico para as estatísticas e as sugestões | ✅ `lms-lendings` → `lms-books-query` e ✅ `lms-readers` → `lms-books-query` (verificado) |
+| 26 | `LendingHistorySnapshot` | `1` | `lms-lendings` | `lms-books` (*query*) | Resposta: histórico de empréstimos, em páginas | ✅ `lms-books-query` → `lms-lendings` (verificado) |
 
-"Local": verificado num Pact Broker de ensaio; falta a verificação no Broker do projeto, pela CI.
+Todos os contratos da tabela foram verificados pela etapa `Contracts` do Jenkins a `2026-12-30` ([cdc-contracts, secção 4.5](../../ODSOFT/pipelines/cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)).
 
 ### 2.1 Topologia RabbitMQ em uso
 

@@ -8,13 +8,13 @@
 
 ## 1. Autoria e Âmbito por Microserviço
 
-| Microserviço / Componente | Responsável | Contributo CDC | Estado (`2026-12-28`) |
+| Microserviço / Componente | Responsável | Contributo CDC | Estado (`2026-12-30`) |
 |---|---|---|---|
 | `lms-books` (`lms-books` + `lms-books-query`) | **Rafael Brandão** (`1220879`) | 4 *pacts* consumidor + verificadores de fornecedor (`BooksMessageProviders`, `QueryMessageProviders`, `*FromPactBrokerCDCIT`); etapa `Contracts` e `canIDeploy`/`recordDeployment` em `ci/service-pipeline.groovy` e `infra/pact/create-environments.sh` | ✅ Concluído e verificado no Broker |
 | `lms-readers` | **Daniel Silva** (`1231046`) | 3 *pacts* consumidor (`lms-readers → lms-books`, `lms-readers → lms-authnusers`, `lms-readers → lms-lendings`) + verificador de fornecedor (`ReadersMessageProviders`, `ReadersProducerFromPactBrokerCDCIT`), incluindo RF2 (`#38`) | ✅ Concluído e verificado no Broker |
 | `lms-authnusers` | **Daniel Silva** (`1231046`) | 2 *pacts* consumidor (`lms-authnusers → lms-lendings`, `lms-authnusers → lms-readers`) + verificador de fornecedor (`UsersMessageProviders`, `UsersProducerFromPactBrokerCDCIT`) | ✅ Concluído e verificado no Broker |
-| Coordenação Pact Broker, falhas *breaking* e análise crítica | **Daniel Silva** (`1231046`) | Validação cruzada dos 3 serviços no Pact Broker, ensaios de `can-i-deploy`/`record-deployment`, demonstração de 2 falhas *breaking* a bloquear a etapa `Contracts`, análise crítica | ✅ Concluído |
-| `lms-lendings` | **Gonçalo Neto** (`1260529`) | 2 *pacts* consumidor (`lms-lendings → lms-books`, `lms-lendings → lms-readers`) + verificador de fornecedor (`LendingsMessageProviders`, `LendingsProducerFromPactBrokerCDCIT`) | 🟡 *Pacts* dos 3 consumidores verificados e 2 próprios publicados no Broker do projeto (`lms-lendings-ci` #1); os próprios, já com os 3 eventos da RF2, verificados só no ensaio local |
+| Coordenação Pact Broker, falhas *breaking* e análise crítica | **Daniel Silva** (`1231046`) | Validação cruzada dos 3 serviços no Pact Broker, ensaios de `can-i-deploy`/`record-deployment`, demonstração de 2 falhas *breaking* a bloquear a etapa `Contracts`, uma delas num *build* do Jenkins ([secção 4.5](#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)), análise crítica | ✅ Concluído |
+| `lms-lendings` | **Gonçalo Neto** (`1260529`) | 2 *pacts* consumidor (`lms-lendings → lms-books`, `lms-lendings → lms-readers`) + verificador de fornecedor (`LendingsMessageProviders`, `LendingsProducerFromPactBrokerCDCIT`) | ✅ Concluído e verificado no Broker |
 
 ---
 
@@ -53,7 +53,7 @@ Na tabela, **A → B** significa *A consome mensagens fornecidas por B*.
 | 10 | `lms-lendings` → `lms-books` | `BOOK_CREATED`, `BOOK_UPDATED`, `BookCopyAdded`, `BookCopyStatusChanged`, `BookCopyMarkedLost`, `BookCopyMarkLostFailed` | `lms-lendings`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` | ✅ **Verificado (6/6 OK)** no ensaio com os 4 serviços |
 | 11 | `lms-lendings` → `lms-readers` | `ReaderRegistered`, `ReaderUpdated`, `ReaderBlocked`, `ReaderBlockFailed`, `ReaderClosureRequested`, `ReaderMembershipClosed`, `ReaderClosureCancelled` | `lms-lendings`: `ReadersEventsCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` | ✅ **Verificado (7/7 OK)** no ensaio com os 4 serviços |
 
-**Ensaio com os 4 serviços (`2026-12-28`):** 11 *pacts* e 43 interações verificadas num Pact Broker temporário local, sem falhas (fornecedor `lms-books` 17 com o lado *query*, `lms-lendings` 13, `lms-readers` 10, `lms-authnusers` 3). Inclui os 3 eventos da RF2 que o `lms-lendings` consome e que faltavam no *pact* 11. Falta repetir no Broker do projeto, pela etapa `Contracts` do Jenkins.
+**Ensaio com os 4 serviços (`2026-12-28`):** 11 *pacts* e 43 interações verificadas num Pact Broker temporário local, sem falhas (fornecedor `lms-books` 17 com o lado *query*, `lms-lendings` 13, `lms-readers` 10, `lms-authnusers` 3). Inclui os 3 eventos da RF2 que o `lms-lendings` consome e que faltavam no *pact* 11. Repetido pela CI a `2026-12-30` (secção 4.5).
 
 ### 3.1 Contratos das estatísticas e sugestões
 
@@ -67,7 +67,7 @@ As estatísticas do P1 passaram para o lado *query* do `lms-books` ([decisão](.
 | 14 | `lms-lendings` → `lms-books-query` | `LibrarySnapshotRequested` | `lms-lendings`: `LibrarySnapshotCDCDefinitionTest` | `lms-books`: `QueryProducerFromPactBrokerCDCIT` |
 | 15 | `lms-readers` → `lms-books-query` | `LibrarySnapshotRequested` | `lms-readers`: `LibrarySnapshotCDCDefinitionTest` | `lms-books`: `QueryProducerFromPactBrokerCDCIT` |
 
-**Ensaio de `2026-12-29`:** os 15 *pacts* (51 interações) verificados sem falhas num Pact Broker temporário local, com `enablePending=false` (fornecedor `lms-books` 20 com o lado *query*, `lms-lendings` 16, `lms-readers` 12, `lms-authnusers` 3). Falta repetir no Broker do projeto, pela CI. Todos os eventos publicados têm agora um consumidor com *pact*.
+**Ensaio de `2026-12-29`:** os 15 *pacts* (51 interações) verificados sem falhas num Pact Broker temporário local, com `enablePending=false` (fornecedor `lms-books` 20 com o lado *query*, `lms-lendings` 16, `lms-readers` 12, `lms-authnusers` 3). Repetido pela etapa `Contracts` do Jenkins a `2026-12-30`, com o mesmo resultado (secção 4.5). Todos os eventos publicados têm agora um consumidor com *pact*.
 
 ---
 
@@ -156,6 +156,40 @@ Foram executados e verificados dois cenários controlados distintos (com `-Dpact
   ```
 - **Significado arquitetural:** o corpo JSON estava 100% válido, mas a alteração da *routing key* teria impedido a entrega do evento na fila `lms.readers.users.queue`. A inclusão da `routingKey` nos metadados Pact evitou uma falha silenciosa em produção.
 
+### 4.5 Verificação e Bloqueio na CI (Jenkins, `2026-12-30`)
+
+Os quatro jobs `lms-<serviço>-ci` correram no Jenkins local do Daniel, com um Pact Broker criado de raiz por `infra/PactDockerCompose.yml`. A numeração dos *builds* desta secção é a desse Jenkins; a das restantes secções (ex.: `lms-lendings-ci` #1 da matriz) é a do Jenkins do Rafael.
+
+**Sucesso (*branch* `main`, *commit* `ae135ab`):** os 15 *pacts* e as 51 interações ficaram verificados no Broker, sem falhas ([log](evidence/contracts-ci-passing.txt)).
+
+| *Build* | *Pacts* publicados | Interações verificadas como fornecedor | Resultado |
+|---|---:|---:|---|
+| `lms-readers-ci` #1 | 4 | 12 | ✅ `SUCCESS` |
+| `lms-authnusers-ci` #2 | 2 | 3 | ✅ `SUCCESS` |
+| `lms-books-ci` #3 | 6 | 20 (com o lado *query*) | ✅ `SUCCESS` |
+| `lms-lendings-ci` #2 | 3 | 16 | ✅ `SUCCESS` |
+
+**Contrato incompatível (*branch* `demo/cdc-breaking`, *commit* `fbcbd72`):** é o Caso A da secção 4.4, agora pelo *pipeline* completo. O `lms-readers-ci` #2 terminou em `FAILURE` ([log](evidence/contracts-ci-breaking.txt)):
+
+| Etapa | Resultado |
+|---|---|
+| Build, Test & Analyse | ✅ 101 testes unitários e 30 de integração, sem falhas: nenhum teste do próprio serviço deteta a alteração |
+| Contracts | ❌ 11 de 12 interações corretas; falha `GenreConsolidationReadersUpdated`, consumida pelo `lms-books` |
+| Container Image, Publish Image | ⏭️ Saltadas: não chega a existir imagem para instalar |
+
+```text
+a GenreConsolidationReadersUpdated event
+  generates a message which
+    has a matching body (FAILED)
+    has matching metadata (OK)
+
+1.1) body: $.payload Actual map is missing the following keys: updatedReadersCount
+```
+
+O bloqueio funciona num *branch* novo porque o *pact* já tinha sido verificado com sucesso na `main` (`lms-readers-ci` #1) antes de o *branch* existir; se não tivesse, ficava *pending* e o *build* passava. O *branch* fica no repositório para repetir a demonstração e nunca é integrado na `main`.
+
+**Ordem num Broker vazio:** o único consumidor do `lms-authnusers` é o `lms-readers`. Enquanto este não publicar, a etapa `Contracts` do `lms-authnusers` falha com `NoPactsFoundException`, como aconteceu na primeira tentativa. A ordem que resulta é `lms-books`, `lms-lendings`, `lms-readers`, `lms-authnusers` e, de novo, `lms-books` e `lms-lendings`, para verificarem os *pacts* publicados depois deles.
+
 ---
 
 ## 5. Análise Crítica (Abrangência, Evolução, Limitações e Melhorias)
@@ -173,4 +207,4 @@ Foram executados e verificados dois cenários controlados distintos (com `-Dpact
 ### 5.3 Melhorias Fundamentadas
 1. **Webhooks no Pact Broker:** configurar um *webhook* `contract_requiring_verification_published` para disparar automaticamente o job CI do fornecedor quando um consumidor altera um *pact*, reduzindo o tempo até à atualização da matriz de `can-i-deploy`.
 2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** feito em [promotion](promotion.md), antes e depois de cada *deploy* em `development → staging → production`. No ensaio, o *gate* recusou o `lms-authnusers` `c0c29b8` porque nenhuma versão publicada do `lms-readers` emitia ainda `ReaderClosureCancelled`; os *builds* de CI com a RF2 (`#38`) resolvem-no.
-3. **Alargar CDC ao contrato HTTP `lms-readers → lms-authnusers`**. Quando os contratos do `lms-lendings` estiverem verificados no Broker do projeto, `PACT_CAN_I_DEPLOY_IGNORE` fica vazia.
+3. **Alargar CDC ao contrato HTTP `lms-readers → lms-authnusers`**. Os contratos do `lms-lendings` já estão verificados na CI (secção 4.5); `PACT_CAN_I_DEPLOY_IGNORE` fica vazia assim que ele estiver instalado no ambiente de destino.

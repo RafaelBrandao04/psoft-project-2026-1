@@ -1,0 +1,105 @@
+Excerto da consola do Jenkins local do Daniel (30/12/2026). Foram retiradas linhas e os caminhos do workspace; os títulos '--- etapa' foram acrescentados.
+Contexto: ../cdc-contracts.md, secção 4.5.
+
+===== lms-readers-ci #2, branch demo/cdc-breaking =====
+--- etapa: Declarative: Checkout SCM
+Checking out Revision fbcbd72dededd12e52622da39379c5f0ca8656b3 (refs/remotes/origin/demo/cdc-breaking)
+
+--- etapa: Prepare
+>>> lms-readers will be built whatever changed: started by hand.
+>>> lms-readers @ commit fbcbd72dededd12e52622da39379c5f0ca8656b3 (origin/demo/cdc-breaking)
+
+--- etapa: Build, Test & Analyse
+[INFO] Tests run: 101, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+--- etapa: Contracts
+>>> Publishing 4 pact(s) of lms-readers as version fbcbd72dededd12e52622da39379c5f0ca8656b3 (branch demo/cdc-breaking)
+Created lms-readers version fbcbd72dededd12e52622da39379c5f0ca8656b3 with branch demo/cdc-breaking
+Pact successfully published for lms-readers version fbcbd72dededd12e52622da39379c5f0ca8656b3 and provider lms-authnusers.
+Pact successfully published for lms-readers version fbcbd72dededd12e52622da39379c5f0ca8656b3 and provider lms-books-query.
+Pact successfully published for lms-readers version fbcbd72dededd12e52622da39379c5f0ca8656b3 and provider lms-books.
+Pact successfully published for lms-readers version fbcbd72dededd12e52622da39379c5f0ca8656b3 and provider lms-lendings.
+>>> Verifying lms-readers as provider against the broker: ReadersProducerFromPactBrokerCDCIT
+> mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=ReadersProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=fbcbd72dededd12e52622da39379c5f0ca8656b3 -Dpact.provider.branch=demo/cdc-breaking
+Verifying a pact between lms-authnusers (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderClosureCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidationReadersFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a GenreConsolidationReadersUpdated event
+      has a matching body (FAILED)
+      has matching metadata (OK)
+Failures:
+1) a GenreConsolidationReadersUpdated event: generates a message which has a matching body
+    1.1) body: $.payload Actual map is missing the following keys: updatedReadersCount
+        {
+          "sagaId": "7d1c3c0e-4a0b-4a43-9b8e-2f6f0d0c1a11",
+        -  "updatedReadersCount": 3
+        +  "sourceGenre": "Infantil",
+        +  "targetGenre": "Juvenil"
+        }
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderRegistered event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderBlockFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderBlocked event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderClosureCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderClosureRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderMembershipClosed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderRegistered event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (ae135ab52e22f46caf949aacfbc1b1f874045842) and lms-readers
+    2) This pact has previously been successfully verified by a version of lms-readers from branch 'demo/cdc-breaking'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a ReaderUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+--- etapa: Container Image
+Stage "Container Image" skipped due to earlier failure(s)
+
+--- etapa: Publish Image
+Stage "Publish Image" skipped due to earlier failure(s)
+
+--- etapa: Declarative: Post Actions
+Finished: FAILURE
