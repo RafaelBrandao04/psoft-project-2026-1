@@ -1,0 +1,48 @@
+request,method,path_p1,status_p1,status_p2,failed_tests_p1,failed_tests_p2,structure,equal
+Login as Librarian,POST,/api/public/login,200,200,,,,yes
+Login as Reader,POST,/api/public/login,200,200,,,,yes
+Login as Reader (Clean),POST,/api/public/login,200,200,,,,yes
+Login - Invalid Credentials,POST,/api/public/login,401,401,,,,yes
+GetAuthorById,GET,/api/authors/7,200,200,,,,yes
+FindAuthorsByName,GET,/api/authors,200,200,,,,yes
+GetAuthorBooks,GET,/api/authors/1/books,200,200,,,,yes
+GetAuthorWithCoAuthors,GET,/api/authors/7/coauthors,200,200,,,,yes
+GetTop5Authors,GET,/api/authors/top5,200,200,,,,yes
+CreateAuthor - Forbidden,POST,/api/authors,403,403,,,,yes
+CreateAuthor,POST,/api/authors,201,201,,,,yes
+UpdateAuthor,PATCH,/api/authors/10,200,200,,,,yes
+CreateAuthor - Blank Bio,POST,/api/authors,400,400,,,,yes
+GetExternalBookByIsbn,GET,/api/books/external/9780134494166,404,404,,,,yes
+GetExternalBookByIsbn - Not Found,GET,/api/books/external/9780000000999,404,404,,,,yes
+GetBookByIsbn,GET,/api/books/9789897776090,200,200,,,,yes
+GetBookByIsbn - Not Found,GET,/api/books/9782722203426,404,404,,,,yes
+FindBooksByTitle,GET,/api/books,200,200,,,,yes
+FindBooksByGenre,GET,/api/books,200,200,,,,yes
+GetBookSuggestionsForReader,GET,/api/books/suggestions,404,200,,,,no
+SearchBooks,POST,/api/books/search,200,200,,,,yes
+CreateBook,PUT,/api/books/9780132350884,201,201,,,,yes
+GetBookByIsbn,GET,/api/books/9780132350884,200,404,,OK,,no
+UpdateBook,PATCH,/api/books/9780132350884,200,200,,,,yes
+GetTop5BooksLent,GET,/api/books/top5,200,200,,,,yes
+GetAvgLendingDurationByIsbn,GET,/api/books/9789720706386/avgDuration,200,200,,,,yes
+GetTop5Genres,GET,/api/genres/top5,200,200,,,,yes
+GetAverageLendingsPerGenre,POST,/api/genres/avgLendingsPerGenre,200,200,,,,yes
+GetLendingsAverageDurationPerMonth,GET,/api/genres/lendingsAverageDurationPerMonth,200,200,,,,yes
+GetOwnReaderProfile,GET,/api/readers,200,200,,,,yes
+GetReaderLendingsByIsbn,GET,/api/readers/2026/1/lendings,200,200,,,,yes
+GetReaderLendingsByIsbn - Invalid ISBN,GET,/api/readers/2026/1/lendings,404,404,,,,yes
+GetReaderByNumber,GET,/api/readers/2026/1,200,200,,,,yes
+GetTop5ReadersByGenre,GET,/api/readers/top5ByGenre,200,200,,,items.readerView.birthDate: text -> date,no
+GetTop5Readers,GET,/api/readers/top5,200,200,,,items.birthDate: text -> date,no
+GetAllPolicies,GET,/api/admin/lending-policies,200,200,,,,yes
+GetPolicyByName,GET,/api/admin/lending-policies/STANDARD,200,200,,,,yes
+LendBook,POST,/api/lendings,201,201,,,,yes
+LendBook - Reader has overdue lendings,POST,/api/lendings,403,403,,,,yes
+LendBook - Reader has 3 lendings,POST,/api/lendings,403,403,,,,yes
+"GetLending - returned, not over limit",GET,/api/lendings/2024/1,200,200,,,,yes
+"GetLending - not returned, overdue",GET,/api/lendings/2024/6,200,200,,,,yes
+GetAverageDuration,GET,/api/lendings/avgDuration,200,200,,,,yes
+GetOverdueLendings,GET,/api/lendings/overdue,200,200,,,,yes
+ReaderGetLending,GET,/api/lendings/2026/18,200,200,,,,yes
+RenewLending,POST,/api/lendings/2026/18/renew,200,200,,,,yes
+SetReturned,PATCH,/api/lendings/2026/18,200,200,,,,yes
