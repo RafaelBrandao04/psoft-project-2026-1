@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Laço de autoscaling baseado em janela deslizante de container-metrics.csv (ISSUE-28 / #57 -> ponte para ISSUE-26 / #55).
 # Exige K amostras consecutivas (consecutive_breaches de policy.json) e cooldown antes de invocar scale-service.sh.
+# As amostras contam também durante o cooldown, sem agir: a primeira avaliação depois dele já pode mudar a escala.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# No Windows o Python escreve em cp1252 quando a saída é redirecionada, e o registo de decisões tem acentos
+export PYTHONIOENCODING=utf-8
 
 # Deteção portável de Python 3.8+ (Linux / macOS / Windows Git Bash).
 PYTHON_CMD=()
@@ -44,7 +47,7 @@ Opções:
   --interval <seg>        Intervalo entre avaliações [default: 10]
   --window-s <seg>        Janela deslizante de métricas em segundos [default: 30]
   --duration <seg>        Duração total (0 = até --stop-file ou SIGINT) [default: 0]
-  --step <n>              Override do passo de réplicas (opcional; default: 1)
+  --step <n>              Override do passo de réplicas [default: o 'step' de policy.json]
   --stop-file <path>      Termina de forma limpa quando este ficheiro existir
   --events-dir <pasta>    Passado a scale-service.sh para marcar eventos em events.csv
   --log-dir <pasta>       Guarda autoscale-decisions.jsonl e logs de scaling
@@ -72,7 +75,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-STEP_VALUE="${STEP_OVERRIDE:-1}"
+STEP_LABEL="${STEP_OVERRIDE:-policy}"
 
 if [[ "$DRY_RUN" == true && -z "$METRICS_CSV" ]]; then
   echo "[autoscale-loop] [dry-run] Sem --metrics-csv: a validar policy.json e interface de scale-service.sh."
@@ -82,7 +85,7 @@ if [[ "$DRY_RUN" == true && -z "$METRICS_CSV" ]]; then
     --replicas 2 \
     --policy "$POLICY_PATH" \
     --dry-run
-  echo "[autoscale-loop] [dry-run] Ciclo simulado concluído (interval=${INTERVAL_S}s window=${WINDOW_S}s step=${STEP_VALUE})."
+  echo "[autoscale-loop] [dry-run] Ciclo simulado concluído (interval=${INTERVAL_S}s window=${WINDOW_S}s step=${STEP_LABEL})."
   exit 0
 fi
 
@@ -115,7 +118,7 @@ UP_STREAK=0
 DOWN_STREAK=0
 ITER=0
 
-echo "[autoscale-loop] A iniciar env=$ENV_NAME service=$SERVICE csv=$METRICS_CSV interval=${INTERVAL_S}s window=${WINDOW_S}s step=$STEP_VALUE up_req=$UP_STREAK_REQ down_req=$DOWN_STREAK_REQ dry_run=$DRY_RUN"
+echo "[autoscale-loop] A iniciar env=$ENV_NAME service=$SERVICE csv=$METRICS_CSV interval=${INTERVAL_S}s window=${WINDOW_S}s step=$STEP_LABEL up_req=$UP_STREAK_REQ down_req=$DOWN_STREAK_REQ dry_run=$DRY_RUN"
 
 while true; do
   if [[ -n "$STOP_FILE" && -f "$STOP_FILE" ]]; then
@@ -142,9 +145,11 @@ while true; do
     --service "$SERVICE"
     --metrics-csv "$METRICS_CSV"
     --window-s "$WINDOW_S"
-    --step "$STEP_VALUE"
     --now-epoch "$NOW_EPOCH"
   )
+  if [[ -n "$STEP_OVERRIDE" ]]; then
+    EVAL_ARGS+=(--step "$STEP_OVERRIDE")
+  fi
   if [[ -n "$LAST_SCALE_EPOCH" ]]; then
     EVAL_ARGS+=(--last-scale-epoch "$LAST_SCALE_EPOCH")
   fi
@@ -162,6 +167,8 @@ print(d.get("service", ""))
 print(d.get("current_replicas", ""))
 print(d.get("target_replicas", ""))
 print((d.get("reason", "") or "").replace("\n", " "))
+# O que a amostra pede: em cooldown a ação é hold, mas a amostra conta na mesma
+print(d.get("candidate_action" if d.get("cooldown_active") else "action", "hold"))
 ' <<< "$DECISION_RAW" | tr -d '\r')"
   mapfile -t dlines <<< "$PARSED"
   ACTION="${dlines[0]:-hold}"
@@ -169,8 +176,9 @@ print((d.get("reason", "") or "").replace("\n", " "))
   CUR_R="${dlines[2]:-}"
   TGT_R="${dlines[3]:-}"
   REASON="${dlines[4]:-}"
+  BREACH="${dlines[5]:-hold}"
 
-  case "$ACTION" in
+  case "$BREACH" in
     scale_up)
       if [[ "$RES_SVC" != "$LAST_CANDIDATE_SVC" ]]; then
         UP_STREAK=1

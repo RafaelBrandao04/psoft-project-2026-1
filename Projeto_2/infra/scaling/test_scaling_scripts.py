@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -379,7 +380,14 @@ class ShellScriptTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(res_loop_csv.returncode, 0, res_loop_csv.stderr)
-            self.assertIn("action=scale_up", res_loop_csv.stdout)
+            self.assertIn("action=scale_up svc=books-query 2->4", res_loop_csv.stdout)  # o passo é o da política
+
+            res_step = subprocess.run(
+                [BASH, str(LOOP_SH), "--env", "staging", "--service", "books-query", "--metrics-csv", str(csv_path), "--step", "1", "--dry-run"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(res_step.returncode, 0, res_step.stderr)
+            self.assertIn("action=scale_up svc=books-query 2->3", res_step.stdout)
 
         existed_before = CAMPAIGN_RESULTS_DIR.exists()
         res_camp = subprocess.run(
@@ -389,6 +397,56 @@ class ShellScriptTests(unittest.TestCase):
         self.assertEqual(res_camp.returncode, 0, res_camp.stderr)
         if not existed_before:
             self.assertFalse(CAMPAIGN_RESULTS_DIR.exists(), "run-scaling-campaign.sh --dry-run não pode criar results/.")
+
+    def test_autoscale_loop_counts_samples_during_cooldown_without_acting(self) -> None:
+        # O laço real, com uma política de cooldown curto e um scale-service.sh que só regista o que lhe pedem
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copy(LOOP_SH, root / "autoscale-loop.sh")
+            shutil.copy(EVALUATOR_PATH, root / "evaluate-scaling.py")
+            policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+            policy["rules"]["scale_up"].update(cooldown_s=1)
+            policy["rules"]["scale_down"].update(cooldown_s=8, consecutive_breaches=2)
+            (root / "policy.json").write_text(json.dumps(policy), encoding="utf-8")
+
+            def metrics(name: str, cpu: str, replicas: str) -> None:
+                _write_metrics_csv(root / name, [
+                    (10.0, "docker_stats", "lms-staging_books-query.1.aaa", "1", "1", cpu),
+                    (10.0, "swarm_service", "lms-staging_books-query", replicas, replicas, ""),
+                ])
+
+            metrics("metrics.csv", "85.0", "2")
+            metrics("idle.csv", "10.0", "4")
+            stub = root / "scale-service.sh"
+            stub.write_bytes(
+                b"#!/usr/bin/env bash\n"
+                b'cd "$(dirname "$0")"\n'
+                b'echo "$*" >> calls.txt\n'
+                b"if [[ -f idle.csv ]]; then mv -f idle.csv metrics.csv; else touch stop; fi\n"
+            )
+            stub.chmod(0o755)
+
+            res = subprocess.run(
+                [
+                    BASH, (root / "autoscale-loop.sh").as_posix(), "--service", "books-query",
+                    "--policy", (root / "policy.json").as_posix(), "--metrics-csv", (root / "metrics.csv").as_posix(),
+                    "--interval", "0", "--duration", "60", "--stop-file", (root / "stop").as_posix(),
+                    "--log-dir", (root / "log").as_posix(),
+                ],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+
+            decisions = [json.loads(line) for line in (root / "log" / "autoscale-decisions.jsonl").read_text(encoding="utf-8").splitlines()]
+            in_cooldown = [d for d in decisions if d["cooldown_active"] and d["candidate_action"] == "scale_down"]
+            self.assertGreaterEqual(len(in_cooldown), 2, "O teste precisa de amostras durante o cooldown")
+            self.assertEqual({d["action"] for d in in_cooldown}, {"hold"})
+            # 2 amostras para subir, as do cooldown sem agir, e a primeira avaliação depois dele já desce
+            self.assertEqual([d["action"] for d in decisions], ["scale_up"] * 2 + ["hold"] * len(in_cooldown) + ["scale_down"])
+            calls = (root / "calls.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(calls), 2)
+            self.assertIn("--replicas 4", calls[0])
+            self.assertIn("--replicas 2", calls[1])
 
     def test_campaign_production_and_baseline_dirs_dry_run(self) -> None:
         existed_before = CAMPAIGN_RESULTS_DIR.exists()

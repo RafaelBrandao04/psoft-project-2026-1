@@ -14,7 +14,7 @@ Política declarativa, avaliador baseado em métricas, executor seguro de *scali
 | [`policy.json`](policy.json) | Política declarativa: lista branca de serviços escaláveis, lista proibida de *stateful* (BDs/broker), limites `[min_replicas, max_replicas]` por ambiente, regras `scale_up` (OR) e `scale_down` (AND), banda morta de histerese, `cooldown_s` e `consecutive_breaches`. |
 | [`evaluate-scaling.py`](evaluate-scaling.py) | Avaliador Python 3 *stdlib* (`0` dependências externas). Suporta `--run-dir` (resultados `ISSUE-25` agregados por mediana) e `--metrics-csv --window-s` (janela deslizante para `ISSUE-26`). |
 | [`scale-service.sh`](scale-service.sh) | Executor Bash portável (Linux / Windows Git Bash) que reutiliza [`infra/environments/lib.sh`](../environments/lib.sh), valida salvaguardas, executa `docker service scale`, aguarda saúde (`wait_ready`), mede `M8` e regista eventos via [`mark-event.sh`](../../campaigns/common/mark-event.sh). |
-| [`autoscale-loop.sh`](autoscale-loop.sh) | Laço periódico para acoplar à campanha `C-ELAST` (`ISSUE-26` / `#55`): monitoriza `container-metrics.csv`, exige `consecutive_breaches` e respeita `cooldown_s`. |
+| [`autoscale-loop.sh`](autoscale-loop.sh) | Laço periódico para acoplar à campanha `C-ELAST` (`ISSUE-26` / `#55`): monitoriza `container-metrics.csv`, exige `consecutive_breaches` e respeita `cooldown_s`. As amostras contam também durante o `cooldown`, sem agir. Usa o `step` da política, salvo com `--step`. |
 | [`test_scaling_scripts.py`](test_scaling_scripts.py) | Suite de auto-testes Python 3 `unittest` (*stdlib*). |
 
 ## Exemplos de utilização
@@ -64,7 +64,6 @@ Em paralelo com `collect-metrics.sh`:
   --metrics-csv "$RUN_DIR/container-metrics.csv" \
   --interval 10 \
   --window-s 30 \
-  --step 1 \
   --events-dir "$RUN_DIR" \
   --log-dir "$RUN_DIR/autoscale" \
   --stop-file "$RUN_DIR/.stop"
