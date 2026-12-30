@@ -49,6 +49,7 @@ Projeto_2/
 ├── campaigns/                          Scripts comuns de recolha e sumarização; tráfego e resultados das campanhas
 └── docs/ODSOFT/
     ├── odsoft-documentation.md         ÍNDICE MESTRE (este documento)
+    ├── evidence-and-interpretation.md  Evidências por critério (1.1 a 4.4), interpretação operacional global e contributo individual (#59)
     ├── system-fixes/system-fixes.md    Correções aos serviços fornecidos e ao ambiente para a base funcionar
     ├── pipelines/ci-pipelines.md       Critério 1 (1.1, 1.2, 1.3, 1.5) e 2.2: CI, gates, falhas controladas, registo
     ├── pipelines/cdc-contracts.md      Critério 1.4 (e ARQSOFT 2.3): CDC / Pact Broker, falhas breaking, can-i-deploy e análise crítica
@@ -61,6 +62,8 @@ Projeto_2/
     ├── rollout-release/gradual-release.md  4.1 e 4.4 (gradual, Daniel): release gradual por feature flags partilhadas
     ├── pipelines/promotion.md          3.1 e 3.2 (Rafael): promoção Dev → Staging → Produção, notificação e aprovação
     ├── pipelines/smoke-and-validation.md  Critério 3.6 (base de 3.1, 3.8 e 4.2): smoke tests e validação pós-deploy
+    ├── provisioning/environments.md      Critério 2.1 (Gonçalo): Dev, Staging e Produção em Swarm, segredos (#43)
+    ├── provisioning/remote-and-rollback.md  Critérios 3.3 e 3.7 (Gonçalo): servidor remoto, health checks e rollback (#45)
     ├── measurement/measurement-protocol.md   Protocolo de medição repetível (C1)
     ├── measurement/evaluation-scenarios.md   Cenários de avaliação operacional e pressupostos (#31, Gonçalo)
     ├── measurement/load-testing-staging.md   Critério 3.4 (Daniel): testes de carga em Staging (ensaio com 1 repetição; resultados oficiais por correr)
@@ -69,9 +72,11 @@ Projeto_2/
     └── measurement/availability-campaign.md  NFR6 e NFR7 (Rafael): atualização, falhas parciais, rollback, resultados e análise
 ```
 
-As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-release/`; as restantes pastas dos critérios 2.1 e 3 são criadas com as respetivas issues.
+As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-release/`.
 
 ## 3. Síntese por critério da grelha
+
+Os ficheiros, *commits*, *builds* e dados brutos de cada critério estão na [tabela de evidências](evidence-and-interpretation.md#1-tabela-de-evidências).
 
 | Critério (peso global) | Subcritério | Responsável (issue) | Documento | Estado |
 |---|---|---|---|---|
@@ -80,7 +85,7 @@ As estratégias de rollout e *release* (critérios 3.8 e 4) ficam em `rollout-re
 | | 1.3 Testes de mutação | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 Falha controlada: `lms-books-ci` #14 |
 | | 1.4 CDC e verificação do fornecedor | Todos (`#41`, coord. Daniel); integração no pipeline: Rafael | [cdc-contracts](pipelines/cdc-contracts.md), [ci-pipelines](pipelines/ci-pipelines.md#contratos-pact-broker) | 🟢 15 *pacts* (60 interações, 9 delas [REST](pipelines/cdc-contracts.md#32-contrato-rest-entre-lms-readers-e-lms-authnusers)) entre os 4 serviços verificados no Jenkins + 2 falhas *breaking*, uma a bloquear um *build* na etapa `Contracts` + análise crítica; o *gate* `can-i-deploy` segue na `#44` |
 | | 1.5 Imagem versionada | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
-| **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | [environments](provisioning/environments.md) | 🟢 Três ambientes em Swarm, criados à mão e pelo Jenkins (`lms-environments` #2); falta o servidor remoto (`#45`) |
+| **2. Aprovisionamento** (20%) | 2.1 Ambiente como código | Gonçalo (`#43`) | [environments](provisioning/environments.md) | 🟢 Três ambientes em Swarm, criados à mão e pelo Jenkins (`lms-environments` #2), com os segredos [verificados](provisioning/environments.md#3-segredos); falta o servidor remoto (`#45`) |
 | | 2.2 Registo de contentores | Rafael (`#42`) | [ci-pipelines](pipelines/ci-pipelines.md) | 🟢 |
 | **3. Rollout / deployment** (45%) | 3.1 Serviço A automático em produção | Rafael (`#44`) | [promotion](pipelines/promotion.md) | 🟢 `lms-books-cd` #1: do CI a produção sem intervenção manual, com 19/19 verificações; falhas induzidas em *staging* e em produção ensaiadas num Jenkins temporário |
 | | 3.2 Serviço B com notificação e aprovação | Rafael (`#44`) | [promotion](pipelines/promotion.md#3-aprovação-do-serviço-b) | 🟢 `lms-authnusers-cd` #1: email com o link de *Staging*, aprovação manual e 13/13 verificações em produção; rejeição, expiração e tentativas indevidas ensaiadas num Jenkins temporário |

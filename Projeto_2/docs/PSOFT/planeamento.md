@@ -517,7 +517,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Criar e versionar em `Projeto_2/infra/` os Dockerfiles otimizados (multi-stage) e stacks Docker Swarm / Compose separados para **Development**, **Staging** e **Production**, começando pelos dois serviços fornecidos.
   - [x] Garantir **≥2 instâncias concorrentes em Produção** e **≥2 instâncias separadas concorrentes em Staging** para cada serviço aplicacional.
   - [x] Configurar redes isoladas por ambiente, volumes persistentes por BD, roteamento Traefik dinâmico e ficheiros de configuração parametrizados sem segredos em texto claro.
-  - [ ] Gerir segredos e parâmetros por ambiente (Jenkins Credentials, Docker secrets/env files fora do Git) para todos os serviços.
+  - [x] Gerir segredos e parâmetros por ambiente (Jenkins Credentials, Docker secrets/env files fora do Git) para todos os serviços. *(verificado com `infra/environments/secrets-check.sh`; a chave da API Ninjas exposta no P1 ainda tem de ser revogada)*
   - [x] Demonstrar a recriação limpa e reprodutível de um ambiente completo a partir do código versionado e justificar alternativas de alojamento e persistência.
 - **Critérios de Aceitação (Nível 5):** Ambientes Dev, Staging e Prod recriáveis de forma determinística via código, ≥2 réplicas verificadas em Staging e Prod, zero segredos no repositório ou nos logs, e decisões de alojamento/redes/volumes fundamentadas.
 
@@ -706,9 +706,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 1.1–4.4` + `C1`
 - **Dependências:** `ISSUE-12` a `ISSUE-28`
 - **Tarefas:**
-  - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição).
-  - [ ] Criar tabela de evidências cobrindo **todos os subcritérios `1.1` a `4.4`** com links diretos para ficheiros, commits, logs de Jenkins/Registry/Remoto e dados brutos em `Projeto_2/campaigns/`.
-  - [ ] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`).
+  - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição). *(interpretação escrita com os resultados preliminares; a rever com os oficiais)*
+  - [ ] Criar tabela de evidências cobrindo **todos os subcritérios `1.1` a `4.4`** com links diretos para ficheiros, commits, logs de Jenkins/Registry/Remoto e dados brutos em `Projeto_2/campaigns/`. *(criada em [`evidence-and-interpretation.md`](../ODSOFT/evidence-and-interpretation.md); faltam os logs do Jenkins do grupo e o servidor remoto)*
+  - [x] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`). *(falta cada um rever a sua coluna)*
   - [ ] Realizar ensaio de defesa oral ODSOFT validando que cada membro demonstra autonomamente os seus fluxos.
 - **Critérios de Aceitação (Nível 5):** Todas as evidências reproduzíveis e rastreáveis a commits/tags/digests, com cobertura completa dos 19 subcritérios da Grelha P2.
 
