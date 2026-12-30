@@ -65,7 +65,7 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 - **O que estava errado:** a regra "o consumidor não depende da ordem" estava escrita, mas não era cumprida em 2 consumidores. Testes com uma réplica nunca o mostrariam; só apareceu ao verificar os dados depois de uma campanha com 2.
 
   **A regra passa a ser:** comparar a versão *com a linha bloqueada*, e guardar o que chega antes do tempo em vez de o ignorar. O `lms-lendings` já a cumpre; o `lms-books` ainda não ([8 casos em 8 360](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq), Rafael).
-- **O que a `#56` ensinou e falta aplicar:** "só consome quem consegue tratar". Se o PostgreSQL do `lms-lendings` ficar em baixo mais do que os cerca de 15 s das repetições, os eventos vão para a DLQ em vez de esperar na fila. Está deduzido do código e não foi medido.
+- **O que a `#56` ensinou:** "só consome quem consegue tratar". Com o PostgreSQL parado 230 s, o `lms-lendings` mandava eventos para a DLQ. Corrigido: ficam na fila e são tratados quando a BD volta ([ensaio](../system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)). Falta aplicar aos outros serviços.
 - **Alternativas:** o Kafka (A8.2) daria ordem por partição e evitaria o primeiro problema. Não justifica a troca: a correção é local e o volume é baixo.
 
 ### 2.3 `TM-09` — Sagas por coreografia
@@ -81,7 +81,7 @@ Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num 
 |---:|---|---|---|
 | 1 | Alertas para as DLQ e para a Outbox `FAILED` | Coerência dos dados | Gonçalo: script feito e ensaiado; falta a execução contínua no servidor (`#45`) |
 | 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael |
-| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | Cada dono do serviço |
+| 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | `lms-lendings` feito (Gonçalo); `lms-readers` e `lms-authnusers` (Daniel), `lms-books` *command* (Rafael) |
 | 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`) |
 | 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
 

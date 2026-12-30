@@ -191,10 +191,20 @@ As ligações são exatas, sem `*` nem `#`. Um evento novo não chega por aciden
 | Erro no consumidor | 5 tentativas, com esperas de 1, 2, 4 e 8 s; depois DLQ | Operador |
 | Mensagem malformada | DLQ à primeira: repetir não a corrige | Quem produziu |
 | Réplica cai a meio | Sem confirmação, o evento volta à fila e outra réplica trata-o | Sozinho |
-| MongoDB em baixo (lado *query* do `lms-books`) | O evento volta à fila e a réplica deixa de consumir até recuperar | Sozinho |
+| BD do consumidor em baixo (PostgreSQL do `lms-lendings`, MongoDB do lado *query* do `lms-books`) | O evento volta à fila e a réplica deixa de consumir até a BD responder | Sozinho |
+| PostgreSQL em baixo (`lms-readers`, `lms-authnusers` e lado *command* do `lms-books`) | Conta como erro no consumidor: depois de 5 tentativas vai para a DLQ | Operador |
 | Ninguém ligado à *routing key* | Conta como publicado; visível em `outbox_events_unroutable_total` | Quem desenvolve |
 
 **Atraso medido:** no Staging, os 16 720 eventos de empréstimos gerados na campanha de A/B Testing (`2026-12-30`, 2 réplicas) esperaram em média 0,28 s na Outbox, com percentil 95 de 0,49 s e nenhuma repetição. É o que se espera de um *relay* que corre de 500 em 500 ms. Só mede até à publicação, e não até ao efeito no consumidor.
+
+**BD em baixo: a réplica só consome se conseguir tratar.** O `lms-lendings` mandava eventos para a DLQ por uma falha que não era deles. O `EventConsumption` pára agora o consumo e verifica a BD de 5 em 5 s. Ensaio no Staging em `2026-12-30`, com 2 réplicas, 3 eventos e o PostgreSQL parado 230 s:
+
+| | Antes | Depois |
+|---|---|---|
+| Durante a paragem | Ao fim de cerca de 170 s, 2 dos 3 eventos na DLQ e o terceiro ainda em tentativas | Os 3 de volta à fila ao fim de cerca de 30 s |
+| Depois de a BD voltar | Os 2 da DLQ precisam de reenvio manual | Os 3 tratados em cerca de 20 s, sem intervenção |
+
+São cerca de 170 s, e não os 15 s das esperas, porque cada tentativa aguarda até 30 s por uma ligação. Uma paragem mais curta já se resolvia sozinha.
 
 **Análise crítica**
 
@@ -397,7 +407,7 @@ O serviço segue as mesmas quatro camadas da Clean Architecture. Não chama nenh
 | Componente | Classes (`pt.psoft.g1.psoftg1`) |
 |---|---|
 | Controllers | `LendingController`, `BookCopyLossController`, `LendingPolicyController`, `LendingEligibilityController`, `RecommendationController`, `FeatureController`, `ExperimentController` |
-| Event Consumers | `ReplicaEventsConsumer` (cópias de livros, exemplares e leitores), `LendingSagaEventsConsumer` (RF2 e RF3), `LibrarySnapshotRequestConsumer` |
+| Event Consumers | `EventConsumption` (só consome com a BD acessível), `ReplicaEventsConsumer` (cópias de livros, exemplares e leitores), `LendingSagaEventsConsumer` (RF2 e RF3), `LibrarySnapshotRequestConsumer` |
 | Outbox | `OutboxWriter`, `OutboxRelay`, `OutboxHousekeeping`, `IdempotentEventProcessor` |
 | Repositories | Interfaces Spring Data de empréstimos, perdas, políticas, cópias, funcionalidades, experiências e Outbox |
 | Services | `LendingService`, `LendingEligibilityService`, `LendingPolicyService`, `LendingNumberAllocator`, `LendingEventPublisher`, `LendingHistoryService`, `LendingOverdueNotifier`, `BookCopyLossService`, `BookCopyLossTimeoutScheduler`, `ReaderClosureService`, `ReplicaService`, `RecommendationService`, `ExperimentService`, `FeatureSwitchService` |

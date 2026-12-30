@@ -201,7 +201,7 @@ As 2 réplicas voltaram a estar saudáveis em 12,4 s · 12,2 s. A redundância e
 
 A repetir no servidor Linux da `#45`, com um *timeout* de ligação explícito (`autoSelectFamily: false` no Node), pelo menos 2 minutos de tráfego depois da queda e o *script* do gerador guardado no repositório.
 
-**Limite que fica em aberto:** a medição mostrou que uma réplica sem a sua BD não deve continuar a tirar eventos da fila. O `lms-books` já deixa de consumir nesse caso. No `lms-readers`, no `lms-authnusers` e no `lms-lendings`, um evento que falhe 5 vezes com o PostgreSQL em baixo (cerca de 15 s) vai para a DLQ e tem de ser reenviado à mão. Não se perde, mas não recupera sozinho.
+**Limite que fica em aberto:** a medição mostrou que uma réplica sem a sua BD não deve continuar a tirar eventos da fila. O lado *query* do `lms-books` e, desde `2026-12-30`, o `lms-lendings` ([ensaio](add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)) já deixam de consumir nesse caso. No `lms-readers`, no `lms-authnusers` e no lado *command* do `lms-books`, um evento que falhe 5 vezes com o PostgreSQL em baixo (cerca de 170 s, medidos no `lms-lendings` com a mesma configuração) vai para a DLQ e tem de ser reenviado à mão. Não se perde, mas não recupera sozinho.
 
 ---
 
