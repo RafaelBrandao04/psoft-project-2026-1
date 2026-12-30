@@ -1,0 +1,155 @@
+{
+  "run": "staircase_r1",
+  "mode": "staircase",
+  "repetition": 1,
+  "timestamp_utc": "2026-12-30T15:15:42Z",
+  "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+  "dirty": true,
+  "stages": [
+    {
+      "seconds": 30,
+      "rps": 140
+    },
+    {
+      "seconds": 30,
+      "rps": 160
+    },
+    {
+      "seconds": 30,
+      "rps": 180
+    },
+    {
+      "seconds": 30,
+      "rps": 200
+    }
+  ],
+  "focus_service": "authnusers",
+  "peak_cpu_per_replica_pct": {
+    "books-query": 28.881785714285712,
+    "books-command": 8.123214285714285,
+    "authnusers": 98.24249999999999,
+    "readers": 1.6099999999999999,
+    "lendings": 6.342142857142856,
+    "gateway": 15.9375
+  },
+  "scale_changes": [],
+  "windows": {
+    "140 req/s": {
+      "seconds": 30.0,
+      "requests": 4084,
+      "throughput_rps": 136.13333333333333,
+      "p50_ms": 5.229938,
+      "p95_ms": 83.3965465,
+      "p99_ms": 130.8565538600001,
+      "errors": 0,
+      "error_pct": 0.0,
+      "dropped": 0,
+      "p95_ms_by_operation": {
+        "get_book": 11.42115,
+        "search_books": 14.671066600000014,
+        "get_author": 11.588924150000002,
+        "login": 156.619821,
+        "write_book": 29.397095
+      },
+      "host_cpu_pct": 54.99333333333333,
+      "stack_mem_mib": 4321.39,
+      "stack_cpu_pct": 235.38214285714284,
+      "cpu_per_replica_pct": {
+        "books-query": 23.964444444444446,
+        "books-command": 5.611111111111111,
+        "authnusers": 51.32333333333333,
+        "readers": 1.5466666666666666,
+        "lendings": 5.613888888888889,
+        "gateway": 10.216111111111111
+      }
+    },
+    "160 req/s": {
+      "seconds": 30.0,
+      "requests": 4782,
+      "throughput_rps": 159.4,
+      "p50_ms": 5.834916,
+      "p95_ms": 105.34880934999995,
+      "p99_ms": 187.5697119099994,
+      "errors": 0,
+      "error_pct": 0.0,
+      "dropped": 0,
+      "p95_ms_by_operation": {
+        "get_book": 20.753153499999925,
+        "search_books": 24.30037465,
+        "get_author": 21.607546400000004,
+        "login": 238.470086,
+        "write_book": 37.535881249999996
+      },
+      "host_cpu_pct": 65.13333333333334,
+      "stack_mem_mib": 4331.0599999999995,
+      "stack_cpu_pct": 271.92857142857144,
+      "cpu_per_replica_pct": {
+        "books-query": 27.357222222222223,
+        "books-command": 5.542222222222223,
+        "authnusers": 66.89111111111112,
+        "readers": 1.4722222222222223,
+        "lendings": 5.255,
+        "gateway": 14.074444444444445
+      }
+    },
+    "180 req/s": {
+      "seconds": 30.0,
+      "requests": 5385,
+      "throughput_rps": 179.5,
+      "p50_ms": 6.19505,
+      "p95_ms": 120.1176068,
+      "p99_ms": 216.30765215999975,
+      "errors": 0,
+      "error_pct": 0.0,
+      "dropped": 0,
+      "p95_ms_by_operation": {
+        "get_book": 20.294943,
+        "search_books": 24.514133100000006,
+        "get_author": 18.669898400000005,
+        "login": 257.002049,
+        "write_book": 56.897251650000015
+      },
+      "host_cpu_pct": 73.01333333333334,
+      "stack_mem_mib": 4328.247333333334,
+      "stack_cpu_pct": 314.312,
+      "cpu_per_replica_pct": {
+        "books-query": 23.642500000000002,
+        "books-command": 7.526000000000001,
+        "authnusers": 78.32950000000001,
+        "readers": 1.85,
+        "lendings": 5.1365,
+        "gateway": 13.6405
+      }
+    },
+    "200 req/s": {
+      "seconds": 30.0,
+      "requests": 5938,
+      "throughput_rps": 197.93333333333334,
+      "p50_ms": 7.5788035,
+      "p95_ms": 840.5263866999987,
+      "p99_ms": 2853.90149603,
+      "errors": 0,
+      "error_pct": 0.0,
+      "dropped": 2,
+      "p95_ms_by_operation": {
+        "get_book": 26.89398875,
+        "search_books": 28.04277975,
+        "get_author": 23.176287799999997,
+        "login": 3458.6932140000004,
+        "write_book": 63.79646900000003
+      },
+      "host_cpu_pct": 76.29333333333334,
+      "stack_mem_mib": 4339.511428571429,
+      "stack_cpu_pct": 363.5135714285715,
+      "cpu_per_replica_pct": {
+        "books-query": 29.5985,
+        "books-command": 8.294,
+        "authnusers": 99.8495,
+        "readers": 1.847,
+        "lendings": 6.167,
+        "gateway": 15.4335
+      }
+    }
+  },
+  "focus_replica_seconds": 238.19989347457886
+}

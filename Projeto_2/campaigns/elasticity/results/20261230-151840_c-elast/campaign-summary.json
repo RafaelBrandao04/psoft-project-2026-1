@@ -1,0 +1,879 @@
+{
+  "campaign": "20261230-151840_c-elast",
+  "runs": [
+    {
+      "run": "elastic_r1",
+      "mode": "elastic",
+      "repetition": 1,
+      "timestamp_utc": "2026-12-30T15:27:13Z",
+      "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+      "dirty": true,
+      "stages": [
+        {
+          "seconds": 60,
+          "rps": 20
+        },
+        {
+          "seconds": 180,
+          "rps": 180
+        },
+        {
+          "seconds": 180,
+          "rps": 20
+        }
+      ],
+      "focus_service": "authnusers",
+      "peak_cpu_per_replica_pct": {
+        "books-query": 34.74383116883117,
+        "books-command": 8.792987012987012,
+        "authnusers": 87.02061688311687,
+        "readers": 2.351818181818182,
+        "lendings": 8.35487012987013,
+        "gateway": 20.28435064935065
+      },
+      "scale_changes": [
+        {
+          "service": "authnusers",
+          "t_s": 113.5,
+          "from": 2,
+          "to": 4
+        },
+        {
+          "service": "authnusers",
+          "t_s": 360.0,
+          "from": 4,
+          "to": 2
+        }
+      ],
+      "windows": {
+        "base": {
+          "seconds": 60.0,
+          "requests": 1197,
+          "throughput_rps": 19.95,
+          "p50_ms": 5.31903,
+          "p95_ms": 75.8631852,
+          "p99_ms": 89.50677595999998,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 9.9450733,
+            "search_books": 10.532138250000001,
+            "get_author": 8.29883435,
+            "login": 97.0265515,
+            "write_book": 24.849791299999985
+          },
+          "host_cpu_pct": 29.763333333333332,
+          "stack_mem_mib": 4346.2,
+          "stack_cpu_pct": 61.62931034482759
+        },
+        "pico (1.ª metade)": {
+          "seconds": 90.0,
+          "requests": 16139,
+          "throughput_rps": 179.32222222222222,
+          "p50_ms": 9.922143,
+          "p95_ms": 286.7066516000001,
+          "p99_ms": 2246.2345943600053,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 3,
+          "p95_ms_by_operation": {
+            "get_book": 118.25169639999984,
+            "search_books": 114.92616840000001,
+            "get_author": 107.55420519999996,
+            "login": 2954.0049372500002,
+            "write_book": 151.476274
+          },
+          "host_cpu_pct": 80.29555555555557,
+          "stack_mem_mib": 4475.504634146341,
+          "stack_cpu_pct": 397.2639024390244
+        },
+        "pico (2.ª metade)": {
+          "seconds": 90.0,
+          "requests": 16108,
+          "throughput_rps": 178.9777777777778,
+          "p50_ms": 42.8661695,
+          "p95_ms": 7363.957465999988,
+          "p99_ms": 21810.097544550004,
+          "errors": 37,
+          "error_pct": 0.22969952818475292,
+          "dropped": 18,
+          "p95_ms_by_operation": {
+            "get_book": 331.14295069999974,
+            "search_books": 344.5026486,
+            "get_author": 348.61579295000007,
+            "login": 24075.103285049998,
+            "write_book": 247.47066475
+          },
+          "host_cpu_pct": 97.64,
+          "stack_mem_mib": 5065.011388888889,
+          "stack_cpu_pct": 614.7552777777778
+        },
+        "regresso": {
+          "seconds": 180.0,
+          "requests": 3733,
+          "throughput_rps": 20.738888888888887,
+          "p50_ms": 5.733874,
+          "p95_ms": 95.60141220000001,
+          "p99_ms": 9514.257505759992,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 11.8770258,
+            "search_books": 13.924269999999998,
+            "get_author": 12.58878,
+            "login": 12155.5310261,
+            "write_book": 24.783863800000002
+          },
+          "host_cpu_pct": 34.33,
+          "stack_mem_mib": 4733.066395348837,
+          "stack_cpu_pct": 72.64581395348837
+        }
+      },
+      "times": {
+        "threshold_crossed_s": 0.5290801525115967,
+        "decision_after_threshold_s": 53.00999999046326,
+        "replicas_start_s": 92.21200013160706,
+        "t_scale_up_s": 145.2220001220703,
+        "healthy_after_peak_start_s": 145.7510802745819,
+        "decision_after_drop_s": 119.98908019065857,
+        "replicas_removal_s": 4.13700008392334,
+        "t_scale_down_s": 124.12608027458191
+      },
+      "focus_resources": {
+        "antes do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 15.465,
+          "mem_mib_total": 819.3785714285714
+        },
+        "fim do pico": {
+          "containers": 4.0,
+          "cpu_pct_total": 389.6042857142857,
+          "mem_mib_total": 1653.792857142857
+        },
+        "fim do regresso": {
+          "containers": 2.0,
+          "cpu_pct_total": 13.843571428571428,
+          "mem_mib_total": 812.2785714285714
+        }
+      },
+      "focus_replica_seconds": 1332.601840019226
+    },
+    {
+      "run": "elastic_r2",
+      "mode": "elastic",
+      "repetition": 2,
+      "timestamp_utc": "2026-12-30T15:52:54Z",
+      "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+      "dirty": true,
+      "stages": [
+        {
+          "seconds": 60,
+          "rps": 20
+        },
+        {
+          "seconds": 180,
+          "rps": 180
+        },
+        {
+          "seconds": 180,
+          "rps": 20
+        }
+      ],
+      "focus_service": "authnusers",
+      "peak_cpu_per_replica_pct": {
+        "books-query": 38.889583333333334,
+        "books-command": 8.947986111111112,
+        "authnusers": 94.89347222222221,
+        "readers": 3.265,
+        "lendings": 5.727569444444445,
+        "gateway": 28.93708333333333
+      },
+      "scale_changes": [
+        {
+          "service": "authnusers",
+          "t_s": 104.4,
+          "from": 2,
+          "to": 4
+        },
+        {
+          "service": "authnusers",
+          "t_s": 365.3,
+          "from": 4,
+          "to": 2
+        }
+      ],
+      "windows": {
+        "base": {
+          "seconds": 60.0,
+          "requests": 1196,
+          "throughput_rps": 19.933333333333334,
+          "p50_ms": 8.2739975,
+          "p95_ms": 114.67918474999999,
+          "p99_ms": 150.89189334999998,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 15.204672000000008,
+            "search_books": 16.362320300000007,
+            "get_author": 17.9662216,
+            "login": 173.81258375,
+            "write_book": 38.5105125
+          },
+          "host_cpu_pct": 52.79666666666667,
+          "stack_mem_mib": 4187.996071428572,
+          "stack_cpu_pct": 98.88892857142856
+        },
+        "pico (1.ª metade)": {
+          "seconds": 90.0,
+          "requests": 15775,
+          "throughput_rps": 175.27777777777777,
+          "p50_ms": 31.990911,
+          "p95_ms": 2634.5925723999326,
+          "p99_ms": 22574.84657154,
+          "errors": 44,
+          "error_pct": 0.27892234548335976,
+          "dropped": 53,
+          "p95_ms_by_operation": {
+            "get_book": 274.2605476999999,
+            "search_books": 283.47604275000003,
+            "get_author": 255.739125,
+            "login": 28797.05389080003,
+            "write_book": 219.08564219999997
+          },
+          "host_cpu_pct": 94.05555555555556,
+          "stack_mem_mib": 4430.013888888889,
+          "stack_cpu_pct": 529.6358333333333
+        },
+        "pico (2.ª metade)": {
+          "seconds": 90.0,
+          "requests": 15886,
+          "throughput_rps": 176.51111111111112,
+          "p50_ms": 42.310818999999995,
+          "p95_ms": 30057.211408249997,
+          "p99_ms": 31885.785220349997,
+          "errors": 288,
+          "error_pct": 1.8129170338662974,
+          "dropped": 294,
+          "p95_ms_by_operation": {
+            "get_book": 389.239338,
+            "search_books": 403.61759480000035,
+            "get_author": 362.18585,
+            "login": 32970.5178625,
+            "write_book": 229.48794969999986
+          },
+          "host_cpu_pct": 97.45777777777779,
+          "stack_mem_mib": 4999.421944444444,
+          "stack_cpu_pct": 593.4611111111111
+        },
+        "regresso": {
+          "seconds": 180.0,
+          "requests": 3993,
+          "throughput_rps": 22.183333333333334,
+          "p50_ms": 9.187886,
+          "p95_ms": 24522.770947000005,
+          "p99_ms": 31525.65901484,
+          "errors": 7,
+          "error_pct": 0.1753067868770348,
+          "dropped": 1,
+          "p95_ms_by_operation": {
+            "get_book": 25.786942600000003,
+            "search_books": 32.0660984,
+            "get_author": 31.9455035,
+            "login": 31696.0217265,
+            "write_book": 55.89452420000001
+          },
+          "host_cpu_pct": 48.95888888888889,
+          "stack_mem_mib": 4814.528809523809,
+          "stack_cpu_pct": 136.56035714285713
+        }
+      },
+      "times": {
+        "threshold_crossed_s": 0.8815834522247314,
+        "decision_after_threshold_s": 43.5310001373291,
+        "replicas_start_s": 102.6399998664856,
+        "t_scale_up_s": 146.1710000038147,
+        "healthy_after_peak_start_s": 147.05258345603943,
+        "decision_after_drop_s": 125.25558352470398,
+        "replicas_removal_s": 6.519999980926514,
+        "t_scale_down_s": 131.7755835056305
+      },
+      "focus_resources": {
+        "antes do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 27.216428571428573,
+          "mem_mib_total": 806.0
+        },
+        "fim do pico": {
+          "containers": 4.0,
+          "cpu_pct_total": 365.60181818181815,
+          "mem_mib_total": 1687.9727272727273
+        },
+        "fim do regresso": {
+          "containers": 2.0,
+          "cpu_pct_total": 19.7,
+          "mem_mib_total": 927.5214285714285
+        }
+      },
+      "focus_replica_seconds": 1360.2448329925537
+    },
+    {
+      "run": "fixed_r1",
+      "mode": "fixed",
+      "repetition": 1,
+      "timestamp_utc": "2026-12-30T15:18:48Z",
+      "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+      "dirty": true,
+      "stages": [
+        {
+          "seconds": 60,
+          "rps": 20
+        },
+        {
+          "seconds": 180,
+          "rps": 180
+        },
+        {
+          "seconds": 180,
+          "rps": 20
+        }
+      ],
+      "focus_service": "authnusers",
+      "peak_cpu_per_replica_pct": {
+        "books-query": 24.62429411764706,
+        "books-command": 6.815411764705883,
+        "authnusers": 78.69982352941176,
+        "readers": 1.8609411764705883,
+        "lendings": 5.984235294117647,
+        "gateway": 14.441176470588236
+      },
+      "scale_changes": [],
+      "windows": {
+        "base": {
+          "seconds": 60.0,
+          "requests": 1198,
+          "throughput_rps": 19.966666666666665,
+          "p50_ms": 5.362299500000001,
+          "p95_ms": 73.9636892,
+          "p99_ms": 83.09080762999999,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 9.620566400000001,
+            "search_books": 10.54292095,
+            "get_author": 6.5852860500000014,
+            "login": 86.7175345,
+            "write_book": 20.074004799999997
+          },
+          "host_cpu_pct": 27.9,
+          "stack_mem_mib": 4344.102068965518,
+          "stack_cpu_pct": 60.61413793103448
+        },
+        "pico (1.ª metade)": {
+          "seconds": 90.0,
+          "requests": 16198,
+          "throughput_rps": 179.9777777777778,
+          "p50_ms": 5.722335,
+          "p95_ms": 109.8602823,
+          "p99_ms": 311.3391163500015,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 19.904957600000042,
+            "search_books": 22.21020820000001,
+            "get_author": 19.30419385,
+            "login": 690.5198978999995,
+            "write_book": 44.25097990000003
+          },
+          "host_cpu_pct": 69.55111111111111,
+          "stack_mem_mib": 4359.653488372093,
+          "stack_cpu_pct": 296.2939534883721
+        },
+        "pico (2.ª metade)": {
+          "seconds": 90.0,
+          "requests": 16195,
+          "throughput_rps": 179.94444444444446,
+          "p50_ms": 6.204614,
+          "p95_ms": 129.64538859999993,
+          "p99_ms": 544.9789102999994,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 1,
+          "p95_ms_by_operation": {
+            "get_book": 22.587228,
+            "search_books": 22.66806850000002,
+            "get_author": 18.587292700000003,
+            "login": 799.2028625,
+            "write_book": 46.83579949999995
+          },
+          "host_cpu_pct": 72.24545454545455,
+          "stack_mem_mib": 4378.1221428571425,
+          "stack_cpu_pct": 312.17595238095237
+        },
+        "regresso": {
+          "seconds": 180.0,
+          "requests": 3606,
+          "throughput_rps": 20.033333333333335,
+          "p50_ms": 5.547708,
+          "p95_ms": 76.19960225,
+          "p99_ms": 105.11378654999993,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 9.7635464,
+            "search_books": 11.965616,
+            "get_author": 9.449860099999988,
+            "login": 132.91322820000005,
+            "write_book": 23.143727400000007
+          },
+          "host_cpu_pct": 34.57333333333333,
+          "stack_mem_mib": 4356.1211494252875,
+          "stack_cpu_pct": 68.69666666666666
+        }
+      },
+      "times": {
+        "threshold_crossed_s": 10.858152866363525
+      },
+      "focus_resources": {
+        "antes do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 14.447857142857144,
+          "mem_mib_total": 824.2785714285714
+        },
+        "fim do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 165.53857142857143,
+          "mem_mib_total": 822.9571428571428
+        },
+        "fim do regresso": {
+          "containers": 2.0,
+          "cpu_pct_total": 14.891333333333334,
+          "mem_mib_total": 819.0666666666667
+        }
+      },
+      "focus_replica_seconds": 839.7696943283081
+    },
+    {
+      "run": "fixed_r2",
+      "mode": "fixed",
+      "repetition": 2,
+      "timestamp_utc": "2026-12-30T16:01:31Z",
+      "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+      "dirty": true,
+      "stages": [
+        {
+          "seconds": 60,
+          "rps": 20
+        },
+        {
+          "seconds": 180,
+          "rps": 180
+        },
+        {
+          "seconds": 180,
+          "rps": 20
+        }
+      ],
+      "focus_service": "authnusers",
+      "peak_cpu_per_replica_pct": {
+        "books-query": 25.811566265060243,
+        "books-command": 6.2537349397590365,
+        "authnusers": 100.59777108433735,
+        "readers": 1.9639759036144577,
+        "lendings": 5.964156626506024,
+        "gateway": 17.510722891566267
+      },
+      "scale_changes": [],
+      "windows": {
+        "base": {
+          "seconds": 60.0,
+          "requests": 1198,
+          "throughput_rps": 19.966666666666665,
+          "p50_ms": 7.4845705,
+          "p95_ms": 109.06478810000006,
+          "p99_ms": 128.27599663999996,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 11.0826624,
+            "search_books": 11.9830755,
+            "get_author": 11.628138750000002,
+            "login": 144.55734875000002,
+            "write_book": 31.846424899999995
+          },
+          "host_cpu_pct": 40.443333333333335,
+          "stack_mem_mib": 4169.780344827586,
+          "stack_cpu_pct": 93.23379310344826
+        },
+        "pico (1.ª metade)": {
+          "seconds": 90.0,
+          "requests": 16050,
+          "throughput_rps": 178.33333333333334,
+          "p50_ms": 9.759955999999999,
+          "p95_ms": 2779.4146947999984,
+          "p99_ms": 8773.66227592,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 29.134344,
+            "search_books": 28.939948999999995,
+            "get_author": 26.829299050000024,
+            "login": 10252.4732765,
+            "write_book": 51.200296800000025
+          },
+          "host_cpu_pct": 74.75555555555556,
+          "stack_mem_mib": 4262.221951219512,
+          "stack_cpu_pct": 365.7058536585366
+        },
+        "pico (2.ª metade)": {
+          "seconds": 90.0,
+          "requests": 16116,
+          "throughput_rps": 179.06666666666666,
+          "p50_ms": 9.4962765,
+          "p95_ms": 11522.6210755,
+          "p99_ms": 16624.5327554,
+          "errors": 9,
+          "error_pct": 0.05584512285927029,
+          "dropped": 1,
+          "p95_ms_by_operation": {
+            "get_book": 25.35871365,
+            "search_books": 26.875733250000003,
+            "get_author": 25.921746350000024,
+            "login": 20101.783152099997,
+            "write_book": 50.67718619999998
+          },
+          "host_cpu_pct": 73.24444444444444,
+          "stack_mem_mib": 4326.971666666666,
+          "stack_cpu_pct": 362.8164285714286
+        },
+        "regresso": {
+          "seconds": 180.0,
+          "requests": 3834,
+          "throughput_rps": 21.3,
+          "p50_ms": 7.9434535,
+          "p95_ms": 15216.241288549998,
+          "p99_ms": 17975.310397080004,
+          "errors": 9,
+          "error_pct": 0.2347417840375587,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 12.843781599999996,
+            "search_books": 15.499771399999998,
+            "get_author": 12.856345199999998,
+            "login": 18334.70262295,
+            "write_book": 28.193496800000048
+          },
+          "host_cpu_pct": 40.839999999999996,
+          "stack_mem_mib": 4301.19294117647,
+          "stack_cpu_pct": 105.16611764705883
+        }
+      },
+      "times": {
+        "threshold_crossed_s": 1.9600896835327148
+      },
+      "focus_resources": {
+        "antes do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 32.96066666666667,
+          "mem_mib_total": 918.6800000000001
+        },
+        "fim do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 202.90714285714287,
+          "mem_mib_total": 998.0142857142857
+        },
+        "fim do regresso": {
+          "containers": 2.0,
+          "cpu_pct_total": 24.877142857142854,
+          "mem_mib_total": 996.0500000000001
+        }
+      },
+      "focus_replica_seconds": 839.3358206748962
+    },
+    {
+      "run": "hold_r1",
+      "mode": "hold",
+      "repetition": 1,
+      "timestamp_utc": "2026-12-30T15:35:41Z",
+      "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+      "dirty": true,
+      "stages": [
+        {
+          "seconds": 60,
+          "rps": 20
+        },
+        {
+          "seconds": 180,
+          "rps": 60
+        },
+        {
+          "seconds": 180,
+          "rps": 20
+        }
+      ],
+      "focus_service": "authnusers",
+      "peak_cpu_per_replica_pct": {
+        "books-query": 6.666802325581395,
+        "books-command": 2.5052906976744187,
+        "authnusers": 20.85267441860465,
+        "readers": 1.6675581395348837,
+        "lendings": 2.789593023255814,
+        "gateway": 5.9799999999999995
+      },
+      "scale_changes": [],
+      "windows": {
+        "base": {
+          "seconds": 60.0,
+          "requests": 1183,
+          "throughput_rps": 19.716666666666665,
+          "p50_ms": 5.305528,
+          "p95_ms": 74.77203360000003,
+          "p99_ms": 84.44473066,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 9.3989248,
+            "search_books": 8.713698999999998,
+            "get_author": 6.812326499999995,
+            "login": 89.1166135,
+            "write_book": 27.947849399999996
+          },
+          "host_cpu_pct": 30.113333333333333,
+          "stack_mem_mib": 4141.878965517241,
+          "stack_cpu_pct": 64.24379310344827
+        },
+        "pico (1.ª metade)": {
+          "seconds": 90.0,
+          "requests": 5369,
+          "throughput_rps": 59.65555555555556,
+          "p50_ms": 4.540442,
+          "p95_ms": 74.6163226,
+          "p99_ms": 87.61328608,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 6.432010299999999,
+            "search_books": 7.7465469,
+            "get_author": 6.954900500000001,
+            "login": 98.490516,
+            "write_book": 18.44899545000001
+          },
+          "host_cpu_pct": 35.315555555555555,
+          "stack_mem_mib": 4151.666046511627,
+          "stack_cpu_pct": 98.76627906976744
+        },
+        "pico (2.ª metade)": {
+          "seconds": 90.0,
+          "requests": 5400,
+          "throughput_rps": 60.0,
+          "p50_ms": 4.8743110000000005,
+          "p95_ms": 76.88066925000001,
+          "p99_ms": 122.29162071000007,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 11.864222,
+            "search_books": 13.652913499999999,
+            "get_author": 12.682293799999949,
+            "login": 181.9685235,
+            "write_book": 39.66330250000002
+          },
+          "host_cpu_pct": 41.93777777777778,
+          "stack_mem_mib": 4150.788372093023,
+          "stack_cpu_pct": 113.20093023255815
+        },
+        "regresso": {
+          "seconds": 180.0,
+          "requests": 3631,
+          "throughput_rps": 20.17222222222222,
+          "p50_ms": 5.332215,
+          "p95_ms": 73.819002,
+          "p99_ms": 86.62268829999998,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 9.6272673,
+            "search_books": 9.0065284,
+            "get_author": 7.562711400000002,
+            "login": 95.36838275,
+            "write_book": 22.5706578
+          },
+          "host_cpu_pct": 27.715555555555557,
+          "stack_mem_mib": 4152.894712643679,
+          "stack_cpu_pct": 59.38988505747127
+        }
+      },
+      "times": {
+        "threshold_crossed_s": null
+      },
+      "focus_resources": {
+        "antes do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 14.689333333333334,
+          "mem_mib_total": 804.0533333333333
+        },
+        "fim do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 42.097857142857144,
+          "mem_mib_total": 804.3142857142857
+        },
+        "fim do regresso": {
+          "containers": 2.0,
+          "cpu_pct_total": 15.48857142857143,
+          "mem_mib_total": 804.8642857142858
+        }
+      },
+      "focus_replica_seconds": 838.3114409446716
+    },
+    {
+      "run": "hold_r2",
+      "mode": "hold",
+      "repetition": 2,
+      "timestamp_utc": "2026-12-30T15:44:10Z",
+      "commit": "11f92d149a9e414001c639993c0d4561d935c5c0",
+      "dirty": true,
+      "stages": [
+        {
+          "seconds": 60,
+          "rps": 20
+        },
+        {
+          "seconds": 180,
+          "rps": 60
+        },
+        {
+          "seconds": 180,
+          "rps": 20
+        }
+      ],
+      "focus_service": "authnusers",
+      "peak_cpu_per_replica_pct": {
+        "books-query": 8.003192771084338,
+        "books-command": 3.2710843373493974,
+        "authnusers": 26.27879518072289,
+        "readers": 1.7685542168674697,
+        "lendings": 3.2334939759036145,
+        "gateway": 7.417831325301204
+      },
+      "scale_changes": [],
+      "windows": {
+        "base": {
+          "seconds": 60.0,
+          "requests": 1189,
+          "throughput_rps": 19.816666666666666,
+          "p50_ms": 5.289531,
+          "p95_ms": 72.74280219999997,
+          "p99_ms": 85.06373219999989,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 9.665742599999998,
+            "search_books": 9.010203799999996,
+            "get_author": 6.1743546999999985,
+            "login": 108.90208209999997,
+            "write_book": 25.0169125
+          },
+          "host_cpu_pct": 29.4,
+          "stack_mem_mib": 4151.763103448276,
+          "stack_cpu_pct": 52.174827586206895
+        },
+        "pico (1.ª metade)": {
+          "seconds": 90.0,
+          "requests": 5381,
+          "throughput_rps": 59.78888888888889,
+          "p50_ms": 4.533536,
+          "p95_ms": 74.688254,
+          "p99_ms": 87.3150082,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 6.3243446,
+            "search_books": 7.70327525,
+            "get_author": 7.2666596,
+            "login": 107.92268005000003,
+            "write_book": 15.599146750000001
+          },
+          "host_cpu_pct": 35.29111111111111,
+          "stack_mem_mib": 4161.8613953488375,
+          "stack_cpu_pct": 97.46348837209302
+        },
+        "pico (2.ª metade)": {
+          "seconds": 90.0,
+          "requests": 5400,
+          "throughput_rps": 60.0,
+          "p50_ms": 7.182434000000001,
+          "p95_ms": 129.73158555000003,
+          "p99_ms": 350.34825099000057,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 43.18160025000001,
+            "search_books": 41.138913999999914,
+            "get_author": 56.83331009999984,
+            "login": 420.9787078,
+            "write_book": 67.25212740000005
+          },
+          "host_cpu_pct": 56.06666666666667,
+          "stack_mem_mib": 4173.95125,
+          "stack_cpu_pct": 162.35399999999998
+        },
+        "regresso": {
+          "seconds": 180.0,
+          "requests": 3619,
+          "throughput_rps": 20.105555555555554,
+          "p50_ms": 7.677456,
+          "p95_ms": 106.42825409999995,
+          "p99_ms": 131.17533320000004,
+          "errors": 0,
+          "error_pct": 0.0,
+          "dropped": 0,
+          "p95_ms_by_operation": {
+            "get_book": 12.6675143,
+            "search_books": 13.326551750000004,
+            "get_author": 11.606328,
+            "login": 156.1122484,
+            "write_book": 27.551777900000005
+          },
+          "host_cpu_pct": 42.00333333333334,
+          "stack_mem_mib": 4176.634705882353,
+          "stack_cpu_pct": 88.17964705882353
+        }
+      },
+      "times": {
+        "threshold_crossed_s": 145.19882321357727
+      },
+      "focus_resources": {
+        "antes do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 14.700714285714286,
+          "mem_mib_total": 804.0214285714285
+        },
+        "fim do pico": {
+          "containers": 2.0,
+          "cpu_pct_total": 59.49142857142857,
+          "mem_mib_total": 805.4785714285715
+        },
+        "fim do regresso": {
+          "containers": 2.0,
+          "cpu_pct_total": 29.069285714285712,
+          "mem_mib_total": 805.6714285714286
+        }
+      },
+      "focus_replica_seconds": 839.1183533668518
+    }
+  ]
+}
