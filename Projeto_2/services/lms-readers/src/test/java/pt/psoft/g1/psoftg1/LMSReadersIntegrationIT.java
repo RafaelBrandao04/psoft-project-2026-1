@@ -172,6 +172,7 @@ class LMSReadersIntegrationIT {
                         .string("Location", containsString("/api/readers/" + java.time.LocalDate.now().getYear() + "/1")))
                 .andExpect(jsonPath("$.email").value("daniel@mail.com"))
                 .andExpect(jsonPath("$.fullName").value("Daniel Silva"))
+                .andExpect(jsonPath("$.birthDate").value("1999-03-15"))
                 .andExpect(jsonPath("$.membershipStatus").value("ACTIVE"));
         verify(accountClient).registerReader("daniel@mail.com", "StrongPass1!", "Daniel Silva");
 

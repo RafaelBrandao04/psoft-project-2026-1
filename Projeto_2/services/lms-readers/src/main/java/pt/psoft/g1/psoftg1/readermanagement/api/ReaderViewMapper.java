@@ -29,7 +29,8 @@ public class ReaderViewMapper {
         view.setReaderNumber(reader.getReaderNumber());
         view.setEmail(reader.getUsername());
         view.setFullName(reader.getFullName());
-        view.setBirthDate(reader.getBirthDate() != null ? reader.getBirthDate().toString() : null);
+        // ISO date (2000-01-01), as in P1: BirthDate.toString() has no leading zeros
+        view.setBirthDate(reader.getBirthDate() != null ? reader.getBirthDate().getBirthDate().toString() : null);
         view.setPhoneNumber(reader.getPhoneNumber());
         view.setGdprConsent(reader.isGdprConsent());
         view.setMarketingConsent(reader.isMarketingConsent());
