@@ -89,3 +89,9 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 |---|---|
 | No P1 uma política alterada pela API ficava na memória de um processo: com réplicas, cada uma aplicaria regras diferentes. | Alterações guardadas na BD do `lms-lendings` e lidas em cada empréstimo e renovação. |
 | Depois de um `PUT` na STANDARD ou na ADAPTIVE não havia forma de voltar aos valores de *setup*. | `DELETE` repõe-nos. |
+
+## Promoção entre ambientes ([#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44))
+
+| Problema | Correção |
+|---|---|
+| Com duas réplicas, a reposição da versão anterior podia parar a meio (`lms-books-cd` #2): o script contava a réplica antiga ainda a encerrar (3 em 2) como falha. | `environment.sh`: espera até 180 s pelo número certo de réplicas. |
