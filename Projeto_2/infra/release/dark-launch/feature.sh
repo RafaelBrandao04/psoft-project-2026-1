@@ -33,7 +33,8 @@ case "$command" in
   *) reason="${reason//\\/\\\\}"; reason="${reason//\"/\\\"}"
     # 409: someone else changed it at the same moment. The change only has the fields it wants, so it can be repeated
     for _ in 1 2 3 4 5; do
-      answer="$(call -X PATCH -H 'Content-Type: application/json' -d "{$change,\"reason\":\"$reason\"}" "$url")"
+      # The body goes by stdin: Git Bash would change the accents of an argument
+      answer="$(call -X PATCH -H 'Content-Type: application/json' --data-binary @- "$url" <<< "{$change,\"reason\":\"$reason\"}")"
       [[ "${answer##*$'\n'}" == 409 ]] || break
     done ;;
 esac
