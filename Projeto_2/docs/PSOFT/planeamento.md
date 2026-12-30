@@ -457,10 +457,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-ELAST`)
 - **Dependências:** `ISSUE-01`, `ISSUE-05`
 - **Tarefas:**
-  - [ ] Criar projeto Maven independente `Projeto_2/services/lms-lendings/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, BD própria — **Database-per-Service**).
-  - [ ] Implementar **CQRS** (projeções de consulta para empréstimos/relatórios e estado replicado de livros/leitores), **Transactional Outbox** e topologia RabbitMQ (exchanges, queues, DLQs).
+  - [x] Criar projeto Maven independente `Projeto_2/services/lms-lendings/` (Java 21, Spring Boot 3.2.5, `Dockerfile`, BD própria — **Database-per-Service**).
+  - [x] Implementar **CQRS** (projeções de consulta para empréstimos/relatórios e estado replicado de livros/leitores), **Transactional Outbox** e topologia RabbitMQ (exchanges, queues, DLQs). *(O estado replicado está no `lms-lendings`. As projeções para relatórios estão no lado query do `lms-books` e no `lms-readers`, alimentadas pelos eventos do `lms-lendings`; dentro do serviço não há um segundo modelo de leitura.)*
   - [x] Portar/preservar as **políticas de empréstimo configuráveis do P1** (parâmetros externos em setup time, seleção em runtime e especificação complementar), incluindo a API de administração e as políticas dinâmicas (Rafael, [detalhe](../ARQSOFT/system-to-be/functional-requirements/p1-capacidades.md#3-políticas-de-empréstimo)).
-  - [ ] Suportar consulta de empréstimos ativos por leitor (RF2), bloqueio de novos empréstimos a leitores bloqueados ou exemplares perdidos, e Actuator.
+  - [x] Suportar consulta de empréstimos ativos por leitor (RF2), bloqueio de novos empréstimos a leitores bloqueados ou exemplares perdidos, e Actuator.
 - **Critérios de Aceitação (Nível 5):** `lms-lendings` operacional e escalável horizontalmente, políticas de empréstimo P1 configuráveis externamente e mensageria fiável com DLQ.
 
 #### `ISSUE-11` ([#40](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/40)) `[ARQSOFT]` — Implementação do RF3 (Student C): Registo de Perda de Exemplar em Empréstimo Ativo via Saga
@@ -695,9 +695,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 1.1–1.3, 2.1–2.4` + `C1`
 - **Dependências:** `ISSUE-03` a `ISSUE-12`, `ISSUE-25` a `ISSUE-27`
 - **Tarefas:**
-  - [ ] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais).
-  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas).
-  - [ ] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT.
+  - [ ] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais). *(índice e [matriz](../ARQSOFT/arqsoft-documentation.md#4-matriz-de-rastreabilidade) completos; atualizar com as medições oficiais)*
+  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(Iteração 3 [revista](../ARQSOFT/evaluation/add-review.md); a disponibilidade foi revista na `#56`; faltam `TM-01` e `TM-02` com a carga oficial)*
+  - [x] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT. *([registo](../ARQSOFT/evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1); a atualizar com o protocolo congelado)*
   - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT.
 - **Critérios de Aceitação (Nível 5):** Documentação coerente 100% alinhada com o código e resultados; zero contradições entre diagramas, ADRs e implementação.
 
