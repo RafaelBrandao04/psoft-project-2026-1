@@ -5,7 +5,7 @@
 > **Critérios ODSOFT:** `4.4` — *Release Gradual* (**13,5%** global, avaliação estritamente individual) e `4.1` — *Exposição progressiva sem interrupção observável* (**9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
 > **Data de atualização:** `2026-12-29`  
-> **Estado atual:** 🟡 **Implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** (secção 6, medições preliminares). Falta repetir a campanha como oficial depois de `#31` (`ISSUE-02`), `#45` (`ISSUE-16`) e do congelamento `v1.0-frozen` de `#47` (`ISSUE-18`).
+> **Estado atual:** 🟡 **Implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** (secção 6, medições preliminares). Falta repetir a campanha como oficial, com o protocolo já congelado (`v1.0-frozen`).
 
 ---
 
@@ -83,7 +83,7 @@ flowchart LR
 
 | Etapa | Condição de Progressão (para a etapa seguinte) | Condição de Recuo Imediato (`enabled=false, pct=0`) |
 |---|---|---|
-| `0%` (base / *dark*) | `0` erros `5xx`/transporte, `p95 ≤ SLA` (`300 ms` provisório `#31`), `0` *mismatches* inclusão/exclusão | Qualquer falha de contrato ou erro `5xx`/transporte |
+| `0%` (base / *dark*) | `0` erros `5xx`/transporte, `p95 ≤ SLA` (`300 ms`, pressuposto da `#31`), `0` *mismatches* inclusão/exclusão | Qualquer falha de contrato ou erro `5xx`/transporte |
 | `10%` → `25%` → `50%` → `100%` | `0` *mismatches* entre `bucket < pct`, `X-Feature-Enabled`, `profileVersion` e `accountSummary`; `0` erros `5xx`/transporte; `p95 ≤ SLA`; monotonicidade preservada | Qualquer *mismatch* de audiência, erro `5xx`/transporte `> 0` ou `p95 > SLA` sustentado |
 
 **Quem decide é o orquestrador, durante a campanha**, a partir do que o `k6` vai escrevendo (`gradual_release_cohort.py check-stage`):
@@ -110,7 +110,7 @@ O modo `--test-rollback` prova esse caminho: na etapa `25%` o limite do `p95` pa
 
 ## 6. Resultados da Campanha `C-ROLLOUT-REL` (`ODSOFT 4.1` & `4.4`)
 
-> **Medições preliminares**, com o protocolo em `v0.10-pre-freeze`. A campanha oficial repete-se quando estiverem fechados os limiares (`#31`), o *host* (`#45`) e o protocolo `v1.0-frozen` (`#47`).
+> **Medições preliminares**, com o protocolo em `v0.10-pre-freeze`. A campanha oficial, por correr, usa a `v1.0-frozen`.
 
 **Condições:** Swarm local com **2 réplicas** de `lms-authnusers` atrás do Traefik, PostgreSQL e RabbitMQ; 10 pedidos/s contínuos a `GET /api/users/me`; coorte de 100 contas; etapas de 30 s; portátil com Windows 11, 8 CPUs e 20 GB, com o `k6` na mesma máquina. Código sobre o commit `fac533a`, com alterações ainda por commitar.
 
@@ -170,7 +170,7 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 
 - São 2 repetições em Swarm local e 1 no Staging, sempre na mesma máquina, que também gerava a carga: não se extrapolam para o servidor remoto (`#45`).
 - 10 pedidos/s ficam longe da carga alvo do protocolo (40 pedidos/s). Provam continuidade, não capacidade.
-- O limite de 300 ms é provisório até ao fecho da `#31`.
+- O limite de 300 ms é um pressuposto do grupo (`#31`), sem resposta do PO.
 
 **Dados:** [progressão r1](../../../campaigns/rollout-release/gradual/results/20261228-215134_swarm-local_gradual-release_r1/), [progressão r2](../../../campaigns/rollout-release/gradual/results/20261228-215635_swarm-local_gradual-release_r2/), [recuo r1](../../../campaigns/rollout-release/gradual/results/20261228-220113_swarm-local_gradual-release-rollback_r1/) e [recuo r2](../../../campaigns/rollout-release/gradual/results/20261228-220534_swarm-local_gradual-release-rollback_r2/); Staging: [progressão](../../../campaigns/rollout-release/gradual/results/20261229-003033_staging_gradual-release_r1/) e [recuo](../../../campaigns/rollout-release/gradual/results/20261229-003453_staging_gradual-release-rollback_r1/).
 

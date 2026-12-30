@@ -5,7 +5,7 @@
 > **Critérios ODSOFT:** `4.4` (*Release Gradual* — **13,5%** global, avaliação individual) e `4.1` (*Exposição gradual sem interrupção observável* — **9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
 > **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** **implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** *(6 execuções preliminares: 9004 pedidos e 0 erros; falta repetir a campanha como oficial após `#31`, `#45` e congelamento `v1.0-frozen` de `#47`)*
+> **Progresso atual:** **implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** *(6 execuções preliminares: 9004 pedidos e 0 erros; falta repetir a campanha como oficial, com o protocolo já congelado)*
 
 ---
 
@@ -70,7 +70,7 @@
 |---|---|---|
 | Separação *Release* vs. *Deployment* e autoria individual | ✅ Feito | Motor `featureflags` partilhado em `lms-authnusers` sem redeploy + [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md) |
 | Controlo determinístico de audiência (inclusão/exclusão) | 🟡 Preliminar ✅ | 100 contas verificadas em cada etapa, com 2 réplicas, em Swarm local e no Staging da `#43`; falta a corrida oficial |
-| Tráfego contínuo medido antes/durante/depois (`4.1`, `0` erros) | 🟡 Preliminar ✅ | 0 erros em 9004 pedidos (6 execuções); a corrida oficial aguarda `#31`, `#45` e *freeze* `v1.0-frozen` de `#47` |
+| Tráfego contínuo medido antes/durante/depois (`4.1`, `0` erros) | 🟡 Preliminar ✅ | 0 erros em 9004 pedidos (6 execuções); falta a corrida oficial |
 | Critérios objetivos de progressão e recuo sem redeploy | 🟡 Preliminar ✅ | Recuo decidido pelo *gate* em 3 execuções; falta registo oficial |
 | Comparação crítica (Beta/A-B), riscos, enviesamentos e limites | ✅ Feito | Secção 7 de [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md) |
 
@@ -80,15 +80,15 @@
 
 | # | Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
-| 1 | **`ISSUE-02` (`#31`)** — PO & Cenários | **Gonçalo** | Confirmar limiares oficiais (`RATE_RPS`, `MAX_P95_MS`) de `C-ROLLOUT-REL`. |
+| 1 | ✅ **`ISSUE-02` (`#31`)** — PO & Cenários | **Gonçalo** | Feito: 10 pedidos/s, 0 erros `5xx` ou de transporte e `p95` ≤ 300 ms, como pressupostos do grupo. |
 | 2 | ✅ **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod (≥2 réplicas) | **Gonçalo** | Feito: campanha ensaiada no `lms-staging`, com as portas por réplica do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh). Foi preciso acrescentar a rota `/api/admin/feature-flags` ao *gateway* dos ambientes. |
-| 3 | **`ISSUE-16` (`#45`)** — Servidor Docker Remoto | **Gonçalo** | Confirmar se a campanha oficial corre em Swarm local ou remoto (`run-meta.json`). |
-| 4 | **`ISSUE-18` (`#47`)** — Congelamento `v1.0-frozen` | **Daniel + colegas** | Congelar o protocolo antes da campanha oficial (`C1`: *protocol before campaigns*). |
+| 3 | ✅ **`ISSUE-16` (`#45`)** — Servidor Docker Remoto | **Gonçalo** | Não é condição: a campanha oficial corre no Staging local (protocolo, secção 4.1). |
+| 4 | ✅ **`ISSUE-18` (`#47`)** — Congelamento `v1.0-frozen` | **Daniel** | Feito em `2026-12-30`. Falta correr a campanha oficial. |
 
 ---
 
 ## 5. Como fechar a issue
 
-1. Assim que `#31`, `#45` e `#47` (`v1.0-frozen`) fecharem, correr `run-gradual-release.sh` (`n ≥ 2` repetições completas `0% → 10% → 25% → 50% → 100%`) e uma corrida com `--test-rollback` sobre `≥2` réplicas de `lms-authnusers`.
+1. Com o protocolo congelado (`v1.0-frozen`), correr `run-gradual-release.sh` (`n ≥ 2` repetições completas `0% → 10% → 25% → 50% → 100%`) e uma corrida com `--test-rollback` sobre `≥2` réplicas de `lms-authnusers`.
 2. Arquivar resultados brutos e resumos em `Projeto_2/campaigns/rollout-release/gradual/results/<run_id>/`.
 3. Substituir os resultados preliminares pelos oficiais na Secção 6 de [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md), passar `4.1` e `4.4` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.

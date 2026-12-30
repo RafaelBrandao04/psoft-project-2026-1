@@ -2,10 +2,10 @@
 
 > **Issue:** `ISSUE-28` ([#57](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/57)) · **Cadeira:** ODSOFT (`3.5` — `20/150` de C3, **6%** global)  
 > **Autor / Responsável:** Daniel Silva (`1231046`)  
-> **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v0.11-pre-freeze` → aguarda `v1.0-frozen`)  
+> **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Ligação direta:** [`load-testing-staging.md`](load-testing-staging.md) (`ISSUE-25` / `#54`) · [`environments.md`](../provisioning/environments.md) (`ISSUE-14` / `#43`) · `ISSUE-26` (`#55` — Elasticidade, Gonçalo)  
 > **Artefactos executáveis:** [`Projeto_2/infra/scaling/`](../../../infra/scaling/README.md) · [`Projeto_2/campaigns/scaling/`](../../../campaigns/scaling/README.md)  
-> **Estado (`2026-12-29`):** 🟡 **Automação concluída e ensaiada** — as 6 fases da `C-SCALE` correram no Staging local com uma repetição (secção 4.1). Faltam a calibração final da política e as execuções oficiais, que aguardam `#31`, `#45` e `#47`.
+> **Estado (`2026-12-29`):** 🟡 **Automação concluída e ensaiada** — as 6 fases da `C-SCALE` correram no Staging local com uma repetição (secção 4.1). Faltam a calibração final da política, com os números oficiais da `#54`, e as execuções oficiais.
 
 ---
 
@@ -77,7 +77,7 @@ Staging em Swarm local, no *commit* `4cda0cc`, num portátil com 4 núcleos fís
 | `60 req/s` (pico do protocolo) | `authnusers` | 30,93% | 112,68 ms | `hold` | [decisão](../../../campaigns/scaling/results/20261229-215111_c-scale_staging/scaling-decision.md) |
 | `140 req/s` | `authnusers` | 88,67% | 333,18 ms | `scale_up` `2 → 4` | [decisão](../../../campaigns/scaling/results/20261229-220140_c-scale_staging/scaling-decision.md) |
 
-Ao pico provisório de `60 req/s`, duas réplicas chegam e a campanha termina sem escalar. A taxa de `140 req/s` foi escolhida por três ensaios exploratórios de `45 s`, para exercitar o *scale-up*; não substitui o pico `Y` a definir na `#31`. O gargalo é o `authnusers`, porque o *login* calcula bcrypt, e não o `books-query`, que recebe a maior parte dos pedidos.
+Ao pico provisório de `60 req/s`, duas réplicas chegam e a campanha termina sem escalar. A taxa de `140 req/s` foi escolhida por três ensaios exploratórios de `45 s`, para exercitar o *scale-up*; não substitui o pico de `60 req/s` fixado na `#31`. O gargalo é o `authnusers`, porque o *login* calcula bcrypt, e não o `books-query`, que recebe a maior parte dos pedidos.
 
 **Antes e depois, a `140 req/s`** ([comparação](../../../campaigns/scaling/results/20261229-220140_c-scale_staging/compare-before-after-scaling.md)):
 
@@ -109,11 +109,11 @@ O que se repetiu nas duas ordens:
 
 O que **não** se repetiu foi o `p95` global: 4 réplicas perderam numa ordem e ganharam na outra. A mesma configuração de 2 réplicas deu 333 ms e 8343 ms. A `140 req/s` o serviço está no limite da saturação, e a velocidade do processador desceu ao longo do ensaio, de cerca de 100% da frequência base no início para cerca de 85% no fim. Este *host* não permite, por isso, quantificar o ganho.
 
-**Consequências para a campanha oficial:** correr num *host* com folga de CPU e, se possível, com o `k6` noutra máquina (`#45`); alternar a ordem das configurações entre repetições; fixar a taxa de pico na `#31` antes de medir.
+**Consequências para a campanha oficial:** correr num *host* com folga de CPU e, se possível, com o `k6` noutra máquina (`#45`); alternar a ordem das configurações entre repetições; começar a `60 req/s` e, se a política não escalar, usar a menor taxa que ultrapassa um limiar, como o protocolo fixa.
 
 **Defeito encontrado sob saturação:** as 17 respostas com erro na medição de 2 réplicas foram *logins* com credenciais válidas que receberam `401` ao fim de `30 s`. Os registos do serviço mostram o *pool* HikariCP esgotado nesse período, e o [`AuthApi`](../../../services/lms-authnusers/src/main/java/pt/psoft/g1/psoftg1/auth/api/AuthApi.java) convertia qualquer `AuthenticationException` em `401`, incluindo falhas internas. A disponibilidade `M4` ficou em 100%, porque só conta `5xx` e falhas de transporte; a `M4u` detetou-o (99,90%). Corrigido depois destas medições: quando as credenciais não chegam a ser verificadas, o *login* responde `503` ([`LoginStatusTest`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/auth/api/LoginStatusTest.java)), confirmado no Staging com a `postgres-users` parada. A espera de `30 s` por uma ligação mantém-se.
 
-### 4.2 Execuções oficiais (`v1.0-frozen`) — *aguarda `#31`, `#45`, `#47` e `#54`*
+### 4.2 Execuções oficiais (`v1.0-frozen`) — *aguarda `#54`*
 
 | Métrica | Baseline (`2` répl., med. mín–máx) | Pós-scaling (`4` répl., med. mín–máx) | Variação `%` | Leitura (`summarize-run.py`) |
 |---|---:|---:|---:|---|

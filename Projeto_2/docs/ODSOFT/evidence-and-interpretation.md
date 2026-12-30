@@ -91,7 +91,7 @@ Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o
 | Limitação | Efeito nas conclusões |
 |---|---|
 | Uma máquina, com o gerador de carga incluído | As latências sob carga são pessimistas. Não há falhas de rede nem de nó |
-| Protocolo ainda por congelar (`v0.9` a `v0.11`) | Todos os resultados são preliminares. Só se comparam dentro da mesma versão |
+| Execuções anteriores ao congelamento do protocolo (`v0.9` a `v0.11`) | São preliminares e só se comparam dentro da mesma versão. As oficiais usam a `v1.0-frozen` |
 | Uma a três repetições por caso | Mostram que o mecanismo funciona; não permitem estimar probabilidades. Zero erros em 9 004 pedidos é compatível com uma taxa até cerca de 0,03 % |
 | Máquinas diferentes: 8 CPU nas campanhas do Daniel e do Gonçalo, 16 nas do Rafael | Os tempos de estratégias diferentes não se comparam diretamente |
 | Tráfego sintético e 10 livros | Vale para comparar versões, não para prever a capacidade em produção. No A/B, a vantagem de B resulta em parte da simulação |
@@ -119,7 +119,7 @@ A autoria de cada alteração confirma-se com `git log --author=<nome> -- Projet
 | Falta | Critérios | Quem |
 |---|---|---|
 | Servidor remoto real: *deployment*, *health checks* e repetição dos ensaios | `3.3`, `3.7`, `3.8`, `4.3`, `4.4` | Gonçalo (`#45`) |
-| Congelar o protocolo e correr as campanhas oficiais | `3.4`, `3.5`, `3.8`, `4.1`, `4.4` | Daniel (`#47`, `#54`, `#57`, `#48`, `#52`) |
+| Correr as campanhas oficiais, com o protocolo já congelado (`v1.0-frozen`) | `3.4`, `3.5`, `3.8`, `4.1`, `4.4` | Daniel (`#54`, `#57`, `#48`, `#52`) |
 | Exportar para `docs/ODSOFT/` os logs dos *builds* citados na secção 1, sem segredos | `1.1` a `1.3`, `1.5` a `3.2`, `3.8`, `4.2`, `4.4` | Rafael |
 | *Build* do grupo com um *smoke test* a falhar | `3.6` | Daniel e Rafael |
 | Rever e assinar as linhas próprias desta página | Todos | Cada um |

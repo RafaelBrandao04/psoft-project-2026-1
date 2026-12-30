@@ -84,4 +84,4 @@ As condições dos ensaios estão nos [cenários de avaliação operacional](../
 ## 6. O que falta
 
 - Respostas do PO às perguntas da secção 1. Quando chegarem, registam-se aqui com a data, e o que mudar passa para o protocolo.
-- Revisão do Rafael e do Daniel, antes de o protocolo ser congelado (`#47`).
+- A revisão do Rafael e do Daniel fez-se pelo acompanhamento dos *commits*. O protocolo está congelado desde 30/12/2026 (`v1.0-frozen`, `#47`).

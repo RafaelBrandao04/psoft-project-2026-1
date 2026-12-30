@@ -2,9 +2,9 @@
 
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) · **Cadeira:** ODSOFT (`3.4` — 30/150 de C3, 9% global)  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
-> **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v0.11-pre-freeze` → aguarda `v1.0-frozen`)  
+> **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Artefactos executáveis:** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md)  
-> **Estado (`2026-12-29`):** 🟡 **Scripts prontos e ensaiados** em *Staging* com 1 repetição (secção 2.1); resultados oficiais aguardam `#31` (`ISSUE-02`), `#45` (`ISSUE-16`) e congelamento `v1.0-frozen` de `#47`.
+> **Estado (`2026-12-29`):** 🟡 **Scripts prontos e ensaiados** em *Staging* com 1 repetição (secção 2.1); o protocolo está congelado e os resultados oficiais estão por correr.
 
 ---
 
@@ -47,7 +47,7 @@ Swarm local de um nó (Docker 29.1.2, Windows 11, 8 CPUs, 20 GB), *commit* `5ccb
 - **Efeito da correção.** Em verificações de 45 s a 20 pedidos/s no mesmo Staging, não arquivadas, o `p95` total passou de 220 ms (rajada) para 107 ms (intercalado, passo 37) e 96 ms (passo 89, o adotado). São curtas e com uma repetição cada; a medição que conta é a da `v0.11`.
 - **Por explicar:** mesmo com a rajada, a verificação curta deu 220 ms e a campanha 526 ms. A campanha correu logo depois de criar as segundas réplicas, o que pode ter contado, mas não foi verificado.
 
-### 2.2 Execuções oficiais (`v1.0-frozen`) — *aguarda `#31`, `#45`, `#47`*
+### 2.2 Execuções oficiais (`v1.0-frozen`) — *por executar*
 
 | Perfil | Repetições (`n`) | Commit / Digest | `throughput` med. (IQR) | `p50` med. | `p95` med. (min–max) | `p99` med. | Erro `%` | `M4` / `M4u` `%` | Gate |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---|
@@ -78,4 +78,4 @@ Os limiares de *scale-up* e *scale-down* da `ISSUE-28` (definidos em [`infra/sca
 1. **Gerador no mesmo host:** quando `k6` e `lms-staging` partilham máquina/VM, registar CPU/RAM em `run-meta.json` e considerar contenção nas latências de cauda (`p99`).
 2. **Amostragem de `docker stats` (~2 s):** micro-picos `< 1 s` não são capturados; `M4`/`M4u` assentam no fluxo contínuo de pedidos do `k6`.
 3. ***Dataset* sintético reduzido (10 livros):** não representa volume de produção; útil para comparação controlada entre versões/configurações (`2` vs. `4` réplicas na `ISSUE-28`).
-4. **Protocolo ainda em `v0.11-pre-freeze`:** limiares fechados na `#31` como pressupostos; falta congelar em `#47`.
+4. **Limites sem confirmação do PO:** são pressupostos do grupo (`#31`), fixados no protocolo antes das execuções oficiais.

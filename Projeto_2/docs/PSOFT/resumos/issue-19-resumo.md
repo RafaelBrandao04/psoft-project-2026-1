@@ -5,7 +5,7 @@
 > **Critérios ODSOFT:** `3.8` (*Blue/Green Deployment* — **9,0%** global, `30/150` de C3, avaliação individual) + evidência complementar de *zero-downtime* para `4.1` / `NFR3` *(evidência principal de `4.1` em `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por *slot*: `authnusers-blue` e `authnusers-green`)  
 > **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** 🟡 **Implementado e ensaiado em Swarm local** — os 4 cenários correram em 6 execuções preliminares, com 0 erros em 8320 pedidos ([`blue-green-rollout.md`, secção 5.2](../../ODSOFT/rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze)). Faltam as execuções oficiais, após `#31`, `#45` e o congelamento `v1.0-frozen` de `#47`, e um *build* no Jenkins.
+> **Progresso atual:** 🟡 **Implementado e ensaiado em Swarm local** — os 4 cenários correram em 6 execuções preliminares, com 0 erros em 8320 pedidos ([`blue-green-rollout.md`, secção 5.2](../../ODSOFT/rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze)). Faltam as execuções oficiais, com o protocolo já congelado (`v1.0-frozen`), e um *build* no Jenkins.
 
 ---
 
@@ -66,11 +66,11 @@
 | # | Pendência / Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
 | 1 | ✅ **Execução preliminar em Docker Swarm** *(máquina local)* | **Daniel** | Feito em `2026-12-29`: `success` ×2, `dark-validation-failure`, `not-ready` e `post-switch-rollback` ×2, registados na Secção 5.2 de `blue-green-rollout.md`. As duas etiquetas usadas (`v1` e `v2`) eram a mesma imagem: falta uma execução entre duas versões diferentes do código. |
-| 2 | **`ISSUE-02` (`#31`) + `ISSUE-16` (`#45`) + `ISSUE-18` (`#47` `v1.0-frozen`)** | **Gonçalo + equipa** | Confirmar limiares oficiais de `C-ROLLOUT-REL`, destino definitivo (Swarm local vs. servidor remoto real) e congelar `v1.0-frozen`; repetir `run-blue-green.sh` com `PROTOCOL_VERSION=v1.0-frozen` (e opcionalmente 1–2 *builds* no Jenkins via `infra/rollout/blue-green/Jenkinsfile`). |
+| 2 | **Campanha oficial** *(protocolo congelado em `2026-12-30`)* | **Daniel** | Repetir `run-blue-green.sh` no Swarm local com a `v1.0-frozen`, entre duas versões diferentes, e registar 1–2 *builds* no Jenkins via `infra/rollout/blue-green/Jenkinsfile`. |
 
 ---
 
 ## 4. Como fechar a issue
 
 1. Repetir o cenário `success` com duas versões diferentes do `lms-authnusers`, com os comandos da Secção 4 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md).
-2. Após o fecho de `#31`, `#45` e `#47` (`v1.0-frozen`), repetir a execução como campanha oficial (`PROTOCOL_VERSION=v1.0-frozen`), atualizar a tabela da Secção 5.2 em [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md), passar `3.8` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e fechar a issue `#48`.
+2. Com o protocolo congelado (`v1.0-frozen`), repetir a execução como campanha oficial (`PROTOCOL_VERSION=v1.0-frozen`), atualizar a tabela da Secção 5.2 em [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md), passar `3.8` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e fechar a issue `#48`.

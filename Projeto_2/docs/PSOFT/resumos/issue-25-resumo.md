@@ -4,7 +4,7 @@
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
 > **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** 🟡 **Scripts prontos e ensaiados** — as 3 configurações (P1, P2 com 1 instância e Staging com 2 réplicas) correram com 1 repetição, com 0 erros em 28 809 pedidos. As execuções oficiais e a análise final aguardam `#31`, `#45` e o congelamento `v1.0-frozen` de `#47`.
+> **Progresso atual:** 🟡 **Scripts prontos e ensaiados** — as 3 configurações (P1, P2 com 1 instância e Staging com 2 réplicas) correram com 1 repetição, com 0 erros em 28 809 pedidos. O protocolo está congelado (`v1.0-frozen`); faltam as execuções oficiais e a análise final.
 
 ---
 
@@ -68,7 +68,7 @@
 | Requisito da rubrica | Estado | Evidência / Bloqueio |
 |---|---|---|
 | Scripts e perfis de carga versionados + *dataset* controlado | ✅ Pronto | `load-mix.js`, `monolith-bench.yml`, `run-load.sh`, `run-campaign.sh`, `measure_propagation_lag.py` |
-| Execução em *Staging* (`≥2` réplicas, `n = 3`) com latência, débito, erros e recursos | 🟡 Ensaiado (`n = 1`) | Nominal e pico com 0 erros; critério nominal de `p95` não cumprido, por causa do *login*. A ronda oficial aguarda `#31`, `#45` e `#47` (`v1.0-frozen`) |
+| Execução em *Staging* (`≥2` réplicas, `n = 3`) com latência, débito, erros e recursos | 🟡 Ensaiado (`n = 1`) | Nominal e pico com 0 erros; critério nominal de `p95` não cumprido, por causa do *login*. Falta a ronda oficial |
 | Comparação justa `P1` vs. `P2 (1 inst.)` vs. `P2 (≥2 réplicas)` + `QA-PERF-01..03` | 🟡 Ensaiado (`n = 1`) | Os 3 blocos correram no mesmo *hardware* e a propagação CQRS cumpriu o critério provisório; falta a ronda oficial |
 | Análise de gargalos, variabilidade (`IQR`), limitações (H2 vs. PG+Mongo) e base para `ISSUE-28` | 🟡 Primeira análise feita | O gargalo do ensaio é a autenticação, não o catálogo; a variabilidade só se avalia com `n = 3` |
 
@@ -78,15 +78,15 @@
 
 | # | Bloqueio / Ação | Issue | Responsável |
 |---:|---|---|---|
-| 1 | Fechar limiares oficiais (`Y`, SLAs `p95`/`p99`, mix leitura/escrita) | `ISSUE-02` (`#31`) | **Gonçalo** |
-| 2 | Decidir *host* oficial das campanhas (Swarm local vs. servidor Docker remoto) | `ISSUE-16` (`#45`) | **Gonçalo** |
-| 3 | Congelar protocolo em `v1.0-frozen` (PR aprovado) **antes** das execuções oficiais (`C1`) | `ISSUE-18` (`#47`) | **Daniel** (rev. Rafael + Gonçalo) |
-| 4 | Executar os 3 blocos (`p1`, `staging`, `p2-1replica`) com `run-campaign.sh` (`n = 3`, mesmo *hardware*) + sonda `QA-PERF-03`, arquivando CSV/JSON/MD em `campaigns/load/results/` | `ISSUE-25` (`#54`) | **Daniel** |
+| 1 | ✅ Limiares fechados como pressupostos do grupo (`Y`, `p95`/`p99`, mix leitura/escrita) | `ISSUE-02` (`#31`) | **Gonçalo** |
+| 2 | ✅ *Host* das campanhas fixado: Staging em Swarm local | `ISSUE-18` (`#47`) | **Daniel** |
+| 3 | ✅ Protocolo congelado em `v1.0-frozen` (`2026-12-30`) **antes** das execuções oficiais (`C1`) | `ISSUE-18` (`#47`) | **Daniel** |
+| 4 | Executar os 3 blocos (`p1`, `staging`, `p2-1replica`) com `run-campaign.sh` (`n = 3`, mesmo *hardware*) + sonda `QA-PERF-03`, arquivando CSV/JSON/MD em `campaigns/load/results/`. Depois, o cenário complementar `C-CATALOG` (protocolo, secção 4.4), cujo script está por escrever | `ISSUE-25` (`#54`) | **Daniel** |
 | 5 | *(Opcional)* Ligar `./campaigns/load/run-load.sh --target staging --profile nominal --ci-gate` como etapa de carga no pipeline de *Staging* | `ISSUE-15` (`#44`) | **Rafael** + Daniel |
 | 6 | Preencher tabelas e análises críticas em [`load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md), [`performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) e registo de reutilização `C1` em [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md); atualizar índices e submeter à revisão de **Rafael** e **Gonçalo** | `ISSUE-25` (`#54`) | **Daniel** (rev. Rafael + Gonçalo) |
 
 ### Passos exatos de fecho
 
-1. ✅ `run-campaign.sh` ensaiado com `v0.10-pre-freeze` contra contentores reais (`2026-12-29`). *(Opcional: repetir com a `v0.11-pre-freeze`, já sem as rajadas de *logins*.)*
-2. Assim que `#31`, `#45` e `#47` (`v1.0-frozen`) fecharem, ajustar eventuais parâmetros padrão (`RATE_RPS`, thresholds) e executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
+1. ✅ `run-campaign.sh` ensaiado com `v0.10-pre-freeze` contra contentores reais (`2026-12-29`).
+2. Com o protocolo congelado, executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
 3. Preencher os relatórios ODSOFT e ARQSOFT (incluindo o impacto de H2 *in-memory* vs. PostgreSQL+MongoDB+RabbitMQ+Traefik e a revisão de `TM-01..TM-03`), passar os indicadores para `🟢` e fechar a issue `#54` após revisão dos colegas.

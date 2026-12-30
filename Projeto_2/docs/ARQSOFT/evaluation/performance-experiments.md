@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) · **Cadeira:** ARQSOFT (`2.4` — 12,5% nominal, até 18% na grelha)  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Desenho base:** [`experimental-evaluation-design.md`](experimental-evaluation-design.md) · **Decisões ADD avaliadas:** [`TM-01`, `TM-02`, `TM-03`](../system-to-be/ADD/add-iteracao-1-perf-apiled.md) (`ISSUE-03`)  
-> **Artefactos reutilizados de ODSOFT (`C1`):** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v0.11-pre-freeze`, *por atualizar para `v1.0-frozen` + SHA*)  
-> **Estado (`2026-12-29`):** 🟡 **Scripts prontos e ensaiados** com 1 repetição (secção 2.3); medições oficiais aguardam `#31`, `#45` e `#47`.
+> **Artefactos reutilizados de ODSOFT (`C1`):** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
+> **Estado (`2026-12-29`):** 🟡 **Scripts prontos e ensaiados** com 1 repetição (secção 2.3); protocolo congelado; medições oficiais por correr.
 
 ---
 

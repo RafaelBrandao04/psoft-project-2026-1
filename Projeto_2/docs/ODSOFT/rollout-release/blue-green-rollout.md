@@ -6,7 +6,7 @@
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por cor — Blue e Green)  
 > **Campanha associada:** `C-ROLLOUT-REL` de [`measurement-protocol.md`](../measurement/measurement-protocol.md)  
 > **Data de atualização:** `2026-12-29`  
-> **Estado atual:** 🟡 **Implementado e ensaiado em Swarm local:** os 4 cenários deram o resultado esperado em 6 execuções preliminares, com 0 erros em 8320 pedidos (secção 5.2). Faltam as execuções oficiais, depois de `#31`, `#45` e do congelamento `v1.0-frozen` de `#47`, e um *build* no Jenkins.
+> **Estado atual:** 🟡 **Implementado e ensaiado em Swarm local:** os 4 cenários deram o resultado esperado em 6 execuções preliminares, com 0 erros em 8320 pedidos (secção 5.2). Faltam as execuções oficiais, com o protocolo já congelado (`v1.0-frozen`), e um *build* no Jenkins.
 
 ---
 
@@ -148,7 +148,7 @@ O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego
 - No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
 - Foram feitas antes do *commit* da correção (`dirty` em `run-meta.json`).
 
-As execuções oficiais repetem-se com a `v1.0-frozen`, depois de `#31`, `#45` e `#47`.
+As execuções oficiais, por correr, usam a `v1.0-frozen`.
 
 ---
 
@@ -172,4 +172,4 @@ As execuções oficiais repetem-se com a `v1.0-frozen`, depois de `#31`, `#45` e
 3. **Consumo de mensagens RabbitMQ em paralelo:** enquanto a cor *dark* ou *standby* está ligada com `replicas > 0`, as suas instâncias ligam-se à fila partilhada `lms.authnusers.sagas.queue` e ao *fanout* `lms.feature-flags.fanout`. Por isso os contratos de eventos (`ISSUE-12` / `#41`, Pact) têm de manter compatibilidade bidirecional (*Tolerant Reader*) entre `V1` e `V2`, e a cor antiga não deve permanecer ativa indefinidamente após a validação.
 4. **Raio de impacto de `100%` após o corte:** se existir um defeito que só se manifeste em operações não cobertas pela suite *dark* (`#46`), todos os utilizadores passam a vê-lo no instante da troca. A mitigação em camadas combina: (a) validação funcional *dark* obrigatória (`#46`), (b) verificação pós-troca imediata, (c) *warm standby* para *switch-back* em segundos e (d) separação de exposição funcional por *feature flags* (`ISSUE-23` / `#52`, começando a `0%`).
 5. **Atraso sub-segundo entre API do Traefik e encaminhamento real:** tal como observado em [`canary-rollout.md`](canary-rollout.md#4-análise), a API do Traefik pode refletir a nova configuração `~1–2 s` antes de todas as ligações *keep-alive* drenarem. Por isso `blue-green.sh` só considera a troca concluída após `5 s` consecutivos sem novos pedidos na cor anterior (`wait_slot_quiet`) e aguarda `DRAIN_SECONDS` (`10 s`, somando ao `SERVER_SHUTDOWN=graceful` de `15 s`) antes de escalar a cor antiga para `0`.
-6. **Limites da medição:** Swarm de um único nó (Traefik como ponto único no *stack* de ensaio, enquanto nos ambientes `#43` tem `2` réplicas), carga sintética constante de `10 req/s` (`80%` leitura `/api/users/me` + `20%` login), amostragem de contentores a `1–2 s` e resultados preliminares sujeitos a repetição após o congelamento `v1.0-frozen` do protocolo (`#47`).
+6. **Limites da medição:** Swarm de um único nó (Traefik como ponto único no *stack* de ensaio, enquanto nos ambientes `#43` tem `2` réplicas), carga sintética constante de `10 req/s` (`80%` leitura `/api/users/me` + `20%` login), amostragem de contentores a `1–2 s` e resultados preliminares sujeitos a repetição com o protocolo `v1.0-frozen` (`#47`).
