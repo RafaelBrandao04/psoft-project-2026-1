@@ -1052,6 +1052,29 @@ class LMSLendingsIntegrationIT {
                     .andExpect(jsonPath("$.limitDate").doesNotExist());
         }
 
+        /** The policies in force, as in the real lending, and not the ones of the configuration. */
+        @Test
+        void theAnswerFollowsThePoliciesInForce() throws Exception {
+            mockMvc.perform(put(LendingPolicies.POLICIES + "/STANDARD").header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"durationInDays\":20}")).andExpect(status().isOk());
+            preview(READER).andExpect(jsonPath("$.limitDate").value(TODAY.plusDays(20).toString()));
+
+            mockMvc.perform(post(LendingPolicies.POLICIES).header("Authorization", librarian())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(String.format(LendingPolicies.VIP, "\"bookGenre\":\"infantil\""))).andExpect(status().isCreated());
+            // It depends on the genre: without a book, it does not apply
+            preview(READER).andExpect(jsonPath("$.policy").value("STANDARD"));
+            preview(READER, ISBN).andExpect(jsonPath("$.policy").value("VIP"))
+                    .andExpect(jsonPath("$.limitDate").value(TODAY.plusDays(45).toString()));
+            preview(READER, "9789720706386").andExpect(status().isNotFound());
+
+            double matches = comparisons("match");
+            double mismatches = comparisons("mismatch");
+            createLending(READER);
+            awaitMatches(matches + 1);
+            assertThat(comparisons("mismatch")).isEqualTo(mismatches);
+        }
+
         @Test
         void aPublicFeatureShowsEachReaderHisOwnAnswer() throws Exception {
             change("{\"exposure\":\"PUBLIC\",\"reason\":\"release\"}").andExpect(status().isOk());
@@ -1144,6 +1167,11 @@ class LMSLendingsIntegrationIT {
 
         private ResultActions preview(String readerNumber) throws Exception {
             return mockMvc.perform(check(librarian(), readerNumber).header("X-LMS-Preview", "lending-eligibility"));
+        }
+
+        private ResultActions preview(String readerNumber, String isbn) throws Exception {
+            return mockMvc.perform(check(librarian(), readerNumber).param("isbn", isbn)
+                    .header("X-LMS-Preview", "lending-eligibility"));
         }
 
         private MockHttpServletRequestBuilder check(String token, String readerNumber) {

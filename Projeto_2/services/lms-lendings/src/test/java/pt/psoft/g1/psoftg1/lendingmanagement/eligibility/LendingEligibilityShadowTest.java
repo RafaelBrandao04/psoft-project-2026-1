@@ -21,6 +21,8 @@ import static org.mockito.Mockito.when;
 
 class LendingEligibilityShadowTest {
 
+    private static final String ISBN = "9782826012092";
+
     private final FeatureSwitchService features = mock(FeatureSwitchService.class);
     private final LendingEligibilityService eligibility = mock(LendingEligibilityService.class);
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
@@ -54,16 +56,16 @@ class LendingEligibilityShadowTest {
 
     @Test
     void aRefusalIsComparedToo() {
-        when(eligibility.check("2026/1")).thenReturn(LendingEligibility.refused("2026/1", "blocked"))
+        when(eligibility.check("2026/1", ISBN)).thenReturn(LendingEligibility.refused("2026/1", "blocked"))
                 .thenReturn(LendingEligibility.accepted("2026/1", "STANDARD", TestLendings.TODAY, 0));
-        shadow.afterRefused("2026/1");
-        shadow.afterRefused("2026/1");
+        shadow.afterRefused("2026/1", ISBN);
+        shadow.afterRefused("2026/1", ISBN);
         assertCounts(1, 1, 0, 0);
     }
 
     @Test
     void aFailureOfTheNewCodeStaysInTheShadow() {
-        when(eligibility.checkIgnoring(any(), any())).thenThrow(new IllegalStateException("bug"));
+        when(eligibility.checkBefore(any())).thenThrow(new IllegalStateException("bug"));
         assertThatCode(() -> shadow.afterCreated(lending)).doesNotThrowAnyException();
         assertCounts(0, 0, 1, 0);
     }
@@ -81,7 +83,7 @@ class LendingEligibilityShadowTest {
         state(false, Exposure.DARK);
         shadow.afterCreated(lending);
         state(true, Exposure.PUBLIC);
-        shadow.afterRefused("2026/1");
+        shadow.afterRefused("2026/1", ISBN);
         verifyNoInteractions(eligibility);
         assertCounts(0, 0, 0, 0);
     }
@@ -101,7 +103,7 @@ class LendingEligibilityShadowTest {
     }
 
     private void predict(LendingEligibility answer) {
-        when(eligibility.checkIgnoring("2026/1", lending.getLendingNumber())).thenReturn(answer);
+        when(eligibility.checkBefore(lending)).thenReturn(answer);
     }
 
     private void assertCounts(int match, int mismatch, int error, int dropped) {

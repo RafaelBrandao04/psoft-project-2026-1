@@ -65,16 +65,15 @@ public class LendingEligibilityShadow implements DisposableBean {
 
     public void afterCreated(Lending lending) {
         submit(() -> {
-            LendingEligibility predicted =
-                    eligibility.checkIgnoring(lending.getReaderNumber(), lending.getLendingNumber());
+            LendingEligibility predicted = eligibility.checkBefore(lending);
             compared(predicted.agreesWith(lending), "lending " + lending.getLendingNumber() + " created with "
                     + lending.getPolicyName() + " until " + lending.getLimitDate(), predicted);
         });
     }
 
-    public void afterRefused(String readerNumber) {
+    public void afterRefused(String readerNumber, String isbn) {
         submit(() -> {
-            LendingEligibility predicted = eligibility.check(readerNumber);
+            LendingEligibility predicted = eligibility.check(readerNumber, isbn);
             compared(!predicted.eligible(), "lending refused", predicted);
         });
     }

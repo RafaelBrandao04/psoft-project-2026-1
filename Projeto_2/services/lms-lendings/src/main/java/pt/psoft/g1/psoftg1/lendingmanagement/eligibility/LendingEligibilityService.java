@@ -7,14 +7,18 @@ import pt.psoft.g1.psoftg1.exceptions.LendingForbiddenException;
 import pt.psoft.g1.psoftg1.exceptions.NotFoundException;
 import pt.psoft.g1.psoftg1.lendingmanagement.model.Lending;
 import pt.psoft.g1.psoftg1.lendingmanagement.policies.LendingPolicy;
-import pt.psoft.g1.psoftg1.lendingmanagement.policies.LendingPolicyResolver;
+import pt.psoft.g1.psoftg1.lendingmanagement.policies.LendingRequestContext;
 import pt.psoft.g1.psoftg1.lendingmanagement.repositories.LendingRepository;
+import pt.psoft.g1.psoftg1.lendingmanagement.services.LendingPolicyService;
+import pt.psoft.g1.psoftg1.replicas.model.BookReplica;
 import pt.psoft.g1.psoftg1.replicas.model.ReaderReplica;
+import pt.psoft.g1.psoftg1.replicas.repositories.BookReplicaRepository;
 import pt.psoft.g1.psoftg1.replicas.repositories.ReaderReplicaRepository;
 
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Answers "may this reader borrow, and for how long?" without creating a lending: read-only and without locks. The
@@ -27,17 +31,24 @@ public class LendingEligibilityService {
 
     private final ReaderReplicaRepository readerRepository;
     private final LendingRepository lendingRepository;
-    private final LendingPolicyResolver policyResolver;
+    private final BookReplicaRepository bookRepository;
+    private final LendingPolicyService policyService;
     private final Clock clock;
 
+    /** Without an isbn (null), the policies that depend on the genre of the book are left out. */
     @Transactional(readOnly = true, timeout = 5)
-    public LendingEligibility check(String readerNumber) {
-        return checkIgnoring(readerNumber, null);
+    public LendingEligibility check(String readerNumber, String isbn) {
+        return check(readerNumber, null, () -> isbn == null ? null : bookRepository.findById(isbn)
+                .map(BookReplica::getGenre).orElseThrow(() -> new NotFoundException("Book not found: " + isbn)));
     }
 
-    /** As if the lending ignoredLendingNumber did not exist: what the answer was just before it was created. */
+    /** What the answer was just before the lending was created: as if it did not exist. */
     @Transactional(readOnly = true, timeout = 5)
-    public LendingEligibility checkIgnoring(String readerNumber, String ignoredLendingNumber) {
+    public LendingEligibility checkBefore(Lending created) {
+        return check(created.getReaderNumber(), created.getLendingNumber(), created::getGenre);
+    }
+
+    private LendingEligibility check(String readerNumber, String ignoredLendingNumber, Supplier<String> bookGenre) {
         LocalDate today = LocalDate.now(clock);
         ReaderReplica reader = readerRepository.findById(readerNumber)
                 .orElseThrow(() -> new NotFoundException("Reader not found: " + readerNumber));
@@ -45,6 +56,7 @@ public class LendingEligibilityService {
         if (refusal != null) {
             return LendingEligibility.refused(readerNumber, refusal);
         }
+        String genre = bookGenre.get(); // after the reader, as in create
         List<Lending> lendings = lendingRepository.findByReaderNumber(readerNumber).stream()
                 .filter(l -> !l.getLendingNumber().equals(ignoredLendingNumber)).toList();
         List<Lending> active = lendings.stream().filter(Lending::isActive).toList();
@@ -52,7 +64,8 @@ public class LendingEligibilityService {
             return LendingEligibility.refused(readerNumber,
                     "Reader " + readerNumber + " has a reported loss still being processed");
         }
-        LendingPolicy policy = policyResolver.resolve(lendings, today);
+        LendingPolicy policy = policyService.current().resolve(
+                new LendingRequestContext(reader.getUsername(), reader.getFullName(), genre), lendings, today);
         try {
             policy.validateCanLend(active, today);
         } catch (LendingForbiddenException ex) {

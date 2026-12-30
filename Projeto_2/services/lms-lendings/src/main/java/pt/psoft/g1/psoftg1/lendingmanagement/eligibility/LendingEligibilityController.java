@@ -42,7 +42,8 @@ public class LendingEligibilityController {
     public ResponseEntity<LendingEligibility> check(final Authentication authentication,
             final HttpServletRequest request,
             @RequestHeader(value = PREVIEW_HEADER, required = false) final String preview,
-            @RequestParam(value = "readerNumber", required = false) final String readerNumber)
+            @RequestParam(value = "readerNumber", required = false) final String readerNumber,
+            @RequestParam(value = "isbn", required = false) final String isbn)
             throws NoResourceFoundException {
         boolean staff = AuthenticatedUser.isLibrarian(authentication);
         boolean visible = features.get(FEATURE).isVisible(staff && FEATURE.equals(preview));
@@ -57,6 +58,7 @@ public class LendingEligibilityController {
                 .filter(readerNumber::equals).isPresent()) {
             throw new AccessDeniedException("Readers can only check their own eligibility");
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(eligibility.check(readerNumber));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(eligibility.check(readerNumber, isbn == null || isbn.isBlank() ? null : isbn));
     }
 }

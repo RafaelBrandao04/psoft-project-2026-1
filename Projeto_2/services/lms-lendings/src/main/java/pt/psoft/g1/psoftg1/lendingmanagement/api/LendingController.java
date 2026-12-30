@@ -60,7 +60,7 @@ public class LendingController {
         try {
             lending = lendingService.create(resource);
         } catch (LendingForbiddenException ex) {
-            eligibilityShadow.afterRefused(resource.getReaderNumber());
+            eligibilityShadow.afterRefused(resource.getReaderNumber(), resource.getIsbn());
             throw ex;
         }
         eligibilityShadow.afterCreated(lending);
