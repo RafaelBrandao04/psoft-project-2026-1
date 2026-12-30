@@ -41,7 +41,7 @@ WRITE_P95_MS="300"
 ERR_RATE="0.01"
 ENABLE_WRITES="true"
 REPETITION=1
-PROTOCOL_VERSION="v0.11-pre-freeze"
+PROTOCOL_VERSION="v1.0-frozen"
 FILTER=""
 ORCHESTRATOR=""
 USE_REPLICA_PROBE="auto"
@@ -81,7 +81,7 @@ Opções:
   --err-rate <float>          Taxa de erro máxima (default: 0.01 = 1%)
   --enable-writes <bool>      true | false (default: true)
   --repetition <n>            Número da repetição (default: 1)
-  --protocol-version <ver>    Versão do protocolo (default: v0.11-pre-freeze)
+  --protocol-version <ver>    Versão do protocolo (default: v1.0-frozen)
   --filter <regex>            Filtro de contentores/serviços Docker
   --orchestrator <modo>       auto | compose | swarm | host
   --use-replica-probe         Ativa replica-probe.sh (por omissão em staging/p2-1replica)

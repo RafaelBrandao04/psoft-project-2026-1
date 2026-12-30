@@ -40,7 +40,7 @@ WARMUP_S=30
 COOLDOWN_S=30
 POLICY="$SCALING_DIR/policy.json"
 BASE_URL="http://localhost:8300"
-PROTOCOL_VERSION="v0.11-pre-freeze"
+PROTOCOL_VERSION="v1.0-frozen"
 AUTHOR="Gonçalo Neto"
 RESULTS_ROOT="$SCRIPT_DIR/results"
 CAMPAIGN_DIR=""
@@ -68,7 +68,7 @@ Opções:
   --cooldown <s>            Pausa sem tráfego depois de cada execução [default: 30]
   --policy <path>           [default: infra/scaling/policy.json]
   --base-url <url>          [default: http://localhost:8300]
-  --protocol-version <v>    [default: v0.11-pre-freeze]
+  --protocol-version <v>    [default: v1.0-frozen]
   --author <nome>           [default: Gonçalo Neto]
   --notes <texto>           Condições a registar em run-meta.json
   --campaign-dir <pasta>    Pasta da campanha: junta execuções a uma já começada [default: results/<data>_c-elast]

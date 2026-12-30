@@ -2,7 +2,7 @@
 
 Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadeando os resultados de carga da [`ISSUE-25`](../load/README.md) (`#54`), a política declarativa em [`infra/scaling/`](../../infra/scaling/README.md) e o comparador estatístico [`summarize-run.py`](../common/summarize-run.py).
 
-> **Estado (`2026-12-29`):** 🟡 **Ensaiada com uma repetição** (`v0.11-pre-freeze`, [resultados](../../docs/ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)); as execuções oficiais (`v1.0-frozen`) aguardam `#31`, `#45` e `#47`.
+> **Estado (`2026-12-29`):** 🟡 **Ensaiada com uma repetição** (`v0.11-pre-freeze`, [resultados](../../docs/ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)); o protocolo está congelado (`v1.0-frozen`) e as execuções oficiais dependem só dos resultados da `#54`.
 
 ## Fluxo das 6 fases (`run-scaling-campaign.sh`)
 
@@ -24,7 +24,7 @@ Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadea
   --dry-run
 ```
 
-### Execução preliminar (`v0.11-pre-freeze`) — reutilizando resultados de `ISSUE-25`
+### Reutilizando os resultados oficiais da `ISSUE-25` como baseline
 
 ```bash
 export LMS_USERNAME="maria@gmail.com"
@@ -34,11 +34,10 @@ export LMS_PASSWORD="<password-de-bootstrap>"
   --env staging \
   --service auto \
   --baseline-dirs "Projeto_2/campaigns/load/results/<ts>_staging-peak_r1,Projeto_2/campaigns/load/results/<ts>_staging-peak_r2,Projeto_2/campaigns/load/results/<ts>_staging-peak_r3" \
-  --protocol-version v0.11-pre-freeze \
   --propagation-lag
 ```
 
-### Execução oficial (`v1.0-frozen`) — após `#31`, `#45`, `#47` e calibração de `policy.json`
+### Execução oficial (`v1.0-frozen`) — após calibração de `policy.json` com a `#54`
 
 ```bash
 ./Projeto_2/campaigns/scaling/run-scaling-campaign.sh \
@@ -50,4 +49,4 @@ export LMS_PASSWORD="<password-de-bootstrap>"
   --propagation-lag
 ```
 
-> **Nota:** se a política devolver `hold` durante o ensaio baseline (ex.: o gargalo ainda não ultrapassou os limiares provisórios), pode forçar-se o ensaio comparativo com `--target-replicas 4`, registando explicitamente essa escolha no relatório.
+> **Nota:** se a política devolver `hold` durante o ensaio baseline (ex.: o gargalo ainda não ultrapassou os limiares provisórios), regista-se a decisão e repete-se com `--rate` na menor taxa que ultrapassa um limiar ([protocolo, secção 5](../../docs/ODSOFT/measurement/measurement-protocol.md#5-critérios-de-aceitação-por-campanha)). Forçar a escala com `--target-replicas 4` serve só para diagnóstico.

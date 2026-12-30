@@ -2,7 +2,7 @@
 
 Scripts reproduzíveis de teste de carga em malha aberta (`k6`), sonda de propagação CQRS (`QA-PERF-03`) e benchmark do monólito `Projeto_1`, regidos pelo [Protocolo de Medição Repetível](../../docs/ODSOFT/measurement/measurement-protocol.md) (`ISSUE-18` / `#47`).
 
-> **Estado (`2026-12-29`):** Scripts prontos e ensaiados com 1 repetição ([Staging](../../docs/ODSOFT/measurement/load-testing-staging.md), [comparação com o P1](../../docs/ARQSOFT/evaluation/performance-experiments.md)). Execuções com `protocol_version` `v0.x` são **preliminares** (secção 1.3 do protocolo). As execuções oficiais repetem-se após `#31` (`ISSUE-02`), `#45` (`ISSUE-16`) e congelamento `v1.0-frozen` de `#47`.
+> **Estado (`2026-12-29`):** Scripts prontos e ensaiados com 1 repetição ([Staging](../../docs/ODSOFT/measurement/load-testing-staging.md), [comparação com o P1](../../docs/ARQSOFT/evaluation/performance-experiments.md)). Execuções com `protocol_version` `v0.x` são **preliminares** (secção 1.3 do protocolo). O protocolo está congelado (`v1.0-frozen`, `2026-12-30`) e as execuções oficiais estão por correr.
 
 ## Ficheiros
 

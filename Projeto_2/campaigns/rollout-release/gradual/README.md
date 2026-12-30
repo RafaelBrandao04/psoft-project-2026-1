@@ -48,7 +48,7 @@ OPTS="--env swarm-local --gateway-url http://localhost:8120 --service-url http:/
 
 ## Execução no Staging (`#43`, 2 réplicas)
 
-O `replica-probe.sh` dá uma porta a cada réplica, para os *probes* e a telemetria. Oficial só depois de o protocolo estar em `v1.0-frozen` (`#47`).
+O `replica-probe.sh` dá uma porta a cada réplica, para os *probes* e a telemetria. As execuções oficiais usam o protocolo `v1.0-frozen` (`#47`).
 
 ```bash
 cd Projeto_2/infra/environments
@@ -64,4 +64,4 @@ cd ../../campaigns/rollout-release/gradual
 ```
 
 > **Telemetria Prometheus:** quando `--service-url` é indicado, o orquestrador passa `--prometheus-filter '^(feature_flag_|outbox_)'` ao [`collect-metrics.sh`](../../common/collect-metrics.sh) para gravar `feature_flag_evaluations_total` e `feature_flag_rollout_percentage` em `app-metrics.csv`.  
-> **Nota `C1`:** Executar `n ≥ 2` (idealmente `n = 3`, usando `--repetition 1|2|3`) repetições oficiais apenas depois do protocolo [`measurement-protocol.md`](../../../docs/ODSOFT/measurement/measurement-protocol.md) estar congelado (`v1.0-frozen`). Os resultados oficiais ficam em `campaigns/rollout-release/gradual/results/<run_id>/`.
+> **Nota `C1`:** Executar `n ≥ 2` (idealmente `n = 3`, usando `--repetition 1|2|3`) repetições oficiais com o protocolo [`measurement-protocol.md`](../../../docs/ODSOFT/measurement/measurement-protocol.md) congelado (`v1.0-frozen`, `2026-12-30`). Os resultados oficiais ficam em `campaigns/rollout-release/gradual/results/<run_id>/`.

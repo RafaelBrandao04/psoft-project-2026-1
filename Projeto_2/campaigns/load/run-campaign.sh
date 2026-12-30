@@ -30,7 +30,7 @@ NOMINAL_RATE=20
 PEAK_RATE=60
 DURATION_S=120
 WARMUP_S=30
-PROTOCOL_VERSION="v0.11-pre-freeze"
+PROTOCOL_VERSION="v1.0-frozen"
 P1_URL="http://localhost:8080"
 STAGING_URL="http://localhost:8300"
 P2_1R_URL="http://localhost:8300"
@@ -51,7 +51,7 @@ Opções:
   --peak-rate <rps>           Taxa de pico (>Y) [default: 60]
   --duration <seg>            Duração da janela de medição [default: 120]
   --warmup-seconds <seg>      Duração do warm-up separado [default: 30]
-  --protocol-version <ver>    Versão do protocolo [default: v0.11-pre-freeze]
+  --protocol-version <ver>    Versão do protocolo [default: v1.0-frozen]
   --p1-url <url>              URL do monólito P1 [default: http://localhost:8080]
   --staging-url <url>         URL de Staging (2 réplicas) [default: http://localhost:8300]
   --p2-1replica-url <url>     URL de P2 (1 instância) [default: http://localhost:8300]
