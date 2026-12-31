@@ -27,7 +27,7 @@ export LMS_PASSWORD="<password-de-bootstrap>"
 ./campaigns/elasticity/run-elasticity.sh --peak 180 --dry-run                      # só mostra o plano
 ./campaigns/elasticity/run-elasticity.sh --modes staircase --repetitions 1 \
   --stairs "140 160 180 200" --stair-seconds 30                                    # escolher o pico (cerca de 3 min)
-./campaigns/elasticity/run-elasticity.sh --modes "fixed elastic hold" --peak 180   # campanha (cerca de 50 min)
+./campaigns/elasticity/run-elasticity.sh --modes "fixed elastic hold" --peak 180   # campanha (cerca de 50 min; 75 com --repetitions 3)
 ```
 
 A taxa de pico depende da máquina: repetir a escada antes de cada campanha. A ordem dos modos inverte-se nas repetições pares. Durante a campanha a máquina deve estar livre e não se devem alterar os scripts.
@@ -38,6 +38,8 @@ A taxa de pico depende da máquina: repetir a escada antes de cada campanha. A o
 |---|---|
 | [`20261230-151141_staircase`](results/20261230-151141_staircase/staircase_r1/elasticity.md) | 60 a 140 req/s: nenhum limiar ultrapassado |
 | [`20261230-151535_staircase-high`](results/20261230-151535_staircase-high/staircase_r1/elasticity.md) | 140 a 200 req/s: o limiar de CPU é ultrapassado a 180 |
-| [`20261230-151840_c-elast`](results/20261230-151840_c-elast/campaign-summary.md) | Campanha: 3 modos, 2 repetições |
+| [`20261230-151840_c-elast`](results/20261230-151840_c-elast/campaign-summary.md) | Campanha preliminar (`v0.11-pre-freeze`): 3 modos, 2 repetições |
+| [`20261231-103330_staircase`](results/20261231-103330_staircase/staircase_r1/elasticity.md) | 140 a 200 req/s, antes da campanha oficial: a 180 passam os dois limiares |
+| [`20261231-103713_c-elast`](results/20261231-103713_c-elast/campaign-summary.md) | **Campanha oficial** (`v1.0-frozen`): 3 modos, 3 repetições |
 
 Além dos ficheiros do [protocolo](../../docs/ODSOFT/measurement/measurement-protocol.md), cada execução tem `timeline.csv` (série temporal), `elasticity.{md,json}`, `host-cpu.csv` e, com escala automática, `autoscale-decisions.jsonl` (cada decisão e os valores que a justificam). O `k6-timeseries.csv` fica comprimido (`.gz`).

@@ -1,0 +1,47 @@
+[autoscale-loop] A iniciar env=staging service=auto csv=/c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/container-metrics.csv interval=10s window=30s step=2 up_req=2 down_req=3 dry_run=false
+[autoscale-loop] Iter 1: a aguardar criação de /c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/container-metrics.csv...
+[autoscale-loop] Iter 2: a aguardar criação de /c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/container-metrics.csv...
+[autoscale-loop] Iter 3: a aguardar criação de /c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/container-metrics.csv...
+[autoscale-loop] Iter 4: a aguardar criação de /c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/container-metrics.csv...
+[autoscale-loop] Iter 5: a aguardar criação de /c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/container-metrics.csv...
+[autoscale-loop] Iter 6: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 7: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 8: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 9: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 10: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 11: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 12: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: limite mínimo atingido (min_replicas=2 em staging; invariante ODSOFT §1.4.2)
+[autoscale-loop] Iter 13: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 14: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 15: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 16: action=scale_up svc=authnusers 2->4 streaks=(up=1/2 down=0/3) | scale_up acionado (regra OR): cpu_avg(authnusers)=74.30% > 70.00%
+[autoscale-loop] Iter 17: action=scale_up svc=authnusers 2->4 streaks=(up=2/2 down=0/3) | scale_up acionado (regra OR): cpu_avg(authnusers)=74.39% > 70.00%
+[lms-staging] 2026-12-31T10:48:29Z A iniciar scale_up: lms-staging_authnusers 2/2 -> 4 (pedido explícito via CLI)
+[mark-event] 2026-12-31T10:48:29.578Z scale_up_started
+[mark-event] 2026-12-31T10:49:39.552Z scale_up_ready
+[lms-staging] 2026-12-31T10:49:39Z Concluído scale_up: lms-staging_authnusers 2/2 -> 4/4 em 70s (probes=skipped)
+[autoscale-loop] Iter 18: action=hold svc=authnusers 4->4 streaks=(up=1/2 down=0/3) | hold: cooldown ativo para scale_up (decorridos 11.0s de 60s; faltam 49.0s)
+[autoscale-loop] Iter 19: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 20: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 21: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 22: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=0/3) | hold: métricas dentro da banda morta de histerese
+[autoscale-loop] Iter 23: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=1/3) | hold: cooldown ativo para scale_down (decorridos 63.0s de 120s; faltam 57.0s)
+[autoscale-loop] Iter 24: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=2/3) | hold: cooldown ativo para scale_down (decorridos 74.0s de 120s; faltam 46.0s)
+[autoscale-loop] Iter 25: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=3/3) | hold: cooldown ativo para scale_down (decorridos 84.0s de 120s; faltam 36.0s)
+[autoscale-loop] Iter 26: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=4/3) | hold: cooldown ativo para scale_down (decorridos 95.0s de 120s; faltam 25.0s)
+[autoscale-loop] Iter 27: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=5/3) | hold: cooldown ativo para scale_down (decorridos 105.0s de 120s; faltam 15.0s)
+[autoscale-loop] Iter 28: action=hold svc=authnusers 4->4 streaks=(up=0/2 down=6/3) | hold: cooldown ativo para scale_down (decorridos 116.0s de 120s; faltam 4.0s)
+[autoscale-loop] Iter 29: action=scale_down svc=authnusers 4->2 streaks=(up=0/2 down=7/3) | scale_down acionado (regra AND): cpu_avg(authnusers)=4.46% < 30.00%; error_rate=0.00% <= 0.20%
+[lms-staging] 2026-12-31T10:51:46Z A iniciar scale_down: lms-staging_authnusers 4/4 -> 2 (pedido explícito via CLI)
+[mark-event] 2026-12-31T10:51:46.798Z scale_down_started
+[mark-event] 2026-12-31T10:51:59.019Z scale_down_ready
+[lms-staging] 2026-12-31T10:51:59Z Concluído scale_down: lms-staging_authnusers 4/4 -> 2/2 em 12s (probes=skipped)
+[autoscale-loop] Iter 30: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=1/3) | hold: cooldown ativo para scale_down (decorridos 10.0s de 120s; faltam 110.0s)
+[autoscale-loop] Iter 31: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=2/3) | hold: cooldown ativo para scale_down (decorridos 20.0s de 120s; faltam 100.0s)
+[autoscale-loop] Iter 32: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=3/3) | hold: cooldown ativo para scale_down (decorridos 31.0s de 120s; faltam 89.0s)
+[autoscale-loop] Iter 33: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=4/3) | hold: cooldown ativo para scale_down (decorridos 41.0s de 120s; faltam 79.0s)
+[autoscale-loop] Iter 34: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=5/3) | hold: cooldown ativo para scale_down (decorridos 52.0s de 120s; faltam 68.0s)
+[autoscale-loop] Iter 35: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=6/3) | hold: cooldown ativo para scale_down (decorridos 62.0s de 120s; faltam 58.0s)
+[autoscale-loop] Iter 36: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=7/3) | hold: cooldown ativo para scale_down (decorridos 72.0s de 120s; faltam 48.0s)
+[autoscale-loop] Iter 37: action=hold svc=authnusers 2->2 streaks=(up=0/2 down=8/3) | hold: cooldown ativo para scale_down (decorridos 83.0s de 120s; faltam 37.0s)
+[autoscale-loop] Stop-file detetado (/c/Users/gonca/AppData/Local/Temp/claude/s/458726106680/scratchpad/official/Projeto_2/campaigns/elasticity/results/20261231-103713_c-elast/elastic_r1/.stop-elastic). A terminar.

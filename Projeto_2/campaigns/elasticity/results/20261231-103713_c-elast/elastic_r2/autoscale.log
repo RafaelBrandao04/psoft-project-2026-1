@@ -1,0 +1,4 @@
+[lms-staging] 2026-12-31T11:13:22Z A iniciar scale_up: lms-staging_authnusers 2/2 -> 4 (pedido explícito via CLI)
+[lms-staging] 2026-12-31T11:16:07Z Concluído scale_up: lms-staging_authnusers 2/2 -> 4/4 em 165s (probes=skipped)
+[lms-staging] 2026-12-31T11:18:16Z A iniciar scale_down: lms-staging_authnusers 4/4 -> 2 (pedido explícito via CLI)
+[lms-staging] 2026-12-31T11:18:31Z Concluído scale_down: lms-staging_authnusers 4/4 -> 2/2 em 14s (probes=skipped)
