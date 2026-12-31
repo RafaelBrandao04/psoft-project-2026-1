@@ -113,8 +113,10 @@ services:
             - --providers.swarm.refreshseconds=5
             # Several environments can share a Swarm: each gateway sees only the services of its own stack
             - --providers.swarm.constraints=Label(`com.docker.stack.namespace`,`${STACK}`)
-            # With every replica of a service unhealthy the route stays, and the answer is 503 instead of 404
+            # 503 instead of 404 when a service cannot answer: with every replica unhealthy its route stays; with no
+            # replica left the route disappears, and the one of gateway-fallback.yml takes its requests
             - --providers.swarm.allowemptyservices=true
+            - --providers.file.filename=/etc/traefik/fallback.yml
             # A replica that died does not refuse the connection: do not wait the default 30 s for it
             - --serverstransport.forwardingtimeouts.dialtimeout=500ms
             - --api.dashboard=${GATEWAY_DASHBOARD:-false}
@@ -127,6 +129,9 @@ services:
             - "${GATEWAY_PORT:?}:80"
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock:ro
+        configs:
+            - source: gateway_fallback
+              target: /etc/traefik/fallback.yml
         healthcheck:
             test: ["CMD", "traefik", "healthcheck", "--ping"]
             interval: 5s
@@ -480,6 +485,10 @@ networks:
     data-lendings:
         driver: overlay
         internal: true
+
+configs:
+    gateway_fallback:
+        file: ./gateway-fallback.yml
 
 volumes:
     postgres_books:

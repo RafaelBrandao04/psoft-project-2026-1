@@ -1,0 +1,13 @@
+# With no replica left, a service disappears from the Swarm provider and its routes with it: the clients got a 404, as if
+# the book or the lending did not exist (#56). These routes have no server on purpose, so the gateway answers 503. The
+# priority is the lowest: they only see the requests that no service took.
+http:
+  routers:
+    unavailable:
+      rule: PathRegexp(`^/api/(books|authors|genres|public|users|admin|readers|lendings)(/|$)`)
+      priority: 1
+      service: unavailable
+  services:
+    unavailable:
+      loadBalancer:
+        servers: []
