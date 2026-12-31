@@ -12,13 +12,13 @@ O ADD só fecha quando as medições voltam às decisões. Este documento diz o 
 - **A maior fragilidade não é o desempenho:** uma mensagem de compensação na DLQ deixa dados incoerentes, sem erro visível. Já há um script que o deteta; falta pô-lo a correr no servidor.
 - **A vista física não correspondia ao *deployment*** em seis pontos, já corrigidos.
 
-Todos os números vêm de execuções preliminares, com 1 ou 2 repetições num só computador. As oficiais dependem do servidor (`#45`) e do congelamento do protocolo (`#47`).
+Os números do `TM-01` e do `TM-02` vêm da medição oficial da `#54` (3 repetições). Os restantes vêm de execuções preliminares, com 1 ou 2 repetições num só computador. As oficiais dependem do servidor (`#45`) e do congelamento do protocolo (`#47`).
 
 ## 1. Estado da revisão por decisão
 
 | Decisão | Autor | Hipótese | O que se mediu | Decisão revista | Onde |
 |---|---|---|---|---|---|
-| `TM-01` CQRS, `TM-02` MongoDB | Rafael | Mais 25 % de débito ou menos 25 % no `p95` do que o P1 (`QA-PERF-01`) | Ensaio com 1 repetição: `p95` no pico 19 % menor; livro por ISBN 75 % menor; escritas isoladas do pico | **Mantidas**; o ganho do MongoDB na pesquisa está por provar | [Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões) |
+| `TM-01` CQRS, `TM-02` MongoDB | Rafael | Mais 25 % de débito ou menos 25 % no `p95` do que o P1 (`QA-PERF-01`) | **Refutada** com 3 repetições: débito igual e `p95` no pico 37 % maior do que no P1. Escritas isoladas do pico. Com 5 000 livros, o MongoDB empata com o PostgreSQL com os mesmos índices | **Mantidas** pelo isolamento e pela disponibilidade, e não pela rapidez; num projeto novo, começava-se pelo PostgreSQL | [performance-experiments, secção 4](performance-experiments.md#4-revisão-crítica-das-decisões-add-tm-01tm-03) |
 | `TM-01`, `TM-03`, `TM-04` em falha | Rafael | `QA-AVAIL-01..04` | 0 escritas confirmadas perdidas; falhas contidas | Alterados o consumo sem MongoDB, o *snapshot* e o *gateway* | [availability-experiments](availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura) |
 | `TM-03` API-led e Strangler Fig | Rafael | `QA-API-01..03` | Coleção do P1 (47 pedidos): 0 testes falhados no P2; uma regressão de formato encontrada e corrigida | **Mantida** | [Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões) |
 | `TM-05` compatibilidade, `TM-06` contas | Daniel | `QA-COMPAT-01..02` | 60 interações verificadas; 2 alterações *breaking* bloqueadas | Mantidas | [cdc-contracts](../../ODSOFT/pipelines/cdc-contracts.md) |
@@ -128,7 +128,8 @@ A matriz completa está no [índice, secção 4](../arqsoft-documentation.md#4-m
 
 ## 5. Por fechar
 
-- [ ] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel e Rafael).
+- [x] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel).
+- [ ] Confirmação do Rafael, autor das duas decisões.
 - [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 6 da secção 2.4).
 - [ ] Resposta do PO à proposta para o `QA-ELAST-01` (`#31`).
 - [ ] Revisão cruzada: cada autor confirma a linha das suas decisões na secção 1.

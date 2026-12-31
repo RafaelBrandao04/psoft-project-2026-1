@@ -5,7 +5,7 @@
 > **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Ligação direta:** [`load-testing-staging.md`](load-testing-staging.md) (`ISSUE-25` / `#54`) · [`environments.md`](../provisioning/environments.md) (`ISSUE-14` / `#43`) · `ISSUE-26` (`#55` — Elasticidade, Gonçalo)  
 > **Artefactos executáveis:** [`Projeto_2/infra/scaling/`](../../../infra/scaling/README.md) · [`Projeto_2/campaigns/scaling/`](../../../campaigns/scaling/README.md)  
-> **Estado (`2026-12-29`):** 🟡 **Automação concluída e ensaiada** — as 6 fases da `C-SCALE` correram no Staging local com uma repetição (secção 4.1). Faltam a calibração final da política, com os números oficiais da `#54`, e as execuções oficiais.
+> **Estado (`2026-12-29`):** 🟡 **Automação concluída e ensaiada** — as 6 fases da `C-SCALE` correram no Staging local com uma repetição (secção 4.1). Os [números oficiais da `#54`](load-testing-staging.md#4-ligação-direta-à-issue-28-57--escalabilidade-por-scripts-odsoft-35) já existem. Faltam a calibração final da política e as execuções oficiais.
 
 ---
 
@@ -113,7 +113,7 @@ O que **não** se repetiu foi o `p95` global: 4 réplicas perderam numa ordem e 
 
 **Defeito encontrado sob saturação:** as 17 respostas com erro na medição de 2 réplicas foram *logins* com credenciais válidas que receberam `401` ao fim de `30 s`. Os registos do serviço mostram o *pool* HikariCP esgotado nesse período, e o [`AuthApi`](../../../services/lms-authnusers/src/main/java/pt/psoft/g1/psoftg1/auth/api/AuthApi.java) convertia qualquer `AuthenticationException` em `401`, incluindo falhas internas. A disponibilidade `M4` ficou em 100%, porque só conta `5xx` e falhas de transporte; a `M4u` detetou-o (99,90%). Corrigido depois destas medições: quando as credenciais não chegam a ser verificadas, o *login* responde `503` ([`LoginStatusTest`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/auth/api/LoginStatusTest.java)), confirmado no Staging com a `postgres-users` parada. A espera de `30 s` por uma ligação mantém-se.
 
-### 4.2 Execuções oficiais (`v1.0-frozen`) — *aguarda `#54`*
+### 4.2 Execuções oficiais (`v1.0-frozen`) — *por correr*
 
 | Métrica | Baseline (`2` répl., med. mín–máx) | Pós-scaling (`4` répl., med. mín–máx) | Variação `%` | Leitura (`summarize-run.py`) |
 |---|---:|---:|---:|---|

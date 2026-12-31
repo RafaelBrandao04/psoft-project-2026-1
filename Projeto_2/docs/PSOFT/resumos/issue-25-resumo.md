@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) — `[AMBOS] Campanha de Carga em Staging e Avaliação Comparativa Monólito (P1) vs. Microserviços (P2)`  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
-> **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** 🟡 **Scripts prontos e ensaiados** — as 3 configurações (P1, P2 com 1 instância e Staging com 2 réplicas) correram com 1 repetição, com 0 erros em 28 809 pedidos. O protocolo está congelado (`v1.0-frozen`); faltam as execuções oficiais e a análise final.
+> **Data de atualização:** `2026-12-31`  
+> **Progresso atual:** 🟢 **Campanha oficial feita** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. Falta a revisão do Rafael e do Gonçalo.
 
 ---
 
@@ -63,14 +63,30 @@
 
 ---
 
+## 3-A. Campanha oficial (`2026-12-31`, `v1.0-frozen`)
+
+| O que se mediu | Resultado |
+|---|---|
+| Staging a 20 pedidos/s | `p95` de 108 ms, `p99` de 183 ms, 0 erros: **critério cumprido** |
+| `QA-PERF-01` (P2 25 % melhor do que o P1) | **Não cumprido:** a 60 pedidos/s, `p95` de 86 ms no P1 e de 117 ms no P2 |
+| `QA-PERF-02` e `QA-PERF-03` | Cumpridos |
+| `C-CATALOG`: MongoDB contra PostgreSQL, 5 000 livros | Empate, com índices equivalentes |
+| Ponto de saturação do Staging | Entre 140 e 180 pedidos/s (exploratório); limita o *login* |
+
+**Ficou por medir o débito máximo do P1:** quando se tentou, o portátil já estava muito mais lento do que nas medições oficiais. Não é exigido pelo `QA-PERF-01` a 60 pedidos/s, mas serviria para mostrar se o P2 aguenta mais carga. Para repetir, ver o [`README`](../../../campaigns/load/README.md#ponto-de-saturação-exploratório).
+
+Verificação: 17/17 testes dos scripts e `verify.sh staging` sem falhas, antes e depois da campanha.
+
+---
+
 ## 4. Alinhamento com as rubricas `ODSOFT 3.4` e `ARQSOFT 2.4` (Nível 5: 18–20)
 
 | Requisito da rubrica | Estado | Evidência / Bloqueio |
 |---|---|---|
 | Scripts e perfis de carga versionados + *dataset* controlado | ✅ Pronto | `load-mix.js`, `monolith-bench.yml`, `run-load.sh`, `run-campaign.sh`, `measure_propagation_lag.py` |
-| Execução em *Staging* (`≥2` réplicas, `n = 3`) com latência, débito, erros e recursos | 🟡 Ensaiado (`n = 1`) | Nominal e pico com 0 erros; critério nominal de `p95` não cumprido, por causa do *login*. Falta a ronda oficial |
-| Comparação justa `P1` vs. `P2 (1 inst.)` vs. `P2 (≥2 réplicas)` + `QA-PERF-01..03` | 🟡 Ensaiado (`n = 1`) | Os 3 blocos correram no mesmo *hardware* e a propagação CQRS cumpriu o critério provisório; falta a ronda oficial |
-| Análise de gargalos, variabilidade (`IQR`), limitações (H2 vs. PG+Mongo) e base para `ISSUE-28` | 🟡 Primeira análise feita | O gargalo do ensaio é a autenticação, não o catálogo; a variabilidade só se avalia com `n = 3` |
+| Execução em *Staging* (`≥2` réplicas, `n = 3`) com latência, débito, erros e recursos | ✅ Feito (`n = 3`) | [load-testing-staging](../../ODSOFT/measurement/load-testing-staging.md): critério nominal cumprido, 0 erros |
+| Comparação justa `P1` vs. `P2 (1 inst.)` vs. `P2 (≥2 réplicas)` + `QA-PERF-01..03` | ✅ Feito (`n = 3`) | [performance-experiments](../../ARQSOFT/evaluation/performance-experiments.md): `QA-PERF-01` não cumprido e explicado; `QA-PERF-02` e `QA-PERF-03` cumpridos |
+| Análise de gargalos, variabilidade (`IQR`), limitações (H2 vs. PG+Mongo) e base para `ISSUE-28` | ✅ Feito | O gargalo é a autenticação, e não o catálogo; o `p95` varia 2 % entre repetições em carga nominal e 11 % no pico |
 
 ---
 
@@ -81,12 +97,13 @@
 | 1 | ✅ Limiares fechados como pressupostos do grupo (`Y`, `p95`/`p99`, mix leitura/escrita) | `ISSUE-02` (`#31`) | **Gonçalo** |
 | 2 | ✅ *Host* das campanhas fixado: Staging em Swarm local | `ISSUE-18` (`#47`) | **Daniel** |
 | 3 | ✅ Protocolo congelado em `v1.0-frozen` (`2026-12-30`) **antes** das execuções oficiais (`C1`) | `ISSUE-18` (`#47`) | **Daniel** |
-| 4 | Executar os 3 blocos (`p1`, `staging`, `p2-1replica`) com `run-campaign.sh` (`n = 3`, mesmo *hardware*) + sonda `QA-PERF-03`, arquivando CSV/JSON/MD em `campaigns/load/results/`. Depois, o cenário complementar `C-CATALOG` (protocolo, secção 4.4), cujo script está por escrever | `ISSUE-25` (`#54`) | **Daniel** |
+| 4 | ✅ Executar os 3 blocos (`p1`, `staging`, `p2-1replica`) com `run-campaign.sh` (`n = 3`, mesmo *hardware*) + sonda `QA-PERF-03`, arquivando CSV/JSON/MD em `campaigns/load/results/`. Depois, o cenário complementar `C-CATALOG` (protocolo, secção 4.4), com o [`run-catalog.sh`](../../../campaigns/load/run-catalog.sh) | `ISSUE-25` (`#54`) | **Daniel** |
 | 5 | *(Opcional)* Ligar `./campaigns/load/run-load.sh --target staging --profile nominal --ci-gate` como etapa de carga no pipeline de *Staging* | `ISSUE-15` (`#44`) | **Rafael** + Daniel |
-| 6 | Preencher tabelas e análises críticas em [`load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md), [`performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) e registo de reutilização `C1` em [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md); atualizar índices e submeter à revisão de **Rafael** e **Gonçalo** | `ISSUE-25` (`#54`) | **Daniel** (rev. Rafael + Gonçalo) |
+| 6 | 🟡 Só falta a revisão. Preencher tabelas e análises críticas em [`load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md), [`performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) e registo de reutilização `C1` em [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md); atualizar índices e submeter à revisão de **Rafael** e **Gonçalo** | `ISSUE-25` (`#54`) | **Daniel** (rev. Rafael + Gonçalo) |
 
 ### Passos exatos de fecho
 
 1. ✅ `run-campaign.sh` ensaiado com `v0.10-pre-freeze` contra contentores reais (`2026-12-29`).
-2. Com o protocolo congelado, executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
-3. Preencher os relatórios ODSOFT e ARQSOFT (incluindo o impacto de H2 *in-memory* vs. PostgreSQL+MongoDB+RabbitMQ+Traefik e a revisão de `TM-01..TM-03`), passar os indicadores para `🟢` e fechar a issue `#54` após revisão dos colegas.
+2. ✅ Com o protocolo congelado, executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
+3. ✅ Preencher os relatórios ODSOFT e ARQSOFT (incluindo o impacto de H2 *in-memory* vs. PostgreSQL+MongoDB+RabbitMQ+Traefik e a revisão de `TM-01..TM-03`).
+4. Fechar a issue `#54` depois da revisão dos colegas.

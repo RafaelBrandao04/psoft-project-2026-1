@@ -644,10 +644,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.4` *(30/150)* + `ARQSOFT 2.4` (`ASR-PERF`)
 - **Dependências:** `ISSUE-14`, `ISSUE-18` (e `ISSUE-06`, `ISSUE-08`, `ISSUE-10` só para a comparação P1 vs. P2)
 - **Tarefas:**
-  - [ ] Versionar scripts e perfis de carga (normal e pico `>Y`) em `Projeto_2/campaigns/load/` com datasets reprodutíveis. *(Prontos, com as taxas fixadas na `#31`.)*
-  - [ ] Executar campanha repetível em **Staging** (≥2 réplicas) recolhendo latência (p50/p95/p99), throughput, taxa de erro e recursos (`ODSOFT 3.4`), comparando com critérios de aceitação. *(Ensaiada com 1 repetição; falta a oficial, com `n = 3` e o protocolo congelado.)*
-  - [ ] Executar ensaios comparáveis sobre o **monólito P1** e sobre os **microserviços P2** (1 instância vs. 2+ instâncias) (`ARQSOFT 2.4`). *(As 3 configurações foram ensaiadas com 1 repetição; falta a campanha oficial.)*
-  - [ ] Arquivar resultados brutos e resumos; produzir **interpretação arquitetural** (gargalos, trade-offs, impacto de CQRS/mensageria — `ARQSOFT`) e **interpretação operacional** (variabilidade, repetibilidade, limites — `ODSOFT`).
+  - [x] Versionar scripts e perfis de carga (normal e pico `>Y`) em `Projeto_2/campaigns/load/` com datasets reprodutíveis. *(Taxas fixadas na `#31`.)*
+  - [x] Executar campanha repetível em **Staging** (≥2 réplicas) recolhendo latência (p50/p95/p99), throughput, taxa de erro e recursos (`ODSOFT 3.4`), comparando com critérios de aceitação. *(Feita a `2026-12-31`, com `n = 3` e a `v1.0-frozen`: [critério nominal cumprido](../ODSOFT/measurement/load-testing-staging.md).)*
+  - [x] Executar ensaios comparáveis sobre o **monólito P1** e sobre os **microserviços P2** (1 instância vs. 2+ instâncias) (`ARQSOFT 2.4`). *(As 3 configurações medidas com `n = 3`: [comparação](../ARQSOFT/evaluation/performance-experiments.md).)*
+  - [x] Arquivar resultados brutos e resumos; produzir **interpretação arquitetural** (gargalos, trade-offs, impacto de CQRS/mensageria — `ARQSOFT`) e **interpretação operacional** (variabilidade, repetibilidade, limites — `ODSOFT`). *(Falta a revisão do Rafael e do Gonçalo.)*
 - **Critérios de Aceitação (Nível 5):** Resultados brutos e gráficos reproduzíveis, comparação justa P1 vs. P2 com múltiplas instâncias, análise rigorosa independentemente do ganho percentual obtido.
 
 #### `ISSUE-26` ([#55](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/55)) `[AMBOS]` — Campanha de Elasticidade (Subida e Descida de Carga) e Avaliação `ASR-ELAST`
@@ -681,9 +681,9 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 3.5` *(20/150)*
 - **Dependências:** `ISSUE-14`, `ISSUE-25`
 - **Tarefas:**
-  - [ ] Definir regras/limiares objetivos de scale-up e scale-down (ex.: baseados em latência p95, throughput ou CPU medidos em `ISSUE-25`). *(Política declarativa provisória pronta em [`infra/scaling/policy.json`](../../infra/scaling/policy.json); calibração final aguarda dados de `#54`.)*
+  - [ ] Definir regras/limiares objetivos de scale-up e scale-down (ex.: baseados em latência p95, throughput ou CPU medidos em `ISSUE-25`). *(Política declarativa provisória pronta em [`infra/scaling/policy.json`](../../infra/scaling/policy.json); os dados da `#54` para a calibrar já existem.)*
   - [ ] Criar scripts versionados em `Projeto_2/infra/scaling/` que ajustam automaticamente réplicas em Docker Swarm (subida e descida), registam contagem antes/depois e validam estado saudável das novas réplicas. *(Fase A concluída em [`infra/scaling/`](../../infra/scaling/README.md) com `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh` e auto-testes; ensaiados no Staging local, `2 → 4 → 2` réplicas.)*
-  - [ ] Executar uma **nova medição de carga após o scaling** para validar quantitativamente o efeito da alteração de capacidade. *(Orquestrador pronto em [`campaigns/scaling/run-scaling-campaign.sh`](../../campaigns/scaling/README.md); ensaiado com 1 repetição; a execução oficial aguarda `#54`.)*
+  - [ ] Executar uma **nova medição de carga após o scaling** para validar quantitativamente o efeito da alteração de capacidade. *(Orquestrador pronto em [`campaigns/scaling/run-scaling-campaign.sh`](../../campaigns/scaling/README.md); ensaiado com 1 repetição; falta a execução oficial.)*
   - [ ] Analisar limites, efeitos adversos (ex.: saturação de BD/broker), custos e melhorias na política. *(Base Nível 5 redigida em [`docs/ODSOFT/measurement/scaling-scripts.md`](../ODSOFT/measurement/scaling-scripts.md); já com os resultados do ensaio; refinar com os oficiais.)*
 - **Critérios de Aceitação (Nível 5):** Decisão de scaling diretamente ligada aos números dos testes de carga, script reproduzível, logs antes/depois e nova medição comparada.
 
@@ -697,7 +697,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Dependências:** `ISSUE-03` a `ISSUE-12`, `ISSUE-25` a `ISSUE-27`
 - **Tarefas:**
   - [ ] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais). *(índice e [matriz](../ARQSOFT/arqsoft-documentation.md#4-matriz-de-rastreabilidade) completos; atualizar com as medições oficiais)*
-  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(Iterações 1 e 3 [revistas](../ARQSOFT/evaluation/add-review.md); a disponibilidade foi revista na `#56`, com o `QA-AVAIL-03` medido a `2026-12-30`; faltam `TM-01` e `TM-02` com a carga oficial)*
+  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(Iterações 1 e 3 [revistas](../ARQSOFT/evaluation/add-review.md); a disponibilidade foi revista na `#56`, com o `QA-AVAIL-03` medido a `2026-12-30`; `TM-01` e `TM-02` revistos com a carga oficial a `2026-12-31`, por confirmar pelo Rafael)*
   - [x] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT. *([registo](../ARQSOFT/evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1); a atualizar com o protocolo congelado)*
   - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT.
 - **Critérios de Aceitação (Nível 5):** Documentação coerente 100% alinhada com o código e resultados; zero contradições entre diagramas, ADRs e implementação.

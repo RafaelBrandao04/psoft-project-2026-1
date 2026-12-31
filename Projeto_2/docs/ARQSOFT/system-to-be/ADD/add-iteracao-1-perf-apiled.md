@@ -199,6 +199,8 @@ Cada decisão fica instanciada numa vista (Secção 5) e rastreada até ao drive
 
 ### 3.7 O que as medições disseram destas decisões
 
+> **Atualização (`2026-12-31`, `#54`):** a [medição oficial](../../evaluation/performance-experiments.md#21-resultados-v10-frozen-n--3-noite-de-2026-12-30-para-31), com 3 repetições, substitui os números de desempenho desta secção, que são do ensaio. O `QA-PERF-01` continua por cumprir, e o P1 é mais rápido também no pico (86 ms contra 117 ms) e na consulta por ISBN. Os outros dois cenários continuam cumpridos. A pergunta sobre o catálogo grande [está respondida](../../evaluation/performance-experiments.md#24-pesquisa-num-catálogo-grande-c-catalog): o MongoDB empata com o PostgreSQL com índices equivalentes. A [revisão das decisões](../../evaluation/performance-experiments.md#4-revisão-crítica-das-decisões-add-tm-01tm-03) está no relatório da experiência.
+
 **Desempenho.** Ensaio do Daniel em `2026-12-29`, com **1 repetição**, 10 livros e 60 pedidos/s no pico ([dados](../../evaluation/performance-experiments.md#23-ensaio-preliminar-de-2026-12-29-v010-pre-freeze-n--1)). Os *logins* saíam em rajadas, o que aumenta as latências totais das três configurações. São indicações, e não conclusões:
 
 | Cenário | P1 | P2, 2 réplicas | Leitura |
