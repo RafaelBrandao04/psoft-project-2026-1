@@ -1,0 +1,3 @@
+[lms-staging] 13:08:24Z lendings: lms-lendings:f503465 -> lms-lendings:f503465-hangs
+[lms-staging] 13:10:37Z update not applied: lms-staging_lendings rollback_completed
+[lms-staging] 13:10:37Z ERROR: lms-lendings not updated: the previous image stays

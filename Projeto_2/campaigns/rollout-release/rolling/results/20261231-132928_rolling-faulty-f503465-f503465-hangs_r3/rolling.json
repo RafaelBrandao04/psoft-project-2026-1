@@ -1,0 +1,77 @@
+{
+  "from_image": "lms-lendings:f503465",
+  "to_image": "lms-lendings:f503465-hangs",
+  "expected": "rolled_back",
+  "outcome": "rolled_back",
+  "as_expected": true,
+  "update_seconds": 138,
+  "new_version_ready_after_seconds": [
+    46
+  ],
+  "first_request_on_new_version_seconds": 47,
+  "coexistence_seconds": 24,
+  "healthy_replicas_during_update": {
+    "min": 1,
+    "max": 3
+  },
+  "requests": 2022,
+  "failed": 27,
+  "availability_percent": 98.665,
+  "requests_by_operation": {
+    "average": 1016,
+    "lend": 200,
+    "return": 197,
+    "search": 609
+  },
+  "failures_by_operation": {
+    "return": {
+      "no answer (1050)": 3
+    },
+    "search": {
+      "no answer (1050)": 10
+    },
+    "lend": {
+      "no answer (1050)": 3
+    },
+    "average": {
+      "no answer (1050)": 11
+    }
+  },
+  "failures_seconds_from_update": [
+    74,
+    74,
+    74,
+    75,
+    75,
+    75,
+    75,
+    75,
+    76,
+    76,
+    76,
+    76,
+    77,
+    77,
+    77,
+    77,
+    78,
+    78,
+    78,
+    78,
+    78,
+    79,
+    79,
+    79,
+    80,
+    80,
+    80
+  ],
+  "answered_by_version": {
+    "from": 1914,
+    "to": 108
+  },
+  "server_errors_by_version": {},
+  "lendings_confirmed": 197,
+  "lendings_in_database": 197,
+  "confirmed_lendings_lost": 0
+}

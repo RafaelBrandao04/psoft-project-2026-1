@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2026-12-31T13:29:39.567Z,lendings_before,"11424"
+2026-12-31T13:30:16.668Z,update_started,"lms-lendings:f503465 -> lms-lendings:f503465-hangs"
+2026-12-31T13:32:35.092Z,update_finished,"rolled_back"

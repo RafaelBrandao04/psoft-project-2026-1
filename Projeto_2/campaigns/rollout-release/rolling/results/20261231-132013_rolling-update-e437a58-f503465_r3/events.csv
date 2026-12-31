@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2026-12-31T13:20:24.290Z,lendings_before,"10889"
+2026-12-31T13:21:01.088Z,update_started,"lms-lendings:e437a58 -> lms-lendings:f503465"
+2026-12-31T13:28:51.483Z,update_finished,"accepted"

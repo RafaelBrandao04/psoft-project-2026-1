@@ -1,0 +1,2 @@
+[collect-metrics] Início: output=C:\Users\gonca\AppData\Local\Temp\claude\s\458726106680\scratchpad\official\Projeto_2\campaigns\rollout-release\rolling\results\20261231-132928_rolling-faulty-f503465-f503465-hangs_r3\container-metrics.csv mode=swarm interval=5.0s duration=0.0s probes=0
+[collect-metrics] Concluído: 135 linhas gravadas em C:\Users\gonca\AppData\Local\Temp\claude\s\458726106680\scratchpad\official\Projeto_2\campaigns\rollout-release\rolling\results\20261231-132928_rolling-faulty-f503465-f503465-hangs_r3\container-metrics.csv
