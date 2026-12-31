@@ -66,8 +66,8 @@ As condições dos ensaios estão nos [cenários de avaliação operacional](../
 | **QA-ELAST-03** | Leitores e bibliotecários | Uma procura que as réplicas existentes conseguem servir, mesmo acima de `Y` | Política de escala | *Staging*, 2 réplicas | O sistema não acrescenta réplicas | 0 mudanças de escala; no ciclo completo, no máximo uma subida e uma descida por serviço |
 
 - **O QA-ELAST-03 é a parte "parcimoniosa" do requisito.** Reagir a `Y` por si só gastaria recursos sem necessidade. A escala reage à saturação (tempo de resposta, CPU, erros), e não ao número de pedidos.
-- **Os 60 s não foram cumpridos.** Na [`#55`](../evaluation/elasticity-experiments.md) a subida demorou 146 s, dos quais 92 a 103 s só de arranque. O valor mantém-se: mudá-lo para caber no resultado tirava-lhe o sentido. O documento explica porquê e o que o faria cumprir.
-- **Os 120 s também são exigentes.** A política atual espera por três amostras seguidas abaixo do limiar antes de descer. É o preço de evitar que o sistema suba e desça sem parar.
+- **Os 60 s não foram cumpridos.** Na [`#55`](../evaluation/elasticity-experiments.md) a subida demorou 109 a 200 s em três repetições, dos quais 66 a 161 s só de arranque. O valor mantém-se: mudá-lo para caber no resultado tirava-lhe o sentido. O documento explica porquê e o que o faria cumprir.
+- **Os 120 s só foram cumpridos numa das três repetições** (89 · 164 · 131 s). A política espera 120 s depois de as réplicas novas ficarem prontas antes de as poder retirar. É o preço de evitar que o sistema suba e desça sem parar.
 
 ## 5. Todos os cenários
 

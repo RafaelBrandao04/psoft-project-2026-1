@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-05` ([#34](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/34)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Gonçalo Neto (`1260529`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Messaging**, **Saga**)  
-> **Estado:** 🟢 **Desenho fechado e implementado.** 🟡 Falta corrigir um caso de ordem dos eventos no `lms-books` (secção 4.1), e a elasticidade, medida na [`#55`](../../evaluation/elasticity-experiments.md), falha os tempos definidos (secção 4.4).
+> **Estado:** 🟢 **Desenho fechado e implementado.** 🟡 A elasticidade, medida na [`#55`](../../evaluation/elasticity-experiments.md), falha os tempos definidos (secção 4.4).
 
 Esta é a última das três iterações do P2. A [Iteração 1](add-iteracao-1-perf-apiled.md) (Rafael) decompôs o sistema e a [Iteração 2](add-iteracao-2-avail-compat.md) (Daniel) isolou as falhas e tornou fiável a publicação de eventos. Esta decide **como a capacidade acompanha a procura** (`TM-07`), **como os serviços comunicam** (`TM-08`) e **como uma operação que atravessa serviços fica consistente** (`TM-09`).
 
@@ -116,7 +116,7 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 - **Motivation:** O gargalo não é o serviço com mais pedidos. No ensaio era o `lms-authnusers`, pelo bcrypt, e não o catálogo. Escalar por serviço e pela saturação, em vez de pelo número de pedidos, é o que torna a solução parcimoniosa.
 - **Alternatives:** A7.1, A7.2, A7.3 (tabela acima).
 - **Pending issues:**
-  - **O arranque não cabe no cenário.** O `QA-ELAST-01` pede réplicas saudáveis em 60 s; na [campanha da `#55`](../../evaluation/elasticity-experiments.md) foram 146 s, dos quais 92 a 103 s só de arranque (secção 4.4).
+  - **O arranque não cabe no cenário.** O `QA-ELAST-01` pede réplicas saudáveis em 60 s; na [campanha da `#55`](../../evaluation/elasticity-experiments.md) foram 109 a 200 s, dos quais 66 a 161 s só de arranque (secção 4.4).
   - **Os limiares são provisórios** e serão calibrados com a `#54`.
   - **O laço de escala é um processo externo.** Se parar, o sistema fica com as réplicas que tiver: continua a servir, mas deixa de ser elástico.
   - **Um só nó.** Libertar réplicas dá recursos aos vizinhos, mas não desliga máquinas. A poupança em custo só aparece com vários nós.
@@ -136,7 +136,7 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 - **Alternatives:** A8.1, A8.2, A8.3.
 - **Pending issues:**
   - **O *broker* tem uma só instância.** Com ele parado nada se perde, porque os eventos esperam na Outbox ([`QA-AVAIL-02`](../../evaluation/availability-experiments.md)), mas as Sagas não avançam e as cópias atrasam-se. Um *cluster* com *quorum queues* precisa de três nós.
-  - **O inventário do `lms-books` ainda depende da ordem** em casos raros (secção 4.1).
+  - **A ordem dos eventos** falhava em dois consumidores, já corrigidos (secção 4.1). Um consumidor novo tem de cumprir a mesma regra.
   - **As DLQ são esvaziadas à mão.** O [`messaging-check.sh`](../../../ODSOFT/provisioning/environments.md#41-alertas-de-eventos-presos) avisa quando uma mensagem lá chega, mas só enquanto estiver a correr.
   - **Um evento difícil atrasa os seguintes:** as repetições são feitas em memória pelo próprio consumidor, que fica até 15 s parado nesse evento. Com 2 réplicas, metade da fila continua a andar.
 
@@ -158,8 +158,8 @@ Diagramas: [`ALT_TM07_Elasticity`](../Alternativas/ALT_TM07_Elasticity.png) e [`
 
 | Decisão | Concretização | Evidência | Estado |
 |---|---|---|---|
-| `TM-07` | [`infra/scaling`](../../../../infra/scaling/), réplicas em [`stack.yml`](../../../../infra/environments/stack.yml) (`#57`, `#43`) | Campanha da [`#55`](../../evaluation/elasticity-experiments.md), 2 repetições: a 60 pedidos/s não escala; a 180 escala só o gargalo, de 2 para 4, e volta, sem oscilar | 🟡 Funciona, mas falha os tempos do `QA-ELAST-01` e do `QA-ELAST-02`; medido num só *host* |
-| `TM-08` | `RabbitmqConfig` e `shared/outbox` nos quatro serviços | Topologia lida de um *broker* real; 15 contratos verificados na CI (`#41`); falha do *broker* medida (`#56`) | 🟡 Em uso; falta corrigir um caso de ordem no `lms-books` (secção 4.1) |
+| `TM-07` | [`infra/scaling`](../../../../infra/scaling/), réplicas em [`stack.yml`](../../../../infra/environments/stack.yml) (`#57`, `#43`) | Campanha da [`#55`](../../evaluation/elasticity-experiments.md), 3 repetições oficiais: a 60 pedidos/s não escala; a 180 escala só o gargalo, de 2 para 4, e volta, sem oscilar | 🟡 Funciona, mas falha os tempos do `QA-ELAST-01` e do `QA-ELAST-02`; medido num só *host* |
+| `TM-08` | `RabbitmqConfig` e `shared/outbox` nos quatro serviços | Topologia lida de um *broker* real; 15 contratos verificados na CI (`#41`); falha do *broker* medida (`#56`) | 🟢 Em uso; casos de ordem corrigidos (secção 4.1) |
 | `TM-09` | `GenreConsolidationService` (RF1), `ReaderClosureSagaService` (RF2), `BookCopyLossService` (RF3) | Testes de sucesso, recusa, prazo e confirmação tardia, e execução real de cada RF (secção 7 de cada documento) | 🟢 |
 
 ---
@@ -338,15 +338,15 @@ O último caso é o menos óbvio e resulta diretamente de ter várias réplicas:
 
 ### 4.4 Elasticidade: o que as medições mostraram e quanto custa
 
-**Campanha da `#55`** (`2026-12-30`, 2 repetições, pico de 180 pedidos/s; [interpretação](../../evaluation/elasticity-experiments.md)):
+**Campanha oficial da `#55`** (`2026-12-31`, 3 repetições, pico de 180 pedidos/s; [interpretação](../../evaluation/elasticity-experiments.md)):
 
-| Cenário | Medido (r1 · r2) | Hipótese |
+| Cenário | Medido (r1 · r2 · r3) | Hipótese |
 |---|---|---|
-| `QA-ELAST-01` (subir em ≤ 60 s) | 145 s · 146 s; erros 0,11 % · 1,05 % | Refutada |
-| `QA-ELAST-02` (descer em ≤ 120 s) | 124 s · 132 s; memória libertada, 0 erros da retirada | Refutada no tempo, por pouco |
-| `QA-ELAST-03` (não escalar a 60 pedidos/s) | 0 · 0 mudanças | Confirmada |
+| `QA-ELAST-01` (subir em ≤ 60 s) | 109 · 200 · 165 s; erros 0 · 2,64 · 1,96 % | Refutada |
+| `QA-ELAST-02` (descer em ≤ 120 s) | 89 · 164 · 131 s; memória libertada, 0 erros da retirada | Refutada no tempo: só uma cumpre |
+| `QA-ELAST-03` (não escalar a 60 pedidos/s) | 0 · 0 · 0 mudanças | Confirmada |
 
-**O `TM-07` mantém-se, com uma condição:** só há elasticidade útil se houver CPU livre onde arrancar as réplicas. Sem ela, a configuração elástica serviu pior do que a fixa nas duas repetições.
+**O `TM-07` mantém-se, com uma condição:** só há elasticidade útil se houver CPU livre onde arrancar as réplicas. Sem ela, a configuração elástica serviu pior do que a fixa nas três repetições. Numa delas, a sobrecarga também esgotou a memória de uma réplica da configuração fixa: além de escalar, é preciso limitar os pedidos em espera.
 
 Ensaio anterior do Daniel (`#57`, `2026-12-29`, 1 repetição, Staging num portátil; [dados e método](../../../ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)):
 
@@ -365,7 +365,7 @@ A última linha é a conclusão mais importante. Acrescentar réplicas só aumen
 |---|---|---|
 | Memória | 300–550 MB, mesmo sem pedidos | O *host* de 8 GB não suporta dois serviços no máximo ao mesmo tempo com segurança |
 | Ligações ao PostgreSQL | Até 10 (valor por omissão do HikariCP) | 100 por servidor: 4 réplicas usam 40, e uma *release* em paralelo pode somar outras tantas |
-| Arranque | Cerca de 1 minuto de CPU intensa | Agrava a falta de CPU precisamente durante o pico |
+| Arranque | 1 a 3 minutos de CPU intensa | Agrava a falta de CPU precisamente durante o pico |
 | Operação | Um processo externo a decidir | Tem de estar vigiado |
 
 **Estimativa da poupança:** com um pico de 15 minutos por dia, manter um serviço em 4 réplicas são 96 horas de réplica por dia. Com elasticidade são cerca de 48,5 (2 réplicas o dia todo, mais 2 durante o pico), metade. É um cálculo e não uma medição, e supõe que o pico é diário; se for mais raro, a poupança só se aproxima um pouco mais dos 50 %.
@@ -379,7 +379,8 @@ A última linha é a conclusão mais importante. Acrescentar réplicas só aumen
 **Melhorias identificadas** (avaliadas, com a decisão sobre cada uma, na [revisão da `#58`](../../evaluation/add-review.md#2-iteração-3-à-luz-dos-resultados))
 
 1. **Cumprir os 60 s:** manter uma terceira réplica preparada nas horas de maior procura, ou reduzir o arranque (imagem nativa, *CDS*). A primeira gasta memória; a segunda muda o processo de *build*. A `#55` mostrou que afinar os limiares não chega.
-   - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*. Feito em `2026-12-30`; pelos registos, poupa cerca de 21 s, e falta medir.
+   - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*. Feito em `2026-12-30` e confirmado na campanha oficial, mas não chega: falta contar o *cooldown* a partir da decisão, e não de as réplicas ficarem prontas.
+   - **Limitar os *logins* em espera**, para a sobrecarga acabar em recusas rápidas e não em falta de memória.
    - **Não escalar sem CPU livre** no *host*.
 2. **Usar a profundidade das filas como gatilho** para os serviços cujo trabalho chega por eventos.
 3. **Um limite global de réplicas** no *host*, em vez de um por serviço.
@@ -432,7 +433,8 @@ O serviço segue as mesmas quatro camadas da Clean Architecture. Não chama nenh
 - [x] Análise crítica de consistência eventual, idempotência e isolamento.
 - [x] Vistas N3 do `lms-lendings` e diagramas de alternativas (`drawio/` + PNG).
 - [x] Corrigir o caso de ordem dos eventos encontrado no `lms-lendings` (secção 4.1).
-- [ ] Corrigir o caso de ordem dos eventos encontrado no `lms-books` (secção 4.1, Rafael).
+- [x] Corrigir o caso de ordem dos eventos encontrado no `lms-books` (secção 4.1, Rafael).
 - [x] Medir os cenários `QA-ELAST-01..03` (`#55`): dois falham no tempo, um confirma-se.
 - [x] Rever `TM-07`, `TM-08` e `TM-09` com esses resultados ([`#58`](../../evaluation/add-review.md)).
-- [ ] Repetir a medição num *host* com folga (`#45`).
+- [x] Repetir a medição com o protocolo congelado (`#55`, 3 repetições): mesmas conclusões.
+- [ ] Repetir num *host* com folga (`#45`).

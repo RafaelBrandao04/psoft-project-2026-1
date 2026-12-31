@@ -12,7 +12,7 @@ O ADD só fecha quando as medições voltam às decisões. Este documento diz o 
 - **A maior fragilidade não é o desempenho:** uma mensagem de compensação na DLQ deixa dados incoerentes, sem erro visível. Já há um script que o deteta; falta pô-lo a correr no servidor.
 - **A vista física não correspondia ao *deployment*** em seis pontos, já corrigidos.
 
-Os números do `TM-01` e do `TM-02` vêm da medição oficial da `#54` (3 repetições). Os restantes vêm de execuções preliminares, com 1 ou 2 repetições num só computador. As oficiais dependem do servidor (`#45`) e do congelamento do protocolo (`#47`).
+Os números do `TM-01`, do `TM-02` (`#54`) e do `TM-07` (`#55`) vêm de medições oficiais, com 3 repetições e o protocolo `v1.0-frozen`. Os restantes vêm de execuções preliminares, com 1 ou 2 repetições. Todas foram feitas em computadores do grupo, e não num servidor (`#45`).
 
 ## 1. Estado da revisão por decisão
 
@@ -30,35 +30,36 @@ Os números do `TM-01` e do `TM-02` vêm da medição oficial da `#54` (3 repeti
 
 ### 2.1 `TM-07` — Escala horizontal por serviço
 
-| Cenário | Pedido | Medido (r1 · r2) | Porque falhou |
+| Cenário | Pedido | Medido (r1 · r2 · r3) | Porque falhou |
 |---|---|---|---|
-| `QA-ELAST-01` | Réplicas saudáveis em ≤ 60 s | 145 s · 146 s | Só o arranque são 92 a 103 s |
-| `QA-ELAST-02` | De volta a 2 em ≤ 120 s | 124 s · 132 s | O *cooldown* e a contagem das amostras somam-se |
-| `QA-ELAST-03` | Não escalar a 60 pedidos/s | 0 · 0 mudanças | Não falhou |
+| `QA-ELAST-01` | Réplicas saudáveis em ≤ 60 s | 109 · 200 · 165 s | Só o arranque são 66 a 161 s, conforme a CPU livre |
+| `QA-ELAST-02` | De volta a 2 em ≤ 120 s | 89 · 164 · 131 s | O *cooldown* conta desde que as réplicas ficam prontas: se elas se atrasam, a descida também |
+| `QA-ELAST-03` | Não escalar a 60 pedidos/s | 0 · 0 · 0 mudanças | Não falhou |
 
 **As alternativas rejeitadas, revistas com os dados:**
 
 | Alternativa | Resolvia o problema medido? |
 |---|---|
 | A7.1 Escala vertical | Não neste *host*: não havia CPU livre para dar. Num servidor com folga também não evitava o arranque: mudar os limites reinicia o contentor |
-| A7.2 Capacidade fixa | **Em parte.** Serviu melhor o pico de 3 minutos, porque não gastou CPU a arrancar. Com 2 réplicas chegou aos 160 pedidos/s, quatro vezes o `Y` assumido. Mantê-la em 4 réplicas de tudo não cabe na memória |
+| A7.2 Capacidade fixa | **Em parte.** Serviu melhor o pico de 3 minutos, porque não gastou CPU a arrancar. Com 2 réplicas chegou aos 160 pedidos/s, quatro vezes o `Y` assumido, mas a 180 saturou em 2 das 3 repetições. Mantê-la em 4 réplicas de tudo não cabe na memória |
 | A7.3 Kubernetes com HPA | Não: o tempo perdido é o da JVM, e esse seria igual |
 
-**Decisão:** 2 réplicas fixas servem a procura prevista, e a escala automática fica para subidas longas. Os picos assumidos duram 15 minutos: demorar 146 s a reagir gasta 16 % do pico, contra 81 % no teste de 3 minutos.
+**Decisão:** 2 réplicas fixas servem a procura prevista, e a escala automática fica para subidas longas. Os picos assumidos duram 15 minutos: demorar 165 s a reagir (mediana) gasta 18 % do pico, contra 92 % no teste de 3 minutos.
 
 **Melhorias avaliadas:**
 
 | Melhoria | Efeito esperado | Custo | Decisão |
 |---|---|---|---|
-| Contar as amostras de CPU baixa durante o *cooldown* | Menos 21 s, pelos registos: cerca de 103 s · 111 s, dentro dos 120 | Uma alteração ao laço de escala | **Fazer** (`#57`) |
+| Contar as amostras de CPU baixa durante o *cooldown* | Tira a espera no fim do *cooldown*, cerca de 21 s | Uma alteração ao laço de escala | **Feita** (`#57`) e confirmada na campanha oficial; não chega para os 120 s |
+| Contar o *cooldown* da descida a partir da decisão de subir | Pelos registos, descida em cerca de 47 · 90 · 89 s, dentro dos 120 | Menos proteção contra a oscilação; mantêm-se as 3 amostras seguidas | **Propor** (`#57`), a ensaiar |
 | Não escalar sem CPU livre no *host* | Evita o caso em que escalar piorou o serviço | Ler a CPU do nó antes de decidir | **Fazer** (`#57`) |
 | Limite global de réplicas | Impede dois serviços no máximo ao mesmo tempo num *host* de 8 GB | Uma regra na política | **Fazer**, com a anterior |
 | Terceira réplica permanente do `lms-authnusers` | Adia a saturação; não acelera a escala | Cerca de 420 MiB sempre ocupados | **Não fazer:** paga todos os dias um pico raro, contra o `ASR-ELAST` |
-| Arranque mais curto (CDS ou imagem nativa) | Único caminho para os 60 s, mas ainda exige decidir mais depressa: a deteção gasta 44 a 53 s | Muda o *build* dos 4 serviços | **Adiar:** medir primeiro num servidor com folga (`#45`) |
-| Limitar *logins* simultâneos e a espera pela BD | Recusa rápida em vez de uma fila de 30 s | Alguns pedidos recusados no pico | **Propor** ao `lms-authnusers` |
+| Arranque mais curto (CDS ou imagem nativa) | Único caminho para os 60 s, mas ainda exige decidir mais depressa: a deteção gasta cerca de 40 s | Muda o *build* dos 4 serviços | **Adiar:** medir primeiro num servidor com folga (`#45`) |
+| Limitar *logins* simultâneos e a espera pela BD | Recusa rápida em vez de uma fila de 30 s, que numa repetição esgotou a memória e derrubou uma réplica | Alguns pedidos recusados no pico | **Propor** ao `lms-authnusers`, como primeira melhoria |
 | Profundidade das filas como gatilho | Vê a saturação que o `p95` esconde | Ler as métricas do *broker* | **Adiar:** nenhuma medição mostrou filas a crescer por falta de réplicas |
 
-**O cenário também deve ser revisto.** Os 60 s são um pressuposto do grupo, definido antes de conhecer o arranque. Propomos ao PO (`#31`) 180 s para picos de 15 minutos. O resultado medido continua registado como falha até haver resposta: não se muda a meta para passar.
+**O cenário também deve ser revisto.** Os 60 s são um pressuposto do grupo, definido antes de conhecer o arranque. Propomos ao PO (`#31`) 180 s para picos de 15 minutos: 2 das 3 repetições oficiais cumpriam-nos, e a terceira (200 s) mostra que também não estão garantidos sem CPU livre. O resultado medido continua registado como falha até haver resposta: não se muda a meta para passar.
 
 ### 2.2 `TM-08` — *Messaging* via RabbitMQ
 
@@ -83,9 +84,10 @@ Os números do `TM-01` e do `TM-02` vêm da medição oficial da `#54` (3 repeti
 | 1 | Alertas para as DLQ e para a Outbox `FAILED` | Coerência dos dados | Gonçalo: script feito e ensaiado; falta a execução contínua no servidor (`#45`) |
 | 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael: feito em `2026-12-30`, com testes de todas as ordens possíveis |
 | 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | Feito nos quatro serviços em `2026-12-30`: `lms-lendings` (Gonçalo), `lms-books` (Rafael), `lms-readers` e `lms-authnusers` (Daniel) |
-| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`): amostras no *cooldown* feitas, por medir; faltam a condição de CPU e o limite global |
+| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`): amostras no *cooldown* feitas e medidas; faltam a condição de CPU, o limite global e contar o *cooldown* desde a decisão |
 | 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
-| 6 | Uma fila por canal de notificação no `lms-readers` | `QA-AVAIL-03`: um canal lento não atrasa os outros | Daniel; o [ensaio](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo) está pronto a repetir |
+| 6 | Limitar os *logins* em espera pela BD | O `lms-authnusers` em sobrecarga: evita a fila de 30 s e a falta de memória | Daniel (proposta) |
+| 7 | Uma fila por canal de notificação no `lms-readers` | `QA-AVAIL-03`: um canal lento não atrasa os outros | Daniel; o [ensaio](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo) está pronto a repetir |
 
 ## 3. Coerência entre diagramas, decisões e código
 
@@ -123,13 +125,13 @@ A matriz completa está no [índice, secção 4](../arqsoft-documentation.md#4-m
 | Vistas | `ALT_TM07`, `VF_N2` | `ALT_TM09`, `VP_N1`–`N3` e estados |
 | Código | [`policy.json`](../../../infra/scaling/policy.json), [`autoscale-loop.sh`](../../../infra/scaling/autoscale-loop.sh), [`stack.yml`](../../../infra/environments/stack.yml) | `BookCopyLossService`, `LendingSagaEventsConsumer`, `BookCopyLossTimeoutScheduler` |
 | Contratos | Não altera nenhum | *Pacts* 7, 8, 10 e 11 da [matriz](../../ODSOFT/pipelines/cdc-contracts.md) |
-| Evidência | [Campanha `C-ELAST`](../../../campaigns/elasticity/results/20261230-151840_c-elast/campaign-summary.md) | [Testes e execução real](../system-to-be/functional-requirements/rf3-perda-exemplar.md) |
+| Evidência | [Campanha `C-ELAST`](../../../campaigns/elasticity/results/20261231-103713_c-elast/campaign-summary.md) | [Testes e execução real](../system-to-be/functional-requirements/rf3-perda-exemplar.md) |
 | Conclusão | Mantida, com âmbito menor (secção 2.1) | Cumprida; o alerta das DLQ existe, mas o reenvio é manual (secção 2.3) |
 
 ## 5. Por fechar
 
 - [x] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel).
 - [ ] Confirmação do Rafael, autor das duas decisões.
-- [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 6 da secção 2.4).
+- [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 7 da secção 2.4).
 - [ ] Resposta do PO à proposta para o `QA-ELAST-01` (`#31`).
 - [ ] Revisão cruzada: cada autor confirma a linha das suas decisões na secção 1.
