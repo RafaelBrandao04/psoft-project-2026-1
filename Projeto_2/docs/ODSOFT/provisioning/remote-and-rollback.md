@@ -102,7 +102,7 @@ Atualizações do `lms-authnusers` com 2 réplicas e *logins* contínuos pelo *g
 |---|---|---|
 | Desistir aos 120 s | Uma versão boa foi revertida quando tudo arrancou ao mesmo tempo | Prazo de 300 s |
 | `monitor` de 60 s, sem `delay`, paragem de 40 s | A versão que bloqueia foi **aceite**: a falha só contou aos 91 s, já com as duas réplicas trocadas. 361 de 645 pedidos falharam | `delay` e `monitor` de 90 s, paragem de 20 s. O mesmo caso passou a 1 falha em 466 |
-| `delay` e `monitor` de 90 s | Uma versão que bloqueia 20 s depois de pronta só contou como falhada quando a vigilância acabava: 1097 de 4122 pedidos falharam ([ensaio da `#50`](../rollout-release/rolling-update.md#22-o-que-os-ensaios-mudaram)) | 120 s. O mesmo caso passou a 27 e 24 falhas |
+| `delay` e `monitor` de 90 s | Uma versão que bloqueia 20 s depois de pronta só contou como falhada quando a vigilância acabava: 1097 de 4122 pedidos falharam ([ensaio da `#50`](../rollout-release/rolling-update.md#22-o-que-os-ensaios-mudaram)) | 120 s. O mesmo caso passou a 24 a 27 falhas |
 
 O preço é o tempo: uma atualização boa demora cerca de 8 min nesta máquina, dos quais 4 são de vigilância. Os resultados de 4.2 são anteriores a esta última mudança.
 

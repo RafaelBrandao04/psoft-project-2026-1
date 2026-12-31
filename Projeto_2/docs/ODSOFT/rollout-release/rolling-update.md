@@ -44,16 +44,73 @@ A política e o porquê de cada valor estão em [remote-and-rollback.md](../prov
 
 ## 2. Resultados
 
-Ensaios de 29/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`), com cerca de 10 pedidos por segundo: consultas, empréstimos e devoluções reais pelo *gateway*. Reproduzir: `./campaigns/rollout-release/rolling/run-rolling.sh staging <update|faulty|back> <de> <para> <n>`, 5 a 10 min.
+Campanha oficial de 31/12/2026, com o protocolo `v1.0-frozen` e 3 repetições por caso, no *staging* local (Swarm, 2 réplicas do `lms-lendings`). O tráfego é de cerca de 10 pedidos por segundo: consultas, empréstimos e devoluções reais pelo *gateway*. Reproduzir: `./campaigns/rollout-release/rolling/run-rolling.sh staging <update|faulty|back> <de> <para> <n>`, 5 a 10 min.
 
 | Versão | O que é |
 |---|---|
-| v1 | A anterior a esta issue: sem paragem ordenada nem funcionalidade nova |
-| v2 | Com ambas |
-| v3 | O código da v2 com outra etiqueta: isola a troca de réplicas |
-| v3-hangs | A v3, que bloqueia 20 s depois de ficar pronta |
+| `e437a58` | O código anterior a esta issue: sem paragem ordenada nem funcionalidade nova |
+| `f503465` | O código atual, com ambas |
+| `f503465-hangs` | A atual, que bloqueia 20 s depois de ficar pronta |
 
-### 2.1 Com a política atual (vigilância de 120 s)
+### 2.1 Campanha oficial
+
+| Troca | Execução | Resultado | Duração | Réplicas saudáveis | Pedidos falhados | Empréstimos confirmados e perdidos |
+|---|---|---|---:|---:|---:|---:|
+| Anterior → atual | [r1](../../../campaigns/rollout-release/rolling/results/20261231-123602_rolling-update-e437a58-f503465_r1/rolling.md) | Aceite | 431 s | 2 a 3 | **2 de 4959** (0,04 %) | 0 de 495 |
+| Anterior → atual | [r2](../../../campaigns/rollout-release/rolling/results/20261231-125825_rolling-update-e437a58-f503465_r2/rolling.md) | Aceite | 466 s | 2 a 3 | 0 de 5312 | 0 de 530 |
+| Anterior → atual | [r3](../../../campaigns/rollout-release/rolling/results/20261231-132013_rolling-update-e437a58-f503465_r3/rolling.md) | Aceite | 470 s | 2 a 3 | 0 de 5355 | 0 de 535 |
+| Atual → anterior (regresso) | [r1](../../../campaigns/rollout-release/rolling/results/20261231-124930_rolling-back-f503465-e437a58_r1/rolling.md) | Aceite | 451 s | 2 a 3 | 0 de 5166 | 0 de 517 |
+| Atual → anterior (regresso) | [r2](../../../campaigns/rollout-release/rolling/results/20261231-131113_rolling-back-f503465-e437a58_r2/rolling.md) | Aceite | 455 s | 2 a 3 | 0 de 5195 | 0 de 518 |
+| Atual → anterior (regresso) | [r3](../../../campaigns/rollout-release/rolling/results/20261231-133312_rolling-back-f503465-e437a58_r3/rolling.md) | Aceite | 458 s | 2 a 3 | 0 de 5223 | 0 de 521 |
+| Atual → atual que bloqueia | [r1](../../../campaigns/rollout-release/rolling/results/20261231-124436_rolling-faulty-f503465-f503465-hangs_r1/rolling.md) | Revertida | 211 s | 1 a 3 | 24 de 2752 (0,9 %) | 0 de 272 |
+| Atual → atual que bloqueia | [r2](../../../campaigns/rollout-release/rolling/results/20261231-130736_rolling-faulty-f503465-f503465-hangs_r2/rolling.md) | Revertida | 134 s | 1 a 3 | 25 de 1983 (1,3 %) | 0 de 197 |
+| Atual → atual que bloqueia | [r3](../../../campaigns/rollout-release/rolling/results/20261231-132928_rolling-faulty-f503465-f503465-hangs_r3/rolling.md) | Revertida | 138 s | 1 a 3 | 27 de 2022 (1,3 %) | 0 de 197 |
+
+- **Continuidade.** Nas seis trocas entre versões boas falharam 2 de 31 210 pedidos. Houve sempre pelo menos 2 réplicas saudáveis, e as duas versões responderam em simultâneo durante 156 a 165 s. O critério do cenário [`OP-UPD-01`](../measurement/evaluation-scenarios.md), 0 erros, cumpre-se em cinco das seis.
+- **Os 2 pedidos falhados** são respostas `504` da última réplica da versão anterior, no momento em que saiu. É a versão que não tem paragem ordenada. O empréstimo que falhou não ficou gravado.
+- **Regresso à versão anterior.** A versão anterior funcionou com a base de dados já alterada pela atual: as tabelas novas ficam lá e são ignoradas.
+- **Falha controlada.** O Swarm reverteu sozinho nas três execuções. Uma réplica boa esteve sempre em serviço. Os pedidos perdidos concentram-se entre os 74 e os 81 s: são os que foram enviados à réplica bloqueada antes de o Traefik a retirar.
+
+| Momento na falha controlada (desde o pedido de atualização) | r1 | r2 | r3 |
+|---|---:|---:|---:|
+| A réplica que vai bloquear fica pronta | 46 s | 45 s | 46 s |
+| O Swarm dá-a como não saudável | 110 s | 111 s | 110 s |
+| Arranca a réplica que repõe a versão boa | 134 s | 139 s | 139 s |
+| O Swarm dá a reversão por concluída | 211 s | **134 s** | **138 s** |
+| Voltam a estar prontas duas réplicas boas | 205 s | 203 s | 214 s |
+
+**"Reversão concluída" não quer dizer capacidade reposta.** Na r2 e na r3 o Swarm deu a reversão por terminada com a segunda réplica ainda a arrancar. O serviço ficou com uma só réplica boa durante cerca de 150 s nas três execuções, qualquer que seja a duração anunciada. Antes de tentar outra atualização, é preciso confirmar que há duas réplicas saudáveis.
+
+Na r1, o Swarm ainda arrancou outra réplica da versão má no lugar da que falhou. Respondeu a pedidos durante 6 s, sem falhas, e foi retirada.
+
+### 2.2 O que os ensaios mudaram
+
+Os ensaios preliminares, de 29/12, começaram com a vigilância de 90 s definida na [`#45`](../provisioning/remote-and-rollback.md#43-o-que-os-ensaios-mudaram-na-política).
+
+| Troca, com 90 s | Resultado | Duração | Pedidos falhados |
+|---|---|---:|---:|
+| [v1 → v2](../../../campaigns/rollout-release/rolling/results/20261229-140311_rolling-update-v1-v2_r1-soak90/rolling.md) | Aceite | 403 s | 2 de 4686 |
+| [v2 → v3](../../../campaigns/rollout-release/rolling/results/20261229-184803_rolling-update-v2-v3_r1-soak90/rolling.md) | Aceite | 361 s | 0 de 4262 |
+| [v3 → v3-hangs](../../../campaigns/rollout-release/rolling/results/20261229-185522_rolling-faulty-v3-v3-hangs_r1-soak90/rolling.md) | Revertida tarde | 365 s | **1097 de 4122 (26,6 %)** |
+
+**A vigilância acabava no instante em que a falha era conhecida.** Uma versão que bloqueia 20 s depois de pronta só conta como falhada ao fim de cerca de 88 s: 20 até bloquear, 48 de deteção e 20 de paragem. A falha já não contou, o Swarm trocou a segunda réplica e as duas versões novas bloquearam. O serviço esteve cerca de 110 s sem réplicas. O ensaio da `#45` não o mostrou porque a versão usada bloqueava 5 s depois de pronta.
+
+Com 120 s, o mesmo caso passou de 1097 pedidos falhados para 24 a 27, nas duas execuções preliminares e nas três oficiais. O preço é cerca de 1 min a mais por atualização.
+
+**Paragem ordenada.** Só se perderam pedidos quando a versão que saiu não a tinha:
+
+| Versão que sai | Preliminares | Oficiais |
+|---|---:|---:|
+| Sem paragem ordenada | 2 falhados em 15 127 | 2 falhados em 15 626 |
+| Com paragem ordenada | 0 em 25 802 | 0 em 15 584 |
+
+Nas duas campanhas as falhas ficaram numa de três execuções e no momento em que a última réplica saiu. O padrão repete-se e aponta no sentido esperado, mas são poucas falhas para medir o tamanho do efeito.
+
+**Execuções excluídas.** Três execuções da primeira ronda ficaram de fora: duas porque a falha acima deixou empréstimos por devolver, e o serviço recusou, com razão, os seguintes; uma porque foi interrompida. O script passou a devolver os empréstimos abertos antes de cada execução.
+
+### 2.3 Ensaios preliminares
+
+Feitos a 29/12/2026 com o protocolo `v0.10-pre-freeze`, a vigilância de 120 s e menos serviços ligados. Não entram nas contas da secção 2.1. A v1 é o código anterior a esta issue, a v2 tem as duas alterações e a v3 é a v2 com outra etiqueta.
 
 | Troca | Execução | Resultado | Duração | Réplicas saudáveis | Pedidos falhados | Empréstimos confirmados e perdidos |
 |---|---|---|---:|---:|---:|---:|
@@ -66,36 +123,6 @@ Ensaios de 29/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`),
 | v3 → v3-hangs | [r1](../../../campaigns/rollout-release/rolling/results/20261229-192215_rolling-faulty-v3-v3-hangs_r1/rolling.md) | Revertida | 191 s | 1 a 3 | 27 de 2544 (1,1 %) | 0 de 253 |
 | v3 → v3-hangs | [r2](../../../campaigns/rollout-release/rolling/results/20261229-195337_rolling-faulty-v3-v3-hangs_r2/rolling.md) | Revertida | 217 s | 1 a 3 | 24 de 2810 (0,9 %) | 0 de 279 |
 
-- **Continuidade.** Nas seis trocas entre versões boas não falhou nenhum dos 31 981 pedidos, e as duas versões responderam em simultâneo durante 162 a 210 s.
-- **Regresso à versão anterior.** A v1 funcionou com a base de dados já alterada pela v2 e pela v3: as tabelas novas ficam lá e são ignoradas.
-- **Falha controlada.** O Swarm reverteu sozinho cerca de 140 s depois do pedido de atualização. Uma réplica antiga esteve sempre em serviço. Entretanto, o Swarm ainda arranca outra réplica da versão má no lugar da que falhou; na r2 chegou a responder a pedidos durante 5 s, antes de ser retirada. Os pedidos perdidos concentram-se em cerca de 8 s: são os que foram enviados à réplica bloqueada antes de o Traefik a retirar.
-
-| Momento na falha controlada (r1) | Desde o pedido de atualização |
-|---|---:|
-| A réplica nova fica pronta | 51 s |
-| Bloqueia | cerca de 71 s |
-| O Swarm dá-a como não saudável | 114 s |
-| Começa a reposição da v3 | 138 s |
-| As duas réplicas da v3 estão prontas | 185 s |
-
-### 2.2 O que os ensaios mudaram
-
-A primeira ronda usou a vigilância de 90 s definida na [`#45`](../provisioning/remote-and-rollback.md#43-o-que-os-ensaios-mudaram-na-política).
-
-| Troca, com 90 s | Resultado | Duração | Pedidos falhados |
-|---|---|---:|---:|
-| [v1 → v2](../../../campaigns/rollout-release/rolling/results/20261229-140311_rolling-update-v1-v2_r1-soak90/rolling.md) | Aceite | 403 s | 2 de 4686 |
-| [v2 → v3](../../../campaigns/rollout-release/rolling/results/20261229-184803_rolling-update-v2-v3_r1-soak90/rolling.md) | Aceite | 361 s | 0 de 4262 |
-| [v3 → v3-hangs](../../../campaigns/rollout-release/rolling/results/20261229-185522_rolling-faulty-v3-v3-hangs_r1-soak90/rolling.md) | Revertida tarde | 365 s | **1097 de 4122 (26,6 %)** |
-
-**A vigilância acabava no instante em que a falha era conhecida.** Uma versão que bloqueia 20 s depois de pronta só conta como falhada ao fim de cerca de 88 s: 20 até bloquear, 48 de deteção e 20 de paragem. A falha já não contou, o Swarm trocou a segunda réplica e as duas versões novas bloquearam. O serviço esteve cerca de 110 s sem réplicas. O ensaio da `#45` não o mostrou porque a versão usada bloqueava 5 s depois de pronta.
-
-Com 120 s, o mesmo caso passou de 1097 pedidos falhados para 27 e 24. O preço é cerca de 1 min a mais por atualização.
-
-**Paragem ordenada.** Quando a versão que sai não a tem (v1), perderam-se 2 pedidos em 15 127, ambos numa das três execuções e no momento em que a última réplica saiu. Quando a tem (v2 e v3), nenhum em 25 802. A diferença aponta no sentido esperado, mas com tão poucas falhas não prova, por si só, o efeito.
-
-**Execuções excluídas.** Três execuções da primeira ronda ficaram de fora: duas porque a falha acima deixou empréstimos por devolver, e o serviço recusou, com razão, os seguintes; uma porque foi interrompida. O script passou a devolver os empréstimos abertos antes de cada execução.
-
 ## 3. Riscos e compromissos
 
 | Risco | Controlo | O que fica por resolver |
@@ -103,7 +130,7 @@ Com 120 s, o mesmo caso passou de 1097 pedidos falhados para 27 e 24. O preço �
 | Versão nova bloqueia depois de aceite | Vigilância de 120 s | Só cobre bloqueios até cerca de 50 s depois de a réplica ficar pronta. Mais tarde, o Swarm reinicia as réplicas mas não volta atrás |
 | Versão nova responde mal, mas está saudável | [*Kill switch*](dark-launch-kill-switch.md) para a funcionalidade nova; testes pós-*deployment* | O Swarm não vê respostas erradas. Durante a troca, uma parte dos clientes já as recebe |
 | Versões incompatíveis em simultâneo | Só alterações aditivas à base de dados e às mensagens | Nada o verifica automaticamente: depende da revisão do código |
-| Capacidade reduzida durante a falha | Uma réplica de cada vez | Com 2 réplicas, sobra uma durante cerca de 2 min. Se também falhar, o serviço pára |
+| Capacidade reduzida durante a falha | Uma réplica de cada vez | Com 2 réplicas, sobra uma durante cerca de 2,5 min. Se também falhar, o serviço pára |
 | Pedidos sem resposta | O Traefik verifica as réplicas de 2 em 2 s | Um empréstimo pode ter sido criado sem o cliente o saber. O ensaio confirma que nenhum empréstimo **confirmado** se perdeu, não o contrário |
 
 **Comparação com as outras estratégias**
@@ -119,7 +146,7 @@ O *Rolling Update* serve para o *deployment* normal: não precisa de componentes
 
 ## 4. Limites
 
-- Para caber na memória da máquina, os outros serviços Java correram com uma réplica e o `books-query` desligado.
-- Um só nó, tráfego sintético e duas execuções por caso. As durações são desta máquina.
+- O *staging* correu completo, exceto o `lms-readers`, com uma réplica para caber na memória da máquina.
+- Um só nó, tráfego sintético e três execuções por caso. As durações são desta máquina.
 - Só foi ensaiada uma falha, o bloqueio. As versões que não arrancam ou nunca ficam prontas foram ensaiadas na [`#45`](../provisioning/remote-and-rollback.md#42-rollback-em-produção).
 - Falta repetir no servidor real da `#45`.

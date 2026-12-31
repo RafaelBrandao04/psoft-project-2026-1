@@ -36,7 +36,7 @@ O [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) pede que 
 |---|---|---|
 | Pico dos ensaios | 60 pedidos/s | 1,5 × `Y`: claramente acima do limiar, e não em cima dele |
 | Proporção de operações | 90 % consultas, 10 % *login* e escritas | Pressuposto P2. Os pesos por operação estão no [protocolo](measurement-protocol.md#42-dataset-e-operações-representativas-experimental) |
-| Carga para a elasticidade | A menor taxa que ultrapassa um limiar da política, encontrada antes da campanha e registada nela | A 60 pedidos/s, duas réplicas chegaram no ensaio preliminar: o sistema não escalou, e bem (OP-ELAST-02). Para ver a subida é preciso saturar. Os [ensaios da `#57`](scaling-scripts.md#4-resultados-c-scale) usaram 140 pedidos/s; na [`#55`](elasticity-campaign.md), com a máquina mais folgada, foram precisos 180 |
+| Carga para a elasticidade | A menor taxa que ultrapassa um limiar da política, encontrada antes da campanha e registada nela | A 60 pedidos/s, duas réplicas chegaram no ensaio preliminar: o sistema não escalou, e bem (OP-ELAST-02). Para ver a subida é preciso saturar. Os [ensaios da `#57`](scaling-scripts.md#4-resultados-c-scale) usaram 140 pedidos/s; na [`#55`](elasticity-campaign.md), foram precisos 180 para passar os dois limiares |
 | Local das campanhas | *Staging* em Swarm, numa só máquina, sempre a mesma para tudo o que se compara. É local enquanto não houver servidor real (`#45`) | A comparação só vale no mesmo *hardware*. Se o servidor ficar disponível, repetem-se nele as campanhas completas, sem misturar resultados |
 | Mínimo de réplicas | 2 por serviço em *staging* e produção | Enunciado |
 

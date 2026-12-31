@@ -599,7 +599,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Implementar e demonstrar **Dark Launch** (nova funcionalidade/versão implantada em produção sem exposição funcional ao público — ex.: rota/header restrito ou execução em sombra) (`ODSOFT 4.3`).
   - [x] Implementar e demonstrar **Kill Switch** (flag/configuração dinâmica versionada que desativa imediatamente a funcionalidade em runtime **sem novo deployment**), validando estados antes e depois (`ODSOFT 4.3`).
   - [x] Analisar riscos de exposição indevida, gestão/retirada de flags, disponibilidade durante Rolling Update e compromissos.
-- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): seis trocas sem pedidos falhados e duas falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): seis execuções. Falta correr no servidor real da `ISSUE-16`.
+- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): campanha oficial com seis trocas (2 pedidos falhados em 31 210) e três falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): seis execuções. Falta correr no servidor real da `ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Rolling Update com falha controlada + rollback reproduzível; Dark Launch e Kill Switch verificados independentemente com logs de estado antes/depois sem redeploy.
 
 #### `ISSUE-22` ([#51](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/51)) `[ODSOFT]` — Release Individual (Rafael): Acesso Interno / Beta (Internal / Beta Access)
@@ -658,7 +658,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Automatizar em `Projeto_2/campaigns/elasticity/` um perfil de carga variável: base → pico (`>Y`) → regresso à base.
   - [x] Executar a campanha acoplada aos scripts de escalabilidade (`ISSUE-28`), observando tempo de reação, número de réplicas ao longo do tempo, consumo de CPU/RAM e **libertação efetiva de recursos** após a descida de carga.
   - [x] Produzir **interpretação arquitetural** (táticas de elasticidade, overhead de infraestrutura, limites — `ARQSOFT`) e **interpretação operacional** (tempos de resposta do scaling, histerese/oscilação — `ODSOFT`).
-- **Estado:** feito em `2026-12-30`, com 2 repetições e protocolo por congelar ([operação](../ODSOFT/measurement/elasticity-campaign.md), [arquitetura](../ARQSOFT/evaluation/elasticity-experiments.md)). Falta repetir no servidor da `#45`.
+- **Estado:** campanha oficial feita em `2026-12-31`, com 3 repetições e o protocolo `v1.0-frozen` ([operação](../ODSOFT/measurement/elasticity-campaign.md), [arquitetura](../ARQSOFT/evaluation/elasticity-experiments.md)). Falta repetir no servidor da `#45`.
 - **Critérios de Aceitação (Nível 5):** Série temporal completa (carga, latência, réplicas, CPU/RAM) comprovando scale-up e scale-down reprodutíveis e análise crítica de custos e limites.
 
 #### `ISSUE-27` ([#56](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/56)) `[AMBOS]` — Campanha de Disponibilidade, Continuidade em Updates e Falhas Parciais Controladas
