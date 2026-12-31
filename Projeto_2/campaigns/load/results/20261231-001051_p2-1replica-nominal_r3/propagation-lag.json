@@ -1,0 +1,21 @@
+{
+  "label": "p2-1replica-nominal",
+  "isbn": "9789720000026",
+  "base_url": "http://localhost:8300",
+  "run_id": "5a52ea05",
+  "samples_requested": 20,
+  "samples_ok": 20,
+  "timeouts": 0,
+  "errors": 0,
+  "poll_interval_ms": 25,
+  "timeout_ms": 10000,
+  "interval_ms": 200,
+  "max_p95_ms": 1000.0,
+  "lag_min_ms": 266.0,
+  "lag_avg_ms": 314.9,
+  "lag_p50_ms": 304.5,
+  "lag_p95_ms": 376.6,
+  "lag_p99_ms": 400.92,
+  "lag_max_ms": 407.0,
+  "sla_passed": true
+}

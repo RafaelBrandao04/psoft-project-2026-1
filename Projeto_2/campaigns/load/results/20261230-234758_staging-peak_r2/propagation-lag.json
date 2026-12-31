@@ -1,0 +1,21 @@
+{
+  "label": "staging-peak",
+  "isbn": "9789720000026",
+  "base_url": "http://localhost:8300",
+  "run_id": "5ffcf787",
+  "samples_requested": 20,
+  "samples_ok": 20,
+  "timeouts": 0,
+  "errors": 0,
+  "poll_interval_ms": 25,
+  "timeout_ms": 10000,
+  "interval_ms": 200,
+  "max_p95_ms": 5000.0,
+  "lag_min_ms": 203.0,
+  "lag_avg_ms": 282.0,
+  "lag_p50_ms": 281.0,
+  "lag_p95_ms": 345.55,
+  "lag_p99_ms": 369.11,
+  "lag_max_ms": 375.0,
+  "sla_passed": true
+}

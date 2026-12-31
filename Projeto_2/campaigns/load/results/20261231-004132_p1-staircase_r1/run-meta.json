@@ -1,0 +1,53 @@
+{
+  "run_id": "20261231-004134_p1-staircase_r1",
+  "campaign": "load",
+  "scenario": "p1-staircase",
+  "environment": "p1-monolith",
+  "repetition": 1,
+  "timestamp_utc": "2026-12-31T00:41:34Z",
+  "protocol_version": "v1.0-frozen",
+  "author": "Daniel Silva",
+  "notes": "Exploratório: escada para encontrar o ponto de saturação; não entra nas medianas",
+  "git": {
+    "commit": "55bc04091b0a11813bba772ec32778a75a95f889",
+    "branch": "main",
+    "dirty": false
+  },
+  "orchestrator": "compose",
+  "host": {
+    "hostname": "LAPTOP-DNOG4F6T",
+    "os": "Windows 11",
+    "arch": "AMD64",
+    "cpu_cores": 8,
+    "ram_mb": 20259.3
+  },
+  "tools": {
+    "k6_version": "grafana/k6:0.54.0 (Docker)",
+    "python_version": "3.12.10"
+  },
+  "docker": {
+    "available": true,
+    "server_version": "29.1.2",
+    "swarm_state": "active"
+  },
+  "targets": {
+    "filter": "monolith",
+    "containers_count": 1,
+    "containers": [
+      {
+        "name": "lms-monolith-bench",
+        "image": "lmsmonolith:0.0.1-SNAPSHOT",
+        "image_id": "sha256:9aee44209c4e016b0bc4b1d93e8acdf271af2d973f43ee246ec3a9fddcafe253",
+        "repo_digests": [
+          "lmsmonolith@sha256:9aee44209c4e016b0bc4b1d93e8acdf271af2d973f43ee246ec3a9fddcafe253"
+        ],
+        "container_id": "edb5c36801db",
+        "status": "Up About a minute (healthy)",
+        "health": "healthy",
+        "ports": "0.0.0.0:8089->8080/tcp, [::]:8089->8080/tcp"
+      }
+    ],
+    "swarm_services_count": 0,
+    "swarm_services": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "label": "staging-nominal",
+  "isbn": "9789720000026",
+  "base_url": "http://localhost:8300",
+  "run_id": "a8541089",
+  "samples_requested": 20,
+  "samples_ok": 20,
+  "timeouts": 0,
+  "errors": 0,
+  "poll_interval_ms": 25,
+  "timeout_ms": 10000,
+  "interval_ms": 200,
+  "max_p95_ms": 1000.0,
+  "lag_min_ms": 219.0,
+  "lag_avg_ms": 289.9,
+  "lag_p50_ms": 296.5,
+  "lag_p95_ms": 347.1,
+  "lag_p99_ms": 394.22,
+  "lag_max_ms": 406.0,
+  "sla_passed": true
+}

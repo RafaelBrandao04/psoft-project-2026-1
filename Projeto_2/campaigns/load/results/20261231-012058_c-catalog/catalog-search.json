@@ -1,0 +1,778 @@
+{
+  "books": {
+    "postgresql": 5012,
+    "mongodb": 5012
+  },
+  "seed": 20261230,
+  "warmup": 50,
+  "measured_per_filter": 200,
+  "repetitions": 3,
+  "versions": {
+    "postgresql": "16.6 (Debian 16.6-1.pgdg120+1)",
+    "mongodb": "7.0.14"
+  },
+  "runs": {
+    "postgresql-servico": [
+      {
+        "p50": 4.8538074997850345,
+        "p95": 12.030423750002228,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 5.634355500660604,
+            "p95": 13.832533900676943
+          },
+          "genre=Fantasia": {
+            "p50": 4.0428315005556215,
+            "p95": 7.7815928508243815
+          },
+          "genre=Thriller": {
+            "p50": 4.48858899926563,
+            "p95": 10.214952850219563
+          },
+          "title=O ": {
+            "p50": 3.8464199997179094,
+            "p95": 10.662825700092071
+          },
+          "authorName=Manuel": {
+            "p50": 4.867436498898314,
+            "p95": 15.77571545076353
+          },
+          "authorName=J R R": {
+            "p50": 5.791447500087088,
+            "p95": 12.740656401001615
+          }
+        }
+      },
+      {
+        "p50": 5.003172000215272,
+        "p95": 10.08731009987968,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 4.432573000485718,
+            "p95": 8.711803200185392
+          },
+          "genre=Fantasia": {
+            "p50": 4.771994998918672,
+            "p95": 9.167234750020729
+          },
+          "genre=Thriller": {
+            "p50": 4.4905240001753555,
+            "p95": 9.992705399145052
+          },
+          "title=O ": {
+            "p50": 4.859441500229877,
+            "p95": 8.85746419944553
+          },
+          "authorName=Manuel": {
+            "p50": 6.271858999753022,
+            "p95": 12.58939994977482
+          },
+          "authorName=J R R": {
+            "p50": 5.362561999390891,
+            "p95": 11.720980500194855
+          }
+        }
+      },
+      {
+        "p50": 4.991632999917783,
+        "p95": 11.128141598874208,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 6.954977499844972,
+            "p95": 12.127150849937609
+          },
+          "genre=Fantasia": {
+            "p50": 4.1611689994169865,
+            "p95": 8.176626350086735
+          },
+          "genre=Thriller": {
+            "p50": 4.887767000582244,
+            "p95": 12.222371299321823
+          },
+          "title=O ": {
+            "p50": 5.301371499626839,
+            "p95": 10.3564411001571
+          },
+          "authorName=Manuel": {
+            "p50": 4.970666500412335,
+            "p95": 11.605967900413818
+          },
+          "authorName=J R R": {
+            "p50": 4.720297500171,
+            "p95": 8.890871699532005
+          }
+        }
+      }
+    ],
+    "mongodb": [
+      {
+        "p50": 0.8239005001087207,
+        "p95": 1.9070232006015422,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 1.3219234997450258,
+            "p95": 2.16730974998427
+          },
+          "genre=Fantasia": {
+            "p50": 1.0980554998241132,
+            "p95": 1.9864772490109317
+          },
+          "genre=Thriller": {
+            "p50": 0.5914854991715401,
+            "p95": 0.89982784975291
+          },
+          "title=O ": {
+            "p50": 0.6007854999552364,
+            "p95": 0.8534987503480809
+          },
+          "authorName=Manuel": {
+            "p50": 1.3241970000308356,
+            "p95": 2.4008831495848457
+          },
+          "authorName=J R R": {
+            "p50": 0.5799020000267774,
+            "p95": 1.1178541511981168
+          }
+        }
+      },
+      {
+        "p50": 1.009118000183662,
+        "p95": 1.873322949904832,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 0.6845869993412634,
+            "p95": 1.095965601234639
+          },
+          "genre=Fantasia": {
+            "p50": 0.6832714989286615,
+            "p95": 1.3988361001793248
+          },
+          "genre=Thriller": {
+            "p50": 1.406065500304976,
+            "p95": 2.389063748705668
+          },
+          "title=O ": {
+            "p50": 1.0972235004373943,
+            "p95": 1.8702661989664218
+          },
+          "authorName=Manuel": {
+            "p50": 0.9298609993493301,
+            "p95": 1.5479956997296547
+          },
+          "authorName=J R R": {
+            "p50": 1.4174359994285624,
+            "p95": 2.242860999012919
+          }
+        }
+      },
+      {
+        "p50": 0.7035975004328066,
+        "p95": 1.580143348837737,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 0.624465998953383,
+            "p95": 1.2793571489964963
+          },
+          "genre=Fantasia": {
+            "p50": 1.281409498915309,
+            "p95": 1.8660207490938776
+          },
+          "genre=Thriller": {
+            "p50": 0.7456870007445104,
+            "p95": 1.4816614495430258
+          },
+          "title=O ": {
+            "p50": 0.5987579997963621,
+            "p95": 0.8286016501187988
+          },
+          "authorName=Manuel": {
+            "p50": 0.7236559986267821,
+            "p95": 1.1126213999887116
+          },
+          "authorName=J R R": {
+            "p50": 0.7298079990505357,
+            "p95": 1.334032699924137
+          }
+        }
+      }
+    ],
+    "postgresql-indices": [
+      {
+        "p50": 0.5627054997603409,
+        "p95": 1.7171569999845815,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 0.35439699877315434,
+            "p95": 0.5295410987855577
+          },
+          "genre=Fantasia": {
+            "p50": 0.3957030003221007,
+            "p95": 0.6679701002212823
+          },
+          "genre=Thriller": {
+            "p50": 0.7547984996563173,
+            "p95": 1.166515699696902
+          },
+          "title=O ": {
+            "p50": 1.3191610005378607,
+            "p95": 2.384414400785319
+          },
+          "authorName=Manuel": {
+            "p50": 0.8084684995992575,
+            "p95": 2.5041370493454473
+          },
+          "authorName=J R R": {
+            "p50": 0.4947099996570614,
+            "p95": 0.871167400327977
+          }
+        }
+      },
+      {
+        "p50": 0.5158009998922353,
+        "p95": 1.6630610500214968,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 0.4297189998396789,
+            "p95": 0.7032311489638232
+          },
+          "genre=Fantasia": {
+            "p50": 0.4566675006572041,
+            "p95": 0.7004151005276078
+          },
+          "genre=Thriller": {
+            "p50": 0.7672570000067935,
+            "p95": 1.843132198791865
+          },
+          "title=O ": {
+            "p50": 1.303088500208105,
+            "p95": 3.1098468502023033
+          },
+          "authorName=Manuel": {
+            "p50": 0.5077505011286121,
+            "p95": 0.8733980994293239
+          },
+          "authorName=J R R": {
+            "p50": 0.4686014999606414,
+            "p95": 0.7125582997105085
+          }
+        }
+      },
+      {
+        "p50": 0.560184000278241,
+        "p95": 2.0616044006601415,
+        "filters": {
+          "genre=Infantil": {
+            "p50": 0.5109915000502951,
+            "p95": 1.0787252991576683
+          },
+          "genre=Fantasia": {
+            "p50": 0.46478100011881907,
+            "p95": 1.250716150570953
+          },
+          "genre=Thriller": {
+            "p50": 0.4724814998553484,
+            "p95": 1.0110814003382986
+          },
+          "title=O ": {
+            "p50": 1.4248474999476457,
+            "p95": 3.18422789887336
+          },
+          "authorName=Manuel": {
+            "p50": 0.5688235005436582,
+            "p95": 1.3376746003814344
+          },
+          "authorName=J R R": {
+            "p50": 0.47723249917908106,
+            "p95": 1.1041849493267366
+          }
+        }
+      }
+    ]
+  },
+  "plans": {
+    "servico": {
+      "genre=Infantil": [
+        "Limit  (cost=414.15..1681.98 rows=10 width=759) (actual time=1.877..4.658 rows=10 loops=1)",
+        "  Buffers: shared hit=752",
+        "  ->  Result  (cost=414.15..127450.22 rows=1002 width=759) (actual time=1.877..4.655 rows=10 loops=1)",
+        "        Buffers: shared hit=752",
+        "        ->  Sort  (cost=414.15..416.66 rows=1002 width=735) (actual time=1.578..1.580 rows=10 loops=1)",
+        "              Sort Key: b.title COLLATE \"C\"",
+        "              Sort Method: top-N heapsort  Memory: 34kB",
+        "              Buffers: shared hit=318",
+        "              ->  Hash Join  (cost=1.07..392.50 rows=1002 width=735) (actual time=0.012..1.258 rows=1031 loops=1)",
+        "                    Hash Cond: (b.genre_pk = g.pk)",
+        "                    Buffers: shared hit=318",
+        "                    ->  Seq Scan on book b  (cost=0.00..367.12 rows=5012 width=460) (actual time=0.003..0.392 rows=5012 loops=1)",
+        "                          Buffers: shared hit=317",
+        "                    ->  Hash  (cost=1.06..1.06 rows=1 width=17) (actual time=0.005..0.006 rows=1 loops=1)",
+        "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                          Buffers: shared hit=1",
+        "                          ->  Seq Scan on genre g  (cost=0.00..1.06 rows=1 width=17) (actual time=0.003..0.003 rows=1 loops=1)",
+        "                                Filter: ((genre)::text ~~ 'Infantil%'::text)",
+        "                                Rows Removed by Filter: 4",
+        "                                Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=126.76..126.77 rows=1 width=32) (actual time=0.306..0.306 rows=1 loops=10)",
+        "                Buffers: shared hit=434",
+        "                ->  Nested Loop  (cost=0.00..126.75 rows=1 width=25) (actual time=0.127..0.303 rows=1 loops=10)",
+        "                      Join Filter: (a.author_number = ba.authors_author_number)",
+        "                      Rows Removed by Join Filter: 6",
+        "                      Buffers: shared hit=434",
+        "                      ->  Seq Scan on book_authors ba  (cost=0.00..125.55 rows=1 width=8) (actual time=0.125..0.300 rows=1 loops=10)",
+        "                            Filter: (book_pk = b.pk)",
+        "                            Rows Removed by Filter: 6683",
+        "                            Buffers: shared hit=420",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.000..0.001 rows=5 loops=14)",
+        "                            Buffers: shared hit=14",
+        "Planning:",
+        "  Buffers: shared hit=8",
+        "Planning Time: 0.214 ms",
+        "Execution Time: 4.694 ms"
+      ],
+      "genre=Fantasia": [
+        "Limit  (cost=414.15..1681.98 rows=10 width=759) (actual time=1.896..5.375 rows=10 loops=1)",
+        "  Buffers: shared hit=752",
+        "  ->  Result  (cost=414.15..127450.22 rows=1002 width=759) (actual time=1.895..5.373 rows=10 loops=1)",
+        "        Buffers: shared hit=752",
+        "        ->  Sort  (cost=414.15..416.66 rows=1002 width=735) (actual time=1.501..1.508 rows=10 loops=1)",
+        "              Sort Key: b.title COLLATE \"C\"",
+        "              Sort Method: top-N heapsort  Memory: 37kB",
+        "              Buffers: shared hit=318",
+        "              ->  Hash Join  (cost=1.07..392.50 rows=1002 width=735) (actual time=0.015..1.211 rows=995 loops=1)",
+        "                    Hash Cond: (b.genre_pk = g.pk)",
+        "                    Buffers: shared hit=318",
+        "                    ->  Seq Scan on book b  (cost=0.00..367.12 rows=5012 width=460) (actual time=0.003..0.408 rows=5012 loops=1)",
+        "                          Buffers: shared hit=317",
+        "                    ->  Hash  (cost=1.06..1.06 rows=1 width=17) (actual time=0.006..0.007 rows=1 loops=1)",
+        "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                          Buffers: shared hit=1",
+        "                          ->  Seq Scan on genre g  (cost=0.00..1.06 rows=1 width=17) (actual time=0.003..0.004 rows=1 loops=1)",
+        "                                Filter: ((genre)::text ~~ 'Fantasia%'::text)",
+        "                                Rows Removed by Filter: 4",
+        "                                Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=126.76..126.77 rows=1 width=32) (actual time=0.385..0.385 rows=1 loops=10)",
+        "                Buffers: shared hit=434",
+        "                ->  Nested Loop  (cost=0.00..126.75 rows=1 width=25) (actual time=0.176..0.381 rows=1 loops=10)",
+        "                      Join Filter: (a.author_number = ba.authors_author_number)",
+        "                      Rows Removed by Join Filter: 5",
+        "                      Buffers: shared hit=434",
+        "                      ->  Seq Scan on book_authors ba  (cost=0.00..125.55 rows=1 width=8) (actual time=0.173..0.378 rows=1 loops=10)",
+        "                            Filter: (book_pk = b.pk)",
+        "                            Rows Removed by Filter: 6683",
+        "                            Buffers: shared hit=420",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.000..0.000 rows=4 loops=14)",
+        "                            Buffers: shared hit=14",
+        "Planning:",
+        "  Buffers: shared hit=8",
+        "Planning Time: 0.203 ms",
+        "Execution Time: 5.411 ms"
+      ],
+      "genre=Thriller": [
+        "Limit  (cost=414.15..1681.98 rows=10 width=759) (actual time=1.885..5.653 rows=10 loops=1)",
+        "  Buffers: shared hit=751",
+        "  ->  Result  (cost=414.15..127450.22 rows=1002 width=759) (actual time=1.885..5.651 rows=10 loops=1)",
+        "        Buffers: shared hit=751",
+        "        ->  Sort  (cost=414.15..416.66 rows=1002 width=735) (actual time=1.488..1.490 rows=10 loops=1)",
+        "              Sort Key: b.title COLLATE \"C\"",
+        "              Sort Method: top-N heapsort  Memory: 36kB",
+        "              Buffers: shared hit=318",
+        "              ->  Hash Join  (cost=1.07..392.50 rows=1002 width=735) (actual time=0.012..1.196 rows=962 loops=1)",
+        "                    Hash Cond: (b.genre_pk = g.pk)",
+        "                    Buffers: shared hit=318",
+        "                    ->  Seq Scan on book b  (cost=0.00..367.12 rows=5012 width=460) (actual time=0.002..0.367 rows=5012 loops=1)",
+        "                          Buffers: shared hit=317",
+        "                    ->  Hash  (cost=1.06..1.06 rows=1 width=17) (actual time=0.005..0.005 rows=1 loops=1)",
+        "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                          Buffers: shared hit=1",
+        "                          ->  Seq Scan on genre g  (cost=0.00..1.06 rows=1 width=17) (actual time=0.003..0.003 rows=1 loops=1)",
+        "                                Filter: ((genre)::text ~~ 'Thriller%'::text)",
+        "                                Rows Removed by Filter: 4",
+        "                                Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=126.76..126.77 rows=1 width=32) (actual time=0.414..0.415 rows=1 loops=10)",
+        "                Buffers: shared hit=433",
+        "                ->  Nested Loop  (cost=0.00..126.75 rows=1 width=25) (actual time=0.215..0.410 rows=1 loops=10)",
+        "                      Join Filter: (a.author_number = ba.authors_author_number)",
+        "                      Rows Removed by Join Filter: 5",
+        "                      Buffers: shared hit=433",
+        "                      ->  Seq Scan on book_authors ba  (cost=0.00..125.55 rows=1 width=8) (actual time=0.213..0.407 rows=1 loops=10)",
+        "                            Filter: (book_pk = b.pk)",
+        "                            Rows Removed by Filter: 6683",
+        "                            Buffers: shared hit=420",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.000..0.001 rows=5 loops=13)",
+        "                            Buffers: shared hit=13",
+        "Planning:",
+        "  Buffers: shared hit=8",
+        "Planning Time: 0.167 ms",
+        "Execution Time: 5.682 ms"
+      ],
+      "title=O ": [
+        "Limit  (cost=399.52..1667.35 rows=10 width=759) (actual time=1.303..3.953 rows=10 loops=1)",
+        "  Buffers: shared hit=748",
+        "  ->  Result  (cost=399.52..90288.32 rows=709 width=759) (actual time=1.302..3.951 rows=10 loops=1)",
+        "        Buffers: shared hit=748",
+        "        ->  Sort  (cost=399.52..401.30 rows=709 width=735) (actual time=1.032..1.035 rows=10 loops=1)",
+        "              Sort Key: b.title COLLATE \"C\"",
+        "              Sort Method: top-N heapsort  Memory: 37kB",
+        "              Buffers: shared hit=318",
+        "              ->  Hash Join  (cost=1.11..384.20 rows=709 width=735) (actual time=0.010..0.828 rows=696 loops=1)",
+        "                    Hash Cond: (b.genre_pk = g.pk)",
+        "                    Buffers: shared hit=318",
+        "                    ->  Seq Scan on book b  (cost=0.00..379.65 rows=709 width=460) (actual time=0.003..0.713 rows=696 loops=1)",
+        "                          Filter: ((title)::text ~~ 'O %'::text)",
+        "                          Rows Removed by Filter: 4316",
+        "                          Buffers: shared hit=317",
+        "                    ->  Hash  (cost=1.05..1.05 rows=5 width=17) (actual time=0.004..0.005 rows=5 loops=1)",
+        "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                          Buffers: shared hit=1",
+        "                          ->  Seq Scan on genre g  (cost=0.00..1.05 rows=5 width=17) (actual time=0.001..0.002 rows=5 loops=1)",
+        "                                Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=126.76..126.77 rows=1 width=32) (actual time=0.290..0.290 rows=1 loops=10)",
+        "                Buffers: shared hit=430",
+        "                ->  Nested Loop  (cost=0.00..126.75 rows=1 width=25) (actual time=0.124..0.285 rows=1 loops=10)",
+        "                      Join Filter: (a.author_number = ba.authors_author_number)",
+        "                      Rows Removed by Join Filter: 4",
+        "                      Buffers: shared hit=430",
+        "                      ->  Seq Scan on book_authors ba  (cost=0.00..125.55 rows=1 width=8) (actual time=0.122..0.283 rows=1 loops=10)",
+        "                            Filter: (book_pk = b.pk)",
+        "                            Rows Removed by Filter: 6683",
+        "                            Buffers: shared hit=420",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.000..0.001 rows=5 loops=10)",
+        "                            Buffers: shared hit=10",
+        "Planning:",
+        "  Buffers: shared hit=8",
+        "Planning Time: 0.154 ms",
+        "Execution Time: 3.979 ms"
+      ],
+      "authorName=Manuel": [
+        "Limit  (cost=554.38..1822.21 rows=10 width=759) (actual time=2.605..4.873 rows=10 loops=1)",
+        "  Buffers: shared hit=796",
+        "  ->  Result  (cost=554.38..94753.78 rows=743 width=759) (actual time=2.604..4.871 rows=10 loops=1)",
+        "        Buffers: shared hit=796",
+        "        ->  Sort  (cost=554.38..556.24 rows=743 width=735) (actual time=2.336..2.340 rows=10 loops=1)",
+        "              Sort Key: b.title COLLATE \"C\"",
+        "              Sort Method: top-N heapsort  Memory: 37kB",
+        "              Buffers: shared hit=361",
+        "              ->  Hash Join  (cost=146.18..538.33 rows=743 width=735) (actual time=0.843..2.044 rows=763 loops=1)",
+        "                    Hash Cond: (b.genre_pk = g.pk)",
+        "                    Buffers: shared hit=361",
+        "                    ->  Hash Semi Join  (cost=145.06..533.61 rows=743 width=460) (actual time=0.825..1.917 rows=763 loops=1)",
+        "                          Hash Cond: (b.pk = x.book_pk)",
+        "                          Buffers: shared hit=360",
+        "                          ->  Seq Scan on book b  (cost=0.00..367.12 rows=5012 width=460) (actual time=0.002..0.364 rows=5012 loops=1)",
+        "                                Buffers: shared hit=317",
+        "                          ->  Hash  (cost=135.78..135.78 rows=743 width=8) (actual time=0.820..0.822 rows=763 loops=1)",
+        "                                Buckets: 1024  Batches: 1  Memory Usage: 38kB",
+        "                                Buffers: shared hit=43",
+        "                                ->  Hash Join  (cost=1.12..135.78 rows=743 width=8) (actual time=0.007..0.701 rows=763 loops=1)",
+        "                                      Hash Cond: (x.authors_author_number = y.author_number)",
+        "                                      Buffers: shared hit=43",
+        "                                      ->  Seq Scan on book_authors x  (cost=0.00..108.84 rows=6684 width=16) (actual time=0.001..0.287 rows=6684 loops=1)",
+        "                                            Buffers: shared hit=42",
+        "                                      ->  Hash  (cost=1.11..1.11 rows=1 width=8) (actual time=0.003..0.004 rows=1 loops=1)",
+        "                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                                            Buffers: shared hit=1",
+        "                                            ->  Seq Scan on author y  (cost=0.00..1.11 rows=1 width=8) (actual time=0.002..0.003 rows=1 loops=1)",
+        "                                                  Filter: ((name)::text ~~ 'Manuel%'::text)",
+        "                                                  Rows Removed by Filter: 8",
+        "                                                  Buffers: shared hit=1",
+        "                    ->  Hash  (cost=1.05..1.05 rows=5 width=17) (actual time=0.015..0.015 rows=5 loops=1)",
+        "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                          Buffers: shared hit=1",
+        "                          ->  Seq Scan on genre g  (cost=0.00..1.05 rows=5 width=17) (actual time=0.012..0.013 rows=5 loops=1)",
+        "                                Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=126.76..126.77 rows=1 width=32) (actual time=0.252..0.252 rows=1 loops=10)",
+        "                Buffers: shared hit=435",
+        "                ->  Nested Loop  (cost=0.00..126.75 rows=1 width=25) (actual time=0.118..0.248 rows=2 loops=10)",
+        "                      Join Filter: (a.author_number = ba.authors_author_number)",
+        "                      Rows Removed by Join Filter: 2",
+        "                      Buffers: shared hit=435",
+        "                      ->  Seq Scan on book_authors ba  (cost=0.00..125.55 rows=1 width=8) (actual time=0.116..0.246 rows=2 loops=10)",
+        "                            Filter: (book_pk = b.pk)",
+        "                            Rows Removed by Filter: 6682",
+        "                            Buffers: shared hit=420",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.000..0.000 rows=3 loops=15)",
+        "                            Buffers: shared hit=15",
+        "Planning:",
+        "  Buffers: shared hit=18",
+        "Planning Time: 0.265 ms",
+        "Execution Time: 4.908 ms"
+      ],
+      "authorName=J R R": [
+        "Limit  (cost=554.38..1822.21 rows=10 width=759) (actual time=2.478..5.695 rows=10 loops=1)",
+        "  Buffers: shared hit=795",
+        "  ->  Result  (cost=554.38..94753.78 rows=743 width=759) (actual time=2.478..5.692 rows=10 loops=1)",
+        "        Buffers: shared hit=795",
+        "        ->  Sort  (cost=554.38..556.24 rows=743 width=735) (actual time=2.168..2.174 rows=10 loops=1)",
+        "              Sort Key: b.title COLLATE \"C\"",
+        "              Sort Method: top-N heapsort  Memory: 37kB",
+        "              Buffers: shared hit=361",
+        "              ->  Hash Join  (cost=146.18..538.33 rows=743 width=735) (actual time=0.805..1.934 rows=753 loops=1)",
+        "                    Hash Cond: (b.genre_pk = g.pk)",
+        "                    Buffers: shared hit=361",
+        "                    ->  Hash Semi Join  (cost=145.06..533.61 rows=743 width=460) (actual time=0.797..1.829 rows=753 loops=1)",
+        "                          Hash Cond: (b.pk = x.book_pk)",
+        "                          Buffers: shared hit=360",
+        "                          ->  Seq Scan on book b  (cost=0.00..367.12 rows=5012 width=460) (actual time=0.001..0.338 rows=5012 loops=1)",
+        "                                Buffers: shared hit=317",
+        "                          ->  Hash  (cost=135.78..135.78 rows=743 width=8) (actual time=0.793..0.795 rows=753 loops=1)",
+        "                                Buckets: 1024  Batches: 1  Memory Usage: 38kB",
+        "                                Buffers: shared hit=43",
+        "                                ->  Hash Join  (cost=1.12..135.78 rows=743 width=8) (actual time=0.008..0.727 rows=753 loops=1)",
+        "                                      Hash Cond: (x.authors_author_number = y.author_number)",
+        "                                      Buffers: shared hit=43",
+        "                                      ->  Seq Scan on book_authors x  (cost=0.00..108.84 rows=6684 width=16) (actual time=0.001..0.293 rows=6684 loops=1)",
+        "                                            Buffers: shared hit=42",
+        "                                      ->  Hash  (cost=1.11..1.11 rows=1 width=8) (actual time=0.004..0.004 rows=1 loops=1)",
+        "                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                                            Buffers: shared hit=1",
+        "                                            ->  Seq Scan on author y  (cost=0.00..1.11 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=1)",
+        "                                                  Filter: ((name)::text ~~ 'J R R%'::text)",
+        "                                                  Rows Removed by Filter: 8",
+        "                                                  Buffers: shared hit=1",
+        "                    ->  Hash  (cost=1.05..1.05 rows=5 width=17) (actual time=0.006..0.006 rows=5 loops=1)",
+        "                          Buckets: 1024  Batches: 1  Memory Usage: 9kB",
+        "                          Buffers: shared hit=1",
+        "                          ->  Seq Scan on genre g  (cost=0.00..1.05 rows=5 width=17) (actual time=0.003..0.004 rows=5 loops=1)",
+        "                                Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=126.76..126.77 rows=1 width=32) (actual time=0.350..0.350 rows=1 loops=10)",
+        "                Buffers: shared hit=434",
+        "                ->  Nested Loop  (cost=0.00..126.75 rows=1 width=25) (actual time=0.220..0.345 rows=1 loops=10)",
+        "                      Join Filter: (a.author_number = ba.authors_author_number)",
+        "                      Rows Removed by Join Filter: 8",
+        "                      Buffers: shared hit=434",
+        "                      ->  Seq Scan on book_authors ba  (cost=0.00..125.55 rows=1 width=8) (actual time=0.216..0.341 rows=1 loops=10)",
+        "                            Filter: (book_pk = b.pk)",
+        "                            Rows Removed by Filter: 6683",
+        "                            Buffers: shared hit=420",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.000..0.001 rows=7 loops=14)",
+        "                            Buffers: shared hit=14",
+        "Planning:",
+        "  Buffers: shared hit=18",
+        "Planning Time: 0.270 ms",
+        "Execution Time: 5.735 ms"
+      ]
+    },
+    "indices": {
+      "genre=Infantil": [
+        "Limit  (cost=0.28..110.77 rows=10 width=759) (actual time=0.138..0.474 rows=10 loops=1)",
+        "  Buffers: shared hit=59 read=12",
+        "  ->  Nested Loop  (cost=0.28..11070.67 rows=1002 width=759) (actual time=0.136..0.470 rows=10 loops=1)",
+        "        Join Filter: (b.genre_pk = g.pk)",
+        "        Rows Removed by Join Filter: 14",
+        "        Buffers: shared hit=59 read=12",
+        "        ->  Index Scan using cat_book_title on book b  (cost=0.28..1455.38 rows=5012 width=460) (actual time=0.061..0.100 rows=24 loops=1)",
+        "              Buffers: shared hit=24 read=2",
+        "        ->  Materialize  (cost=0.00..1.07 rows=1 width=17) (actual time=0.001..0.001 rows=1 loops=24)",
+        "              Buffers: shared hit=1",
+        "              ->  Seq Scan on genre g  (cost=0.00..1.06 rows=1 width=17) (actual time=0.009..0.010 rows=1 loops=1)",
+        "                    Filter: ((genre)::text ~~ 'Infantil%'::text)",
+        "                    Rows Removed by Filter: 4",
+        "                    Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=9.51..9.52 rows=1 width=32) (actual time=0.032..0.032 rows=1 loops=10)",
+        "                Buffers: shared hit=34 read=10",
+        "                ->  Nested Loop  (cost=0.28..9.50 rows=1 width=25) (actual time=0.019..0.022 rows=1 loops=10)",
+        "                      Join Filter: (ba.authors_author_number = a.author_number)",
+        "                      Rows Removed by Join Filter: 6",
+        "                      Buffers: shared hit=34 read=10",
+        "                      ->  Index Scan using cat_ba_book on book_authors ba  (cost=0.28..8.30 rows=1 width=8) (actual time=0.016..0.017 rows=1 loops=10)",
+        "                            Index Cond: (book_pk = b.pk)",
+        "                            Buffers: shared hit=20 read=10",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.001..0.001 rows=5 loops=14)",
+        "                            Buffers: shared hit=14",
+        "Planning:",
+        "  Buffers: shared hit=77",
+        "Planning Time: 0.665 ms",
+        "Execution Time: 0.530 ms"
+      ],
+      "genre=Fantasia": [
+        "Limit  (cost=0.28..110.77 rows=10 width=759) (actual time=0.171..0.442 rows=10 loops=1)",
+        "  Buffers: shared hit=124 read=3",
+        "  ->  Nested Loop  (cost=0.28..11070.67 rows=1002 width=759) (actual time=0.170..0.438 rows=10 loops=1)",
+        "        Join Filter: (b.genre_pk = g.pk)",
+        "        Rows Removed by Join Filter: 70",
+        "        Buffers: shared hit=124 read=3",
+        "        ->  Index Scan using cat_book_title on book b  (cost=0.28..1455.38 rows=5012 width=460) (actual time=0.014..0.117 rows=80 loops=1)",
+        "              Buffers: shared hit=82",
+        "        ->  Materialize  (cost=0.00..1.07 rows=1 width=17) (actual time=0.000..0.000 rows=1 loops=80)",
+        "              Buffers: shared hit=1",
+        "              ->  Seq Scan on genre g  (cost=0.00..1.06 rows=1 width=17) (actual time=0.009..0.011 rows=1 loops=1)",
+        "                    Filter: ((genre)::text ~~ 'Fantasia%'::text)",
+        "                    Rows Removed by Filter: 4",
+        "                    Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=9.51..9.52 rows=1 width=32) (actual time=0.024..0.024 rows=1 loops=10)",
+        "                Buffers: shared hit=41 read=3",
+        "                ->  Nested Loop  (cost=0.28..9.50 rows=1 width=25) (actual time=0.016..0.018 rows=1 loops=10)",
+        "                      Join Filter: (ba.authors_author_number = a.author_number)",
+        "                      Rows Removed by Join Filter: 5",
+        "                      Buffers: shared hit=41 read=3",
+        "                      ->  Index Scan using cat_ba_book on book_authors ba  (cost=0.28..8.30 rows=1 width=8) (actual time=0.013..0.013 rows=1 loops=10)",
+        "                            Index Cond: (book_pk = b.pk)",
+        "                            Buffers: shared hit=27 read=3",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.001..0.001 rows=4 loops=14)",
+        "                            Buffers: shared hit=14",
+        "Planning:",
+        "  Buffers: shared hit=8",
+        "Planning Time: 0.424 ms",
+        "Execution Time: 0.504 ms"
+      ],
+      "genre=Thriller": [
+        "Limit  (cost=0.28..110.77 rows=10 width=759) (actual time=0.068..0.326 rows=10 loops=1)",
+        "  Buffers: shared hit=92 read=5",
+        "  ->  Nested Loop  (cost=0.28..11070.67 rows=1002 width=759) (actual time=0.067..0.323 rows=10 loops=1)",
+        "        Join Filter: (b.genre_pk = g.pk)",
+        "        Rows Removed by Join Filter: 41",
+        "        Buffers: shared hit=92 read=5",
+        "        ->  Index Scan using cat_book_title on book b  (cost=0.28..1455.38 rows=5012 width=460) (actual time=0.011..0.076 rows=51 loops=1)",
+        "              Buffers: shared hit=53",
+        "        ->  Materialize  (cost=0.00..1.07 rows=1 width=17) (actual time=0.000..0.000 rows=1 loops=51)",
+        "              Buffers: shared hit=1",
+        "              ->  Seq Scan on genre g  (cost=0.00..1.06 rows=1 width=17) (actual time=0.007..0.008 rows=1 loops=1)",
+        "                    Filter: ((genre)::text ~~ 'Thriller%'::text)",
+        "                    Rows Removed by Filter: 4",
+        "                    Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=9.51..9.52 rows=1 width=32) (actual time=0.019..0.019 rows=1 loops=10)",
+        "                Buffers: shared hit=38 read=5",
+        "                ->  Nested Loop  (cost=0.28..9.50 rows=1 width=25) (actual time=0.013..0.014 rows=1 loops=10)",
+        "                      Join Filter: (ba.authors_author_number = a.author_number)",
+        "                      Rows Removed by Join Filter: 5",
+        "                      Buffers: shared hit=38 read=5",
+        "                      ->  Index Scan using cat_ba_book on book_authors ba  (cost=0.28..8.30 rows=1 width=8) (actual time=0.010..0.010 rows=1 loops=10)",
+        "                            Index Cond: (book_pk = b.pk)",
+        "                            Buffers: shared hit=25 read=5",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.001..0.001 rows=5 loops=13)",
+        "                            Buffers: shared hit=13",
+        "Planning:",
+        "  Buffers: shared hit=8",
+        "Planning Time: 0.375 ms",
+        "Execution Time: 0.371 ms"
+      ],
+      "title=O ": [
+        "Limit  (cost=0.28..114.48 rows=10 width=759) (actual time=0.096..0.239 rows=10 loops=1)",
+        "  Buffers: shared hit=52 read=1",
+        "  ->  Nested Loop  (cost=0.28..8096.63 rows=709 width=759) (actual time=0.095..0.236 rows=10 loops=1)",
+        "        Join Filter: (b.genre_pk = g.pk)",
+        "        Rows Removed by Join Filter: 15",
+        "        Buffers: shared hit=52 read=1",
+        "        ->  Index Scan using cat_book_title on book b  (cost=0.28..1299.82 rows=709 width=460) (actual time=0.050..0.067 rows=10 loops=1)",
+        "              Index Cond: (((title)::text >= 'O '::text) AND ((title)::text < 'O!'::text))",
+        "              Filter: ((title)::text ~~ 'O %'::text)",
+        "              Buffers: shared hit=11 read=1",
+        "        ->  Materialize  (cost=0.00..1.07 rows=5 width=17) (actual time=0.001..0.001 rows=2 loops=10)",
+        "              Buffers: shared hit=1",
+        "              ->  Seq Scan on genre g  (cost=0.00..1.05 rows=5 width=17) (actual time=0.005..0.006 rows=5 loops=1)",
+        "                    Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=9.51..9.52 rows=1 width=32) (actual time=0.013..0.014 rows=1 loops=10)",
+        "                Buffers: shared hit=40",
+        "                ->  Nested Loop  (cost=0.28..9.50 rows=1 width=25) (actual time=0.008..0.008 rows=1 loops=10)",
+        "                      Join Filter: (ba.authors_author_number = a.author_number)",
+        "                      Rows Removed by Join Filter: 4",
+        "                      Buffers: shared hit=40",
+        "                      ->  Index Scan using cat_ba_book on book_authors ba  (cost=0.28..8.30 rows=1 width=8) (actual time=0.004..0.005 rows=1 loops=10)",
+        "                            Index Cond: (book_pk = b.pk)",
+        "                            Buffers: shared hit=30",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.001..0.001 rows=5 loops=10)",
+        "                            Buffers: shared hit=10",
+        "Planning:",
+        "  Buffers: shared hit=17",
+        "Planning Time: 0.420 ms",
+        "Execution Time: 0.293 ms"
+      ],
+      "authorName=Manuel": [
+        "Limit  (cost=0.70..152.44 rows=10 width=759) (actual time=0.074..0.759 rows=10 loops=1)",
+        "  Buffers: shared hit=467 read=1",
+        "  ->  Nested Loop  (cost=0.70..11274.90 rows=743 width=759) (actual time=0.073..0.755 rows=10 loops=1)",
+        "        Join Filter: (b.genre_pk = g.pk)",
+        "        Rows Removed by Join Filter: 23",
+        "        Buffers: shared hit=467 read=1",
+        "        ->  Nested Loop Semi Join  (cost=0.70..4152.20 rows=743 width=460) (actual time=0.039..0.581 rows=10 loops=1)",
+        "              Buffers: shared hit=421 read=1",
+        "              ->  Index Scan using cat_book_title on book b  (cost=0.28..1455.38 rows=5012 width=460) (actual time=0.011..0.100 rows=64 loops=1)",
+        "                    Buffers: shared hit=66",
+        "              ->  Nested Loop  (cost=0.42..0.53 rows=1 width=8) (actual time=0.007..0.007 rows=0 loops=64)",
+        "                    Buffers: shared hit=355 read=1",
+        "                    ->  Index Scan using cat_ba_book on book_authors x  (cost=0.28..0.35 rows=1 width=16) (actual time=0.004..0.004 rows=1 loops=64)",
+        "                          Index Cond: (book_pk = b.pk)",
+        "                          Buffers: shared hit=191 read=1",
+        "                    ->  Index Scan using author_pkey on author y  (cost=0.14..0.16 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=82)",
+        "                          Index Cond: (author_number = x.authors_author_number)",
+        "                          Filter: ((name)::text ~~ 'Manuel%'::text)",
+        "                          Rows Removed by Filter: 1",
+        "                          Buffers: shared hit=164",
+        "        ->  Materialize  (cost=0.00..1.07 rows=5 width=17) (actual time=0.001..0.001 rows=3 loops=10)",
+        "              Buffers: shared hit=1",
+        "              ->  Seq Scan on genre g  (cost=0.00..1.05 rows=5 width=17) (actual time=0.005..0.006 rows=5 loops=1)",
+        "                    Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=9.51..9.52 rows=1 width=32) (actual time=0.013..0.014 rows=1 loops=10)",
+        "                Buffers: shared hit=45",
+        "                ->  Nested Loop  (cost=0.28..9.50 rows=1 width=25) (actual time=0.005..0.007 rows=2 loops=10)",
+        "                      Join Filter: (ba.authors_author_number = a.author_number)",
+        "                      Rows Removed by Join Filter: 2",
+        "                      Buffers: shared hit=45",
+        "                      ->  Index Scan using cat_ba_book on book_authors ba  (cost=0.28..8.30 rows=1 width=8) (actual time=0.002..0.003 rows=2 loops=10)",
+        "                            Index Cond: (book_pk = b.pk)",
+        "                            Buffers: shared hit=30",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.001..0.001 rows=3 loops=15)",
+        "                            Buffers: shared hit=15",
+        "Planning:",
+        "  Buffers: shared hit=24",
+        "Planning Time: 0.792 ms",
+        "Execution Time: 0.832 ms"
+      ],
+      "authorName=J R R": [
+        "Limit  (cost=0.70..152.44 rows=10 width=759) (actual time=0.083..0.376 rows=10 loops=1)",
+        "  Buffers: shared hit=315",
+        "  ->  Nested Loop  (cost=0.70..11274.90 rows=743 width=759) (actual time=0.082..0.373 rows=10 loops=1)",
+        "        Join Filter: (b.genre_pk = g.pk)",
+        "        Rows Removed by Join Filter: 18",
+        "        Buffers: shared hit=315",
+        "        ->  Nested Loop Semi Join  (cost=0.70..4152.20 rows=743 width=460) (actual time=0.043..0.243 rows=10 loops=1)",
+        "              Buffers: shared hit=270",
+        "              ->  Index Scan using cat_book_title on book b  (cost=0.28..1455.38 rows=5012 width=460) (actual time=0.013..0.056 rows=41 loops=1)",
+        "                    Buffers: shared hit=43",
+        "              ->  Nested Loop  (cost=0.42..0.53 rows=1 width=8) (actual time=0.004..0.004 rows=0 loops=41)",
+        "                    Buffers: shared hit=227",
+        "                    ->  Index Scan using cat_ba_book on book_authors x  (cost=0.28..0.35 rows=1 width=16) (actual time=0.002..0.002 rows=1 loops=41)",
+        "                          Index Cond: (book_pk = b.pk)",
+        "                          Buffers: shared hit=123",
+        "                    ->  Index Scan using author_pkey on author y  (cost=0.14..0.16 rows=1 width=8) (actual time=0.001..0.001 rows=0 loops=52)",
+        "                          Index Cond: (author_number = x.authors_author_number)",
+        "                          Filter: ((name)::text ~~ 'J R R%'::text)",
+        "                          Rows Removed by Filter: 1",
+        "                          Buffers: shared hit=104",
+        "        ->  Materialize  (cost=0.00..1.07 rows=5 width=17) (actual time=0.001..0.001 rows=3 loops=10)",
+        "              Buffers: shared hit=1",
+        "              ->  Seq Scan on genre g  (cost=0.00..1.05 rows=5 width=17) (actual time=0.006..0.007 rows=5 loops=1)",
+        "                    Buffers: shared hit=1",
+        "        SubPlan 1",
+        "          ->  Aggregate  (cost=9.51..9.52 rows=1 width=32) (actual time=0.010..0.010 rows=1 loops=10)",
+        "                Buffers: shared hit=44",
+        "                ->  Nested Loop  (cost=0.28..9.50 rows=1 width=25) (actual time=0.004..0.006 rows=1 loops=10)",
+        "                      Join Filter: (ba.authors_author_number = a.author_number)",
+        "                      Rows Removed by Join Filter: 8",
+        "                      Buffers: shared hit=44",
+        "                      ->  Index Scan using cat_ba_book on book_authors ba  (cost=0.28..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=10)",
+        "                            Index Cond: (book_pk = b.pk)",
+        "                            Buffers: shared hit=30",
+        "                      ->  Seq Scan on author a  (cost=0.00..1.09 rows=9 width=25) (actual time=0.001..0.001 rows=7 loops=14)",
+        "                            Buffers: shared hit=14",
+        "Planning:",
+        "  Buffers: shared hit=24",
+        "Planning Time: 0.700 ms",
+        "Execution Time: 0.436 ms"
+      ]
+    }
+  },
+  "decision": "empate",
+  "decision_without_indexes": "mongodb"
+}
