@@ -599,7 +599,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Implementar e demonstrar **Dark Launch** (nova funcionalidade/versão implantada em produção sem exposição funcional ao público — ex.: rota/header restrito ou execução em sombra) (`ODSOFT 4.3`).
   - [x] Implementar e demonstrar **Kill Switch** (flag/configuração dinâmica versionada que desativa imediatamente a funcionalidade em runtime **sem novo deployment**), validando estados antes e depois (`ODSOFT 4.3`).
   - [x] Analisar riscos de exposição indevida, gestão/retirada de flags, disponibilidade durante Rolling Update e compromissos.
-- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): campanha oficial com seis trocas (2 pedidos falhados em 31 210) e três falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): seis execuções. Falta correr no servidor real da `ISSUE-16`.
+- **Estado:** feito no `lms-lendings` e medido no *staging* local. Rolling Update em [rolling-update.md](../ODSOFT/rollout-release/rolling-update.md): campanha oficial com seis trocas (2 pedidos falhados em 31 210) e três falhas controladas revertidas. Dark Launch e Kill Switch em [dark-launch-kill-switch.md](../ODSOFT/rollout-release/dark-launch-kill-switch.md): três execuções oficiais. Falta correr no servidor real da `ISSUE-16`.
 - **Critérios de Aceitação (Nível 5):** Rolling Update com falha controlada + rollback reproduzível; Dark Launch e Kill Switch verificados independentemente com logs de estado antes/depois sem redeploy.
 
 #### `ISSUE-22` ([#51](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/51)) `[ODSOFT]` — Release Individual (Rafael): Acesso Interno / Beta (Internal / Beta Access)
@@ -632,7 +632,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Implementar duas variantes mensuráveis (Variante A vs. Variante B — ex.: duas variantes de apresentação/ordenação de catálogo ou política de recomendação/empréstimo) com atribuição determinística/consistente de utilizadores (*stickiness*).
   - [x] Validar inclusão e exclusão de cada segmento e recolher métricas comparativas por variante (taxa de sucesso/conversão, tempo de resposta, utilização).
   - [x] Analisar criticamente enviesamentos (tamanho de amostra, efeitos de novidade, distribuição desigual), limites das conclusões e decisão fundamentada entre A e B.
-- **Estado:** feito com os livros recomendados do `lms-lendings` (`GET /api/lendings/recommendations`): atribuição por *hash* do leitor, igual em todas as réplicas, e conversão medida por empréstimos. Documentado em [ab-testing.md](../ODSOFT/rollout-release/ab-testing.md), com um ensaio A/A e dois A/B em `campaigns/rollout-release/ab-testing/results/`. Leitores sintéticos: prova o mecanismo, não a preferência de leitores reais. Falta correr no servidor real (`ISSUE-16`).
+- **Estado:** feito com os livros recomendados do `lms-lendings` (`GET /api/lendings/recommendations`): atribuição por *hash* do leitor, igual em todas as réplicas, e conversão medida por empréstimos. Documentado em [ab-testing.md](../ODSOFT/rollout-release/ab-testing.md), com a campanha oficial (três A/A e três A/B) em `campaigns/rollout-release/ab-testing/results/`. Leitores sintéticos: prova o mecanismo, não a preferência de leitores reais. Falta correr no servidor real (`ISSUE-16`).
 - **Critérios de Aceitação (Nível 5):** Variantes A e B operacionalmente verificadas, atribuição justificada, dados brutos/resumidos das métricas e análise crítica rigorosa de enviesamentos.
 
 ---
@@ -707,10 +707,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ODSOFT 1.1–4.4` + `C1`
 - **Dependências:** `ISSUE-12` a `ISSUE-28`
 - **Tarefas:**
-  - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição). *(interpretação escrita com os resultados preliminares; a rever com os oficiais)*
+  - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição). *(interpretação revista com as campanhas oficiais de carga, elasticidade, rolling update, dark launch e A/B; as outras ainda são preliminares)*
   - [ ] Criar tabela de evidências cobrindo **todos os subcritérios `1.1` a `4.4`** com links diretos para ficheiros, commits, logs de Jenkins/Registry/Remoto e dados brutos em `Projeto_2/campaigns/`. *(criada em [`evidence-and-interpretation.md`](../ODSOFT/evidence-and-interpretation.md); faltam os logs do Jenkins do grupo e o servidor remoto)*
   - [x] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`). *(falta cada um rever a sua coluna)*
-  - [ ] Realizar ensaio de defesa oral ODSOFT validando que cada membro demonstra autonomamente os seus fluxos.
+  - [ ] Realizar ensaio de defesa oral ODSOFT validando que cada membro demonstra autonomamente os seus fluxos. *([guião](ensaio-defesa-odsoft.md) pronto; falta marcar e fazer)*
 - **Critérios de Aceitação (Nível 5):** Todas as evidências reproduzíveis e rastreáveis a commits/tags/digests, com cobertura completa dos 19 subcritérios da Grelha P2.
 
 ---

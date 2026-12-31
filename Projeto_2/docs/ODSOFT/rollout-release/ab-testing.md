@@ -86,7 +86,72 @@ Antes do A/B faz-se um **A/A**: os dois grupos recebem A. Se aparecesse uma dife
 
 ## 3. Resultados
 
-Ensaios de 30/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`). Cada execução regista 600 leitores sintéticos novos, inclui 80 % dos elegíveis e demora cerca de 4 min. Reproduzir: `./campaigns/rollout-release/ab-testing/run-ab-test.sh staging <aa|ab> <n>`.
+### 3.1 Campanha oficial
+
+Execuções de 31/12/2026, com o protocolo `v1.0-frozen` e 3 repetições de cada teste, no *staging* local (Swarm, 2 réplicas do `lms-lendings`). Cada execução regista 600 leitores sintéticos novos, inclui 80 % dos elegíveis e demora cerca de 3 min. Reproduzir: `./campaigns/rollout-release/ab-testing/run-ab-test.sh staging <aa|ab> <n>`.
+
+| Execução | Leitores A / B | Conversão A | Conversão B | Diferença (IC 95 %) | p | Resultado |
+|---|---:|---:|---:|---:|---:|---|
+| [A/A r1](../../../campaigns/rollout-release/ab-testing/results/20261231-152823_aa-test_r1/statistics.txt) | 209 / 215 | 28,2 % | 25,6 % | −2,6 pp [−11,0; +5,8] | 0,54 | Sem diferença, como devia |
+| [A/A r2](../../../campaigns/rollout-release/ab-testing/results/20261231-153448_aa-test_r2/statistics.txt) | 233 / 191 | 29,6 % | 25,1 % | −4,5 pp [−12,8; +4,1] | 0,30 | Sem diferença, como devia |
+| [A/A r3](../../../campaigns/rollout-release/ab-testing/results/20261231-154053_aa-test_r3/statistics.txt) | 213 / 206 | 31,9 % | 24,3 % | −7,7 pp [−16,1; +1,0] | 0,08 | Sem diferença, como devia |
+| [A/B r1](../../../campaigns/rollout-release/ab-testing/results/20261231-153125_ab-test_r1/statistics.txt) | 213 / 205 | 31,0 % | 43,9 % | +12,9 pp [+3,6; +21,9] | 0,006 | B |
+| [A/B r2](../../../campaigns/rollout-release/ab-testing/results/20261231-153745_ab-test_r2/statistics.txt) | 206 / 234 | 27,2 % | 49,1 % | +22,0 pp [+12,9; +30,5] | < 0,001 | B |
+| [A/B r3](../../../campaigns/rollout-release/ab-testing/results/20261231-154346_ab-test_r3/statistics.txt) | 201 / 228 | 34,3 % | 46,9 % | +12,6 pp [+3,3; +21,6] | 0,008 | B |
+
+Cada grupo precisava de 157 a 169 leitores e teve sempre mais de 190. A divisão foi compatível com 50/50 nas seis (p de 0,04 a 0,77; só é inválida abaixo de 0,001).
+
+| Execução | Requisitou algum livro, A / B | Mediana A / B | p95 A / B | Falhas HTTP |
+|---|---:|---:|---:|---:|
+| A/A r1 | 33,0 % / 34,4 % | 28,9 / 29,5 ms | 53,9 / 53,1 ms | 0 de 3399 |
+| A/A r2 | 38,2 % / 33,5 % | 30,3 / 29,2 ms | 48,0 / 47,2 ms | 0 de 3437 |
+| A/A r3 | 38,5 % / 34,0 % | 32,3 / 32,6 ms | 53,1 / 52,3 ms | 0 de 3423 |
+| A/B r1 | 40,8 % / 47,8 % | 34,5 / 33,9 ms | 89,5 / 61,6 ms | 0 de 3473 |
+| A/B r2 | 35,4 % / 53,8 % | 29,2 / 29,4 ms | 48,8 / 50,8 ms | 0 de 3493 |
+| A/B r3 | 42,3 % / 53,5 % | 32,8 / 32,3 ms | 50,9 / 50,3 ms | 0 de 3517 |
+
+- **B não só redistribui.** A percentagem de leitores que requisitam algum livro nunca desceu. Subiu de forma clara na r2 e na r3; na r1 a subida (+7,0 pp) pode ser acaso.
+- **B não é mais lenta.** As medianas dos dois grupos diferem no máximo 1,1 ms. Participar na experiência custa entre 1 e 6 ms, em A e em B, por causa do registo da visualização.
+- **Utilização.** Três visualizações por leitor, fixadas pelo ensaio: esta métrica não compara as variantes.
+
+**O ganho vem de um género.** A lista A já mostrava livros infantis e de informática, os mais populares, mas nunca fantasia.
+
+| Género preferido | Conversão A → B, r1 | r2 | r3 |
+|---|---:|---:|---:|
+| Fantasia | 8 de 85 → 39 de 84 | 9 de 77 → 50 de 101 | 7 de 76 → 47 de 90 |
+| Infantil | 38 de 65 → 33 de 62 | 22 de 60 → 38 de 69 | 36 de 68 → 31 de 62 |
+| Informação | 19 de 43 → 16 de 37 | 23 de 45 → 23 de 42 | 24 de 39 → 25 de 48 |
+| Thriller | 1 de 20 → 2 de 22 | 2 de 24 → 4 de 22 | 2 de 18 → 4 de 28 |
+
+Nas três execuções juntas, a fantasia passou de 10 para 49 % de conversão; os outros géneros ficaram iguais (44 e 45 %). Em *Thriller* só há um livro, que esses leitores já tinham requisitado: B não tinha mais nada para mostrar. Esta divisão foi feita depois de ver os dados. Explica a diferença, mas não serve para decidir por género.
+
+**Os A/A são mesmo iguais?** Cada um passa, mas nos três o grupo B ficou abaixo. Juntos dão −4,9 pp, no limite da significância (p = 0,05). Lemos isto como acaso, por três razões:
+- as listas dos dois grupos eram iguais, confirmadas fora do serviço em amostras de cada segmento;
+- no ensaio de 30/12 a diferença foi de +1,7 pp, com o mesmo mecanismo;
+- nos A/B, entre os leitores que viram um livro do género preferido, os dois grupos converteram o mesmo (50,6 e 50,8 %).
+
+Se houvesse um desvio, seria contra B, e por isso não explicaria a sua vantagem. Esta análise também foi feita depois de ver os dados.
+
+**Verificação da atribuição.** Passaram as 174 verificações das seis execuções, com o grupo e as listas recalculados fora do serviço ([`ab_checks.py`](../../../campaigns/rollout-release/ab-testing/ab_checks.py)):
+
+| Verificação | Resultado |
+|---|---|
+| Leitores no grupo errado | 0 de 2554 |
+| Leitores de fora da percentagem que foram contados | 0 de 747 |
+| Leitores sem histórico que foram contados | 0 de 299 |
+| Visualizações, empréstimos e conversões registados iguais ao que cada leitor fez | 2554 de 2554 |
+| Amostra de cada segmento recebe a lista certa, igual nas duas réplicas | Todas |
+| Depois da decisão, todos recebem a variante escolhida e nada mais é contado | Sim |
+
+Os leitores que não podem requisitar só estão cobertos pelos testes de integração.
+
+**Execuções excluídas.** A campanha foi repetida desde o início. Na primeira tentativa, outras aplicações abertas na máquina deixaram o *staging* sem CPU, o RabbitMQ não respondeu ao *health check* e o Swarm reiniciou-o. Um A/A tinha terminado sem diferença (−0,2 pp, p = 0,96), um A/B falhou ao registar os leitores e outro A/A foi parado. Nenhuma entra nas contas, para todas terem as mesmas condições. Na base de dados, a execução 6 é esse A/A e as oficiais são a 7 a 12.
+
+**Preparação.** Retirou-se da cópia de livros do `lms-lendings` o livro de teste das campanhas de carga, sem exemplares nem empréstimos, para usar os mesmos dez livros do ensaio. Foi reposto no fim.
+
+### 3.2 Ensaio preliminar
+
+Feito a 30/12/2026, com 600 leitores por execução. Não entra nas contas da secção 3.1.
 
 | Execução | Leitores A / B | Conversão A | Conversão B | Diferença (IC 95 %) | p | Resultado |
 |---|---:|---:|---:|---:|---:|---|
@@ -94,47 +159,11 @@ Ensaios de 30/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`).
 | [A/B r1](../../../campaigns/rollout-release/ab-testing/results/20261230-141134_ab-test_r1/statistics.txt) | 216 / 223 | 32,9 % | 52,5 % | +19,6 pp [+10,4; +28,4] | < 0,001 | B |
 | [A/B r2](../../../campaigns/rollout-release/ab-testing/results/20261230-141556_ab-test_r2/statistics.txt) | 224 / 213 | 30,4 % | 44,6 % | +14,2 pp [+5,2; +23,0] | 0,002 | B |
 
-Cada grupo precisava de 163 a 167 leitores e teve sempre mais de 200. A divisão foi compatível com 50/50 nas três (p de 0,33 a 0,74).
-
-| Execução | Requisitou algum livro, A / B | Mediana A / B | p95 A / B | Falhas HTTP |
-|---|---:|---:|---:|---:|
-| A/A r1 | 37,4 % / 39,5 % | 16,6 / 16,7 ms | 30,1 / 33,0 ms | 0 de 3431 |
-| A/B r1 | 38,9 % / 57,8 % | 15,3 / 15,4 ms | 24,6 / 25,4 ms | 0 de 3543 |
-| A/B r2 | 38,8 % / 49,8 % | 16,6 / 17,5 ms | 29,6 / 32,4 ms | 0 de 3475 |
-
-- **B não só redistribui.** Também subiu a percentagem de leitores que requisitam algum livro.
-- **B não é mais lenta** de forma relevante. Participar na experiência custa cerca de 3 ms, em A e em B, por causa do registo da visualização.
-- **Utilização.** Três visualizações por leitor, fixadas pelo ensaio: esta métrica não compara as variantes.
-
-**O ganho vem todo de um género.** A lista A já mostrava livros infantis e de informática, os mais populares, mas nunca fantasia.
-
-| Género preferido | Conversão A → B, r1 | Conversão A → B, r2 |
-|---|---:|---:|
-| Fantasia | 7 de 82 → 59 de 93 | 8 de 90 → 38 de 85 |
-| Infantil | 37 de 64 → 37 de 68 | 33 de 65 → 31 de 68 |
-| Informação | 25 de 50 → 18 de 38 | 26 de 45 → 21 de 40 |
-| Thriller | 2 de 20 → 3 de 24 | 1 de 24 → 5 de 20 |
-
-Em *Thriller* só há um livro, que esses leitores já tinham requisitado: B não tinha mais nada para mostrar. Esta divisão foi feita depois de ver os dados. Explica a diferença, mas não serve para decidir por género.
-
-**Verificação da atribuição.** Passaram as 91 verificações das três execuções, com o grupo e as listas recalculados fora do serviço ([`ab_checks.py`](../../../campaigns/rollout-release/ab-testing/ab_checks.py)):
-
-| Verificação | Resultado |
-|---|---|
-| Leitores no grupo errado | 0 de 1302 |
-| Leitores de fora da percentagem que foram contados | 0 de 352 |
-| Leitores sem histórico que foram contados | 0 de 146 |
-| Visualizações, empréstimos e conversões registados iguais ao que cada leitor fez | 1302 de 1302 |
-| Amostra de cada segmento recebe a lista certa, igual nas duas réplicas | Todas |
-| Depois da decisão, todos recebem a variante escolhida e nada mais é contado | Sim |
-
-Os leitores que não podem requisitar só estão cobertos pelos testes de integração.
-
-Antes destas houve duas execuções de preparação, com 60 e 100 leitores, para corrigir os *scripts*. Não têm resultados arquivados; por isso, na base de dados, estas são as execuções 3 a 5.
+As conclusões são as mesmas. Os tempos de resposta foram menores (medianas de 15 a 18 ms), com outras condições na máquina, e por isso não se comparam com os oficiais.
 
 ## 4. Decisão
 
-**No ensaio, B.** Cumpriu as três regras nas duas execuções, sem piorar as métricas de proteção.
+**No ensaio, B.** Cumpriu as três regras nas três execuções oficiais e nas duas do ensaio, sem piorar as métricas de proteção.
 
 **Em produção, ainda não.** Os leitores são simulados: foi a campanha que definiu que quem vê um livro do género preferido requisita-o em 50 % dos casos, e em 10 % quando não vê. A vantagem de B resulta em parte dessa escolha. O ensaio prova que o mecanismo atribui, mede e decide bem; não prova que os leitores reais preferem B.
 
@@ -144,10 +173,10 @@ O passo seguinte seria iniciar com 20 % dos leitores elegíveis, manter pelo men
 
 | Problema | O que se fez | O que fica por resolver |
 |---|---|---|
-| **Amostra pequena** | Tamanho calculado antes; sem ele não há decisão | Os intervalos são largos. Na r2 o ganho pode ser só de 5 pp, abaixo dos 15 que considerámos relevantes: a regra exige que B seja melhor, não que o seja em 15 pp |
+| **Amostra pequena** | Tamanho calculado antes; sem ele não há decisão | Os intervalos são largos. Na r1 e na r3 o ganho pode ser só de 3 pp, abaixo dos 15 que considerámos relevantes: a regra exige que B seja melhor, não que o seja em 15 pp |
 | **Espreitar os resultados** e parar quando convém | Regra única, aplicada só com a amostra completa | Nada impede alguém de decidir mais cedo pela API. Um teste sequencial permitiria olhar antes sem errar mais |
 | **Novidade** | — | Cada ensaio dura um minuto. Em produção, uma lista diferente pode atrair só por ser nova: é preciso comparar as primeiras semanas com as últimas |
-| **Distribuição desigual** | Sorteio por leitor e verificação da divisão | Sorteio não garante géneros iguais nos dois grupos: na A/B r1 havia 50 leitores de informática em A e 38 em B. Sortear dentro de cada género reduzia o ruído |
+| **Distribuição desigual** | Sorteio por leitor e verificação da divisão | Sorteio não garante géneros iguais nos dois grupos: na A/B r2 havia 77 leitores de fantasia em A e 101 em B. Sortear dentro de cada género reduzia o ruído |
 | **Leitores excluídos** | Exclusão igual nos dois grupos, antes de saber a variante | A conclusão só vale para quem já tem histórico. Nada diz sobre leitores novos |
 | **Os grupos influenciam-se** | 8 exemplares por livro, para o stock não faltar | Os empréstimos de B contam para a popularidade que A mostra. No ensaio a ordem dos três primeiros não chegou a mudar de género; em meses podia aproximar A de B. Congelar a popularidade durante a execução resolvia |
 | **Bolha** | — | B mostra mais do mesmo género. A conversão sobe, mas a variedade do que se lê pode descer, e isso não se mede |

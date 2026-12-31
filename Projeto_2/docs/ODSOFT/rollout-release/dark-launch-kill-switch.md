@@ -59,9 +59,28 @@ stateDiagram-v2
 
 ## 3. Resultados
 
-Ensaios de 29 e 30/12/2026 no *staging* local (Swarm, 2 réplicas do `lms-lendings`), com empréstimos e consultas reais em simultâneo. Reproduzir: `./campaigns/rollout-release/dark-launch/run-dark-launch.sh staging <n>`, cerca de 1 min.
+### 3.1 Campanha oficial
+
+Três execuções de 31/12/2026, com o protocolo `v1.0-frozen`, no *staging* local (Swarm, 2 réplicas do `lms-lendings`), com empréstimos e consultas reais em simultâneo. Reproduzir: `./campaigns/rollout-release/dark-launch/run-dark-launch.sh staging <n>`, cerca de 1 min.
 
 Cada execução percorre seis estados: escura, desligada, escura, pública, desligada, escura. Em cada um, verifica o que vê cada audiência, pelo *gateway* e diretamente em cada réplica.
+
+| Execução | Verificações | Confirmação de cada mudança | Pedidos com o estado antigo depois da confirmação | Falhas no tráfego de fundo |
+|---|---:|---:|---:|---:|
+| [r1](../../../campaigns/rollout-release/dark-launch/results/20261231-155914_dark-launch_r1/dark-launch.json) | 159 de 159 | 7 a 336 ms | 0 de 1855 | 0 de 484 |
+| [r2](../../../campaigns/rollout-release/dark-launch/results/20261231-160014_dark-launch_r2/dark-launch.json) | 159 de 159 | 6 a 27 ms | 0 de 1975 | 0 de 475 |
+| [r3](../../../campaigns/rollout-release/dark-launch/results/20261231-160113_dark-launch_r3/dark-launch.json) | 159 de 159 | 6 a 11 ms | 0 de 2197 | 0 de 475 |
+
+- **Antes e depois do corte.** Com a funcionalidade pública e em uso, o leitor passou de `200` para `404` nas duas réplicas.
+- **Sem *deployment*.** Os contentores, as horas de arranque e a versão do serviço no Swarm são os mesmos antes e depois (`replicas-before.txt`, `replicas-after.txt`).
+- **Sombra.** As 6300 comparações feitas desde o último arranque das réplicas, que incluem os empréstimos da campanha de A/B do mesmo dia, concordaram com o empréstimo real, sem divergências, erros ou descartes. O *staging* não tinha políticas alteradas; esse caso só está coberto pelos testes de integração.
+- **Custo da sombra.** Cada comparação demorou em média 9 ms. No ensaio tinha dado 60 ms, com as réplicas acabadas de arrancar e só 53 comparações: com mais comparações, o valor desceu para o da primeira versão. Corre fora do pedido, por isso não atrasa o empréstimo.
+- **Sem sombra quando não deve.** Com a funcionalidade desligada ou pública, não houve comparações novas.
+- **Resto do serviço.** As outras rotas responderam sempre como antes da mudança.
+
+### 3.2 Ensaios preliminares
+
+Feitos a 29 e 30/12/2026, antes do congelamento do protocolo. A r1 a r4 são da primeira versão, com as políticas da configuração; a r5 e a r6 são da versão atual, que usa as políticas em vigor.
 
 | Execução | Verificações | Confirmação de cada mudança | Pedidos com o estado antigo depois da confirmação | Falhas no tráfego de fundo |
 |---|---:|---:|---:|---:|
@@ -71,15 +90,6 @@ Cada execução percorre seis estados: escura, desligada, escura, pública, desl
 | [r4](../../../campaigns/rollout-release/dark-launch/results/20261229-184621_dark-launch_r4/dark-launch.json) | 159 de 159 | 7 a 66 ms | 0 de 2585 | 0 de 459 |
 | [r5](../../../campaigns/rollout-release/dark-launch/results/20261230-131006_dark-launch_r5/dark-launch.json) | 159 de 159 | 9 a 315 ms | 0 de 871 | 0 de 487 |
 | [r6](../../../campaigns/rollout-release/dark-launch/results/20261230-131113_dark-launch_r6/dark-launch.json) | 159 de 159 | 13 a 71 ms | 0 de 1300 | 0 de 465 |
-
-As execuções r1 a r4 são da primeira versão, com as políticas da configuração. A r5 e a r6 são da versão atual, que usa as políticas em vigor.
-
-- **Antes e depois do corte.** Com a funcionalidade pública e em uso, o leitor passou de `200` para `404` nas duas réplicas.
-- **Sem *deployment*.** Os contentores, as horas de arranque e a versão do serviço no Swarm são os mesmos antes e depois (`replicas-before.txt`, `replicas-after.txt`).
-- **Sombra.** Todas as comparações concordaram com o empréstimo real, sem divergências, erros ou descartes: 396 na primeira versão e 53 na atual. O *staging* não tinha políticas alteradas; esse caso só está coberto pelos testes de integração.
-- **Custo da sombra.** Cada comparação demorou em média 9 ms na primeira versão e 60 ms na atual. A atual lê mais dados, mas foi medida com as réplicas acabadas de arrancar e poucas comparações: não se separou um efeito do outro. Corre fora do pedido, por isso não atrasa o empréstimo.
-- **Sem sombra quando não deve.** Com a funcionalidade desligada ou pública, não houve comparações novas.
-- **Resto do serviço.** As outras rotas responderam sempre como antes da mudança.
 
 **A execução 2 foi perturbada.** O Docker da máquina parou cerca de 7 s: as quatro bases de dados, independentes entre si, falharam o *health check* no mesmo intervalo. Uma réplica do `lms-lendings` demorou mais 12 s a recuperar, sem causa confirmada, e 22 pedidos de fundo expiraram. As verificações passaram na mesma. Os dados foram mantidos e fizeram-se mais duas execuções, que não repetiram o problema.
 

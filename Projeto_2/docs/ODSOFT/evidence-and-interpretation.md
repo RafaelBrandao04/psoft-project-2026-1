@@ -2,7 +2,7 @@
 
 **Coordenação:** Gonçalo Neto · **Issue:** [`#59`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/59) (`ISSUE-30`) · **Critérios:** ODSOFT `1.1` a `4.4` e [`C1`](../enunciado/C1%20Objectives%20and%20responsibilities.pdf) · **Situação em:** 31/12/2026
 
-**Em resumo:** todos os 19 subcritérios têm código e execuções. As decisões automáticas e os tempos de recuperação repetem-se; as latências só se repetem longe da saturação. Faltam o servidor remoto real, as campanhas oficiais de escala, *rollout* e *release* e os logs do Jenkins do grupo.
+**Em resumo:** todos os 19 subcritérios têm código e execuções. As decisões automáticas e os tempos de recuperação repetem-se; as latências só se repetem longe da saturação. As campanhas de carga, elasticidade, *rolling update*, *dark launch* e A/B são oficiais; as outras ainda são preliminares. Faltam também o servidor remoto real e os logs do Jenkins do grupo.
 
 ## 1. Tabela de evidências
 
@@ -29,10 +29,10 @@ O estado de cada critério está no [índice](odsoft-documentation.md#3-síntese
 | 3.8 | [*Rolling Update*](rollout-release/rolling-update.md) | [`stack.yml`](../../infra/environments/stack.yml), [`run-rolling.sh`](../../campaigns/rollout-release/rolling/run-rolling.sh) | [9 execuções oficiais](rollout-release/rolling-update.md#21-campanha-oficial), 3 por caso; [dados](../../campaigns/rollout-release/rolling/results/) | [`b069ab4`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/b069ab4) [`ae8a6c0`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/ae8a6c0) [`8aa97e1`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/8aa97e1) | Repetir no servidor real |
 | 4.1 | [Exposição sem interrupção](rollout-release/gradual-release.md) | [Campanha](../../campaigns/rollout-release/gradual/) | [6 execuções](../../campaigns/rollout-release/gradual/results/): 0 erros em 9004 pedidos | [`947b590`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/947b590) [`e024650`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/e024650) [`87c3f6d`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/87c3f6d) | Campanha oficial |
 | 4.2 | [Revogação automática](rollout-release/canary-rollout.md) | [`canary.sh`](../../infra/rollout/canary/canary.sh) | Revogada em [r1](../../campaigns/rollout-release/canary/results/20261227-234236_canary-induced-failure_r1/summary.md) e [r2](../../campaigns/rollout-release/canary/results/20261227-234508_canary-induced-failure_r2/summary.md); `lms-books-canary` #2 e #3 | [`c4e3272`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/c4e3272) [`37f39c6`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/37f39c6) [`8f1c414`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/8f1c414) | Arquivo do *build* #3 |
-| 4.3 | [*Dark launch* e *kill switch*](rollout-release/dark-launch-kill-switch.md) | [`feature.sh`](../../infra/release/dark-launch/feature.sh) | [6 execuções](../../campaigns/rollout-release/dark-launch/results/), 159 verificações cada | [`ae8a6c0`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/ae8a6c0) [`8aa97e1`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/8aa97e1) [`24cabd7`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/24cabd7) [`8e2caf8`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/8e2caf8) | Repetir no servidor real |
+| 4.3 | [*Dark launch* e *kill switch*](rollout-release/dark-launch-kill-switch.md) | [`feature.sh`](../../infra/release/dark-launch/feature.sh) | [3 execuções oficiais](rollout-release/dark-launch-kill-switch.md#31-campanha-oficial), 159 verificações cada; [dados](../../campaigns/rollout-release/dark-launch/results/) | [`ae8a6c0`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/ae8a6c0) [`8aa97e1`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/8aa97e1) [`24cabd7`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/24cabd7) [`8e2caf8`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/8e2caf8) | Repetir no servidor real |
 | 4.4 | [*Release* gradual](rollout-release/gradual-release.md) | [Campanha](../../campaigns/rollout-release/gradual/) | [6 execuções](../../campaigns/rollout-release/gradual/results/), duas no *staging* | [`947b590`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/947b590) [`e024650`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/e024650) [`87c3f6d`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/87c3f6d) | Campanha oficial |
 | 4.4 | [Beta](rollout-release/beta-release.md) | [`beta.sh`](../../infra/release/beta/beta.sh), [critérios](../../infra/release/beta/criteria.env) | [6 execuções](../../campaigns/rollout-release/beta/results/); `lms-books-beta` #4 e #5 | [`f516857`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/f516857) [`36010f8`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/36010f8) [`5440372`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/5440372) | Arquivo dos *builds* |
-| 4.4 | [A/B *Testing*](rollout-release/ab-testing.md) | [`experiment.sh`](../../infra/release/ab-testing/experiment.sh), [`ab_stats.py`](../../infra/release/ab-testing/ab_stats.py) | [3 execuções](../../campaigns/rollout-release/ab-testing/results/): um A/A e dois A/B | [`46f1fba`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/46f1fba) [`e42c413`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/e42c413) [`e3695b2`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/e3695b2) | Repetir no servidor real |
+| 4.4 | [A/B *Testing*](rollout-release/ab-testing.md) | [`experiment.sh`](../../infra/release/ab-testing/experiment.sh), [`ab_stats.py`](../../infra/release/ab-testing/ab_stats.py) | [6 execuções oficiais](rollout-release/ab-testing.md#31-campanha-oficial): três A/A e três A/B; [dados](../../campaigns/rollout-release/ab-testing/results/) | [`46f1fba`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/46f1fba) [`e42c413`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/e42c413) [`e3695b2`](https://github.com/RafaelBrandao04/psoft-project-2026-1/commit/e3695b2) | Repetir no servidor real |
 
 **Como ler**
 - **Builds:** os números são do Jenkins do grupo, na máquina do Rafael. A exceção são os logs do critério 1.4, do Jenkins do Daniel, que tem numeração própria.
@@ -43,8 +43,8 @@ O estado de cada critério está no [índice](odsoft-documentation.md#3-síntese
 
 | Campanhas | *Commit* registado | Código igual ao *commit*? |
 |---|---|---|
-| Carga; escala; elasticidade e *rolling update* | `5ccbfc6`; `4cda0cc`; `f503465` | Sim |
-| Disponibilidade e as outras seis de *rollout* e *release* | Um por campanha, ou dois | **Não garantido**: havia alterações por gravar |
+| Carga; escala; elasticidade, *rolling update*, *dark launch* e A/B | `5ccbfc6`; `4cda0cc`; `f503465` | Sim |
+| Disponibilidade e as outras quatro de *rollout* e *release* | Um por campanha, ou dois | **Não garantido**: havia alterações por gravar |
 
 Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o código. As execuções oficiais devem partir de um repositório sem alterações.
 
@@ -73,7 +73,9 @@ Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o
 | Duas réplicas boas depois dessa falha | 3 | Sim: 205, 203 e 214 s. O fim anunciado pelo Swarm não: 211, 134 e 138 s |
 | Número de réplicas pedido pela política | 3 | Sim: 2 → 4 → 2 a 180 pedidos/s; nenhuma mudança a 60 |
 | Tempo de subida e de descida de réplicas | 3 | **Não**: 109, 200 e 165 s; 89, 164 e 131 s, conforme a CPU livre |
-| Decisões do beta e do A/B | 2 por cenário | Sim, com ganhos diferentes no A/B: +19,6 e +14,2 pontos |
+| Corte pelo *kill switch* | 3, com 2 cortes cada | Sim, sempre abaixo de 0,4 s: 8 a 15 ms em cinco cortes e 336 ms no primeiro |
+| Decisões do beta | 2 por cenário | Sim |
+| Decisão do A/B | 3 | Sim, sempre B, com ganhos diferentes: +12,9, +22,0 e +12,6 pontos |
 | Reconstrução do catálogo | 2 | Pouco: 21,9 e 30,6 s |
 | `p95` a 20 e 60 pedidos/s, longe da saturação | 3 | Sim: 107 a 109 ms e 111 a 124 ms ([carga](measurement/load-testing-staging.md)) |
 | `p95` perto da saturação, com a mesma configuração | 3 na elasticidade, 2 na escala | **Não**: 96, 3 482 e 3 611 ms na elasticidade; 333 e 8 343 ms na escala, esta com aquecimento e ordem diferentes |
@@ -94,7 +96,7 @@ Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o
 | Limitação | Efeito nas conclusões |
 |---|---|
 | Uma máquina, com o gerador de carga incluído | As latências sob carga são pessimistas. Não há falhas de rede nem de nó |
-| Execuções anteriores ao congelamento do protocolo (`v0.9` a `v0.11`) | São preliminares e só se comparam dentro da mesma versão. As oficiais usam a `v1.0-frozen`: carga, elasticidade e *rolling update* já o são |
+| Execuções anteriores ao congelamento do protocolo (`v0.9` a `v0.11`) | São preliminares e só se comparam dentro da mesma versão. As oficiais usam a `v1.0-frozen`: carga, elasticidade, *rolling update*, *dark launch* e A/B já o são |
 | Uma a três repetições por caso | Mostram que o mecanismo funciona; não permitem estimar probabilidades. Zero erros em 9 004 pedidos é compatível com uma taxa até cerca de 0,03 % |
 | Máquinas diferentes: 8 CPU nas campanhas do Daniel e do Gonçalo, 16 nas do Rafael | Os tempos de estratégias diferentes não se comparam diretamente |
 | Tráfego sintético e 10 livros | Vale para comparar versões, não para prever a capacidade em produção. No A/B, a vantagem de B resulta em parte da simulação |
@@ -110,7 +112,7 @@ Cada um responde pelas suas linhas; a [divisão completa](../PSOFT/planeamento.m
 | **`3.8` *Rollout*** | [*Blue/Green*](rollout-release/blue-green-rollout.md) do `lms-authnusers` | [*Canary*](rollout-release/canary-rollout.md) do `lms-books` | [*Rolling Update*](rollout-release/rolling-update.md) do `lms-lendings` |
 | Resultado próprio | Troca em 4,6 a 5,0 s; regresso em 4,6 e 4,7 s | Revogação automática a 10 % do tráfego | Vigilância de 90 para 120 s: de 1 097 pedidos falhados para 24 a 27 |
 | **`4.4` *Release*** | [Gradual](rollout-release/gradual-release.md), por percentagem de contas | [Beta](rollout-release/beta-release.md), por lista de convidados | [A/B](rollout-release/ab-testing.md), por sorteio |
-| Resultado próprio | 0 desvios de audiência em cada etapa; recuo automático aos 25 % | Avança, retém ou reduz conforme o uso e os limites | Atribuição certa em 1 302 leitores; o A/A não deu diferença |
+| Resultado próprio | 0 desvios de audiência em cada etapa; recuo automático aos 25 % | Avança, retém ou reduz conforme o uso e os limites | Atribuição certa em 2 554 leitores; nenhum dos três A/A deu diferença |
 | **Outros critérios** | `1.4` (coordenação), `3.4`, `3.5`, `3.6`, `4.1` | `1.1`, `1.2`, `1.3`, `1.5`, `2.2`, `3.1`, `3.2`, `4.2` | `2.1`, `3.3`, `3.7`, `4.3` |
 | **Campanhas** | [Protocolo](measurement/measurement-protocol.md), [carga](measurement/load-testing-staging.md), [escala](measurement/scaling-scripts.md) | [Disponibilidade](measurement/availability-campaign.md) | [Cenários](measurement/evaluation-scenarios.md), [elasticidade](measurement/elasticity-campaign.md) |
 | **Contratos (`1.4`)** | `lms-readers`, `lms-authnusers` | `lms-books` e etapa no pipeline | `lms-lendings` |
@@ -122,8 +124,11 @@ A autoria de cada alteração confirma-se com `git log --author=<nome> -- Projet
 | Falta | Critérios | Quem |
 |---|---|---|
 | Servidor remoto real: *deployment*, *health checks* e repetição dos ensaios | `3.3`, `3.7`, `3.8`, `4.3`, `4.4` | Gonçalo (`#45`) |
-| Correr as campanhas oficiais que faltam, com a `v1.0-frozen` (carga, elasticidade e *rolling update* estão feitos) | `3.5`, `3.8`, `4.1`, `4.4` | Daniel (`#57`, `#48`, `#52`), Gonçalo (`#53`) |
+| Repetir com a `v1.0-frozen` a escala, o *blue/green* e a *release* gradual | `3.5`, `3.8`, `4.1`, `4.4` | Daniel (`#57`, `#48`, `#52`) |
+| Repetir com a `v1.0-frozen` o *canary*, o beta e a disponibilidade | `3.7`, `3.8`, `4.2`, `4.4` | Rafael (`#49`, `#51`, `#56`) |
 | Exportar para `docs/ODSOFT/` os logs dos *builds* citados na secção 1, sem segredos | `1.1` a `1.3`, `1.5` a `3.2`, `3.8`, `4.2`, `4.4` | Rafael |
 | *Build* do grupo com um *smoke test* a falhar | `3.6` | Daniel e Rafael |
 | Rever e assinar as linhas próprias desta página | Todos | Cada um |
-| Ensaio da defesa oral | Todos | Os três |
+| Ensaio da defesa oral, com o [guião](../PSOFT/ensaio-defesa-odsoft.md) | Todos | Os três |
+
+Se não houver tempo para repetir uma campanha, o [protocolo](measurement/measurement-protocol.md#13-versões-e-execuções-anteriores-ao-congelamento) permite citar a preliminar, com essa ressalva.
