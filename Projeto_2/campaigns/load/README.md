@@ -2,7 +2,7 @@
 
 Scripts reproduzíveis de teste de carga em malha aberta (`k6`), sonda de propagação CQRS (`QA-PERF-03`) e benchmark do monólito `Projeto_1`, regidos pelo [Protocolo de Medição Repetível](../../docs/ODSOFT/measurement/measurement-protocol.md) (`ISSUE-18` / `#47`).
 
-> **Estado (`2026-12-29`):** Scripts prontos e ensaiados com 1 repetição ([Staging](../../docs/ODSOFT/measurement/load-testing-staging.md), [comparação com o P1](../../docs/ARQSOFT/evaluation/performance-experiments.md)). Execuções com `protocol_version` `v0.x` são **preliminares** (secção 1.3 do protocolo). O protocolo está congelado (`v1.0-frozen`, `2026-12-30`) e as execuções oficiais estão por correr.
+> **Estado (`2026-12-31`):** Campanha oficial feita com 3 repetições e a `v1.0-frozen` ([Staging](../../docs/ODSOFT/measurement/load-testing-staging.md), [comparação com o P1](../../docs/ARQSOFT/evaluation/performance-experiments.md)). São **preliminares** as execuções com `protocol_version` `v0.x` (secção 1.3 do protocolo) e **exploratórias** as `*-staircase*`; nenhuma entra nas medianas.
 
 ## Ficheiros
 
@@ -14,7 +14,9 @@ Scripts reproduzíveis de teste de carga em malha aberta (`k6`), sonda de propag
 | [`extract_operations_summary.py`](extract_operations_summary.py) | Redige JWTs exportados pelo `k6` em `k6-summary.json` (portável Linux/Windows) e gera `operations-summary.{json,md}` com `p50/p90/p95/p99` por operação. |
 | [`run-load.sh`](run-load.sh) | Runner portável (Linux / Windows Git Bash) de 1 repetição: health check → `replica-probe.sh` (Swarm) → `collect-meta.sh` → *warm-up* separado → `collect-metrics.sh` (`--mode compose\|swarm`) + sonda opcional → `k6 run` → redação JWT + compactação de `k6-timeseries.csv` → `summarize-run.py` + `extract_operations_summary.py`. Com `--stages 60:20,180:180,180:20` a carga é em patamares (`segundos:req/s`), como na [`C-ELAST`](../elasticity/README.md). |
 | [`run-campaign.sh`](run-campaign.sh) | Orquestra os 3 blocos (`p1`, `staging`, `p2-1replica`) com `n = 3` repetições, *cool-down* e agregações `--compare` e `--baseline/--candidate`. |
-| [`test_load_scripts.py`](test_load_scripts.py) | Testes unitários e de contrato (Python 3 `unittest` *stdlib*). |
+| [`summarize_stages.py`](summarize_stages.py) | Resumo por patamar de uma execução com `--stages` (`stages-summary.md`), para encontrar o ponto de saturação. |
+| [`run-catalog.sh`](run-catalog.sh), [`catalog_search.py`](catalog_search.py) | `C-CATALOG` (protocolo, secção 4.4): cria 5 000 livros pela API e mede a mesma pesquisa no MongoDB e no PostgreSQL do `lms-books`. |
+| [`test_load_scripts.py`](test_load_scripts.py), [`test_catalog_search.py`](test_catalog_search.py), [`test_summarize_stages.py`](test_summarize_stages.py) | Testes unitários e de contrato (Python 3 `unittest` *stdlib*). |
 
 ## Pré-requisitos e credenciais
 
@@ -41,6 +43,8 @@ docker compose -f Projeto_2/campaigns/load/monolith-bench.yml up -d --build
 docker compose -f Projeto_2/campaigns/load/monolith-bench.yml down
 ```
 
+Se a porta `8080` estiver ocupada (pelo Jenkins, por exemplo), usar outra: `MONOLITH_PORT=8089 docker compose ... up -d` e `run-campaign.sh ... --p1-url http://localhost:8089`.
+
 ### Bloco 2 — Staging P2 com ≥2 réplicas (`C-LOAD-STG`, `ODSOFT 3.4`)
 
 ```bash
@@ -65,6 +69,24 @@ Reduzir temporariamente o stack para 1 réplica por serviço para isolar o *over
 ```
 
 O `verify.sh` exige pelo menos 2 réplicas em *Staging*, por isso só se corre depois de repor. O `environment.sh up` já espera que as réplicas fiquem saudáveis.
+
+### Pesquisa num catálogo grande (`C-CATALOG`)
+
+Corre no fim, com o Staging ligado, porque enche o catálogo. Depois, **recriar o ambiente** para voltar aos 10 livros. O `destroy` apaga todos os dados do Staging:
+
+```bash
+./Projeto_2/campaigns/load/run-catalog.sh
+(cd Projeto_2/infra/environments && ./environment.sh destroy staging && ./environment.sh up staging)
+```
+
+### Ponto de saturação (exploratório)
+
+```bash
+./Projeto_2/campaigns/load/run-load.sh --target staging --profile custom --scenario staging-staircase --stages 45:60,45:100,45:140,45:180,45:220
+python3 Projeto_2/campaigns/load/summarize_stages.py --stages 45:60,45:100,45:140,45:180,45:220 Projeto_2/campaigns/load/results/<ts>_staging-staircase_r1
+```
+
+Só vale se, a 60 pedidos/s, o CPU do serviço for parecido com o das execuções oficiais. Caso contrário, a máquina está mais lenta.
 
 ### Execução isolada / Gate de CI (`#44`)
 
