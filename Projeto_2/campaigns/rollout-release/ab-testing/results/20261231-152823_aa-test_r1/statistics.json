@@ -1,0 +1,59 @@
+{
+  "experiment": "lending-recommendations",
+  "run": 7,
+  "aa_test": true,
+  "participation": 80,
+  "mde": 0.15,
+  "variants": {
+    "A": {
+      "variant": "A",
+      "readers": 209,
+      "views": 627,
+      "conversions": 59,
+      "borrowers": 69,
+      "lendings": 69,
+      "conversion_rate": 0.2822966507177033,
+      "conversion_ci95": [
+        0.22562759300309365,
+        0.346824125387205
+      ],
+      "borrower_rate": 0.33014354066985646,
+      "views_per_reader": 3.0
+    },
+    "B": {
+      "variant": "B",
+      "readers": 215,
+      "views": 645,
+      "conversions": 55,
+      "borrowers": 74,
+      "lendings": 74,
+      "conversion_rate": 0.2558139534883721,
+      "conversion_ci95": [
+        0.2021338427834776,
+        0.3180667602615143
+      ],
+      "borrower_rate": 0.34418604651162793,
+      "views_per_reader": 3.0
+    }
+  },
+  "srm_p_value": 0.770756305139485,
+  "readers_needed_per_group": 160,
+  "conversion": {
+    "difference": -0.02648269722933122,
+    "ci95": [
+      -0.1104192761000054,
+      0.057700401153871234
+    ],
+    "p_value": 0.5386209956301533
+  },
+  "borrowers": {
+    "difference": 0.014042505841771469,
+    "ci95": [
+      -0.0755708322525811,
+      0.10317289805429451
+    ],
+    "p_value": 0.759777700919583
+  },
+  "verdict": "PASS",
+  "reason": "no difference between two equal groups"
+}

@@ -1,0 +1,18 @@
+{
+  "experiment": "lending-recommendations",
+  "run": 10,
+  "running": true,
+  "participation": 80,
+  "aaTest": false,
+  "baseline": "A",
+  "startedBy": "maria@gmail.com",
+  "startedAt": "2026-12-31T15:39:07.540493421Z",
+  "startReason": "ensaio ab 2",
+  "endedAt": null,
+  "decision": null,
+  "decidedBy": null,
+  "decidedAt": null,
+  "decisionReason": null,
+  "readers": 600,
+  "prefix": "ab-20261231-153745"
+}

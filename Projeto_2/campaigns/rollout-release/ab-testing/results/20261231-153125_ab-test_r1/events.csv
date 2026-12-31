@@ -1,0 +1,7 @@
+timestamp_utc,event,detail
+2026-12-31T15:31:35.866Z,prepare_started,"600 new readers"
+2026-12-31T15:32:55.219Z,experiment_started,"participation 80 %, ab"
+2026-12-31T15:34:03.899Z,traffic_ended,""
+2026-12-31T15:34:19.153Z,stopped,"everyone in A while the results are read"
+2026-12-31T15:34:33.884Z,decided,"B"
+2026-12-31T15:34:47.058Z,decided,"A, for the next run"

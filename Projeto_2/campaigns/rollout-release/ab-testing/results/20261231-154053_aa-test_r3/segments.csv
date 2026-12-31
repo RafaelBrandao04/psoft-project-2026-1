@@ -1,0 +1,5 @@
+segment,readers,counted,saw_a_liked_genre,converted,ms_median,ms_p95
+A,213,213,110,68,32.3,53.1
+B,206,206,103,50,32.6,52.3
+not_sampled,134,0,57,42,28.1,47.1
+no_history,47,0,0,2,27.9,51.5

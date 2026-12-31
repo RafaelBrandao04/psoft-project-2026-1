@@ -1,0 +1,26 @@
+step,check,expected,actual,result
+segments,readers who answered,600,600,PASS
+segments,readers in the experiment are the eligible ones and no other,True,True,PASS
+segments,readers in the wrong group,0,0,PASS
+segments,readers of the segment not_sampled (at least 1),True,True,PASS
+segments,readers of the segment not_sampled who were counted,0,0,PASS
+segments,readers of the segment no_history (at least 1),True,True,PASS
+segments,readers of the segment no_history who were counted,0,0,PASS
+segments,"readers whose views, lendings or conversion differ from what they did",0,0,PASS
+segments,lendings refused,0,0,PASS
+segments,failures to record since the start of the replicas,0,0,PASS
+segments,"answers to readers of A equal to variant A, in every replica",16,16,PASS
+segments,"answers to readers of B equal to variant A, in every replica",16,16,PASS
+segments,"answers to readers of not_sampled equal to variant A, in every replica",16,16,PASS
+segments,"answers to readers of no_history equal to variant A, in every replica",12,12,PASS
+segments,replica 1: the staff gets variant A,"['9789723716160', '9789722328296', '9789895612864']","['9789723716160', '9789722328296', '9789895612864']",PASS
+segments,replica 2: the staff gets variant A,"['9789723716160', '9789722328296', '9789895612864']","['9789723716160', '9789722328296', '9789895612864']",PASS
+segments,readers in the experiment after these requests,424,424,PASS
+decided A,"answers to readers of A equal to variant A, in every replica",16,16,PASS
+decided A,"answers to readers of B equal to variant A, in every replica",16,16,PASS
+decided A,"answers to readers of not_sampled equal to variant A, in every replica",16,16,PASS
+decided A,"answers to readers of no_history equal to variant A, in every replica",12,12,PASS
+decided A,replica 1: the staff gets variant A,"['9789723716160', '9789722328296', '9789895612864']","['9789723716160', '9789722328296', '9789895612864']",PASS
+decided A,replica 2: the staff gets variant A,"['9789723716160', '9789722328296', '9789895612864']","['9789723716160', '9789722328296', '9789895612864']",PASS
+decided A,readers in the experiment after these requests,424,424,PASS
+decided A,views counted after the decision,0,0,PASS
