@@ -1,0 +1,9 @@
+stage,match,mismatch,error,dropped,average_ms
+1 dark,6258,0,0,0,8.68
+1 dark,6264,0,0,0,8.68
+2 killed while dark,6265,0,0,0,8.69
+2 killed while dark,6265,0,0,0,8.69
+4 public,6268,0,0,0,8.71
+4 public,6268,0,0,0,8.71
+6 left dark,6268,0,0,0,8.71
+6 left dark,6274,0,0,0,8.72

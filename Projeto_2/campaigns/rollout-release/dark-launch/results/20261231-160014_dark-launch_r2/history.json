@@ -1,0 +1,56 @@
+[
+  {
+    "feature": "lending-eligibility",
+    "revision": 46,
+    "enabled": false,
+    "exposure": "DARK",
+    "changedBy": "maria@gmail.com",
+    "changedAt": "2026-12-31T16:00:41.357498Z",
+    "reason": "drill: kill switch while dark"
+  },
+  {
+    "feature": "lending-eligibility",
+    "revision": 47,
+    "enabled": true,
+    "exposure": "DARK",
+    "changedBy": "maria@gmail.com",
+    "changedAt": "2026-12-31T16:00:50.481693Z",
+    "reason": "drill: on again"
+  },
+  {
+    "feature": "lending-eligibility",
+    "revision": 48,
+    "enabled": true,
+    "exposure": "PUBLIC",
+    "changedBy": "maria@gmail.com",
+    "changedAt": "2026-12-31T16:00:53.657797Z",
+    "reason": "drill: public"
+  },
+  {
+    "feature": "lending-eligibility",
+    "revision": 49,
+    "enabled": false,
+    "exposure": "PUBLIC",
+    "changedBy": "maria@gmail.com",
+    "changedAt": "2026-12-31T16:01:02.990180Z",
+    "reason": "drill: kill switch while public"
+  },
+  {
+    "feature": "lending-eligibility",
+    "revision": 50,
+    "enabled": false,
+    "exposure": "DARK",
+    "changedBy": "maria@gmail.com",
+    "changedAt": "2026-12-31T16:01:05.076513Z",
+    "reason": "drill: end"
+  },
+  {
+    "feature": "lending-eligibility",
+    "revision": 51,
+    "enabled": true,
+    "exposure": "DARK",
+    "changedBy": "maria@gmail.com",
+    "changedAt": "2026-12-31T16:01:05.083937Z",
+    "reason": "drill: end"
+  }
+]

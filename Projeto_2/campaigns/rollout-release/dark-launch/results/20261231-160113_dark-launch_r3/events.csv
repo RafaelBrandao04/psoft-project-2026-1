@@ -1,0 +1,5 @@
+timestamp_utc,event,detail
+2026-12-31T16:01:39.991Z,feature_changed,"2 killed while dark: {'enabled': false}"
+2026-12-31T16:01:49.123Z,feature_changed,"3 dark again: {'enabled': true}"
+2026-12-31T16:01:52.289Z,feature_changed,"4 public: {'exposure': 'PUBLIC'}"
+2026-12-31T16:02:01.669Z,feature_changed,"5 killed while public: {'enabled': false}"

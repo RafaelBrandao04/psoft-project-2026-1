@@ -1,0 +1,2871 @@
+stage,sent_ms,answered_ms,replica,status
+2 killed while dark,-1002.1,-973.1,1,200
+2 killed while dark,-1001.6,-967.7,2,200
+2 killed while dark,-1001.6,-967.7,1,200
+2 killed while dark,-1001.6,-963.6,2,200
+2 killed while dark,-967.2,-931.2,1,200
+2 killed while dark,-962.1,-880.6,2,200
+2 killed while dark,-962.1,-880.6,1,200
+2 killed while dark,-958.4,-880.6,2,200
+2 killed while dark,-925.2,-853.2,1,200
+2 killed while dark,-875.3,-789.1,2,200
+2 killed while dark,-874.8,-845.2,1,200
+2 killed while dark,-874.8,-787.1,2,200
+2 killed while dark,-847.8,-764.0,1,200
+2 killed while dark,-839.7,-749.3,1,200
+2 killed while dark,-783.3,-751.9,2,200
+2 killed while dark,-781.7,-750.9,2,200
+2 killed while dark,-758.7,-731.3,1,200
+2 killed while dark,-746.1,-678.4,2,200
+2 killed while dark,-745.6,-677.9,2,200
+2 killed while dark,-743.4,-677.4,1,200
+2 killed while dark,-726.0,-672.1,1,200
+2 killed while dark,-672.6,-589.4,2,200
+2 killed while dark,-672.6,-582.6,2,200
+2 killed while dark,-671.6,-640.4,1,200
+2 killed while dark,-666.6,-569.4,1,200
+2 killed while dark,-634.6,-479.8,1,200
+2 killed while dark,-583.5,8.4,2,200
+2 killed while dark,-576.8,40.3,2,200
+2 killed while dark,-563.9,-468.1,1,200
+2 killed while dark,-474.5,-447.0,1,200
+2 killed while dark,-462.7,-375.1,1,200
+2 killed while dark,-441.3,-363.5,1,200
+2 killed while dark,-369.3,-344.9,1,200
+2 killed while dark,-357.9,-335.1,1,200
+2 killed while dark,-339.4,-320.9,1,200
+2 killed while dark,-329.4,-310.7,1,200
+2 killed while dark,-315.5,-282.9,1,200
+2 killed while dark,-305.0,-272.7,1,200
+2 killed while dark,-277.0,136.3,1,200
+2 killed while dark,-267.2,122.3,1,200
+2 killed while dark,14.1,105.7,2,200
+2 killed while dark,46.0,126.0,2,200
+2 killed while dark,111.5,212.2,2,200
+2 killed while dark,127.6,329.3,1,200
+2 killed while dark,131.5,235.3,2,200
+2 killed while dark,141.9,322.1,1,200
+2 killed while dark,217.9,406.6,2,200
+2 killed while dark,241.5,411.7,2,200
+2 killed while dark,327.9,337.4,1,404
+2 killed while dark,335.4,344.9,1,404
+2 killed while dark,343.3,348.8,1,404
+2 killed while dark,350.4,355.3,1,404
+2 killed while dark,354.4,359.3,1,404
+2 killed while dark,361.0,367.7,1,404
+2 killed while dark,365.0,370.4,1,404
+2 killed while dark,373.5,379.2,1,404
+2 killed while dark,375.7,419.0,1,404
+2 killed while dark,384.7,418.5,1,404
+2 killed while dark,412.2,416.4,2,404
+2 killed while dark,417.4,421.6,2,404
+2 killed while dark,422.7,426.0,2,404
+2 killed while dark,424.5,429.1,1,404
+2 killed while dark,424.5,430.7,1,404
+2 killed while dark,427.0,431.2,2,404
+2 killed while dark,432.2,503.9,2,404
+2 killed while dark,434.3,439.2,1,404
+2 killed while dark,436.4,440.7,1,404
+2 killed while dark,437.0,506.7,2,404
+2 killed while dark,444.4,447.8,1,404
+2 killed while dark,446.1,449.4,1,404
+2 killed while dark,453.3,457.0,1,404
+2 killed while dark,454.9,458.0,1,404
+2 killed while dark,462.3,465.2,1,404
+2 killed while dark,463.5,466.0,1,404
+2 killed while dark,471.3,475.5,1,404
+2 killed while dark,471.8,475.5,1,404
+2 killed while dark,481.1,518.1,1,404
+2 killed while dark,481.1,519.7,1,404
+2 killed while dark,510.0,515.7,2,404
+2 killed while dark,512.2,517.4,2,404
+2 killed while dark,521.3,526.6,2,404
+2 killed while dark,523.4,528.7,2,404
+2 killed while dark,523.4,529.8,1,404
+2 killed while dark,525.0,529.8,1,404
+2 killed while dark,531.9,536.2,2,404
+2 killed while dark,534.1,538.9,2,404
+2 killed while dark,535.2,539.4,1,404
+2 killed while dark,535.7,539.4,1,404
+2 killed while dark,542.2,546.6,2,404
+2 killed while dark,544.4,549.6,2,404
+2 killed while dark,545.0,549.6,1,404
+2 killed while dark,545.0,549.6,1,404
+2 killed while dark,552.1,556.2,2,404
+2 killed while dark,555.2,558.7,1,404
+2 killed while dark,555.2,558.7,1,404
+2 killed while dark,555.2,606.6,2,404
+2 killed while dark,561.9,606.0,2,404
+2 killed while dark,565.0,568.7,1,404
+2 killed while dark,565.0,568.7,1,404
+2 killed while dark,574.0,577.5,1,404
+2 killed while dark,574.0,578.0,1,404
+2 killed while dark,583.1,618.5,1,404
+2 killed while dark,583.1,619.0,1,404
+2 killed while dark,611.8,616.0,2,404
+2 killed while dark,611.8,616.0,2,404
+2 killed while dark,621.7,626.6,2,404
+2 killed while dark,621.7,626.6,2,404
+2 killed while dark,624.3,629.8,1,404
+2 killed while dark,624.3,629.8,1,404
+2 killed while dark,632.4,637.3,2,404
+2 killed while dark,632.4,638.8,2,404
+2 killed while dark,635.7,639.9,1,404
+2 killed while dark,635.7,640.4,1,404
+2 killed while dark,643.0,647.3,2,404
+2 killed while dark,644.6,648.9,2,404
+2 killed while dark,645.7,651.7,1,404
+2 killed while dark,645.7,651.7,1,404
+2 killed while dark,653.2,658.6,2,404
+2 killed while dark,654.3,658.6,2,404
+2 killed while dark,657.5,662.3,1,404
+2 killed while dark,657.5,662.3,1,404
+2 killed while dark,664.5,704.9,2,404
+2 killed while dark,664.5,705.6,2,404
+2 killed while dark,667.7,719.8,1,404
+2 killed while dark,667.7,719.8,1,404
+2 killed while dark,710.7,717.0,2,404
+2 killed while dark,711.3,717.0,2,404
+2 killed while dark,723.1,727.9,2,404
+2 killed while dark,723.1,728.4,2,404
+2 killed while dark,725.2,730.5,1,404
+2 killed while dark,725.2,730.5,1,404
+2 killed while dark,733.7,738.0,2,404
+2 killed while dark,733.7,738.0,2,404
+2 killed while dark,735.9,740.3,1,404
+2 killed while dark,736.4,740.3,1,404
+2 killed while dark,743.2,748.0,2,404
+2 killed while dark,743.2,748.0,2,404
+2 killed while dark,745.9,751.3,1,404
+2 killed while dark,745.9,751.3,1,404
+2 killed while dark,753.4,757.2,2,404
+2 killed while dark,753.4,757.7,2,404
+2 killed while dark,756.7,760.6,1,404
+2 killed while dark,756.7,760.6,1,404
+2 killed while dark,763.1,805.1,2,404
+2 killed while dark,763.1,805.1,2,404
+2 killed while dark,766.3,770.0,1,404
+2 killed while dark,766.3,770.0,1,404
+2 killed while dark,775.6,779.2,1,404
+2 killed while dark,775.6,779.2,1,404
+2 killed while dark,785.0,788.2,1,404
+2 killed while dark,785.0,788.2,1,404
+2 killed while dark,793.7,796.9,1,404
+2 killed while dark,793.7,796.9,1,404
+2 killed while dark,802.3,806.1,1,404
+2 killed while dark,802.3,806.1,1,404
+2 killed while dark,810.6,814.8,2,404
+2 killed while dark,810.6,814.8,2,404
+2 killed while dark,811.6,815.3,1,404
+2 killed while dark,811.6,815.9,1,404
+2 killed while dark,820.1,824.0,2,404
+2 killed while dark,820.1,824.8,2,404
+2 killed while dark,820.6,824.8,1,404
+2 killed while dark,821.8,825.3,1,404
+2 killed while dark,829.8,834.0,2,404
+2 killed while dark,830.3,834.0,1,404
+2 killed while dark,830.3,834.5,2,404
+2 killed while dark,830.8,834.0,1,404
+2 killed while dark,839.5,843.7,1,404
+2 killed while dark,839.5,843.7,1,404
+2 killed while dark,839.5,843.7,2,404
+2 killed while dark,840.1,843.7,2,404
+2 killed while dark,849.0,853.5,1,404
+2 killed while dark,849.0,853.5,1,404
+2 killed while dark,849.0,854.3,2,404
+2 killed while dark,849.5,854.3,2,404
+2 killed while dark,859.1,863.9,1,404
+2 killed while dark,859.1,863.9,1,404
+2 killed while dark,859.7,863.9,2,404
+2 killed while dark,860.2,863.9,2,404
+2 killed while dark,869.2,873.1,1,404
+2 killed while dark,869.2,873.1,1,404
+2 killed while dark,869.7,905.0,2,404
+2 killed while dark,869.7,906.7,2,404
+2 killed while dark,878.5,881.7,1,404
+2 killed while dark,879.0,882.2,1,404
+2 killed while dark,887.2,891.0,1,404
+2 killed while dark,887.7,891.0,1,404
+2 killed while dark,896.6,900.1,1,404
+2 killed while dark,896.6,900.1,1,404
+2 killed while dark,905.6,909.3,1,404
+2 killed while dark,905.6,909.3,1,404
+2 killed while dark,910.9,914.0,2,404
+2 killed while dark,912.5,915.6,2,404
+2 killed while dark,914.6,918.5,1,404
+2 killed while dark,914.6,918.5,1,404
+2 killed while dark,919.6,923.3,2,404
+2 killed while dark,921.1,925.1,2,404
+2 killed while dark,924.0,928.2,1,404
+2 killed while dark,924.0,929.3,1,404
+2 killed while dark,929.3,932.4,2,404
+2 killed while dark,930.9,934.5,2,404
+2 killed while dark,933.9,937.0,1,404
+2 killed while dark,934.5,937.0,1,404
+2 killed while dark,938.8,943.4,2,404
+2 killed while dark,939.9,943.4,2,404
+2 killed while dark,942.8,946.6,1,404
+2 killed while dark,942.8,946.6,1,404
+2 killed while dark,948.9,952.7,2,404
+2 killed while dark,948.9,953.2,2,404
+2 killed while dark,952.1,956.4,1,404
+2 killed while dark,952.1,956.4,1,404
+2 killed while dark,958.6,1004.0,2,404
+2 killed while dark,958.6,1005.3,2,404
+2 killed while dark,961.9,965.5,1,404
+2 killed while dark,961.9,965.5,1,404
+2 killed while dark,970.9,974.6,1,404
+2 killed while dark,971.5,974.6,1,404
+2 killed while dark,979.9,983.1,1,404
+2 killed while dark,979.9,983.1,1,404
+2 killed while dark,988.5,991.9,1,404
+2 killed while dark,988.5,991.9,1,404
+2 killed while dark,997.7,1000.8,1,404
+2 killed while dark,997.7,1000.8,1,404
+2 killed while dark,1006.3,1009.7,1,404
+2 killed while dark,1006.3,1009.7,1,404
+2 killed while dark,1009.7,1012.8,2,404
+2 killed while dark,1010.7,1013.3,2,404
+2 killed while dark,1015.4,1018.6,1,404
+2 killed while dark,1015.4,1018.6,1,404
+2 killed while dark,1018.6,1022.3,2,404
+2 killed while dark,1018.6,1022.3,2,404
+2 killed while dark,1023.8,1027.4,1,404
+2 killed while dark,1023.8,1027.4,1,404
+2 killed while dark,1027.4,1031.0,2,404
+2 killed while dark,1027.9,1031.0,2,404
+2 killed while dark,1032.6,1035.8,1,404
+2 killed while dark,1033.2,1035.8,1,404
+2 killed while dark,1036.3,1039.8,2,404
+2 killed while dark,1036.3,1039.8,2,404
+2 killed while dark,1041.4,1045.7,1,404
+2 killed while dark,1042.0,1045.7,1,404
+2 killed while dark,1045.2,1048.6,2,404
+2 killed while dark,1045.2,1048.6,2,404
+2 killed while dark,1051.3,1054.4,1,404
+2 killed while dark,1051.3,1054.4,1,404
+2 killed while dark,1054.4,1057.7,2,404
+2 killed while dark,1054.4,1058.2,2,404
+2 killed while dark,1060.4,1063.5,1,404
+2 killed while dark,1060.4,1064.1,1,404
+2 killed while dark,1063.5,1067.3,2,404
+2 killed while dark,1063.5,1067.3,2,404
+2 killed while dark,1069.4,1073.3,1,404
+2 killed while dark,1069.4,1073.9,1,404
+2 killed while dark,1072.7,1078.3,2,404
+2 killed while dark,1073.3,1078.8,2,404
+2 killed while dark,1078.8,1083.1,1,404
+2 killed while dark,1079.8,1083.1,1,404
+2 killed while dark,1084.2,1088.5,2,404
+2 killed while dark,1084.2,1088.5,2,404
+2 killed while dark,1088.5,1092.2,1,404
+2 killed while dark,1089.0,1092.2,1,404
+2 killed while dark,1093.8,1097.5,2,404
+2 killed while dark,1093.8,1098.0,2,404
+2 killed while dark,1097.5,1118.4,1,404
+2 killed while dark,1097.5,1120.0,1,404
+2 killed while dark,1103.3,1106.5,2,404
+2 killed while dark,1103.3,1107.0,2,404
+2 killed while dark,1112.2,1115.8,2,404
+2 killed while dark,1112.2,1115.8,2,404
+2 killed while dark,1121.0,1125.8,2,404
+2 killed while dark,1121.5,1125.8,2,404
+2 killed while dark,1124.2,1128.9,1,404
+2 killed while dark,1125.2,1128.9,1,404
+2 killed while dark,1131.1,1135.5,2,404
+2 killed while dark,1131.6,1135.5,2,404
+2 killed while dark,1134.5,1138.6,1,404
+2 killed while dark,1134.5,1139.1,1,404
+2 killed while dark,1141.3,1145.5,2,404
+2 killed while dark,1141.3,1145.5,2,404
+2 killed while dark,1144.4,1149.1,1,404
+2 killed while dark,1144.4,1149.1,1,404
+2 killed while dark,1150.9,1154.6,2,404
+2 killed while dark,1151.4,1154.6,2,404
+2 killed while dark,1154.6,1157.7,1,404
+2 killed while dark,1154.6,1157.7,1,404
+2 killed while dark,1160.0,1204.2,2,404
+2 killed while dark,1160.5,1163.6,2,404
+2 killed while dark,1163.6,1167.3,1,404
+2 killed while dark,1163.6,1167.3,1,404
+2 killed while dark,1169.5,1204.2,2,404
+2 killed while dark,1173.1,1176.2,1,404
+2 killed while dark,1173.1,1176.2,1,404
+2 killed while dark,1181.5,1184.7,1,404
+2 killed while dark,1181.5,1185.7,1,404
+2 killed while dark,1190.5,1193.2,1,404
+2 killed while dark,1191.1,1193.2,1,404
+2 killed while dark,1199.0,1201.7,1,404
+2 killed while dark,1199.0,1201.7,1,404
+2 killed while dark,1207.3,1210.9,1,404
+2 killed while dark,1207.3,1210.9,1,404
+2 killed while dark,1209.6,1213.5,2,404
+2 killed while dark,1209.6,1213.5,2,404
+2 killed while dark,1216.7,1219.9,1,404
+2 killed while dark,1216.7,1219.9,1,404
+2 killed while dark,1218.9,1222.5,2,404
+2 killed while dark,1218.9,1222.5,2,404
+2 killed while dark,1225.3,1228.7,1,404
+2 killed while dark,1225.3,1229.2,1,404
+2 killed while dark,1228.2,1232.4,2,404
+2 killed while dark,1228.2,1232.9,2,404
+2 killed while dark,1234.6,1238.9,1,404
+2 killed while dark,1234.6,1238.9,1,404
+2 killed while dark,1238.3,1242.4,2,404
+2 killed while dark,1238.3,1242.4,2,404
+2 killed while dark,1244.5,1248.2,1,404
+2 killed while dark,1244.5,1248.8,1,404
+2 killed while dark,1247.7,1252.6,2,404
+2 killed while dark,1247.7,1252.6,2,404
+2 killed while dark,1253.7,1257.4,1,404
+2 killed while dark,1254.2,1258.4,1,404
+2 killed while dark,1258.4,1263.2,2,404
+2 killed while dark,1258.4,1263.2,2,404
+2 killed while dark,1263.7,1267.4,1,404
+2 killed while dark,1263.7,1267.4,1,404
+2 killed while dark,1269.0,1306.0,2,404
+2 killed while dark,1269.0,1306.0,2,404
+2 killed while dark,1272.8,1276.5,1,404
+2 killed while dark,1273.3,1276.5,1,404
+2 killed while dark,1281.7,1286.1,1,404
+2 killed while dark,1281.7,1286.1,1,404
+2 killed while dark,1291.8,1295.8,1,404
+2 killed while dark,1291.8,1295.8,1,404
+2 killed while dark,1301.5,1306.0,1,404
+2 killed while dark,1301.5,1306.0,1,404
+2 killed while dark,1311.5,1317.0,1,404
+2 killed while dark,1311.5,1317.0,2,404
+2 killed while dark,1311.5,1317.0,1,404
+2 killed while dark,1311.5,1317.0,2,404
+2 killed while dark,1322.1,1326.8,1,404
+2 killed while dark,1322.6,1326.3,2,404
+2 killed while dark,1322.6,1326.8,1,404
+2 killed while dark,1323.1,1326.8,2,404
+2 killed while dark,1332.0,1338.0,1,404
+2 killed while dark,1332.0,1338.0,2,404
+2 killed while dark,1332.0,1338.0,2,404
+2 killed while dark,1332.5,1337.5,1,404
+2 killed while dark,1343.3,1347.5,1,404
+2 killed while dark,1343.3,1347.5,2,404
+2 killed while dark,1343.3,1348.0,1,404
+2 killed while dark,1343.3,1348.0,2,404
+2 killed while dark,1353.3,1357.3,2,404
+2 killed while dark,1353.3,1357.9,1,404
+2 killed while dark,1353.3,1357.9,1,404
+2 killed while dark,1353.3,1357.9,2,404
+2 killed while dark,1363.2,1368.1,2,404
+2 killed while dark,1363.7,1367.5,2,404
+2 killed while dark,1363.7,1368.1,1,404
+2 killed while dark,1363.7,1368.1,1,404
+2 killed while dark,1373.1,1404.0,2,404
+2 killed while dark,1373.6,1377.0,1,404
+2 killed while dark,1373.6,1377.0,1,404
+2 killed while dark,1373.6,1405.6,2,404
+2 killed while dark,1382.5,1385.7,1,404
+2 killed while dark,1383.0,1385.7,1,404
+2 killed while dark,1391.6,1395.0,1,404
+2 killed while dark,1391.6,1395.0,1,404
+2 killed while dark,1400.3,1403.5,1,404
+2 killed while dark,1400.3,1404.0,1,404
+2 killed while dark,1409.2,1413.4,1,404
+2 killed while dark,1409.2,1413.4,1,404
+2 killed while dark,1409.7,1413.4,2,404
+2 killed while dark,1411.3,1416.7,2,404
+2 killed while dark,1418.8,1422.9,1,404
+2 killed while dark,1418.8,1423.4,1,404
+2 killed while dark,1418.8,1423.4,2,404
+2 killed while dark,1422.0,1427.1,2,404
+2 killed while dark,1428.7,1433.2,1,404
+2 killed while dark,1428.7,1433.2,1,404
+2 killed while dark,1428.7,1433.2,2,404
+2 killed while dark,1432.7,1436.4,2,404
+2 killed while dark,1438.5,1443.0,1,404
+2 killed while dark,1438.5,1444.6,2,404
+2 killed while dark,1439.1,1442.5,1,404
+2 killed while dark,1441.9,1445.7,2,404
+2 killed while dark,1448.1,1451.3,1,404
+2 killed while dark,1448.6,1451.3,1,404
+2 killed while dark,1450.3,1454.5,2,404
+2 killed while dark,1451.3,1454.5,2,404
+2 killed while dark,1457.4,1461.1,1,404
+2 killed while dark,1457.4,1461.1,1,404
+2 killed while dark,1460.1,1463.8,2,404
+2 killed while dark,1460.1,1463.8,2,404
+2 killed while dark,1466.6,1470.2,1,404
+2 killed while dark,1466.6,1470.2,1,404
+2 killed while dark,1469.2,1474.4,2,404
+2 killed while dark,1469.2,1474.4,2,404
+2 killed while dark,1475.4,1478.6,1,404
+2 killed while dark,1475.4,1479.2,1,404
+2 killed while dark,1479.7,1482.9,2,404
+2 killed while dark,1479.7,1483.4,2,404
+2 killed while dark,1484.5,1487.8,1,404
+2 killed while dark,1484.5,1488.5,1,404
+2 killed while dark,1488.5,1492.1,2,404
+2 killed while dark,1488.5,1492.1,2,404
+2 killed while dark,1493.7,1497.2,1,404
+2 killed while dark,1493.7,1497.2,1,404
+2 killed while dark,1497.2,1501.0,2,404
+2 killed while dark,1497.7,1501.0,2,404
+2 killed while dark,1502.6,1517.9,1,404
+2 killed while dark,1502.6,1518.6,1,404
+2 killed while dark,1506.4,1509.5,2,404
+2 killed while dark,1506.4,1510.6,2,404
+2 killed while dark,1515.1,1519.1,2,404
+2 killed while dark,1516.2,1519.1,2,404
+2 killed while dark,1524.0,1528.2,1,404
+2 killed while dark,1524.0,1528.2,1,404
+2 killed while dark,1524.5,1528.2,2,404
+2 killed while dark,1524.5,1528.2,2,404
+2 killed while dark,1533.8,1538.0,1,404
+2 killed while dark,1533.8,1538.0,2,404
+2 killed while dark,1533.8,1538.0,1,404
+2 killed while dark,1533.8,1538.0,2,404
+2 killed while dark,1543.4,1547.2,2,404
+2 killed while dark,1543.4,1547.8,1,404
+2 killed while dark,1543.9,1547.2,2,404
+2 killed while dark,1543.9,1547.8,1,404
+2 killed while dark,1553.3,1556.7,2,404
+2 killed while dark,1553.3,1557.2,1,404
+2 killed while dark,1553.3,1557.2,1,404
+2 killed while dark,1553.3,1557.2,2,404
+2 killed while dark,1563.0,1566.7,1,404
+2 killed while dark,1563.0,1566.7,2,404
+2 killed while dark,1563.0,1566.7,1,404
+2 killed while dark,1563.0,1566.7,2,404
+2 killed while dark,1572.1,1575.6,1,404
+2 killed while dark,1572.1,1575.6,1,404
+2 killed while dark,1572.1,1576.1,2,404
+2 killed while dark,1572.1,1576.1,2,404
+2 killed while dark,1581.0,1584.7,1,404
+2 killed while dark,1581.5,1584.7,1,404
+2 killed while dark,1581.5,1584.7,2,404
+2 killed while dark,1581.5,1585.2,2,404
+2 killed while dark,1590.5,1594.7,1,404
+2 killed while dark,1590.5,1594.7,2,404
+2 killed while dark,1590.5,1594.7,1,404
+2 killed while dark,1590.5,1594.7,2,404
+2 killed while dark,1600.1,1605.3,2,404
+2 killed while dark,1600.1,1605.8,2,404
+2 killed while dark,1600.1,1605.8,1,404
+2 killed while dark,1600.6,1605.8,1,404
+2 killed while dark,1611.2,1615.5,2,404
+2 killed while dark,1611.2,1616.1,1,404
+2 killed while dark,1611.2,1616.1,1,404
+2 killed while dark,1611.2,1616.1,2,404
+2 killed while dark,1621.6,1625.3,2,404
+2 killed while dark,1621.6,1625.8,1,404
+2 killed while dark,1621.6,1625.8,2,404
+2 killed while dark,1621.6,1625.8,1,404
+2 killed while dark,1631.2,1635.1,1,404
+2 killed while dark,1631.2,1635.1,2,404
+2 killed while dark,1631.2,1635.1,1,404
+2 killed while dark,1631.2,1635.1,2,404
+2 killed while dark,1640.2,1644.5,1,404
+2 killed while dark,1640.8,1644.5,2,404
+2 killed while dark,1640.8,1644.5,1,404
+2 killed while dark,1640.8,1644.5,2,404
+2 killed while dark,1649.7,1653.5,2,404
+2 killed while dark,1649.7,1654.2,1,404
+2 killed while dark,1650.2,1653.5,1,404
+2 killed while dark,1650.2,1653.5,2,404
+2 killed while dark,1658.9,1663.3,2,404
+2 killed while dark,1659.5,1662.8,1,404
+2 killed while dark,1659.5,1662.8,2,404
+2 killed while dark,1659.5,1663.3,1,404
+2 killed while dark,1668.5,1672.6,1,404
+2 killed while dark,1668.5,1672.6,1,404
+2 killed while dark,1668.5,1673.1,2,404
+2 killed while dark,1668.5,1673.1,2,404
+2 killed while dark,1678.1,1682.4,1,404
+2 killed while dark,1678.6,1681.8,2,404
+2 killed while dark,1678.6,1681.8,2,404
+2 killed while dark,1678.6,1682.4,1,404
+2 killed while dark,1687.5,1691.2,2,404
+2 killed while dark,1687.5,1691.2,2,404
+2 killed while dark,1688.0,1691.2,1,404
+2 killed while dark,1688.0,1691.2,1,404
+2 killed while dark,1696.6,1700.2,2,404
+2 killed while dark,1696.6,1700.7,1,404
+2 killed while dark,1697.1,1700.7,1,404
+2 killed while dark,1697.1,1700.7,2,404
+2 killed while dark,1706.0,1709.6,1,404
+2 killed while dark,1706.0,1709.6,1,404
+2 killed while dark,1706.0,1710.1,2,404
+2 killed while dark,1706.0,1710.1,2,404
+2 killed while dark,1715.0,1719.4,1,404
+2 killed while dark,1715.6,1719.9,1,404
+2 killed while dark,1715.6,1719.9,2,404
+2 killed while dark,1715.6,1721.0,2,404
+2 killed while dark,1725.7,1730.7,1,404
+2 killed while dark,1725.7,1731.2,1,404
+2 killed while dark,1725.7,1731.7,2,404
+2 killed while dark,1726.8,1732.8,2,404
+2 killed while dark,1736.1,1740.8,1,404
+2 killed while dark,1736.6,1740.8,1,404
+2 killed while dark,1737.1,1740.8,2,404
+2 killed while dark,1738.2,1741.4,2,404
+2 killed while dark,1746.3,1749.8,1,404
+2 killed while dark,1746.3,1750.3,1,404
+2 killed while dark,1746.8,1750.3,2,404
+2 killed while dark,1747.3,1750.3,2,404
+2 killed while dark,1755.8,1759.6,1,404
+2 killed while dark,1755.8,1759.6,2,404
+2 killed while dark,1755.8,1759.6,1,404
+2 killed while dark,1755.8,1759.6,2,404
+2 killed while dark,1765.2,1769.2,1,404
+2 killed while dark,1765.2,1769.7,2,404
+2 killed while dark,1765.2,1769.7,1,404
+2 killed while dark,1765.2,1769.7,2,404
+2 killed while dark,1775.1,1778.8,1,404
+2 killed while dark,1775.1,1778.8,2,404
+2 killed while dark,1775.1,1778.8,1,404
+2 killed while dark,1775.1,1778.8,2,404
+2 killed while dark,1784.1,1788.1,2,404
+2 killed while dark,1784.6,1788.1,1,404
+2 killed while dark,1784.6,1788.1,2,404
+2 killed while dark,1784.6,1788.1,1,404
+2 killed while dark,1793.5,1797.2,2,404
+2 killed while dark,1793.5,1797.8,1,404
+2 killed while dark,1793.5,1797.8,1,404
+2 killed while dark,1793.5,1797.8,2,404
+2 killed while dark,1803.0,1807.3,1,404
+2 killed while dark,1803.0,1807.3,2,404
+2 killed while dark,1803.0,1807.3,2,404
+2 killed while dark,1803.5,1807.3,1,404
+2 killed while dark,1812.6,1817.1,1,404
+2 killed while dark,1813.2,1816.6,1,404
+2 killed while dark,1813.2,1817.1,2,404
+2 killed while dark,1813.2,1817.1,2,404
+2 killed while dark,1822.4,1826.5,1,404
+2 killed while dark,1822.4,1826.5,2,404
+2 killed while dark,1822.4,1826.5,1,404
+2 killed while dark,1822.4,1826.5,2,404
+2 killed while dark,1831.8,1835.6,2,404
+2 killed while dark,1831.8,1835.6,1,404
+2 killed while dark,1832.3,1835.6,1,404
+2 killed while dark,1832.3,1835.6,2,404
+2 killed while dark,1841.3,1845.5,1,404
+2 killed while dark,1841.3,1845.5,2,404
+2 killed while dark,1841.3,1845.5,1,404
+2 killed while dark,1841.3,1845.5,2,404
+2 killed while dark,1851.2,1856.0,1,404
+2 killed while dark,1851.2,1856.0,2,404
+2 killed while dark,1851.2,1856.5,2,404
+2 killed while dark,1851.2,1856.5,1,404
+2 killed while dark,1861.3,1865.5,2,404
+2 killed while dark,1861.8,1865.5,1,404
+2 killed while dark,1861.8,1865.5,2,404
+2 killed while dark,1861.8,1867.1,1,404
+2 killed while dark,1870.6,1874.3,2,404
+2 killed while dark,1870.6,1874.3,2,404
+2 killed while dark,1871.1,1874.3,1,404
+2 killed while dark,1873.3,1876.5,1,404
+2 killed while dark,1879.6,1883.3,2,404
+2 killed while dark,1879.6,1883.8,1,404
+2 killed while dark,1880.1,1883.8,2,404
+2 killed while dark,1882.2,1885.4,1,404
+2 killed while dark,1889.3,1893.5,1,404
+2 killed while dark,1889.3,1893.5,2,404
+2 killed while dark,1889.3,1894.1,2,404
+2 killed while dark,1891.4,1894.6,1,404
+2 killed while dark,1899.0,1903.6,1,404
+2 killed while dark,1899.0,1903.6,2,404
+2 killed while dark,1899.6,1903.6,2,404
+2 killed while dark,1900.6,1905.5,1,404
+2 killed while dark,1908.8,1915.0,2,404
+2 killed while dark,1909.4,1917.6,1,404
+2 killed while dark,1909.4,1919.7,2,404
+2 killed while dark,1911.2,1917.6,1,404
+2 killed while dark,1920.8,1930.7,2,404
+2 killed while dark,1922.9,1929.1,1,404
+2 killed while dark,1923.4,1929.1,1,404
+2 killed while dark,1925.0,1931.2,2,404
+2 killed while dark,1934.6,1941.4,1,404
+2 killed while dark,1934.6,1941.9,1,404
+2 killed while dark,1936.2,1940.9,2,404
+2 killed while dark,1936.7,1941.4,2,404
+2 killed while dark,1946.7,1952.2,2,404
+2 killed while dark,1946.7,1952.2,1,404
+2 killed while dark,1946.7,1952.2,2,404
+2 killed while dark,1947.9,1952.2,1,404
+2 killed while dark,1957.6,1962.9,1,404
+2 killed while dark,1958.1,1962.9,1,404
+2 killed while dark,1958.1,1962.9,2,404
+2 killed while dark,1958.1,1963.4,2,404
+2 killed while dark,1968.3,1972.1,1,404
+2 killed while dark,1968.3,1972.6,1,404
+2 killed while dark,1968.8,1972.1,2,404
+2 killed while dark,1968.8,1972.6,2,404
+2 killed while dark,1977.7,1981.5,1,404
+2 killed while dark,1977.7,1981.5,2,404
+2 killed while dark,1977.7,1981.5,1,404
+2 killed while dark,1977.7,1982.0,2,404
+2 killed while dark,1987.3,1990.9,1,404
+2 killed while dark,1987.3,1990.9,2,404
+2 killed while dark,1987.3,1991.4,1,404
+2 killed while dark,1987.3,2004.1,2,404
+2 killed while dark,1996.4,2005.1,2,404
+2 killed while dark,1996.9,2000.8,1,404
+2 killed while dark,1996.9,2000.8,1,404
+2 killed while dark,2006.7,2009.5,1,404
+2 killed while dark,2006.7,2010.0,1,404
+2 killed while dark,2009.5,2012.6,2,404
+2 killed while dark,2010.5,2013.1,2,404
+2 killed while dark,2015.2,2018.3,1,404
+2 killed while dark,2015.2,2018.3,1,404
+2 killed while dark,2018.3,2021.5,2,404
+2 killed while dark,2018.3,2021.5,2,404
+2 killed while dark,2024.1,2027.4,1,404
+2 killed while dark,2024.1,2027.4,1,404
+2 killed while dark,2026.9,2030.1,2,404
+2 killed while dark,2027.4,2030.1,2,404
+2 killed while dark,2032.9,2038.2,1,404
+2 killed while dark,2032.9,2038.2,1,404
+2 killed while dark,2035.5,2042.4,2,404
+2 killed while dark,2035.5,2042.4,2,404
+2 killed while dark,2043.8,2047.0,1,404
+2 killed while dark,2043.8,2047.5,1,404
+2 killed while dark,2047.5,2050.6,2,404
+2 killed while dark,2048.0,2050.6,2,404
+2 killed while dark,2052.8,2056.1,1,404
+2 killed while dark,2052.8,2056.1,1,404
+2 killed while dark,2056.1,2060.4,2,404
+2 killed while dark,2056.1,2060.4,2,404
+2 killed while dark,2061.6,2064.3,1,404
+2 killed while dark,2061.6,2064.3,1,404
+2 killed while dark,2066.0,2069.1,2,404
+2 killed while dark,2066.0,2069.7,2,404
+2 killed while dark,2070.2,2073.9,1,404
+2 killed while dark,2070.2,2073.9,1,404
+2 killed while dark,2075.0,2078.7,2,404
+2 killed while dark,2075.0,2078.7,2,404
+2 killed while dark,2079.3,2084.7,1,404
+2 killed while dark,2079.3,2084.7,1,404
+2 killed while dark,2084.1,2090.6,2,404
+2 killed while dark,2084.1,2091.1,2,404
+2 killed while dark,2090.1,2094.8,1,404
+2 killed while dark,2090.6,2094.8,1,404
+2 killed while dark,2095.9,2101.0,2,404
+2 killed while dark,2096.6,2101.5,2,404
+2 killed while dark,2100.3,2104.4,1,404
+2 killed while dark,2100.3,2104.4,1,404
+2 killed while dark,2106.4,2110.1,2,404
+2 killed while dark,2106.9,2110.1,2,404
+2 killed while dark,2110.1,2113.8,1,404
+2 killed while dark,2110.1,2113.8,1,404
+2 killed while dark,2115.4,2120.2,2,404
+2 killed while dark,2115.9,2120.2,2,404
+2 killed while dark,2119.1,2126.1,1,404
+2 killed while dark,2119.1,2126.1,1,404
+2 killed while dark,2125.6,2130.4,2,404
+2 killed while dark,2126.1,2130.4,2,404
+2 killed while dark,2131.4,2134.7,1,404
+2 killed while dark,2131.4,2134.7,1,404
+2 killed while dark,2135.7,2138.9,2,404
+2 killed while dark,2135.7,2139.4,2,404
+2 killed while dark,2139.9,2143.1,1,404
+2 killed while dark,2140.5,2143.1,1,404
+2 killed while dark,2144.7,2147.2,2,404
+2 killed while dark,2144.7,2147.2,2,404
+2 killed while dark,2149.0,2152.2,1,404
+2 killed while dark,2149.0,2152.2,1,404
+2 killed while dark,2153.8,2157.0,2,404
+2 killed while dark,2153.8,2157.0,2,404
+2 killed while dark,2157.5,2160.7,1,404
+2 killed while dark,2157.5,2160.7,1,404
+2 killed while dark,2162.2,2165.6,2,404
+2 killed while dark,2162.2,2165.6,2,404
+2 killed while dark,2166.1,2168.7,1,404
+2 killed while dark,2166.1,2168.7,1,404
+2 killed while dark,2171.1,2174.4,2,404
+2 killed while dark,2171.1,2174.4,2,404
+2 killed while dark,2174.4,2177.6,1,404
+2 killed while dark,2174.4,2178.1,1,404
+2 killed while dark,2179.8,2183.0,2,404
+2 killed while dark,2180.3,2183.0,2,404
+2 killed while dark,2183.5,2186.6,1,404
+2 killed while dark,2183.5,2186.6,1,404
+2 killed while dark,2188.3,2190.8,2,404
+2 killed while dark,2188.3,2190.8,2,404
+2 killed while dark,2192.4,2196.9,1,404
+2 killed while dark,2192.4,2196.9,1,404
+2 killed while dark,2196.9,2200.7,2,404
+2 killed while dark,2196.9,2201.2,2,404
+2 killed while dark,2202.2,2205.4,1,404
+2 killed while dark,2202.2,2205.4,1,404
+2 killed while dark,2206.4,2209.7,2,404
+2 killed while dark,2206.4,2209.7,2,404
+2 killed while dark,2211.3,2214.6,1,404
+2 killed while dark,2211.3,2214.6,1,404
+2 killed while dark,2215.1,2218.2,2,404
+2 killed while dark,2215.1,2218.2,2,404
+2 killed while dark,2219.8,2221.8,1,404
+2 killed while dark,2220.3,2221.8,1,404
+2 killed while dark,2223.4,2226.4,2,404
+2 killed while dark,2223.9,2226.4,2,404
+2 killed while dark,2228.0,2231.2,1,404
+2 killed while dark,2228.5,2231.2,1,404
+2 killed while dark,2232.2,2235.4,2,404
+2 killed while dark,2232.2,2235.4,2,404
+2 killed while dark,2237.0,2239.7,1,404
+2 killed while dark,2237.0,2240.3,1,404
+2 killed while dark,2240.8,2243.5,2,404
+2 killed while dark,2240.8,2244.0,2,404
+2 killed while dark,2245.6,2248.2,1,404
+2 killed while dark,2245.6,2248.7,1,404
+2 killed while dark,2249.2,2252.2,2,404
+2 killed while dark,2249.2,2252.2,2,404
+2 killed while dark,2253.8,2256.6,1,404
+2 killed while dark,2253.8,2256.6,1,404
+2 killed while dark,2257.7,2260.8,2,404
+2 killed while dark,2257.7,2260.8,2,404
+2 killed while dark,2262.4,2265.1,1,404
+2 killed while dark,2262.4,2265.6,1,404
+2 killed while dark,2266.2,2269.4,2,404
+2 killed while dark,2266.2,2269.4,2,404
+2 killed while dark,2270.9,2273.5,1,404
+2 killed while dark,2270.9,2273.5,1,404
+2 killed while dark,2274.9,2278.1,2,404
+2 killed while dark,2274.9,2278.1,2,404
+2 killed while dark,2279.7,2282.9,1,404
+2 killed while dark,2279.7,2282.9,1,404
+2 killed while dark,2283.5,2286.9,2,404
+2 killed while dark,2283.5,2286.9,2,404
+2 killed while dark,2288.5,2291.7,1,404
+2 killed while dark,2288.5,2291.7,1,404
+2 killed while dark,2292.2,2295.2,2,404
+2 killed while dark,2292.2,2295.2,2,404
+2 killed while dark,2296.8,2300.0,1,404
+2 killed while dark,2297.3,2300.0,1,404
+2 killed while dark,2300.5,2303.8,2,404
+2 killed while dark,2301.0,2303.8,2,404
+2 killed while dark,2305.3,2308.0,1,404
+2 killed while dark,2305.3,2308.5,1,404
+2 killed while dark,2309.0,2312.3,2,404
+2 killed while dark,2309.0,2312.3,2,404
+2 killed while dark,2313.9,2316.5,1,404
+2 killed while dark,2313.9,2316.5,1,404
+2 killed while dark,2317.7,2320.9,2,404
+2 killed while dark,2317.7,2320.9,2,404
+2 killed while dark,2321.9,2324.5,1,404
+2 killed while dark,2322.4,2325.0,1,404
+2 killed while dark,2326.1,2328.8,2,404
+2 killed while dark,2326.1,2328.8,2,404
+2 killed while dark,2330.4,2333.2,1,404
+2 killed while dark,2330.4,2333.2,1,404
+2 killed while dark,2335.3,2339.6,2,404
+2 killed while dark,2335.3,2340.1,2,404
+2 killed while dark,2339.1,2342.7,1,404
+2 killed while dark,2339.1,2342.7,1,404
+3 dark again,-1001.7,-995.7,1,404
+3 dark again,-1001.1,-995.7,2,404
+3 dark again,-1001.1,-995.7,1,404
+3 dark again,-1000.6,-980.3,2,404
+3 dark again,-990.2,-986.7,1,404
+3 dark again,-990.2,-986.2,2,404
+3 dark again,-990.2,-986.2,1,404
+3 dark again,-980.8,-977.1,2,404
+3 dark again,-980.8,-977.1,1,404
+3 dark again,-980.8,-976.6,1,404
+3 dark again,-975.0,-972.3,2,404
+3 dark again,-971.3,-968.6,2,404
+3 dark again,-971.3,-967.9,1,404
+3 dark again,-971.3,-967.9,1,404
+3 dark again,-966.8,-964.2,2,404
+3 dark again,-963.2,-960.5,2,404
+3 dark again,-962.1,-959.5,1,404
+3 dark again,-962.1,-959.0,1,404
+3 dark again,-959.0,-956.9,2,404
+3 dark again,-954.8,-952.6,2,404
+3 dark again,-953.8,-950.3,1,404
+3 dark again,-953.8,-950.3,1,404
+3 dark again,-950.8,-947.1,2,404
+3 dark again,-946.6,-944.0,2,404
+3 dark again,-945.0,-941.9,1,404
+3 dark again,-945.0,-941.9,1,404
+3 dark again,-941.4,-938.7,2,404
+3 dark again,-938.2,-936.0,2,404
+3 dark again,-936.6,-933.4,1,404
+3 dark again,-936.6,-933.4,1,404
+3 dark again,-932.9,-930.3,2,404
+3 dark again,-930.3,-928.0,2,404
+3 dark again,-928.0,-925.4,1,404
+3 dark again,-928.0,-924.8,1,404
+3 dark again,-924.8,-921.6,2,404
+3 dark again,-922.2,-919.9,2,404
+3 dark again,-919.4,-916.3,1,404
+3 dark again,-919.4,-916.3,1,404
+3 dark again,-916.3,-913.7,2,404
+3 dark again,-914.2,-911.5,2,404
+3 dark again,-911.0,-907.7,1,404
+3 dark again,-911.0,-907.7,1,404
+3 dark again,-907.7,-904.9,2,404
+3 dark again,-906.1,-903.8,2,404
+3 dark again,-902.3,-899.1,1,404
+3 dark again,-902.3,-899.1,1,404
+3 dark again,-899.1,-896.5,2,404
+3 dark again,-898.1,-896.0,2,404
+3 dark again,-893.8,-890.7,1,404
+3 dark again,-893.8,-890.7,1,404
+3 dark again,-890.7,-887.5,2,404
+3 dark again,-890.2,-887.5,2,404
+3 dark again,-885.4,-882.2,1,404
+3 dark again,-885.4,-882.2,1,404
+3 dark again,-882.2,-879.0,2,404
+3 dark again,-881.7,-879.0,2,404
+3 dark again,-876.4,-873.2,1,404
+3 dark again,-876.4,-873.2,1,404
+3 dark again,-873.8,-870.7,2,404
+3 dark again,-873.8,-870.7,2,404
+3 dark again,-868.0,-864.8,1,404
+3 dark again,-868.0,-864.8,1,404
+3 dark again,-865.3,-862.2,2,404
+3 dark again,-864.8,-862.2,2,404
+3 dark again,-859.4,-856.2,1,404
+3 dark again,-859.4,-856.2,1,404
+3 dark again,-856.8,-853.6,2,404
+3 dark again,-856.8,-853.6,2,404
+3 dark again,-850.4,-847.7,1,404
+3 dark again,-850.4,-847.2,1,404
+3 dark again,-848.3,-845.1,2,404
+3 dark again,-847.7,-845.1,2,404
+3 dark again,-842.2,-839.4,1,404
+3 dark again,-841.7,-839.4,1,404
+3 dark again,-839.4,-836.8,2,404
+3 dark again,-839.4,-836.8,2,404
+3 dark again,-833.8,-831.1,1,404
+3 dark again,-833.8,-831.1,1,404
+3 dark again,-831.1,-828.1,2,404
+3 dark again,-831.1,-828.1,2,404
+3 dark again,-825.5,-822.3,1,404
+3 dark again,-825.5,-822.3,1,404
+3 dark again,-822.3,-819.2,2,404
+3 dark again,-822.3,-819.2,2,404
+3 dark again,-816.5,-813.4,1,404
+3 dark again,-816.5,-813.4,1,404
+3 dark again,-813.8,-809.7,2,404
+3 dark again,-813.8,-809.2,2,404
+3 dark again,-808.1,-804.9,1,404
+3 dark again,-807.6,-804.9,1,404
+3 dark again,-803.8,-800.7,2,404
+3 dark again,-803.8,-800.7,2,404
+3 dark again,-799.6,-797.1,1,404
+3 dark again,-799.6,-797.1,1,404
+3 dark again,-795.6,-793.0,2,404
+3 dark again,-795.6,-793.0,2,404
+3 dark again,-791.2,-788.1,1,404
+3 dark again,-790.7,-788.1,1,404
+3 dark again,-787.1,-784.5,2,404
+3 dark again,-787.1,-783.9,2,404
+3 dark again,-782.8,-779.6,1,404
+3 dark again,-782.2,-779.6,1,404
+3 dark again,-778.6,-775.9,2,404
+3 dark again,-778.6,-775.9,2,404
+3 dark again,-773.8,-770.6,1,404
+3 dark again,-773.8,-770.6,1,404
+3 dark again,-770.1,-767.1,2,404
+3 dark again,-770.1,-767.1,2,404
+3 dark again,-765.5,-762.4,1,404
+3 dark again,-765.0,-762.4,1,404
+3 dark again,-761.4,-758.2,2,404
+3 dark again,-761.4,-758.2,2,404
+3 dark again,-757.2,-753.7,1,404
+3 dark again,-757.2,-753.7,1,404
+3 dark again,-752.7,-749.3,2,404
+3 dark again,-752.7,-749.3,2,404
+3 dark again,-748.3,-745.4,1,404
+3 dark again,-747.7,-745.4,1,404
+3 dark again,-743.8,-741.1,2,404
+3 dark again,-743.8,-740.6,2,404
+3 dark again,-740.1,-736.9,1,404
+3 dark again,-739.5,-736.9,1,404
+3 dark again,-735.2,-732.1,2,404
+3 dark again,-735.2,-732.1,2,404
+3 dark again,-731.5,-728.8,1,404
+3 dark again,-731.5,-728.2,1,404
+3 dark again,-726.6,-724.1,2,404
+3 dark again,-726.6,-724.1,2,404
+3 dark again,-723.2,-720.4,1,404
+3 dark again,-722.7,-720.4,1,404
+3 dark again,-718.3,-715.2,2,404
+3 dark again,-717.8,-715.7,2,404
+3 dark again,-714.7,-712.0,1,404
+3 dark again,-714.7,-711.5,1,404
+3 dark again,-709.9,-706.8,2,404
+3 dark again,-709.9,-706.8,2,404
+3 dark again,-706.2,-703.5,1,404
+3 dark again,-706.2,-703.5,1,404
+3 dark again,-701.7,-699.1,2,404
+3 dark again,-701.7,-698.5,2,404
+3 dark again,-697.5,-694.8,1,404
+3 dark again,-697.5,-694.3,1,404
+3 dark again,-693.3,-689.9,2,404
+3 dark again,-693.3,-689.9,2,404
+3 dark again,-688.9,-686.2,1,404
+3 dark again,-688.9,-685.6,1,404
+3 dark again,-684.6,-681.5,2,404
+3 dark again,-684.6,-681.5,2,404
+3 dark again,-680.4,-677.8,1,404
+3 dark again,-680.4,-677.8,1,404
+3 dark again,-675.9,-671.4,2,404
+3 dark again,-675.9,-671.4,2,404
+3 dark again,-672.0,-667.5,1,404
+3 dark again,-671.4,-667.5,1,404
+3 dark again,-665.5,-662.4,2,404
+3 dark again,-665.5,-661.8,2,404
+3 dark again,-661.8,-658.7,1,404
+3 dark again,-661.8,-658.7,1,404
+3 dark again,-656.6,-653.4,2,404
+3 dark again,-656.6,-653.4,2,404
+3 dark again,-652.9,-650.3,1,404
+3 dark again,-652.9,-650.3,1,404
+3 dark again,-647.9,-645.1,2,404
+3 dark again,-647.9,-645.1,2,404
+3 dark again,-644.1,-640.8,1,404
+3 dark again,-644.1,-640.8,1,404
+3 dark again,-639.3,-636.1,2,404
+3 dark again,-638.8,-636.1,2,404
+3 dark again,-635.1,-632.0,1,404
+3 dark again,-635.1,-632.0,1,404
+3 dark again,-630.4,-627.0,2,404
+3 dark again,-630.4,-627.0,2,404
+3 dark again,-626.5,-623.9,1,404
+3 dark again,-626.5,-623.9,1,404
+3 dark again,-621.9,-618.7,2,404
+3 dark again,-621.3,-618.7,2,404
+3 dark again,-617.6,-615.0,1,404
+3 dark again,-617.6,-615.0,1,404
+3 dark again,-613.4,-610.1,2,404
+3 dark again,-613.4,-610.1,2,404
+3 dark again,-609.5,-606.3,1,404
+3 dark again,-609.0,-606.3,1,404
+3 dark again,-604.7,-601.1,2,404
+3 dark again,-604.7,-601.1,2,404
+3 dark again,-601.1,-598.0,1,404
+3 dark again,-601.1,-598.0,1,404
+3 dark again,-595.7,-592.5,2,404
+3 dark again,-595.7,-592.5,2,404
+3 dark again,-592.5,-589.9,1,404
+3 dark again,-592.5,-589.4,1,404
+3 dark again,-586.7,-584.1,2,404
+3 dark again,-586.7,-584.1,2,404
+3 dark again,-584.1,-581.1,1,404
+3 dark again,-584.1,-580.6,1,404
+3 dark again,-578.4,-575.3,2,404
+3 dark again,-578.4,-575.3,2,404
+3 dark again,-575.3,-572.1,1,404
+3 dark again,-575.3,-572.1,1,404
+3 dark again,-570.0,-567.4,2,404
+3 dark again,-569.5,-567.4,2,404
+3 dark again,-566.7,-563.8,1,404
+3 dark again,-566.7,-563.3,1,404
+3 dark again,-561.7,-559.2,2,404
+3 dark again,-561.7,-559.2,2,404
+3 dark again,-558.3,-555.7,1,404
+3 dark again,-557.8,-555.7,1,404
+3 dark again,-553.3,-550.6,2,404
+3 dark again,-553.3,-550.6,2,404
+3 dark again,-550.0,-547.4,1,404
+3 dark again,-550.0,-547.4,1,404
+3 dark again,-544.7,-541.6,2,404
+3 dark again,-544.7,-541.6,2,404
+3 dark again,-541.6,-538.5,1,404
+3 dark again,-541.6,-538.5,1,404
+3 dark again,-536.3,-533.1,2,404
+3 dark again,-536.3,-533.1,2,404
+3 dark again,-533.1,-530.4,1,404
+3 dark again,-533.1,-530.4,1,404
+3 dark again,-527.8,-524.1,2,404
+3 dark again,-527.8,-523.4,2,404
+3 dark again,-524.6,-520.8,1,404
+3 dark again,-524.6,-520.8,1,404
+3 dark again,-518.1,-515.4,2,404
+3 dark again,-518.1,-515.4,2,404
+3 dark again,-515.4,-512.6,1,404
+3 dark again,-515.4,-512.6,1,404
+3 dark again,-509.4,-506.3,2,404
+3 dark again,-509.4,-506.3,2,404
+3 dark again,-506.8,-504.0,1,404
+3 dark again,-506.8,-503.5,1,404
+3 dark again,-500.8,-497.6,2,404
+3 dark again,-500.8,-497.6,2,404
+3 dark again,-498.1,-495.0,1,404
+3 dark again,-498.1,-495.0,1,404
+3 dark again,-492.4,-489.3,2,404
+3 dark again,-492.4,-489.3,2,404
+3 dark again,-489.3,-486.0,1,404
+3 dark again,-489.3,-486.0,1,404
+3 dark again,-483.8,-481.2,2,404
+3 dark again,-483.8,-481.2,2,404
+3 dark again,-480.7,-478.0,1,404
+3 dark again,-480.7,-478.0,1,404
+3 dark again,-475.4,-472.3,2,404
+3 dark again,-475.4,-472.3,2,404
+3 dark again,-472.3,-469.0,1,404
+3 dark again,-472.3,-469.0,1,404
+3 dark again,-466.4,-463.1,2,404
+3 dark again,-466.4,-463.1,2,404
+3 dark again,-463.7,-460.5,1,404
+3 dark again,-463.7,-460.5,1,404
+3 dark again,-457.8,-454.7,2,404
+3 dark again,-457.8,-454.7,2,404
+3 dark again,-454.7,-451.7,1,404
+3 dark again,-454.7,-451.7,1,404
+3 dark again,-449.1,-446.4,2,404
+3 dark again,-449.1,-445.8,2,404
+3 dark again,-445.8,-442.7,1,404
+3 dark again,-445.8,-442.7,1,404
+3 dark again,-440.6,-437.4,2,404
+3 dark again,-440.6,-437.4,2,404
+3 dark again,-437.4,-434.3,1,404
+3 dark again,-437.4,-434.3,1,404
+3 dark again,-432.2,-429.0,2,404
+3 dark again,-431.7,-429.0,2,404
+3 dark again,-429.0,-425.8,1,404
+3 dark again,-428.5,-425.8,1,404
+3 dark again,-423.7,-420.6,2,404
+3 dark again,-423.7,-420.6,2,404
+3 dark again,-420.6,-417.5,1,404
+3 dark again,-420.6,-417.5,1,404
+3 dark again,-415.3,-412.2,2,404
+3 dark again,-415.3,-412.2,2,404
+3 dark again,-412.2,-409.1,1,404
+3 dark again,-412.2,-409.1,1,404
+3 dark again,-406.8,-403.7,2,404
+3 dark again,-406.8,-403.7,2,404
+3 dark again,-403.2,-400.0,1,404
+3 dark again,-403.2,-400.0,1,404
+3 dark again,-397.8,-394.4,2,404
+3 dark again,-397.8,-394.4,2,404
+3 dark again,-394.4,-391.3,1,404
+3 dark again,-394.4,-391.3,1,404
+3 dark again,-389.2,-386.7,2,404
+3 dark again,-389.2,-386.7,2,404
+3 dark again,-385.9,-383.2,1,404
+3 dark again,-385.9,-382.7,1,404
+3 dark again,-380.6,-377.5,2,404
+3 dark again,-380.6,-377.5,2,404
+3 dark again,-377.5,-374.3,1,404
+3 dark again,-377.5,-374.3,1,404
+3 dark again,-371.7,-368.0,2,404
+3 dark again,-371.7,-368.0,2,404
+3 dark again,-369.0,-365.9,1,404
+3 dark again,-368.5,-365.9,1,404
+3 dark again,-362.6,-358.9,2,404
+3 dark again,-362.6,-358.9,2,404
+3 dark again,-360.0,-355.3,1,404
+3 dark again,-360.0,-355.3,1,404
+3 dark again,-353.4,-349.5,2,404
+3 dark again,-353.4,-349.5,2,404
+3 dark again,-350.0,-346.8,1,404
+3 dark again,-350.0,-346.8,1,404
+3 dark again,-344.1,-341.4,2,404
+3 dark again,-344.1,-341.4,2,404
+3 dark again,-341.4,-338.6,1,404
+3 dark again,-341.4,-338.6,1,404
+3 dark again,-335.4,-331.4,2,404
+3 dark again,-335.4,-331.4,2,404
+3 dark again,-332.5,-329.3,1,404
+3 dark again,-332.5,-329.3,1,404
+3 dark again,-325.6,-323.0,2,404
+3 dark again,-325.6,-322.5,2,404
+3 dark again,-323.4,-320.4,1,404
+3 dark again,-323.4,-320.4,1,404
+3 dark again,-317.1,-313.9,2,404
+3 dark again,-317.1,-313.9,2,404
+3 dark again,-314.9,-311.8,1,404
+3 dark again,-314.9,-311.8,1,404
+3 dark again,-308.6,-305.5,2,404
+3 dark again,-308.6,-305.5,2,404
+3 dark again,-306.5,-303.1,1,404
+3 dark again,-306.5,-303.1,1,404
+3 dark again,-300.0,-297.0,2,404
+3 dark again,-300.0,-297.0,2,404
+3 dark again,-297.8,-294.3,1,404
+3 dark again,-297.8,-294.3,1,404
+3 dark again,-291.2,-288.5,2,404
+3 dark again,-291.2,-288.0,2,404
+3 dark again,-289.1,-285.8,1,404
+3 dark again,-289.1,-285.8,1,404
+3 dark again,-282.7,-280.1,2,404
+3 dark again,-282.7,-279.6,2,404
+3 dark again,-280.6,-277.5,1,404
+3 dark again,-280.1,-277.5,1,404
+3 dark again,-274.2,-271.1,2,404
+3 dark again,-274.2,-271.1,2,404
+3 dark again,-271.9,-268.9,1,404
+3 dark again,-271.9,-268.9,1,404
+3 dark again,-265.7,-262.5,2,404
+3 dark again,-265.7,-262.5,2,404
+3 dark again,-263.6,-260.4,1,404
+3 dark again,-263.6,-260.4,1,404
+3 dark again,-257.3,-254.6,2,404
+3 dark again,-257.3,-254.1,2,404
+3 dark again,-255.1,-251.9,1,404
+3 dark again,-255.1,-251.9,1,404
+3 dark again,-248.9,-245.8,2,404
+3 dark again,-248.9,-245.8,2,404
+3 dark again,-246.6,-243.7,1,404
+3 dark again,-246.6,-243.2,1,404
+3 dark again,-240.4,-237.2,2,404
+3 dark again,-240.4,-237.2,2,404
+3 dark again,-237.7,-235.0,1,404
+3 dark again,-237.7,-234.5,1,404
+3 dark again,-231.9,-229.0,2,404
+3 dark again,-231.4,-229.0,2,404
+3 dark again,-229.0,-225.7,1,404
+3 dark again,-229.0,-225.7,1,404
+3 dark again,-223.6,-220.5,2,404
+3 dark again,-223.6,-220.5,2,404
+3 dark again,-219.9,-217.2,1,404
+3 dark again,-219.9,-217.2,1,404
+3 dark again,-215.1,-212.5,2,404
+3 dark again,-215.1,-212.5,2,404
+3 dark again,-211.4,-207.7,1,404
+3 dark again,-211.4,-207.7,1,404
+3 dark again,-206.7,-203.6,2,404
+3 dark again,-206.7,-203.6,2,404
+3 dark again,-202.6,-199.4,1,404
+3 dark again,-202.1,-199.4,1,404
+3 dark again,-197.8,-195.0,2,404
+3 dark again,-197.8,-194.5,2,404
+3 dark again,-193.9,-190.8,1,404
+3 dark again,-193.9,-190.8,1,404
+3 dark again,-189.2,-186.1,2,404
+3 dark again,-189.2,-186.1,2,404
+3 dark again,-185.1,-182.4,1,404
+3 dark again,-185.1,-182.4,1,404
+3 dark again,-180.7,-177.5,2,404
+3 dark again,-180.7,-177.5,2,404
+3 dark again,-176.8,-174.2,1,404
+3 dark again,-176.8,-173.6,1,404
+3 dark again,-172.1,-169.5,2,404
+3 dark again,-172.1,-169.5,2,404
+3 dark again,-168.4,-165.7,1,404
+3 dark again,-168.4,-165.7,1,404
+3 dark again,-163.9,-161.0,2,404
+3 dark again,-163.9,-161.0,2,404
+3 dark again,-159.9,-157.3,1,404
+3 dark again,-159.9,-156.8,1,404
+3 dark again,-155.2,-152.0,2,404
+3 dark again,-155.2,-152.0,2,404
+3 dark again,-151.5,-148.2,1,404
+3 dark again,-151.5,-148.2,1,404
+3 dark again,-146.6,-143.5,2,404
+3 dark again,-146.6,-143.5,2,404
+3 dark again,-142.9,-140.3,1,404
+3 dark again,-142.9,-140.3,1,404
+3 dark again,-138.2,-135.5,2,404
+3 dark again,-138.2,-135.5,2,404
+3 dark again,-134.5,-131.9,1,404
+3 dark again,-134.5,-131.3,1,404
+3 dark again,-129.7,-126.5,2,404
+3 dark again,-129.7,-126.5,2,404
+3 dark again,-126.0,-122.8,1,404
+3 dark again,-126.0,-122.8,1,404
+3 dark again,-121.3,-118.2,2,404
+3 dark again,-121.3,-118.2,2,404
+3 dark again,-117.2,-114.0,1,404
+3 dark again,-117.2,-114.0,1,404
+3 dark again,-112.4,-109.2,2,404
+3 dark again,-112.4,-109.2,2,404
+3 dark again,-108.6,-105.5,1,404
+3 dark again,-108.6,-105.5,1,404
+3 dark again,-103.8,-100.2,2,404
+3 dark again,-103.8,-100.2,2,404
+3 dark again,-99.7,-96.7,1,404
+3 dark again,-99.7,-96.7,1,404
+3 dark again,-95.1,-92.0,2,404
+3 dark again,-94.6,-92.0,2,404
+3 dark again,-90.9,-87.5,1,404
+3 dark again,-90.9,-87.5,1,404
+3 dark again,-86.5,-82.8,2,404
+3 dark again,-86.5,-82.8,2,404
+3 dark again,-82.3,-78.7,1,404
+3 dark again,-81.8,-79.2,1,404
+3 dark again,-77.1,-74.6,2,404
+3 dark again,-77.1,-74.6,2,404
+3 dark again,-73.4,-69.4,1,404
+3 dark again,-73.4,-69.4,1,404
+3 dark again,-68.9,-65.8,2,404
+3 dark again,-68.9,-65.8,2,404
+3 dark again,-63.6,-60.9,1,404
+3 dark again,-63.6,-60.9,1,404
+3 dark again,-60.4,-57.8,2,404
+3 dark again,-60.4,-57.8,2,404
+3 dark again,-54.9,-51.8,1,404
+3 dark again,-54.9,-51.8,1,404
+3 dark again,-51.8,-48.7,2,404
+3 dark again,-51.8,-48.7,2,404
+3 dark again,-46.5,-43.8,1,404
+3 dark again,-46.5,-43.8,1,404
+3 dark again,-43.3,-40.5,2,404
+3 dark again,-43.3,-40.5,2,404
+3 dark again,-38.4,-35.8,1,404
+3 dark again,-37.9,-35.8,1,404
+3 dark again,-34.7,-32.1,2,404
+3 dark again,-34.7,-31.6,2,404
+3 dark again,-30.0,-27.3,1,404
+3 dark again,-30.0,-27.3,1,404
+3 dark again,-26.2,-23.6,2,404
+3 dark again,-26.2,-23.6,2,404
+3 dark again,-21.4,-19.4,1,404
+3 dark again,-21.4,-19.4,1,404
+3 dark again,-17.6,-14.4,2,404
+3 dark again,-17.6,-14.4,2,404
+3 dark again,-12.8,-9.5,1,404
+3 dark again,-12.8,-9.0,1,404
+3 dark again,-9.0,-5.8,2,404
+3 dark again,-9.0,-5.8,2,404
+3 dark again,-3.7,0.0,1,404
+3 dark again,-3.7,0.0,1,404
+3 dark again,0.0,4.2,2,404
+3 dark again,0.0,4.2,2,404
+3 dark again,5.4,34.2,1,200
+3 dark again,5.4,34.2,1,200
+3 dark again,9.6,33.1,2,200
+3 dark again,9.6,35.9,2,200
+3 dark again,38.6,67.9,2,200
+3 dark again,39.9,83.9,1,200
+3 dark again,39.9,84.6,1,200
+3 dark again,41.5,71.8,2,200
+3 dark again,73.5,99.9,2,200
+3 dark again,77.1,124.1,2,200
+3 dark again,89.9,140.6,1,200
+3 dark again,89.9,158.3,1,200
+3 dark again,105.2,142.8,2,200
+3 dark again,130.2,156.2,2,200
+3 dark again,147.1,242.6,1,200
+3 dark again,148.7,170.8,2,200
+3 dark again,161.8,182.4,2,200
+3 dark again,163.5,263.3,1,200
+3 dark again,176.5,195.3,2,200
+3 dark again,187.8,206.0,2,200
+3 dark again,200.9,231.8,2,200
+3 dark again,211.8,240.5,2,200
+3 dark again,237.3,263.3,2,200
+3 dark again,245.8,269.2,2,200
+3 dark again,248.0,273.9,1,200
+3 dark again,268.6,354.9,1,200
+3 dark again,269.2,290.1,2,200
+3 dark again,274.5,294.1,2,200
+3 dark again,279.3,360.1,1,200
+3 dark again,295.6,328.8,2,200
+3 dark again,299.4,337.0,2,200
+3 dark again,334.4,373.6,2,200
+3 dark again,342.9,374.2,2,200
+3 dark again,360.6,443.6,1,200
+3 dark again,365.5,447.2,1,200
+3 dark again,379.2,423.7,2,200
+3 dark again,379.7,427.3,2,200
+3 dark again,429.4,451.4,2,200
+3 dark again,432.6,460.0,2,200
+3 dark again,449.3,476.5,1,200
+3 dark again,452.5,475.4,1,200
+3 dark again,456.9,483.6,2,200
+3 dark again,465.6,492.3,2,200
+3 dark again,480.9,552.2,1,200
+3 dark again,482.0,551.6,1,200
+3 dark again,489.1,534.0,2,200
+3 dark again,497.8,541.5,2,200
+3 dark again,539.9,567.0,2,200
+3 dark again,546.7,572.6,2,200
+3 dark again,557.2,581.8,1,200
+3 dark again,557.7,579.1,1,200
+3 dark again,572.1,632.1,2,200
+3 dark again,578.2,624.5,2,200
+3 dark again,584.9,641.1,1,200
+3 dark again,587.5,643.1,1,200
+3 dark again,630.0,658.8,2,200
+3 dark again,637.2,670.4,2,200
+3 dark again,646.8,677.7,1,200
+3 dark again,648.9,678.3,1,200
+3 dark again,664.6,687.3,2,200
+3 dark again,676.7,696.1,2,200
+3 dark again,683.5,763.5,1,200
+3 dark again,683.5,767.2,1,200
+3 dark again,692.9,729.4,2,200
+3 dark again,701.5,736.9,2,200
+3 dark again,735.2,766.6,2,200
+3 dark again,742.7,775.4,2,200
+3 dark again,768.9,855.7,1,200
+3 dark again,772.0,831.0,2,200
+3 dark again,773.1,865.0,1,200
+3 dark again,780.9,841.0,2,200
+3 dark again,837.0,924.3,2,200
+3 dark again,846.4,937.7,2,200
+3 dark again,861.8,888.0,1,200
+3 dark again,870.5,937.7,1,200
+3 dark again,893.6,960.6,1,200
+3 dark again,930.1,954.8,2,200
+3 dark again,943.4,970.3,2,200
+3 dark again,943.4,1036.3,1,200
+3 dark again,960.6,985.2,2,200
+3 dark again,966.4,1045.4,1,200
+3 dark again,975.9,1030.1,2,200
+3 dark again,990.6,1040.5,2,200
+3 dark again,1035.7,1060.2,2,200
+3 dark again,1042.0,1066.0,1,200
+3 dark again,1046.4,1069.8,2,200
+3 dark again,1050.7,1075.7,1,200
+3 dark again,1065.5,1085.7,2,200
+3 dark again,1071.9,1098.6,1,200
+3 dark again,1075.7,1098.6,2,200
+3 dark again,1081.5,1142.8,1,200
+3 dark again,1091.3,1125.8,2,200
+3 dark again,1103.9,1142.8,2,200
+3 dark again,1103.9,1153.9,1,200
+3 dark again,1131.2,1153.4,2,200
+3 dark again,1148.3,1169.4,2,200
+3 dark again,1148.3,1172.8,1,200
+3 dark again,1158.6,1181.4,2,200
+3 dark again,1159.2,1181.4,1,200
+3 dark again,1175.5,1196.5,2,200
+3 dark again,1178.2,1207.2,1,200
+3 dark again,1187.1,1223.2,2,200
+3 dark again,1187.1,1235.6,1,200
+3 dark again,1202.4,1233.0,2,200
+3 dark again,1213.0,1258.1,1,200
+3 dark again,1229.1,1263.1,2,200
+3 dark again,1239.0,1267.3,2,200
+3 dark again,1242.1,1268.3,1,200
+3 dark again,1263.6,1288.6,1,200
+3 dark again,1268.3,1332.6,2,200
+3 dark again,1272.6,1344.8,2,200
+3 dark again,1274.2,1296.5,1,200
+3 dark again,1294.1,1315.4,1,200
+3 dark again,1302.0,1340.6,1,200
+3 dark again,1320.8,1361.4,1,200
+3 dark again,1338.3,1364.6,2,200
+3 dark again,1346.4,1370.8,1,200
+3 dark again,1350.2,1376.5,2,200
+3 dark again,1367.3,1389.6,1,200
+3 dark again,1370.4,1394.9,2,200
+3 dark again,1376.5,1398.6,1,200
+3 dark again,1382.4,1429.6,2,200
+3 dark again,1395.4,1451.4,1,200
+3 dark again,1400.1,1440.9,2,200
+3 dark again,1404.1,1455.6,1,200
+3 dark again,1435.1,1455.6,2,200
+3 dark again,1446.5,1467.3,2,200
+3 dark again,1456.7,1480.5,1,200
+3 dark again,1461.2,1485.4,2,200
+3 dark again,1461.2,1485.4,1,200
+3 dark again,1473.2,1495.3,2,200
+3 dark again,1486.0,1557.6,1,200
+3 dark again,1490.9,1535.6,2,200
+3 dark again,1490.9,1560.3,1,200
+3 dark again,1500.9,1555.0,2,200
+3 dark again,1540.9,1630.3,2,200
+3 dark again,1560.8,1645.9,2,200
+3 dark again,1563.0,1639.3,1,200
+3 dark again,1565.6,1638.7,1,200
+3 dark again,1636.4,1666.2,2,200
+3 dark again,1644.9,1671.2,1,200
+3 dark again,1644.9,1671.2,1,200
+3 dark again,1651.4,1731.4,2,200
+3 dark again,1672.2,1741.5,2,200
+3 dark again,1676.5,1694.3,1,200
+3 dark again,1677.0,1694.3,1,200
+3 dark again,1699.7,1736.3,1,200
+3 dark again,1700.2,1736.8,1,200
+3 dark again,1736.8,1760.8,2,200
+3 dark again,1742.0,1765.7,1,200
+3 dark again,1742.6,1762.9,1,200
+3 dark again,1746.8,1770.4,2,200
+3 dark again,1766.7,1825.2,2,200
+3 dark again,1768.8,1793.8,1,200
+3 dark again,1771.4,1793.8,1,200
+3 dark again,1775.9,1832.6,2,200
+3 dark again,1799.1,1836.5,1,200
+3 dark again,1799.6,1817.7,1,200
+3 dark again,1823.5,1854.2,1,200
+3 dark again,1830.5,1853.7,2,200
+3 dark again,1838.1,1859.0,2,200
+3 dark again,1841.8,1864.3,1,200
+3 dark again,1859.5,1885.3,2,200
+3 dark again,1859.5,1887.0,1,200
+3 dark again,1864.8,1894.9,2,200
+3 dark again,1869.9,1895.4,1,200
+3 dark again,1890.7,1930.6,2,200
+3 dark again,1892.8,1963.8,1,200
+3 dark again,1900.7,1957.8,2,200
+3 dark again,1900.7,1957.8,1,200
+3 dark again,1936.0,1973.7,2,200
+3 dark again,1963.3,1993.8,2,200
+3 dark again,1963.3,2036.3,1,200
+3 dark again,1969.3,2042.9,1,200
+3 dark again,1979.0,2003.3,2,200
+3 dark again,1999.5,2022.7,2,200
+4 public,-1001.5,-996.5,1,404
+4 public,-1001.5,-996.5,2,404
+4 public,-1001.0,-996.5,1,404
+4 public,-1001.0,-996.5,2,404
+4 public,-991.1,-986.8,1,404
+4 public,-991.1,-982.4,2,404
+4 public,-991.1,-981.8,2,404
+4 public,-990.5,-986.2,1,404
+4 public,-981.1,-977.7,1,404
+4 public,-981.1,-977.7,1,404
+4 public,-976.6,-973.4,2,404
+4 public,-976.6,-973.4,2,404
+4 public,-972.4,-969.2,1,404
+4 public,-972.4,-969.2,1,404
+4 public,-968.2,-965.7,2,404
+4 public,-968.2,-964.7,2,404
+4 public,-963.7,-959.4,1,404
+4 public,-963.7,-958.9,1,404
+4 public,-959.4,-955.2,2,404
+4 public,-959.4,-955.2,2,404
+4 public,-953.4,-950.2,1,404
+4 public,-953.4,-950.2,1,404
+4 public,-949.7,-946.4,2,404
+4 public,-949.7,-946.4,2,404
+4 public,-944.8,-941.8,1,404
+4 public,-944.8,-941.8,1,404
+4 public,-940.8,-938.1,2,404
+4 public,-940.8,-937.6,2,404
+4 public,-936.0,-932.9,1,404
+4 public,-936.0,-932.9,1,404
+4 public,-932.3,-929.7,2,404
+4 public,-932.3,-929.7,2,404
+4 public,-927.6,-924.8,1,404
+4 public,-927.6,-924.8,1,404
+4 public,-923.8,-921.0,2,404
+4 public,-923.8,-921.0,2,404
+4 public,-919.4,-916.6,1,404
+4 public,-918.8,-916.6,1,404
+4 public,-915.5,-912.9,2,404
+4 public,-915.5,-912.4,2,404
+4 public,-910.8,-907.7,1,404
+4 public,-910.8,-907.7,1,404
+4 public,-907.1,-903.9,2,404
+4 public,-907.1,-903.9,2,404
+4 public,-902.3,-898.8,1,404
+4 public,-902.3,-898.8,1,404
+4 public,-898.8,-895.6,2,404
+4 public,-898.8,-895.6,2,404
+4 public,-893.5,-890.9,1,404
+4 public,-893.5,-890.9,1,404
+4 public,-890.2,-887.6,2,404
+4 public,-890.2,-887.6,2,404
+4 public,-885.4,-882.8,1,404
+4 public,-885.4,-882.3,1,404
+4 public,-881.8,-879.0,2,404
+4 public,-881.8,-879.0,2,404
+4 public,-877.0,-874.3,1,404
+4 public,-877.0,-874.3,1,404
+4 public,-873.7,-871.0,2,404
+4 public,-873.7,-871.0,2,404
+4 public,-868.7,-866.1,1,404
+4 public,-868.7,-866.1,1,404
+4 public,-865.0,-862.4,2,404
+4 public,-865.0,-862.4,2,404
+4 public,-860.3,-857.7,1,404
+4 public,-860.3,-857.7,1,404
+4 public,-856.9,-854.1,2,404
+4 public,-856.9,-854.1,2,404
+4 public,-852.0,-849.3,1,404
+4 public,-852.0,-848.8,1,404
+4 public,-848.8,-845.6,2,404
+4 public,-848.3,-845.6,2,404
+4 public,-843.5,-840.9,1,404
+4 public,-843.5,-840.9,1,404
+4 public,-840.4,-837.5,2,404
+4 public,-840.4,-837.5,2,404
+4 public,-834.9,-831.3,1,404
+4 public,-834.9,-830.6,1,404
+4 public,-831.8,-827.3,2,404
+4 public,-831.8,-827.3,2,404
+4 public,-825.7,-820.1,1,404
+4 public,-825.2,-820.6,1,404
+4 public,-821.7,-817.6,2,404
+4 public,-821.2,-817.6,2,404
+4 public,-815.0,-811.9,1,404
+4 public,-815.0,-811.9,1,404
+4 public,-811.9,-808.0,2,404
+4 public,-811.9,-808.0,2,404
+4 public,-806.4,-803.8,1,404
+4 public,-806.4,-802.3,1,404
+4 public,-802.3,-798.8,2,404
+4 public,-802.3,-798.8,2,404
+4 public,-797.3,-793.7,1,404
+4 public,-796.8,-793.7,1,404
+4 public,-793.2,-789.1,2,404
+4 public,-793.2,-789.1,2,404
+4 public,-788.1,-784.4,1,404
+4 public,-788.1,-784.4,1,404
+4 public,-783.9,-780.3,2,404
+4 public,-783.9,-780.3,2,404
+4 public,-778.7,-775.2,1,404
+4 public,-778.7,-775.2,1,404
+4 public,-774.7,-771.5,2,404
+4 public,-774.7,-771.0,2,404
+4 public,-769.7,-766.0,1,404
+4 public,-769.7,-765.5,1,404
+4 public,-765.5,-762.1,2,404
+4 public,-765.5,-761.6,2,404
+4 public,-760.5,-756.8,1,404
+4 public,-760.0,-756.8,1,404
+4 public,-756.3,-753.1,2,404
+4 public,-756.3,-753.1,2,404
+4 public,-751.0,-747.1,1,404
+4 public,-751.0,-747.1,1,404
+4 public,-747.7,-743.8,2,404
+4 public,-747.1,-743.8,2,404
+4 public,-741.7,-738.1,1,404
+4 public,-741.1,-737.5,1,404
+4 public,-738.1,-734.9,2,404
+4 public,-738.1,-734.9,2,404
+4 public,-732.2,-724.7,1,404
+4 public,-732.2,-724.7,1,404
+4 public,-729.0,-725.2,2,404
+4 public,-729.0,-724.7,2,404
+4 public,-719.6,-715.1,2,404
+4 public,-719.6,-715.1,2,404
+4 public,-719.0,-715.1,1,404
+4 public,-719.0,-715.1,1,404
+4 public,-709.6,-705.4,2,404
+4 public,-709.6,-704.8,1,404
+4 public,-709.6,-704.8,1,404
+4 public,-709.6,-704.8,2,404
+4 public,-699.8,-695.3,1,404
+4 public,-699.8,-695.3,2,404
+4 public,-699.8,-695.3,1,404
+4 public,-699.2,-695.3,2,404
+4 public,-689.9,-685.1,1,404
+4 public,-689.9,-685.1,1,404
+4 public,-689.9,-658.2,2,404
+4 public,-689.3,-658.2,2,404
+4 public,-679.7,-676.1,1,404
+4 public,-679.7,-676.1,1,404
+4 public,-670.3,-645.6,1,404
+4 public,-670.3,-643.8,1,404
+4 public,-652.3,-647.6,2,404
+4 public,-652.3,-647.6,2,404
+4 public,-642.2,-630.9,2,404
+4 public,-642.2,-628.8,2,404
+4 public,-639.6,-630.9,1,404
+4 public,-638.3,-630.9,1,404
+4 public,-625.6,-609.9,2,404
+4 public,-625.1,-616.6,1,404
+4 public,-625.1,-613.0,1,404
+4 public,-622.9,-606.8,2,404
+4 public,-610.9,-605.7,1,404
+4 public,-607.3,-600.5,1,404
+4 public,-604.2,-599.4,2,404
+4 public,-601.0,-596.8,2,404
+4 public,-600.5,-596.8,1,404
+4 public,-595.2,-590.7,1,404
+4 public,-594.1,-589.1,2,404
+4 public,-591.2,-585.3,1,404
+4 public,-591.2,-585.3,2,404
+4 public,-585.3,-580.6,1,404
+4 public,-583.7,-580.6,2,404
+4 public,-579.6,-576.2,1,404
+4 public,-579.6,-576.2,2,404
+4 public,-575.1,-572.3,1,404
+4 public,-574.6,-571.8,2,404
+4 public,-570.8,-567.5,1,404
+4 public,-570.8,-567.5,2,404
+4 public,-566.5,-563.2,1,404
+4 public,-566.5,-563.2,2,404
+4 public,-562.2,-559.0,1,404
+4 public,-562.2,-559.0,2,404
+4 public,-557.9,-553.8,1,404
+4 public,-557.9,-553.8,2,404
+4 public,-553.3,-550.1,1,404
+4 public,-553.3,-550.1,2,404
+4 public,-548.5,-545.3,2,404
+4 public,-548.0,-545.3,1,404
+4 public,-544.8,-542.1,2,404
+4 public,-544.8,-541.6,1,404
+4 public,-540.0,-537.5,2,404
+4 public,-540.0,-536.5,1,404
+4 public,-536.5,-533.9,1,404
+4 public,-536.5,-533.3,2,404
+4 public,-531.1,-526.8,1,404
+4 public,-531.1,-526.8,2,404
+4 public,-527.9,-524.7,1,404
+4 public,-527.9,-524.7,2,404
+4 public,-521.6,-518.6,1,404
+4 public,-521.6,-518.6,2,404
+4 public,-519.4,-515.3,1,404
+4 public,-519.4,-515.3,2,404
+4 public,-513.2,-509.5,1,404
+4 public,-512.7,-509.0,2,404
+4 public,-510.0,-506.9,1,404
+4 public,-510.0,-506.9,2,404
+4 public,-504.3,-500.0,1,404
+4 public,-503.8,-500.0,2,404
+4 public,-501.1,-496.8,1,404
+4 public,-501.1,-496.8,2,404
+4 public,-494.6,-490.9,1,404
+4 public,-494.0,-490.4,2,404
+4 public,-491.4,-486.7,2,404
+4 public,-490.9,-486.1,1,404
+4 public,-485.1,-480.6,1,404
+4 public,-484.6,-481.1,2,404
+4 public,-481.1,-478.0,2,404
+4 public,-480.1,-477.4,1,404
+4 public,-475.8,-472.7,2,404
+4 public,-475.3,-471.6,1,404
+4 public,-472.7,-468.8,2,404
+4 public,-471.6,-468.8,1,404
+4 public,-467.2,-463.0,2,404
+4 public,-466.1,-462.5,1,404
+4 public,-463.5,-458.8,2,404
+4 public,-463.0,-456.7,1,404
+4 public,-457.2,-453.5,1,404
+4 public,-457.2,-453.5,2,404
+4 public,-453.5,-451.3,2,404
+4 public,-451.3,-448.7,1,404
+4 public,-448.2,-445.0,1,404
+4 public,-448.2,-445.0,2,404
+4 public,-445.5,-442.9,2,404
+4 public,-442.9,-440.3,1,404
+4 public,-439.8,-436.8,1,404
+4 public,-439.8,-436.3,2,404
+4 public,-437.2,-433.7,2,404
+4 public,-434.8,-431.5,1,404
+4 public,-431.0,-427.9,1,404
+4 public,-431.0,-427.9,2,404
+4 public,-428.4,-425.7,2,404
+4 public,-425.7,-422.9,1,404
+4 public,-422.4,-419.8,1,404
+4 public,-421.9,-419.3,2,404
+4 public,-419.8,-417.2,2,404
+4 public,-417.2,-415.6,1,404
+4 public,-414.1,-411.5,1,404
+4 public,-413.6,-410.9,2,404
+4 public,-411.5,-408.8,2,404
+4 public,-408.8,-405.9,1,404
+4 public,-405.9,-403.3,1,404
+4 public,-405.4,-402.8,2,404
+4 public,-403.3,-400.7,2,404
+4 public,-400.7,-398.6,1,404
+4 public,-397.7,-395.1,1,404
+4 public,-397.2,-394.5,2,404
+4 public,-395.1,-392.4,2,404
+4 public,-392.4,-388.1,1,404
+4 public,-389.7,-386.6,1,404
+4 public,-389.2,-386.0,2,404
+4 public,-386.6,-383.9,2,404
+4 public,-382.3,-379.1,1,404
+4 public,-381.2,-379.1,1,404
+4 public,-380.7,-377.6,2,404
+4 public,-378.6,-376.0,2,404
+4 public,-373.4,-369.9,1,404
+4 public,-373.4,-369.9,1,404
+4 public,-371.9,-368.3,2,404
+4 public,-370.4,-367.8,2,404
+4 public,-364.6,-361.6,1,404
+4 public,-364.6,-361.1,1,404
+4 public,-363.0,-359.5,2,404
+4 public,-362.5,-359.5,2,404
+4 public,-356.1,-352.7,1,404
+4 public,-355.6,-352.7,1,404
+4 public,-353.8,-350.5,2,404
+4 public,-353.8,-350.5,2,404
+4 public,-347.3,-344.1,1,404
+4 public,-346.8,-343.6,1,404
+4 public,-345.2,-341.5,2,404
+4 public,-344.7,-342.1,2,404
+4 public,-338.3,-335.1,1,404
+4 public,-338.3,-335.1,1,404
+4 public,-336.2,-333.0,2,404
+4 public,-336.2,-333.0,2,404
+4 public,-329.5,-325.8,1,404
+4 public,-329.5,-325.8,1,404
+4 public,-327.4,-323.7,2,404
+4 public,-326.9,-323.7,2,404
+4 public,-320.5,-317.4,1,404
+4 public,-320.5,-316.9,1,404
+4 public,-317.9,-314.6,2,404
+4 public,-317.9,-314.1,2,404
+4 public,-311.5,-307.5,1,404
+4 public,-311.5,-304.7,1,404
+4 public,-308.7,-304.2,2,404
+4 public,-308.7,-304.2,2,404
+4 public,-301.5,-297.5,1,404
+4 public,-299.5,-295.9,1,404
+4 public,-298.0,-294.3,2,404
+4 public,-298.0,-293.8,2,404
+4 public,-292.2,-288.5,1,404
+4 public,-290.6,-246.0,1,404
+4 public,-288.5,-284.6,2,404
+4 public,-288.5,-284.6,2,404
+4 public,-282.9,-244.9,1,404
+4 public,-279.0,-258.9,2,404
+4 public,-279.0,-258.4,2,404
+4 public,-253.3,-249.6,2,404
+4 public,-252.8,-249.6,2,404
+4 public,-243.9,-240.2,2,404
+4 public,-243.9,-239.7,2,404
+4 public,-240.7,-230.0,1,404
+4 public,-239.7,-235.2,1,404
+4 public,-234.2,-230.5,2,404
+4 public,-234.2,-230.5,2,404
+4 public,-229.4,-226.3,1,404
+4 public,-225.2,-221.1,2,404
+4 public,-224.7,-221.1,2,404
+4 public,-224.7,-220.6,1,404
+4 public,-220.6,-216.2,1,404
+4 public,-215.7,-212.4,2,404
+4 public,-215.2,-212.4,2,404
+4 public,-215.2,-208.4,1,404
+4 public,-210.6,-145.4,1,404
+4 public,-205.8,-202.1,2,404
+4 public,-205.8,-201.6,2,404
+4 public,-202.7,-145.4,1,404
+4 public,-196.4,-158.9,2,404
+4 public,-195.9,-157.8,2,404
+4 public,-153.0,-149.2,2,404
+4 public,-152.4,-149.2,2,404
+4 public,-143.8,-141.2,2,404
+4 public,-143.8,-141.2,2,404
+4 public,-139.2,-135.5,1,404
+4 public,-139.2,-135.5,1,404
+4 public,-134.9,-131.0,2,404
+4 public,-134.4,-131.0,2,404
+4 public,-130.0,-126.8,1,404
+4 public,-130.0,-126.8,1,404
+4 public,-125.7,-121.9,2,404
+4 public,-125.2,-121.9,2,404
+4 public,-120.9,-117.6,1,404
+4 public,-120.9,-117.6,1,404
+4 public,-116.5,-113.1,2,404
+4 public,-116.5,-113.1,2,404
+4 public,-112.0,-108.8,1,404
+4 public,-112.0,-108.8,1,404
+4 public,-107.8,-104.6,2,404
+4 public,-107.8,-104.6,2,404
+4 public,-103.0,-99.6,1,404
+4 public,-103.0,-99.6,1,404
+4 public,-99.1,-94.4,2,404
+4 public,-99.1,-94.4,2,404
+4 public,-94.4,-90.7,1,404
+4 public,-93.9,-91.3,1,404
+4 public,-89.2,-58.9,2,404
+4 public,-89.2,-58.9,2,404
+4 public,-85.3,-82.0,1,404
+4 public,-85.3,-82.0,1,404
+4 public,-76.9,-74.3,1,404
+4 public,-76.4,-74.3,1,404
+4 public,-68.6,-65.9,1,404
+4 public,-68.6,-65.9,1,404
+4 public,-60.1,-56.2,1,404
+4 public,-60.1,-56.2,1,404
+4 public,-53.7,-50.0,2,404
+4 public,-53.7,-50.0,2,404
+4 public,-50.8,-47.3,1,404
+4 public,-50.8,-47.3,1,404
+4 public,-44.7,-41.6,2,404
+4 public,-44.7,-41.6,2,404
+4 public,-41.6,-38.2,1,404
+4 public,-41.6,-38.2,1,404
+4 public,-36.1,-32.9,2,404
+4 public,-36.1,-32.9,2,404
+4 public,-32.9,-30.0,1,404
+4 public,-32.9,-30.0,1,404
+4 public,-27.3,-24.6,2,404
+4 public,-27.3,-24.1,2,404
+4 public,-24.1,-20.9,1,404
+4 public,-24.1,-20.9,1,404
+4 public,-18.8,-15.7,2,404
+4 public,-18.8,-15.7,2,404
+4 public,-15.7,-12.5,1,404
+4 public,-15.2,-12.5,1,404
+4 public,-9.9,-6.8,2,404
+4 public,-9.9,-6.8,2,404
+4 public,-7.1,-3.6,1,404
+4 public,-7.1,-3.6,1,404
+4 public,-1.0,2.1,2,404
+4 public,-1.0,2.1,2,404
+4 public,1.6,6.8,1,404
+4 public,1.6,12.9,1,404
+4 public,7.8,41.4,2,404
+4 public,7.8,41.4,2,404
+4 public,12.4,15.7,1,404
+4 public,18.5,22.5,1,404
+4 public,21.7,24.6,1,404
+4 public,27.8,30.9,1,404
+4 public,30.9,33.9,1,404
+4 public,36.9,70.8,1,200
+4 public,39.4,66.5,1,200
+4 public,47.0,77.3,2,200
+4 public,47.0,77.3,2,200
+4 public,72.0,154.4,1,200
+4 public,76.3,158.6,1,200
+4 public,82.6,108.6,2,200
+4 public,83.1,105.3,2,200
+4 public,111.0,146.4,2,200
+4 public,114.2,148.8,2,200
+4 public,152.2,186.2,2,200
+4 public,154.4,183.5,2,200
+4 public,160.2,189.4,1,200
+4 public,164.0,255.7,1,200
+4 public,188.9,244.3,2,200
+4 public,191.5,215.9,2,200
+4 public,194.9,280.2,1,200
+4 public,221.8,266.4,2,200
+4 public,249.5,275.8,2,200
+4 public,261.6,284.4,1,200
+4 public,272.0,295.9,2,200
+4 public,281.8,308.0,2,200
+4 public,285.4,313.8,1,200
+4 public,290.2,317.2,1,200
+4 public,301.2,345.6,2,200
+4 public,313.2,354.3,2,200
+4 public,319.3,368.3,1,200
+4 public,323.0,371.9,1,200
+4 public,351.5,378.2,2,200
+4 public,360.1,384.3,2,200
+4 public,373.5,401.4,1,200
+4 public,377.7,407.9,1,200
+4 public,383.8,413.8,2,200
+4 public,390.1,443.3,2,200
+4 public,407.4,454.9,1,200
+4 public,413.2,460.0,1,200
+4 public,419.6,461.5,2,200
+4 public,449.6,481.9,2,200
+4 public,460.0,497.0,1,200
+4 public,465.2,502.7,1,200
+4 public,467.3,504.3,2,200
+4 public,487.2,542.4,2,200
+4 public,503.3,572.8,1,200
+4 public,508.0,581.4,1,200
+4 public,510.1,555.8,2,200
+4 public,547.6,599.2,2,200
+4 public,562.1,606.0,2,200
+4 public,578.7,675.3,1,200
+4 public,587.3,677.9,1,200
+4 public,604.9,652.2,2,200
+4 public,611.6,651.1,2,200
+4 public,656.3,701.4,2,200
+4 public,657.9,698.7,2,200
+4 public,681.1,854.8,1,200
+4 public,683.2,786.7,1,200
+4 public,704.1,780.8,2,200
+4 public,706.7,785.1,2,200
+4 public,786.7,870.5,2,200
+4 public,790.8,870.5,2,200
+4 public,791.9,884.8,1,200
+4 public,860.2,953.4,1,200
+4 public,875.8,901.0,2,200
+4 public,875.8,901.0,2,200
+4 public,890.2,979.7,1,200
+4 public,907.0,948.5,2,200
+4 public,907.0,950.2,2,200
+4 public,953.9,975.5,2,200
+4 public,956.0,982.5,2,200
+4 public,959.1,988.3,1,200
+4 public,981.3,1006.9,2,200
+4 public,985.1,1067.3,1,200
+4 public,988.3,1014.3,2,200
+4 public,993.6,1068.4,1,200
+4 public,1012.4,1047.4,2,200
+4 public,1019.6,1053.8,2,200
+4 public,1053.2,1079.6,2,200
+4 public,1059.6,1081.7,2,200
+4 public,1072.6,1097.0,1,200
+4 public,1074.2,1097.7,1,200
+4 public,1085.3,1110.3,2,200
+4 public,1088.4,1110.3,2,200
+4 public,1102.8,1154.6,1,200
+4 public,1102.8,1157.4,1,200
+4 public,1115.5,1160.1,2,200
+4 public,1115.5,1160.1,2,200
+4 public,1160.1,1187.9,1,200
+4 public,1162.7,1185.1,1,200
+4 public,1165.3,1188.4,2,200
+4 public,1165.3,1192.6,2,200
+4 public,1191.0,1218.3,1,200
+4 public,1193.2,1222.3,1,200
+4 public,1194.2,1242.4,2,200
+4 public,1198.0,1241.9,2,200
+4 public,1224.1,1262.2,1,200
+4 public,1227.8,1258.3,1,200
+4 public,1247.4,1271.1,2,200
+4 public,1248.0,1268.0,2,200
+4 public,1263.8,1288.7,1,200
+4 public,1267.5,1289.2,1,200
+4 public,1273.8,1300.6,2,200
+4 public,1276.4,1301.5,2,200
+4 public,1294.2,1319.4,1,200
+4 public,1294.8,1320.5,1,200
+4 public,1306.2,1344.9,2,200
+4 public,1306.9,1344.9,2,200
+4 public,1325.4,1368.2,1,200
+4 public,1325.9,1368.2,1,200
+4 public,1350.3,1379.9,2,200
+4 public,1350.3,1381.5,2,200
+4 public,1373.5,1400.0,1,200
+4 public,1373.5,1406.0,1,200
+4 public,1385.4,1442.2,2,200
+4 public,1387.0,1416.9,2,200
+4 public,1406.0,1428.1,1,200
+4 public,1411.8,1454.9,1,200
+4 public,1422.4,1460.6,2,200
+4 public,1434.0,1483.2,1,200
+4 public,1448.0,1478.4,2,200
+4 public,1460.6,1487.9,1,200
+4 public,1466.2,1490.5,2,200
+4 public,1483.7,1543.2,2,200
+4 public,1488.9,1554.7,1,200
+4 public,1493.7,1557.7,1,200
+4 public,1495.8,1558.8,2,200
+4 public,1549.1,1575.5,2,200
+4 public,1560.6,1584.1,1,200
+4 public,1563.3,1588.1,1,200
+4 public,1564.3,1587.5,2,200
+4 public,1581.4,1643.6,2,200
+4 public,1589.9,1611.2,1,200
+4 public,1593.2,1650.1,2,200
+4 public,1593.7,1617.2,1,200
+4 public,1617.2,1640.3,1,200
+4 public,1622.7,1658.6,1,200
+4 public,1645.8,1674.0,1,200
+4 public,1649.0,1674.7,2,200
+4 public,1655.4,1683.2,2,200
+4 public,1663.7,1693.6,1,200
+4 public,1680.0,1709.8,1,200
+4 public,1680.0,1743.0,2,200
+4 public,1688.5,1745.8,2,200
+4 public,1699.2,1756.4,1,200
+4 public,1715.6,1781.3,1,200
+4 public,1748.5,1780.6,2,200
+4 public,1751.7,1783.6,2,200
+4 public,1761.7,1787.8,1,200
+4 public,1786.5,1856.1,1,200
+4 public,1786.5,1857.7,2,200
+4 public,1789.0,1842.3,2,200
+4 public,1793.2,1856.1,1,200
+4 public,1848.0,1883.7,2,200
+4 public,1861.5,1888.1,1,200
+4 public,1861.5,1892.1,1,200
+4 public,1863.6,1891.5,2,200
+4 public,1889.7,1917.9,2,200
+4 public,1893.7,1922.5,1,200
+4 public,1896.9,1944.6,2,200
+4 public,1897.9,1923.0,1,200
+4 public,1923.5,1959.3,2,200
+4 public,1927.8,1955.3,1,200
+4 public,1928.8,1960.1,1,200
+4 public,1950.4,1974.6,2,200
+4 public,1960.6,1991.7,1,200
+4 public,1964.8,1992.2,2,200
+4 public,1965.3,1996.9,1,200
+4 public,1980.5,2011.4,2,200
+4 public,1996.9,2067.7,1,200
+4 public,1997.4,2043.0,2,200
+4 public,2002.7,2083.8,1,200
+4 public,2017.4,2066.0,2,200
+4 public,2048.4,2080.1,2,200
+5 killed while public,-1001.4,-978.0,1,200
+5 killed while public,-1001.4,-968.9,2,200
+5 killed while public,-1000.8,-977.0,1,200
+5 killed while public,-1000.8,-968.4,2,200
+5 killed while public,-972.1,-949.3,1,200
+5 killed while public,-971.6,-945.6,1,200
+5 killed while public,-963.1,-937.2,2,200
+5 killed while public,-962.6,-934.5,2,200
+5 killed while public,-942.8,-916.2,1,200
+5 killed while public,-940.2,-912.1,1,200
+5 killed while public,-931.7,-902.6,2,200
+5 killed while public,-929.0,-904.2,2,200
+5 killed while public,-911.0,-887.5,1,200
+5 killed while public,-906.3,-883.5,1,200
+5 killed while public,-898.4,-862.3,2,200
+5 killed while public,-896.8,-858.7,2,200
+5 killed while public,-882.4,-851.0,1,200
+5 killed while public,-877.6,-842.2,1,200
+5 killed while public,-856.4,-832.3,2,200
+5 killed while public,-853.2,-829.6,2,200
+5 killed while public,-845.7,-822.3,1,200
+5 killed while public,-836.5,-810.2,1,200
+5 killed while public,-826.5,-801.6,2,200
+5 killed while public,-824.4,-797.0,2,200
+5 killed while public,-816.7,-792.0,1,200
+5 killed while public,-804.2,-744.9,1,200
+5 killed while public,-795.8,-760.2,2,200
+5 killed while public,-791.5,-760.2,2,200
+5 killed while public,-786.5,-726.6,1,200
+5 killed while public,-754.1,-732.0,2,200
+5 killed while public,-754.1,-725.5,2,200
+5 killed while public,-739.2,-712.0,1,200
+5 killed while public,-726.1,-701.8,2,200
+5 killed while public,-721.3,-697.7,1,200
+5 killed while public,-720.3,-697.7,2,200
+5 killed while public,-706.1,-632.5,1,200
+5 killed while public,-696.1,-656.3,2,200
+5 killed while public,-691.0,-650.7,2,200
+5 killed while public,-691.0,-618.1,1,200
+5 killed while public,-650.7,-614.3,2,200
+5 killed while public,-644.8,-618.7,2,200
+5 killed while public,-626.6,-593.7,1,200
+5 killed while public,-613.3,-564.3,2,200
+5 killed while public,-612.2,-545.0,1,200
+5 killed while public,-609.0,-561.1,2,200
+5 killed while public,-588.4,-541.6,1,200
+5 killed while public,-558.3,-529.1,2,200
+5 killed while public,-555.6,-529.1,2,200
+5 killed while public,-539.5,-510.9,1,200
+5 killed while public,-536.0,-508.7,1,200
+5 killed while public,-523.8,-498.1,2,200
+5 killed while public,-523.8,-497.6,2,200
+5 killed while public,-505.0,-442.3,1,200
+5 killed while public,-502.9,-433.4,1,200
+5 killed while public,-492.6,-453.4,2,200
+5 killed while public,-492.1,-452.9,2,200
+5 killed while public,-447.5,-423.5,2,200
+5 killed while public,-447.5,-423.0,2,200
+5 killed while public,-436.3,-414.6,1,200
+5 killed while public,-427.7,-401.5,1,200
+5 killed while public,-418.0,-394.2,2,200
+5 killed while public,-417.5,-366.2,2,200
+5 killed while public,-408.9,-384.1,1,200
+5 killed while public,-395.8,-353.9,1,200
+5 killed while public,-388.4,-347.1,2,200
+5 killed while public,-378.5,-342.9,1,200
+5 killed while public,-360.3,-337.7,2,200
+5 killed while public,-348.2,-324.7,1,200
+5 killed while public,-341.9,-315.2,2,200
+5 killed while public,-337.7,-311.0,1,200
+5 killed while public,-331.9,-309.4,2,200
+5 killed while public,-318.9,-294.7,1,200
+5 killed while public,-309.9,-285.4,2,200
+5 killed while public,-305.7,-279.4,1,200
+5 killed while public,-303.6,-260.2,2,200
+5 killed while public,-288.9,-235.4,1,200
+5 killed while public,-279.8,-247.5,2,200
+5 killed while public,-273.6,-224.9,1,200
+5 killed while public,-254.7,-225.4,2,200
+5 killed while public,-242.2,-214.7,2,200
+5 killed while public,-229.7,-204.7,1,200
+5 killed while public,-219.8,-196.5,2,200
+5 killed while public,-219.3,-195.3,1,200
+5 killed while public,-209.5,-185.4,2,200
+5 killed while public,-198.8,-138.9,1,200
+5 killed while public,-190.6,-150.5,2,200
+5 killed while public,-190.1,-138.9,1,200
+5 killed while public,-180.2,-147.4,2,200
+5 killed while public,-145.3,-117.3,2,200
+5 killed while public,-141.6,-114.6,2,200
+5 killed while public,-133.2,-106.9,1,200
+5 killed while public,-133.2,-106.4,1,200
+5 killed while public,-111.4,-65.7,2,200
+5 killed while public,-109.0,-54.0,2,200
+5 killed while public,-101.7,-45.4,1,200
+5 killed while public,-101.2,-48.7,1,200
+5 killed while public,-60.3,-14.2,2,200
+5 killed while public,-48.2,35.3,2,200
+5 killed while public,-43.3,24.0,1,200
+5 killed while public,-40.1,15.0,1,200
+5 killed while public,-8.9,66.9,2,200
+5 killed while public,20.3,24.6,1,404
+5 killed while public,29.8,33.6,1,404
+5 killed while public,29.8,35.3,1,404
+5 killed while public,39.0,43.2,1,404
+5 killed while public,40.5,45.3,2,404
+5 killed while public,40.5,49.7,1,404
+5 killed while public,48.7,52.4,1,404
+5 killed while public,50.8,55.5,2,404
+5 killed while public,55.5,61.0,1,404
+5 killed while public,57.6,66.3,1,404
+5 killed while public,61.0,66.3,2,404
+5 killed while public,66.3,70.0,1,404
+5 killed while public,71.7,75.4,1,404
+5 killed while public,72.2,75.9,2,404
+5 killed while public,72.2,76.4,2,404
+5 killed while public,75.9,80.2,1,404
+5 killed while public,80.7,86.6,1,404
+5 killed while public,81.7,87.6,2,404
+5 killed while public,81.7,88.2,2,404
+5 killed while public,85.5,90.7,1,404
+5 killed while public,91.8,96.5,1,404
+5 killed while public,93.4,147.9,2,404
+5 killed while public,93.4,148.5,2,404
+5 killed while public,96.0,100.1,1,404
+5 killed while public,102.5,105.5,1,404
+5 killed while public,105.5,107.5,1,404
+5 killed while public,111.0,114.2,1,404
+5 killed while public,114.2,120.0,1,404
+5 killed while public,120.0,148.5,1,404
+5 killed while public,126.0,171.3,1,404
+5 killed while public,154.0,175.7,1,404
+5 killed while public,154.0,175.7,2,404
+5 killed while public,154.0,175.7,2,404
+5 killed while public,177.4,181.4,1,404
+5 killed while public,181.4,185.9,1,404
+5 killed while public,181.4,185.9,2,404
+5 killed while public,181.4,193.1,2,404
+5 killed while public,186.7,201.9,1,404
+5 killed while public,191.2,201.9,1,404
+5 killed while public,191.8,201.9,2,404
+5 killed while public,199.5,202.9,2,404
+5 killed while public,207.2,211.4,1,404
+5 killed while public,207.7,211.4,1,404
+5 killed while public,207.7,211.4,2,404
+5 killed while public,208.8,212.5,2,404
+5 killed while public,216.7,220.2,1,404
+5 killed while public,216.7,234.5,2,404
+5 killed while public,217.2,220.2,1,404
+5 killed while public,217.7,234.5,2,404
+5 killed while public,226.1,229.2,1,404
+5 killed while public,226.1,229.7,1,404
+5 killed while public,235.0,237.7,1,404
+5 killed while public,235.0,245.7,1,404
+5 killed while public,239.9,243.1,2,404
+5 killed while public,239.9,243.1,2,404
+5 killed while public,243.6,246.2,1,404
+5 killed while public,248.6,251.7,2,404
+5 killed while public,248.6,252.2,2,404
+5 killed while public,251.2,254.9,1,404
+5 killed while public,252.2,255.4,1,404
+5 killed while public,257.1,261.2,2,404
+5 killed while public,257.6,261.7,2,404
+5 killed while public,260.4,264.1,1,404
+5 killed while public,260.9,264.1,1,404
+5 killed while public,267.2,269.9,2,404
+5 killed while public,267.2,269.9,2,404
+5 killed while public,269.9,272.6,1,404
+5 killed while public,269.9,272.6,1,404
+5 killed while public,275.2,277.4,2,404
+5 killed while public,275.8,277.4,2,404
+5 killed while public,278.4,281.5,1,404
+5 killed while public,278.4,281.5,1,404
+5 killed while public,283.7,286.4,2,404
+5 killed while public,283.7,286.9,2,404
+5 killed while public,286.9,289.5,1,404
+5 killed while public,287.4,290.0,1,404
+5 killed while public,292.2,295.4,2,404
+5 killed while public,292.2,295.4,2,404
+5 killed while public,295.4,298.5,1,404
+5 killed while public,295.4,298.5,1,404
+5 killed while public,301.1,303.7,2,404
+5 killed while public,301.1,304.2,2,404
+5 killed while public,304.2,309.2,1,404
+5 killed while public,304.2,309.2,1,404
+5 killed while public,309.2,312.6,2,404
+5 killed while public,309.7,312.6,2,404
+5 killed while public,314.7,317.2,1,404
+5 killed while public,314.7,317.2,1,404
+5 killed while public,318.4,321.1,2,404
+5 killed while public,318.4,321.1,2,404
+5 killed while public,323.2,327.0,1,404
+5 killed while public,323.2,327.0,1,404
+5 killed while public,326.5,329.7,2,404
+5 killed while public,327.0,329.7,2,404
+5 killed while public,332.8,335.6,1,404
+5 killed while public,332.8,336.2,1,404
+5 killed while public,335.0,337.8,2,404
+5 killed while public,335.6,337.8,2,404
+5 killed while public,341.7,344.9,1,404
+5 killed while public,341.7,344.9,1,404
+5 killed while public,343.3,346.6,2,404
+5 killed while public,343.3,346.6,2,404
+5 killed while public,350.2,353.4,1,404
+5 killed while public,350.7,353.4,1,404
+5 killed while public,351.8,355.2,2,404
+5 killed while public,352.3,354.7,2,404
+5 killed while public,358.6,361.5,1,404
+5 killed while public,359.1,361.5,1,404
+5 killed while public,360.3,363.1,2,404
+5 killed while public,360.3,363.1,2,404
+5 killed while public,366.9,369.4,1,404
+5 killed while public,367.4,369.4,1,404
+5 killed while public,368.9,371.8,2,404
+5 killed while public,368.9,371.8,2,404
+5 killed while public,375.5,378.6,1,404
+5 killed while public,375.5,378.6,1,404
+5 killed while public,377.6,380.7,2,404
+5 killed while public,377.6,380.7,2,404
+5 killed while public,384.3,387.3,1,404
+5 killed while public,384.3,387.3,1,404
+5 killed while public,386.1,388.9,2,404
+5 killed while public,386.1,389.4,2,404
+5 killed while public,392.8,396.5,1,404
+5 killed while public,392.8,397.0,1,404
+5 killed while public,394.4,398.1,2,404
+5 killed while public,394.9,398.6,2,404
+5 killed while public,402.4,406.1,1,404
+5 killed while public,402.4,406.1,1,404
+5 killed while public,403.9,407.7,2,404
+5 killed while public,403.9,407.7,2,404
+5 killed while public,411.4,414.5,1,404
+5 killed while public,411.9,414.0,1,404
+5 killed while public,413.4,416.1,2,404
+5 killed while public,413.4,416.1,2,404
+5 killed while public,419.6,423.2,1,404
+5 killed while public,420.1,423.2,1,404
+5 killed while public,422.2,426.5,2,404
+5 killed while public,422.2,426.5,2,404
+5 killed while public,428.6,433.5,1,404
+5 killed while public,428.6,433.5,1,404
+5 killed while public,431.8,435.6,2,404
+5 killed while public,431.8,435.6,2,404
+5 killed while public,438.7,443.2,1,404
+5 killed while public,438.7,443.2,1,404
+5 killed while public,441.2,445.2,2,404
+5 killed while public,441.2,445.2,2,404
+5 killed while public,448.5,453.2,1,404
+5 killed while public,448.5,453.2,1,404
+5 killed while public,450.8,454.8,2,404
+5 killed while public,451.3,454.8,2,404
+5 killed while public,458.4,463.1,1,404
+5 killed while public,458.4,463.1,1,404
+5 killed while public,460.4,466.2,2,404
+5 killed while public,460.9,465.6,2,404
+5 killed while public,468.3,472.7,1,404
+5 killed while public,468.8,472.7,1,404
+5 killed while public,471.4,474.9,2,404
+5 killed while public,471.4,475.4,2,404
+5 killed while public,478.3,481.7,1,404
+5 killed while public,478.3,482.2,1,404
+5 killed while public,480.6,484.3,2,404
+5 killed while public,480.6,484.3,2,404
+5 killed while public,487.5,490.7,1,404
+5 killed while public,487.5,490.7,1,404
+5 killed while public,489.8,493.4,2,404
+5 killed while public,489.8,493.4,2,404
+5 killed while public,496.3,499.7,1,404
+5 killed while public,496.3,499.7,1,404
+5 killed while public,499.1,502.3,2,404
+5 killed while public,499.1,502.3,2,404
+5 killed while public,505.0,508.1,1,404
+5 killed while public,505.5,508.1,1,404
+5 killed while public,508.1,512.1,2,404
+5 killed while public,508.1,512.1,2,404
+5 killed while public,513.6,516.8,1,404
+5 killed while public,514.1,516.8,1,404
+5 killed while public,517.8,521.0,2,404
+5 killed while public,517.8,521.5,2,404
+5 killed while public,522.1,525.3,1,404
+5 killed while public,522.6,525.3,1,404
+5 killed while public,526.9,529.4,2,404
+5 killed while public,526.9,529.4,2,404
+5 killed while public,531.5,534.2,1,404
+5 killed while public,531.5,534.2,1,404
+5 killed while public,535.8,538.5,2,404
+5 killed while public,535.8,538.5,2,404
+5 killed while public,540.0,542.8,1,404
+5 killed while public,540.0,542.8,1,404
+5 killed while public,543.9,546.5,2,404
+5 killed while public,544.4,546.5,2,404
+5 killed while public,548.6,550.7,1,404
+5 killed while public,548.6,550.7,1,404
+5 killed while public,552.2,554.9,2,404
+5 killed while public,552.2,555.4,2,404
+5 killed while public,557.1,560.7,1,404
+5 killed while public,557.1,560.7,1,404
+5 killed while public,560.7,564.4,2,404
+5 killed while public,560.7,564.4,2,404
+5 killed while public,566.0,569.7,1,404
+5 killed while public,566.0,569.7,1,404
+5 killed while public,569.7,573.2,2,404
+5 killed while public,570.2,573.7,2,404
+5 killed while public,575.3,578.9,1,404
+5 killed while public,575.3,578.9,1,404
+5 killed while public,578.9,582.7,2,404
+5 killed while public,578.9,582.7,2,404
+5 killed while public,584.2,587.1,1,404
+5 killed while public,584.8,587.1,1,404
+5 killed while public,588.2,590.9,2,404
+5 killed while public,588.2,591.4,2,404
+5 killed while public,593.0,595.6,1,404
+5 killed while public,593.0,595.6,1,404
+5 killed while public,596.6,599.7,2,404
+5 killed while public,596.6,599.7,2,404
+5 killed while public,601.8,605.3,1,404
+5 killed while public,601.8,605.3,1,404
+5 killed while public,605.3,608.4,2,404
+5 killed while public,605.3,608.4,2,404
+5 killed while public,610.6,613.8,1,404
+5 killed while public,610.6,613.8,1,404
+5 killed while public,614.3,616.9,2,404
+5 killed while public,614.3,617.9,2,404
+5 killed while public,619.4,623.7,1,404
+5 killed while public,619.4,624.2,1,404
+5 killed while public,623.1,627.9,2,404
+5 killed while public,623.1,627.9,2,404
+5 killed while public,629.5,633.2,1,404
+5 killed while public,629.5,633.2,1,404
+5 killed while public,633.2,635.3,2,404
+5 killed while public,633.2,636.8,2,404
+5 killed while public,638.4,645.8,1,404
+5 killed while public,638.9,645.3,1,404
+5 killed while public,642.1,645.3,2,404
+5 killed while public,642.1,645.3,2,404
+5 killed while public,650.7,654.4,1,404
+5 killed while public,650.7,654.4,2,404
+5 killed while public,650.7,654.4,2,404
+5 killed while public,651.3,654.4,1,404
+5 killed while public,660.1,663.5,1,404
+5 killed while public,660.1,664.2,2,404
+5 killed while public,660.1,664.2,1,404
+5 killed while public,660.1,664.2,2,404
+5 killed while public,669.3,673.0,1,404
+5 killed while public,669.3,673.5,1,404
+5 killed while public,669.8,673.5,2,404
+5 killed while public,669.8,673.5,2,404
+5 killed while public,678.9,682.7,1,404
+5 killed while public,678.9,682.7,2,404
+5 killed while public,678.9,682.7,2,404
+5 killed while public,678.9,683.2,1,404
+5 killed while public,688.3,692.2,2,404
+5 killed while public,688.3,692.8,1,404
+5 killed while public,688.3,692.8,2,404
+5 killed while public,688.3,692.8,1,404
+5 killed while public,698.2,702.2,1,404
+5 killed while public,698.2,702.2,2,404
+5 killed while public,698.2,702.2,2,404
+5 killed while public,698.2,702.7,1,404
+5 killed while public,707.7,712.1,1,404
+5 killed while public,707.7,712.1,2,404
+5 killed while public,707.7,712.1,2,404
+5 killed while public,708.2,712.1,1,404
+5 killed while public,717.3,747.0,1,404
+5 killed while public,717.9,721.0,2,404
+5 killed while public,717.9,721.0,2,404
+5 killed while public,717.9,747.0,1,404
+5 killed while public,726.4,729.7,2,404
+5 killed while public,726.4,729.7,2,404
+5 killed while public,735.1,737.8,2,404
+5 killed while public,735.6,737.8,2,404
+5 killed while public,743.3,746.5,2,404
+5 killed while public,743.3,747.0,2,404
+5 killed while public,752.2,756.2,2,404
+5 killed while public,752.2,756.7,2,404
+5 killed while public,752.7,756.2,1,404
+5 killed while public,752.7,756.7,1,404
+5 killed while public,761.7,765.9,1,404
+5 killed while public,761.7,765.9,2,404
+5 killed while public,761.7,765.9,2,404
+5 killed while public,762.2,765.9,1,404
+5 killed while public,771.0,775.4,2,404
+5 killed while public,771.5,775.4,1,404
+5 killed while public,771.5,775.4,2,404
+5 killed while public,771.5,775.4,1,404
+5 killed while public,781.1,785.4,1,404
+5 killed while public,781.1,785.9,2,404
+5 killed while public,781.1,785.9,1,404
+5 killed while public,781.1,785.9,2,404
+5 killed while public,791.2,795.2,2,404
+5 killed while public,791.2,795.7,2,404
+5 killed while public,791.2,795.7,1,404
+5 killed while public,791.2,799.0,1,404
+5 killed while public,800.7,805.2,2,404
+5 killed while public,801.2,805.2,2,404
+5 killed while public,801.2,805.2,1,404
+5 killed while public,804.7,808.4,1,404
+5 killed while public,810.5,815.3,2,404
+5 killed while public,810.5,815.3,2,404
+5 killed while public,811.1,815.3,1,404
+5 killed while public,814.1,845.7,1,404
+5 killed while public,820.7,825.3,2,404
+5 killed while public,820.7,847.3,1,404
+5 killed while public,821.1,824.8,2,404
+5 killed while public,830.6,835.1,2,404
+5 killed while public,830.6,835.1,2,404
+5 killed while public,840.7,845.7,2,404
+5 killed while public,840.7,845.7,2,404
+5 killed while public,851.2,856.1,1,404
+5 killed while public,851.2,856.1,2,404
+5 killed while public,851.2,856.6,2,404
+5 killed while public,852.7,856.6,1,404
+5 killed while public,861.7,866.3,1,404
+5 killed while public,861.7,866.8,1,404
+5 killed while public,861.7,866.8,2,404
+5 killed while public,862.3,866.3,2,404
+5 killed while public,871.9,876.8,1,404
+5 killed while public,871.9,876.8,2,404
+5 killed while public,872.4,876.8,1,404
+5 killed while public,872.4,876.8,2,404
+5 killed while public,882.5,886.8,1,404
+5 killed while public,882.5,886.8,2,404
+5 killed while public,882.5,886.8,1,404
+5 killed while public,882.5,886.8,2,404
+5 killed while public,892.1,896.1,1,404
+5 killed while public,892.1,896.1,2,404
+5 killed while public,892.1,896.1,1,404
+5 killed while public,892.6,895.3,2,404
+5 killed while public,901.4,905.1,1,404
+5 killed while public,901.4,905.1,1,404
+5 killed while public,901.4,934.4,2,404
+5 killed while public,901.9,934.4,2,404
+5 killed while public,910.5,913.9,1,404
+5 killed while public,910.5,913.9,1,404
+5 killed while public,919.3,921.9,1,404
+5 killed while public,919.9,921.9,1,404
+5 killed while public,927.5,930.1,1,404
+5 killed while public,927.5,930.1,1,404
+5 killed while public,935.4,939.1,1,404
+5 killed while public,935.9,939.1,1,404
+5 killed while public,939.6,943.0,2,404
+5 killed while public,940.1,942.3,2,404
+5 killed while public,944.6,947.8,1,404
+5 killed while public,944.6,947.8,1,404
+5 killed while public,948.3,951.5,2,404
+5 killed while public,948.3,951.5,2,404
+5 killed while public,953.1,956.3,1,404
+5 killed while public,953.6,956.3,1,404
+5 killed while public,956.9,960.3,2,404
+5 killed while public,956.9,960.9,2,404
+5 killed while public,961.9,965.1,1,404
+5 killed while public,961.9,965.1,1,404
+5 killed while public,966.2,969.2,2,404
+5 killed while public,966.2,969.2,2,404
+5 killed while public,970.8,974.0,1,404
+5 killed while public,970.8,974.0,1,404
+5 killed while public,975.0,978.2,2,404
+5 killed while public,975.0,978.8,2,404
+5 killed while public,980.4,984.6,1,404
+5 killed while public,980.4,984.6,1,404
+5 killed while public,984.1,987.8,2,404
+5 killed while public,984.1,987.8,2,404
+5 killed while public,990.0,993.7,1,404
+5 killed while public,990.0,993.7,1,404
+5 killed while public,993.2,997.4,2,404
+5 killed while public,993.7,996.8,2,404
+5 killed while public,998.9,1002.5,1,404
+5 killed while public,999.4,1002.5,1,404
+5 killed while public,1002.5,1033.4,2,404
+5 killed while public,1002.5,1033.4,2,404
+5 killed while public,1008.3,1012.0,1,404
+5 killed while public,1008.3,1012.0,1,404
+5 killed while public,1017.2,1020.9,1,404
+5 killed while public,1017.2,1020.9,1,404
+5 killed while public,1026.6,1030.3,1,404
+5 killed while public,1026.6,1030.3,1,404
+5 killed while public,1035.5,1039.2,1,404
+5 killed while public,1035.5,1039.8,1,404
+5 killed while public,1038.7,1042.5,2,404
+5 killed while public,1038.7,1042.5,2,404
+5 killed while public,1045.2,1049.0,1,404
+5 killed while public,1045.2,1049.0,1,404
+5 killed while public,1047.9,1051.7,2,404
+5 killed while public,1048.4,1051.7,2,404
+5 killed while public,1054.4,1058.6,1,404
+5 killed while public,1054.4,1058.6,1,404
+5 killed while public,1057.5,1062.9,2,404
+5 killed while public,1057.5,1062.9,2,404
+5 killed while public,1064.0,1067.9,1,404
+5 killed while public,1064.0,1068.4,1,404
+5 killed while public,1068.4,1072.0,2,404
+5 killed while public,1068.4,1072.0,2,404
+5 killed while public,1073.6,1077.3,1,404
+5 killed while public,1073.6,1077.8,1,404
+5 killed while public,1077.8,1081.2,2,404
+5 killed while public,1077.8,1081.2,2,404
+5 killed while public,1082.8,1087.5,1,404
+5 killed while public,1083.3,1087.5,1,404
+5 killed while public,1087.0,1090.7,2,404
+5 killed while public,1087.0,1091.3,2,404
+5 killed while public,1092.8,1096.4,1,404
+5 killed while public,1092.8,1097.0,1,404
+5 killed while public,1096.4,1100.1,2,404
+5 killed while public,1096.4,1100.1,2,404
+5 killed while public,1102.2,1106.7,1,404
+5 killed while public,1102.2,1106.7,1,404
+5 killed while public,1105.4,1109.3,2,404
+5 killed while public,1105.4,1109.3,2,404
+5 killed while public,1111.9,1115.6,1,404
+5 killed while public,1111.9,1115.6,1,404
+5 killed while public,1114.6,1118.2,2,404
+5 killed while public,1114.6,1118.2,2,404
+5 killed while public,1121.3,1125.5,1,404
+5 killed while public,1121.3,1125.5,1,404
+5 killed while public,1123.9,1127.7,2,404
+5 killed while public,1123.9,1127.7,2,404
+5 killed while public,1130.8,1134.0,1,404
+5 killed while public,1130.8,1134.5,1,404
+5 killed while public,1133.4,1137.1,2,404
+5 killed while public,1133.4,1137.1,2,404
+5 killed while public,1139.7,1143.0,1,404
+5 killed while public,1139.7,1143.0,1,404
+5 killed while public,1142.5,1146.7,2,404
+5 killed while public,1142.5,1146.7,2,404
+5 killed while public,1148.8,1151.9,1,404
+5 killed while public,1148.8,1152.5,1,404
+5 killed while public,1151.9,1156.3,2,404
+5 killed while public,1151.9,1156.3,2,404
+5 killed while public,1157.8,1162.7,1,404
+5 killed while public,1157.8,1162.7,1,404
+5 killed while public,1161.5,1166.4,2,404
+5 killed while public,1162.0,1165.9,2,404
+5 killed while public,1167.9,1171.1,1,404
+5 killed while public,1168.5,1171.1,1,404
+5 killed while public,1171.6,1175.3,2,404
+5 killed while public,1171.6,1175.3,2,404
+5 killed while public,1176.8,1180.1,1,404
+5 killed while public,1176.8,1180.1,1,404
+5 killed while public,1180.6,1184.4,2,404
+5 killed while public,1180.6,1184.4,2,404
+5 killed while public,1185.5,1189.1,1,404
+5 killed while public,1186.0,1192.3,1,404
+5 killed while public,1190.1,1194.5,2,404
+5 killed while public,1190.1,1195.0,2,404
+5 killed while public,1194.5,1197.6,1,404
+5 killed while public,1198.1,1201.8,1,404
+5 killed while public,1200.2,1203.3,2,404
+5 killed while public,1200.2,1203.3,2,404
+5 killed while public,1203.3,1206.3,1,404
+5 killed while public,1207.4,1210.5,1,404
+5 killed while public,1209.0,1212.1,2,404
+5 killed while public,1209.5,1212.1,2,404
+5 killed while public,1212.1,1214.8,1,404
+5 killed while public,1215.9,1218.5,1,404
+5 killed while public,1218.0,1221.4,2,404
+5 killed while public,1218.0,1221.4,2,404
+5 killed while public,1220.3,1223.5,1,404
+5 killed while public,1224.0,1226.6,1,404
+5 killed while public,1226.6,1229.8,2,404
+5 killed while public,1226.6,1229.8,2,404
+5 killed while public,1228.7,1232.4,1,404
+5 killed while public,1232.4,1235.6,1,404
+5 killed while public,1235.1,1237.7,2,404
+5 killed while public,1235.1,1238.2,2,404
+5 killed while public,1237.7,1240.3,1,404
+5 killed while public,1240.8,1243.0,1,404
+5 killed while public,1243.5,1246.1,2,404
+5 killed while public,1243.5,1246.1,2,404
+5 killed while public,1246.1,1248.8,1,404
+5 killed while public,1248.8,1251.6,1,404
+5 killed while public,1251.6,1254.2,2,404
+5 killed while public,1251.6,1254.2,2,404
+5 killed while public,1254.2,1257.0,1,404
+5 killed while public,1257.0,1259.1,1,404
+5 killed while public,1259.7,1262.3,2,404
+5 killed while public,1260.2,1262.3,2,404
+5 killed while public,1262.3,1265.8,1,404
+5 killed while public,1264.9,1269.2,1,404
+5 killed while public,1267.9,1271.9,2,404
+5 killed while public,1267.9,1271.9,2,404
+5 killed while public,1270.8,1274.5,1,404
+5 killed while public,1274.5,1277.2,1,404
+5 killed while public,1277.7,1280.3,2,404
+5 killed while public,1277.7,1280.3,2,404
+5 killed while public,1280.3,1283.3,1,404
+5 killed while public,1282.8,1284.9,1,404
+5 killed while public,1286.0,1288.8,2,404
+5 killed while public,1286.5,1288.8,2,404
+5 killed while public,1288.8,1294.7,1,404
+5 killed while public,1291.6,1294.2,1,404
+5 killed while public,1294.2,1297.2,2,404
+5 killed while public,1294.2,1297.2,2,404
+5 killed while public,1299.9,1302.7,1,404
+5 killed while public,1299.9,1302.7,1,404
+5 killed while public,1302.7,1305.3,2,404
+5 killed while public,1302.7,1305.9,2,404
+5 killed while public,1308.5,1312.2,1,404
+5 killed while public,1308.5,1312.2,1,404
+5 killed while public,1311.1,1314.3,2,404
+5 killed while public,1311.1,1314.3,2,404
+5 killed while public,1317.5,1320.3,1,404
+5 killed while public,1317.5,1320.3,1,404
+5 killed while public,1319.5,1322.4,2,404
+5 killed while public,1319.5,1322.4,2,404
+5 killed while public,1325.7,1328.6,1,404
+5 killed while public,1326.2,1328.6,1,404
+5 killed while public,1328.0,1331.2,2,404
+5 killed while public,1328.0,1331.2,2,404
+5 killed while public,1334.4,1337.1,1,404
+5 killed while public,1334.4,1337.1,1,404
+5 killed while public,1336.5,1339.7,2,404
+5 killed while public,1336.5,1339.7,2,404
+5 killed while public,1342.6,1346.8,1,404
+5 killed while public,1342.6,1346.8,1,404
+5 killed while public,1345.2,1348.9,2,404
+5 killed while public,1345.2,1348.9,2,404
+5 killed while public,1352.6,1355.3,1,404
+5 killed while public,1352.6,1355.8,1,404
+5 killed while public,1354.2,1357.2,2,404
+5 killed while public,1354.2,1357.2,2,404
+5 killed while public,1360.9,1364.1,1,404
+5 killed while public,1360.9,1364.1,1,404
+5 killed while public,1362.7,1365.7,2,404
+5 killed while public,1362.7,1365.7,2,404
+5 killed while public,1370.0,1373.0,1,404
+5 killed while public,1370.0,1373.0,1,404
+5 killed while public,1371.2,1374.1,2,404
+5 killed while public,1371.2,1374.6,2,404
+5 killed while public,1378.3,1381.5,1,404
+5 killed while public,1378.8,1381.5,1,404
+5 killed while public,1379.9,1383.1,2,404
+5 killed while public,1379.9,1383.1,2,404
+5 killed while public,1386.5,1389.4,1,404
+5 killed while public,1387.0,1389.4,1,404
+5 killed while public,1388.2,1390.9,2,404
+5 killed while public,1388.2,1390.9,2,404
+5 killed while public,1394.7,1397.4,1,404
+5 killed while public,1395.2,1397.9,1,404
+5 killed while public,1396.3,1399.5,2,404
+5 killed while public,1396.8,1399.5,2,404
+5 killed while public,1403.2,1406.5,1,404
+5 killed while public,1403.2,1406.5,1,404
+5 killed while public,1404.8,1408.1,2,404
+5 killed while public,1404.8,1408.1,2,404
+5 killed while public,1411.9,1415.6,1,404
+5 killed while public,1411.9,1415.6,1,404
+5 killed while public,1413.5,1416.7,2,404
+5 killed while public,1414.0,1416.7,2,404
+5 killed while public,1420.9,1424.1,1,404
+5 killed while public,1420.9,1424.1,1,404
+5 killed while public,1422.0,1424.7,2,404
+5 killed while public,1422.0,1424.7,2,404
+5 killed while public,1429.8,1434.7,1,404
+5 killed while public,1429.8,1435.3,1,404
+5 killed while public,1430.3,1433.5,2,404
+5 killed while public,1430.3,1434.0,2,404
+5 killed while public,1439.0,1442.2,2,404
+5 killed while public,1439.5,1442.2,2,404
+5 killed while public,1440.6,1443.8,1,404
+5 killed while public,1440.6,1443.8,1,404
+5 killed while public,1447.5,1450.7,2,404
+5 killed while public,1448.1,1450.7,2,404
+5 killed while public,1449.6,1452.8,1,404
+5 killed while public,1449.6,1452.8,1,404
+5 killed while public,1456.6,1459.7,2,404
+5 killed while public,1456.6,1459.7,2,404
+5 killed while public,1458.2,1461.4,1,404
+5 killed while public,1458.7,1461.4,1,404
+5 killed while public,1465.4,1468.5,2,404
+5 killed while public,1465.4,1468.5,2,404
+5 killed while public,1467.0,1469.5,1,404
+5 killed while public,1467.0,1469.5,1,404
+5 killed while public,1474.2,1477.6,2,404
+5 killed while public,1474.2,1477.6,2,404
+5 killed while public,1475.5,1478.6,1,404
+5 killed while public,1475.5,1478.6,1,404
+5 killed while public,1483.2,1486.8,2,404
+5 killed while public,1483.2,1486.8,2,404
+5 killed while public,1484.2,1487.4,1,404
+5 killed while public,1484.2,1487.4,1,404
+5 killed while public,1492.1,1495.2,2,404
+5 killed while public,1492.1,1495.7,2,404
+5 killed while public,1492.6,1495.2,1,404
+5 killed while public,1492.6,1495.7,1,404
+5 killed while public,1500.7,1504.4,1,404
+5 killed while public,1500.7,1504.4,2,404
+5 killed while public,1501.2,1503.9,1,404
+5 killed while public,1501.2,1503.9,2,404
+5 killed while public,1509.6,1512.9,2,404
+5 killed while public,1509.6,1512.9,1,404
+5 killed while public,1509.6,1513.4,1,404
+5 killed while public,1509.6,1513.4,2,404
+5 killed while public,1518.4,1521.6,2,404
+5 killed while public,1518.4,1521.6,1,404
+5 killed while public,1518.9,1522.1,1,404
+5 killed while public,1518.9,1522.1,2,404
+5 killed while public,1527.4,1531.1,1,404
+5 killed while public,1527.4,1531.1,2,404
+5 killed while public,1527.4,1531.1,1,404
+5 killed while public,1527.4,1531.1,2,404
+5 killed while public,1536.3,1540.2,1,404
+5 killed while public,1536.3,1540.2,2,404
+5 killed while public,1536.8,1539.5,2,404
+5 killed while public,1536.8,1540.2,1,404
+5 killed while public,1545.2,1548.4,2,404
+5 killed while public,1545.7,1548.9,1,404
+5 killed while public,1545.7,1548.9,1,404
+5 killed while public,1545.7,1548.9,2,404
+5 killed while public,1554.3,1558.2,1,404
+5 killed while public,1554.3,1558.2,2,404
+5 killed while public,1554.3,1558.2,1,404
+5 killed while public,1554.3,1558.2,2,404
+5 killed while public,1563.3,1567.5,2,404
+5 killed while public,1563.8,1567.5,1,404
+5 killed while public,1563.8,1567.5,1,404
+5 killed while public,1563.8,1567.5,2,404
+5 killed while public,1572.8,1577.1,1,404
+5 killed while public,1572.8,1577.1,2,404
+5 killed while public,1573.3,1577.1,1,404
+5 killed while public,1573.3,1577.1,2,404
+5 killed while public,1582.8,1586.7,1,404
+5 killed while public,1582.8,1586.7,2,404
+5 killed while public,1582.8,1586.7,1,404
+5 killed while public,1582.8,1586.7,2,404
+5 killed while public,1592.2,1595.9,1,404
+5 killed while public,1592.2,1596.4,1,404
+5 killed while public,1592.2,1596.4,2,404
+5 killed while public,1592.2,1596.4,2,404
+5 killed while public,1601.8,1605.6,2,404
+5 killed while public,1601.8,1605.6,1,404
+5 killed while public,1601.8,1606.3,1,404
+5 killed while public,1602.1,1606.3,2,404
+5 killed while public,1611.1,1615.5,2,404
+5 killed while public,1611.7,1615.5,1,404
+5 killed while public,1611.7,1615.5,1,404
+5 killed while public,1611.7,1615.5,2,404
+5 killed while public,1621.0,1626.1,2,404
+5 killed while public,1621.0,1626.1,1,404
+5 killed while public,1621.6,1626.1,1,404
+5 killed while public,1621.6,1626.1,2,404
+5 killed while public,1631.8,1636.1,2,404
+5 killed while public,1631.8,1645.2,1,404
+5 killed while public,1631.8,1646.3,1,404
+5 killed while public,1632.2,1636.1,2,404
+5 killed while public,1641.5,1644.7,2,404
+5 killed while public,1642.1,1644.7,2,404
+5 killed while public,1650.1,1653.3,2,404
+5 killed while public,1650.7,1653.9,1,404
+5 killed while public,1650.7,1653.9,2,404
+5 killed while public,1651.7,1654.4,1,404
+5 killed while public,1659.2,1662.4,2,404
+5 killed while public,1659.2,1662.4,2,404
+5 killed while public,1659.2,1662.9,1,404
+5 killed while public,1659.7,1662.9,1,404
+5 killed while public,1668.0,1671.3,1,404
+5 killed while public,1668.0,1671.3,2,404
+5 killed while public,1668.0,1672.0,2,404
+5 killed while public,1668.5,1672.0,1,404
+5 killed while public,1677.2,1680.5,1,404
+5 killed while public,1677.2,1681.0,2,404
+5 killed while public,1677.2,1681.0,1,404
+5 killed while public,1677.2,1681.0,2,404
+5 killed while public,1686.3,1689.5,2,404
+5 killed while public,1686.3,1690.0,1,404
+5 killed while public,1686.3,1690.0,2,404
+5 killed while public,1686.9,1690.0,1,404
+5 killed while public,1695.2,1698.4,2,404
+5 killed while public,1695.2,1698.9,1,404
+5 killed while public,1695.2,1698.9,2,404
+5 killed while public,1695.2,1698.9,1,404
+5 killed while public,1703.9,1707.6,2,404
+5 killed while public,1704.5,1707.1,2,404
+5 killed while public,1704.5,1707.1,1,404
+5 killed while public,1704.5,1707.6,1,404
+5 killed while public,1712.7,1716.8,2,404
+5 killed while public,1712.7,1716.8,1,404
+5 killed while public,1713.2,1716.3,1,404
+5 killed while public,1713.2,1716.3,2,404
+5 killed while public,1722.1,1726.0,1,404
+5 killed while public,1722.1,1726.0,2,404
+5 killed while public,1722.1,1726.0,1,404
+5 killed while public,1722.1,1726.6,2,404
+5 killed while public,1731.2,1734.9,1,404
+5 killed while public,1731.7,1734.4,1,404
+5 killed while public,1731.7,1734.9,2,404
+5 killed while public,1731.7,1734.9,2,404
+5 killed while public,1740.2,1743.7,1,404
+5 killed while public,1740.2,1743.7,2,404
+5 killed while public,1740.2,1743.7,1,404
+5 killed while public,1740.2,1743.7,2,404
+5 killed while public,1749.1,1752.8,1,404
+5 killed while public,1749.1,1752.8,2,404
+5 killed while public,1749.1,1753.3,2,404
+5 killed while public,1749.1,1753.3,1,404
+5 killed while public,1758.5,1762.2,1,404
+5 killed while public,1758.5,1762.2,2,404
+5 killed while public,1758.5,1762.2,1,404
+5 killed while public,1758.5,1762.2,2,404
+5 killed while public,1767.4,1770.6,2,404
+5 killed while public,1767.4,1771.1,2,404
+5 killed while public,1767.9,1771.1,1,404
+5 killed while public,1767.9,1771.1,1,404
+5 killed while public,1776.4,1781.2,2,404
+5 killed while public,1776.9,1781.2,1,404
+5 killed while public,1776.9,1781.2,2,404
+5 killed while public,1776.9,1781.2,1,404
+5 killed while public,1786.9,1790.3,2,404
+5 killed while public,1786.9,1790.3,1,404
+5 killed while public,1786.9,1790.8,1,404
+5 killed while public,1786.9,1790.8,2,404
+5 killed while public,1796.7,1800.4,1,404
+5 killed while public,1796.7,1800.4,2,404
+5 killed while public,1796.7,1800.4,1,404
+5 killed while public,1796.7,1800.4,2,404
+5 killed while public,1805.6,1809.8,1,404
+5 killed while public,1806.1,1809.8,1,404
+5 killed while public,1806.1,1809.8,2,404
+5 killed while public,1806.1,1809.8,2,404
+5 killed while public,1815.0,1818.8,1,404
+5 killed while public,1815.0,1818.8,2,404
+5 killed while public,1815.6,1818.2,2,404
+5 killed while public,1815.6,1818.8,1,404
+5 killed while public,1824.1,1827.9,2,404
+5 killed while public,1824.1,1827.9,1,404
+5 killed while public,1824.1,1827.9,2,404
+5 killed while public,1824.6,1827.9,1,404
+5 killed while public,1833.2,1836.7,2,404
+5 killed while public,1833.2,1836.7,1,404
+5 killed while public,1833.2,1836.7,2,404
+5 killed while public,1833.8,1836.7,1,404
+5 killed while public,1842.0,1845.9,2,404
+5 killed while public,1842.0,1845.9,1,404
+5 killed while public,1842.5,1845.9,1,404
+5 killed while public,1842.5,1845.9,2,404
+5 killed while public,1851.3,1855.5,2,404
+5 killed while public,1851.3,1855.5,1,404
+5 killed while public,1851.3,1855.5,2,404
+5 killed while public,1851.8,1855.5,1,404
+5 killed while public,1861.0,1864.1,1,404
+5 killed while public,1861.0,1864.9,1,404
+5 killed while public,1861.0,1864.9,2,404
+5 killed while public,1861.5,1864.1,2,404
+5 killed while public,1869.8,1874.1,2,404
+5 killed while public,1870.3,1874.1,1,404
+5 killed while public,1870.3,1874.1,2,404
+5 killed while public,1870.3,1874.1,1,404
+5 killed while public,1879.3,1883.2,2,404
+5 killed while public,1879.3,1883.2,1,404
+5 killed while public,1879.9,1882.7,2,404
+5 killed while public,1879.9,1883.2,1,404
+5 killed while public,1888.2,1892.2,2,404
+5 killed while public,1888.7,1892.2,1,404
+5 killed while public,1888.7,1892.2,2,404
+5 killed while public,1888.7,1892.2,1,404
+5 killed while public,1897.7,1901.4,1,404
+5 killed while public,1897.7,1901.4,2,404
+5 killed while public,1897.7,1901.4,1,404
+5 killed while public,1897.7,1901.4,2,404
+5 killed while public,1906.8,1910.5,1,404
+5 killed while public,1906.8,1910.5,2,404
+5 killed while public,1906.8,1910.5,1,404
+5 killed while public,1906.8,1910.5,2,404
+5 killed while public,1916.0,1919.4,2,404
+5 killed while public,1916.5,1920.1,1,404
+5 killed while public,1916.5,1920.1,1,404
+5 killed while public,1916.5,1920.1,2,404
+5 killed while public,1925.5,1929.4,1,404
+5 killed while public,1925.5,1929.4,2,404
+5 killed while public,1925.5,1929.4,1,404
+5 killed while public,1925.5,1929.4,2,404
+5 killed while public,1934.7,1938.5,2,404
+5 killed while public,1934.7,1938.5,1,404
+5 killed while public,1934.7,1938.5,2,404
+5 killed while public,1935.2,1938.5,1,404
+5 killed while public,1943.9,1947.7,2,404
+5 killed while public,1943.9,1947.7,1,404
+5 killed while public,1943.9,1947.7,2,404
+5 killed while public,1943.9,1948.4,1,404
+5 killed while public,1953.3,1957.2,2,404
+5 killed while public,1953.3,1957.2,2,404
+5 killed while public,1953.8,1957.2,1,404
+5 killed while public,1953.8,1957.2,1,404
+5 killed while public,1962.5,1966.2,1,404
+5 killed while public,1962.5,1966.2,2,404
+5 killed while public,1962.5,1966.8,2,404
+5 killed while public,1963.0,1966.2,1,404
+5 killed while public,1971.7,1975.4,2,404
+5 killed while public,1971.7,1975.4,1,404
+5 killed while public,1972.2,1975.4,1,404
+5 killed while public,1972.2,1975.9,2,404
+5 killed while public,1980.9,1984.7,1,404
+5 killed while public,1980.9,1984.7,2,404
+5 killed while public,1980.9,1984.7,1,404
+5 killed while public,1981.4,1984.7,2,404
+5 killed while public,1990.2,1994.1,1,404
+5 killed while public,1990.2,1994.1,2,404
+5 killed while public,1990.2,1994.1,1,404
+5 killed while public,1990.2,1994.1,2,404
+5 killed while public,1999.6,2002.8,1,404
+5 killed while public,1999.6,2003.3,1,404
+5 killed while public,1999.6,2003.3,2,404
+5 killed while public,1999.6,2003.3,2,404
+5 killed while public,2008.5,2012.1,1,404
+5 killed while public,2008.5,2012.1,2,404
+5 killed while public,2008.5,2012.1,1,404
+5 killed while public,2008.5,2012.1,2,404
