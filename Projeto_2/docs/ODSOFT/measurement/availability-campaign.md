@@ -6,7 +6,9 @@
 |---|---|
 | [`stack.yml`](../../../campaigns/availability/stack.yml), [`env-up.sh`](../../../campaigns/availability/env-up.sh) | Ambiente Swarm só da campanha: Traefik, PostgreSQL, RabbitMQ, MongoDB e 2 réplicas de `lms-authnusers`, `lms-readers`, `lms-books` *command* e *query* |
 | [`run-availability.sh`](../../../campaigns/availability/run-availability.sh) | Uma execução medida: ambiente, *warm-up*, tráfego, falha e análise |
-| [`run-campaign.sh`](../../../campaigns/availability/run-campaign.sh) | A campanha toda. Retoma onde parou |
+| [`run-campaign.sh`](../../../campaigns/availability/run-campaign.sh) | A campanha preliminar toda. Retoma onde parou |
+| [`run-official.sh`](../../../campaigns/availability/run-official.sh) | A campanha oficial (`v1.0-frozen`): os mesmos cenários e mais dois, numa cópia descartável do *Staging* da `#43`, já com o `lms-lendings` |
+| [`gateway_view.py`](../../../campaigns/availability/gateway_view.py) | Réplicas que cada instância do Traefik considera ativas |
 | [`scenario.py`](../../../campaigns/availability/scenario.py) | Provoca a falha, marca os instantes e verifica os critérios |
 | [`availability-traffic.js`](../../../campaigns/availability/availability-traffic.js) | Tráfego k6 contínuo |
 | [`baseline_dual_write.py`](../../../campaigns/availability/baseline_dual_write.py) | O `lms-books` fornecido, sem Outbox, com o RabbitMQ em baixo |
@@ -32,6 +34,27 @@
 
 Em todos: 0 escritas confirmadas perdidas, 0 livros desatualizados e Outbox vazia no fim.
 
+**Campanha oficial.** Repete os cenários com o protocolo congelado, no ambiente que a `#43` provisiona, e não num *stack* só da campanha:
+
+| | Preliminar (`v0.9-pre-freeze`) | Oficial (`v1.0-frozen`, prefixo `staging-`) |
+|---|---|---|
+| Ambiente | [`stack.yml`](../../../campaigns/availability/stack.yml) da campanha | Cópia de [`infra/environments/stack.yml`](../../../infra/environments/stack.yml), com a configuração do *Staging* |
+| Serviços | `lms-authnusers`, `lms-readers`, `lms-books` | Os quatro, com 2 réplicas cada |
+| *Gateway* | 1 Traefik | 2 Traefik: a queda de um tem os limites de uma réplica (≤ 1 % de erros, ≤ 30 s) |
+| PostgreSQL | Um contentor para todos | Um por serviço |
+| Tráfego | 12 req/s | Mais 1 empréstimo e a respetiva devolução por segundo |
+| Pedido falhado | Conta o `404` em recursos que existem | Conta qualquer resposta `4xx` ou `5xx` inesperada (M4u) |
+| Catálogo | Cresce de uma execução para a outra | Cheio com 6 000 livros antes dos cenários do MongoDB |
+
+Cenários novos:
+
+| Cenário | O que acontece | Critério principal |
+|---|---|---|
+| `lendings-down` | Todas as réplicas do `lms-lendings` mortas durante 40 s, logo depois de aceitar uma RF3; a RF2 é pedida já sem ele | Só falham os empréstimos; as duas Sagas acabam aplicadas em todos os serviços ou em nenhum |
+| `postgres-down` | PostgreSQL do `lms-books` morto durante 40 s | As leituras do catálogo e os outros serviços continuam; 0 escritas confirmadas perdidas |
+
+No fim de cada execução comparam-se também os empréstimos confirmados com o `lms-readers` e com o inventário do `lms-books`, e as Outbox dos quatro serviços.
+
 **Antes e depois.** As execuções `before` usam a imagem publicada `2.0.2-c0c29b8` e o *gateway* como estava. As restantes têm as correções da secção 4. Os sufixos `before-paging`, `before-fallback` e `before-batch-confirms` são versões intermédias, guardadas porque mostram o efeito de cada correção.
 
 ## 2. Execução reproduzível
@@ -44,6 +67,12 @@ docker build -t lms-books-local:<tag> services/lms-books
 ./campaigns/availability/run-campaign.sh lms-books-local:<tag> '^mongo-'          # só alguns cenários
 ./campaigns/availability/run-availability.sh replica-kill lms-books-local:<tag> 1 # uma execução
 ./campaigns/availability/env-up.sh down --volumes
+
+# Campanha oficial: precisa de cerca de 4,5 GB no Docker, por isso sem outro ambiente ligado
+export BOOKS_IMAGE=... AUTHNUSERS_IMAGE=... READERS_IMAGE=... LENDINGS_IMAGE=...  # as publicadas pelo CI
+./campaigns/availability/run-official.sh up
+./campaigns/availability/run-official.sh all                                      # retoma onde parou
+./campaigns/availability/run-official.sh down
 
 # Secção 3.4: numa cópia descartável do ambiente de Dev, 5 minutos por execução
 export STACK=lms-notif GATEWAY_PORT=8500

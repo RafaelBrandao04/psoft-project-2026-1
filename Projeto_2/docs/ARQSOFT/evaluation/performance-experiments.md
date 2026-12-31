@@ -4,7 +4,7 @@
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Desenho base:** [`experimental-evaluation-design.md`](experimental-evaluation-design.md) · **Decisões ADD avaliadas:** [`TM-01`, `TM-02`, `TM-03`](../system-to-be/ADD/add-iteracao-1-perf-apiled.md) (`ISSUE-03`)  
 > **Artefactos reutilizados de ODSOFT (`C1`):** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
-> **Estado (`2026-12-31`):** 🟢 **Medições oficiais feitas**, com 3 repetições e a `v1.0-frozen`. Falta a revisão dos colegas.
+> **Estado (`2026-12-31`):** 🟢 **Medições oficiais feitas**, com 3 repetições e a `v1.0-frozen`. Decisões revistas com o Rafael, autor do `TM-01` e do `TM-02`; falta a revisão do Gonçalo.
 
 **Em resumo:**
 
@@ -140,7 +140,7 @@ O MongoDB foi escolhido a pensar na pesquisa num catálogo grande, o que 10 livr
 | Decisão | O que se esperava | O que se mediu | Revisão |
 |---|---|---|---|
 | **`TM-01` CQRS** | Consultas mais rápidas e escritas protegidas do pico | Consultas iguais ou mais lentas do que no P1. No pico, a escrita fica 2,3 vezes mais lenta no P1 e só 1,1 vezes no P2 com 2 réplicas, mas em valor absoluto o P1 continua mais rápido (24 ms contra 62 ms) | **Mantém-se pelo isolamento e pela disponibilidade, e não pela rapidez.** O atraso de propagação (0,36 s) é aceitável |
-| **`TM-02` MongoDB** | Pesquisa mais rápida num catálogo grande | Empate com o PostgreSQL com índices equivalentes, com 5 000 livros | **O argumento da rapidez cai.** A alternativa A2.1 (PostgreSQL) servia, com menos uma tecnologia para operar. A 3 dias da entrega não se troca, porque o MongoDB cumpre os critérios e está testado; num projeto novo, começava-se pela A2.1 |
+| **`TM-02` MongoDB** | Pesquisa mais rápida num catálogo grande | Empate com o PostgreSQL com índices equivalentes, com 5 000 livros | **O argumento da rapidez cai.** A alternativa A2.1 (PostgreSQL) servia, com menos uma tecnologia para operar. **Mantém-se:** trocar não tinha ganho medido e obrigava a refazer a projeção e a repetir as campanhas de falha que a validaram. Num projeto novo, começava-se pela A2.1 |
 | **`TM-03` *gateway*** | Custo pequeno do salto extra | Até 2 ms na mediana, já com a rede e as bases de dados incluídas | **Mantém-se.** O custo só do *gateway* não foi isolado, mas não pode ser maior do que este total |
 
 **Porque é que o P1 ganha nestas condições:**

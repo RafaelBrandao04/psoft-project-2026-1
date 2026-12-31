@@ -105,4 +105,4 @@ Mesmo formato da secção 4 do *ADD Case Study LMS*: o que cada iteração decid
 
 - `#31`: respostas do PO. Até lá, os valores são [pressupostos do grupo](system-to-be/quality-scenarios.md).
 - `#54`: revisão dos colegas à experiência de carga oficial; `#55`: repetir a elasticidade num *host* com folga de CPU (`#45`).
-- `#58`: as Iterações 1 e 3 estão [revistas](evaluation/add-review.md); o `TM-01` e o `TM-02` foram revistos com a carga oficial (falta o Rafael confirmar); faltam a revisão cruzada e o ensaio da defesa.
+- `#58`: as Iterações 1 e 3 estão [revistas](evaluation/add-review.md); o `TM-01` e o `TM-02` foram revistos com a carga oficial; faltam a revisão cruzada e o ensaio da defesa.

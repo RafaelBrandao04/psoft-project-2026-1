@@ -131,7 +131,7 @@ A matriz completa está no [índice, secção 4](../arqsoft-documentation.md#4-m
 ## 5. Por fechar
 
 - [x] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel).
-- [ ] Confirmação do Rafael, autor das duas decisões.
+- [x] Confirmação do Rafael, autor das duas decisões ([Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões)).
 - [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 7 da secção 2.4).
 - [ ] Resposta do PO à proposta para o `QA-ELAST-01` (`#31`).
 - [ ] Revisão cruzada: cada autor confirma a linha das suas decisões na secção 1.
