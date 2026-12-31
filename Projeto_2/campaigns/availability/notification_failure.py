@@ -90,17 +90,16 @@ def analyze(args):
     events = outbox(args, marks[0]["start"])
     arrivals = {channel: {} for channel in ("email", "sms", "webhook")}
     # The SMS text is cut at 160 characters and can lose the number of the lending. The channels are called one after
-    # the other for each event, so an SMS belongs to the webhook call that follows it (one replica, one consumer)
-    pending_sms = None
+    # the other for each event, so an SMS belongs to the next webhook call of the same replica (one consumer in each)
+    pending_sms = {}
     for item in received["deliveries"]:
         if item["channel"] == "sms":
-            pending_sms = item
+            pending_sms[item.get("source")] = item
             continue
         key = (item["event"], item["lending"])
         arrivals[item["channel"]].setdefault(key, item["at"])
-        if item["channel"] == "webhook" and pending_sms:
-            arrivals["sms"].setdefault(key, pending_sms["at"])
-            pending_sms = None
+        if item["channel"] == "webhook" and item.get("source") in pending_sms:
+            arrivals["sms"].setdefault(key, pending_sms.pop(item.get("source"))["at"])
 
     requests = {name: {"lend": [], "return": [], "failed": 0} for name in names}
     with open(run / "k6-timeseries.csv", encoding="utf-8", newline="") as file:

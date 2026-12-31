@@ -4,7 +4,8 @@
   scenario.py inject  <scenario> --run-dir D ...   provokes one failure or update under traffic and waits for the end
   scenario.py analyze <scenario> --run-dir D ...   after the traffic stops: operations.csv, criteria.csv, result.json
 
-run-availability.sh calls both. The instants go to events.csv in the format of campaigns/common/mark-event.sh, so
+run-availability.sh calls both on the stack of the preliminary runs (stack.yml), and run-official.sh with
+"--layout environment" on a copy of infra/environments: one PostgreSQL per service, lms-lendings, two gateways. The instants go to events.csv in the format of campaigns/common/mark-event.sh, so
 summarize-run.py computes TTD and TTR from them.
 """
 from __future__ import annotations
@@ -23,9 +24,13 @@ from pathlib import Path
 
 APPS = ("authnusers", "readers", "books-command", "books-query")
 OPERATION_OF = {"books-query": "catalog_read", "books-command": "book_create", "readers": "readers_read",
-                "authnusers": "login"}
+                "authnusers": "login", "lendings": "lending_write"}
 OPERATIONS = ("catalog_read", "book_create", "readers_read", "login")
 UTC = dt.timezone.utc
+# Names in infra/environments/stack.yml of what stack.yml calls otherwise
+ENVIRONMENT_NAMES = {"traefik": "gateway", "mongo": "mongo-books"}
+DATABASES = ("books_1", "users_1", "readers_1", "lendings_1")
+LIBRARIAN = {"username": "maria@gmail.com", "password": "Mariaroberta!123"}
 
 
 def iso(ts: float) -> str:
@@ -48,6 +53,10 @@ class Run:
         self.a = a
         self.dir = Path(a.run_dir)
         self.stack = a.stack
+        self.env = a.layout == "environment"
+        self.apps = APPS + (("lendings",) if self.env else ())
+        self.operations = OPERATIONS + (("lending_write",) if self.env else ())
+        self.gateways = 0
         self.facts: dict = {}
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
@@ -91,8 +100,23 @@ class Run:
                 w.writerow([iso(e["timeNano"] / 1e9), e["Type"], action, name, detail])
                 fh.flush()
 
-    def servers(self) -> dict[str, tuple[int, int]] | None:
-        """{service: (servers UP, servers known)} as the gateway sees them, or None when the gateway is down."""
+    def servers(self) -> dict[str, tuple[int, int, int]] | None:
+        """{service: (servers UP, servers known, servers UP)} as the gateway sees them, or None when the gateway is down.
+        With several gateways: UP in the one that sees the fewest, known, UP in the one that sees the most."""
+        if self.env:
+            try:
+                with urllib.request.urlopen(self.a.traefik_api, timeout=4) as r:
+                    views = json.load(r)
+            except (OSError, ValueError):
+                views = []
+            self.gateways = len(views)
+            if not views:
+                return None
+            out = {}
+            for s in self.apps:
+                up = [sum(v.get(s, {}).values()) for v in views]
+                out[s] = (min(up), max(len(v.get(s, {})) for v in views), max(up))
+            return out
         try:
             with urllib.request.urlopen(self.a.traefik_api + "/api/http/services", timeout=2) as r:
                 services = json.load(r)
@@ -104,25 +128,27 @@ class Run:
                                              "http://localhost:8080/api/http/services"))
             except (RuntimeError, IndexError, ValueError):
                 return None
-        out = {s: (0, 0) for s in APPS}
+        out = {s: (0, 0, 0) for s in APPS}
         for svc in services:
             name = svc.get("name", "").split("@")[0]
             if name in out:
                 status = svc.get("serverStatus") or {}
-                out[name] = (sum(1 for v in status.values() if v == "UP"), len(status))
+                up = sum(1 for v in status.values() if v == "UP")
+                out[name] = (up, len(status), up)
         return out
 
     def _gateway_servers(self) -> None:
         last = object()
         with (self.dir / "gateway-servers.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
-            w.writerow(["timestamp_utc", "gateway_api"] + [f"{s}_{k}" for s in APPS for k in ("up", "known")])
+            w.writerow(["timestamp_utc", "gateway_api"] + [f"{s}_{k}" for s in self.apps for k in ("up", "known")])
             while not self._stop.is_set():
                 now = self.servers()
-                if now != last:
-                    last = now
-                    w.writerow([iso(time.time()), "no answer" if now is None else "ok"]
-                               + ([""] * 2 * len(APPS) if now is None else [v for s in APPS for v in now[s]]))
+                if (now, self.gateways) != last:
+                    last = (now, self.gateways)
+                    answer = "no answer" if now is None else f"{self.gateways} gateway(s)" if self.env else "ok"
+                    w.writerow([iso(time.time()), answer]
+                               + ([""] * 2 * len(self.apps) if now is None else [v for s in self.apps for v in now[s][:2]]))
                     fh.flush()
                 self._stop.wait(0.25)
 
@@ -134,7 +160,7 @@ class Run:
 
     # --- Docker helpers ---------------------------------------------------------------------------------------------
     def svc(self, name: str) -> str:
-        return f"{self.stack}_{name}"
+        return f"{self.stack}_{ENVIRONMENT_NAMES.get(name, name) if self.env else name}"
 
     def containers(self, name: str, every: bool = False) -> list[str]:
         out = docker("ps", "-q", *(["-a"] if every else []), "--filter",
@@ -150,6 +176,8 @@ class Run:
         return docker("service", "inspect", "--format", "{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}", self.svc(name))
 
     def wait(self, what: str, cond, timeout: float, every: float = 0.25) -> float:
+        """The timeouts only stop a run that hangs. In an environment each replica is watched for UPDATE_SOAK."""
+        timeout *= 4 if self.env else 1
         end = time.time() + timeout
         while time.time() < end:
             if cond():
@@ -157,18 +185,30 @@ class Run:
             time.sleep(every)
         raise TimeoutError(f"{what} not seen in {timeout:.0f} s")
 
-    def up(self, name: str) -> int:
+    def up(self, name: str, most: bool = False) -> int:
+        """Replicas UP in the gateway: with several, in the one that sees the fewest, or the most."""
         s = self.servers()
-        return -1 if s is None else s[name][0]
+        return -1 if s is None else s[name][2 if most else 0]
 
     def psql(self, db: str, sql: str) -> list[list[str]]:
-        out = docker("exec", self.containers("postgres")[0], "psql", "-U", "postgres", "-d", db, "-At", "-F", "\t", "-c", sql)
+        server, user = ("postgres-" + db.removesuffix("_1"), "lms") if self.env else ("postgres", "postgres")
+        out = docker("exec", self.containers(server)[0], "psql", "-U", user, "-d", db, "-At", "-F", "\t", "-c", sql)
         return [line.split("\t") for line in out.splitlines() if line]
 
-    def call(self, method: str, path: str, body=None, token: str | None = None):
+    def mongosh(self, script: str) -> str:
+        # The password stays inside the container
+        shell = (["bash", "-c", 'mongosh --quiet -u lms -p "$(cat /run/secrets/mongo_password)" --authenticationDatabase admin '
+                  'books_query --eval "$1"', "mongosh"] if self.env else ["mongosh", "--quiet", "books_query", "--eval"])
+        return docker("exec", self.containers("mongo")[0], *shell, script)
+
+    def token(self) -> str:
+        _, headers, _ = self.call("POST", "/api/public/login", LIBRARIAN)
+        return headers["Authorization"].removeprefix("Bearer ").strip()
+
+    def call(self, method: str, path: str, body=None, token: str | None = None, content_type: str = "application/json"):
         req = urllib.request.Request(self.a.gateway + path, method=method,
-                                     data=None if body is None else json.dumps(body).encode())
-        req.add_header("Content-Type", "application/json")
+                                     data=body if body is None or isinstance(body, bytes) else json.dumps(body).encode())
+        req.add_header("Content-Type", content_type)
         if token:
             req.add_header("Authorization", "Bearer " + token)
         try:
@@ -185,7 +225,7 @@ class Run:
         victim = self.containers(t)[0]
         self.mark("fault_injected", f"docker kill of 1 of {n} replicas of {t}")
         docker("kill", victim)
-        self.wait("replica out of the gateway", lambda: 0 <= self.up(t) < n, 60)
+        self.wait("replica out of the gateway", lambda: 0 <= self.up(t, most=True) < n, 60)
         self.mark("fault_detected", f"the gateway stopped using the dead replica of {t}")
         self.wait("replica replaced", lambda: self.up(t) == n and self.healthy(t) == n, 180)
         self.mark("redundancy_restored", f"{n} replicas of {t} in the gateway again")
@@ -202,7 +242,7 @@ class Run:
         self.mark("dependency_returning", f"{name} started again ({n} replica(s))")
         docker("service", "scale", "--detach", f"{self.svc(name)}={n}")
         self.wait(f"{name} healthy", lambda: self.healthy(name) == n, 180)
-        if name in APPS:
+        if name in self.apps:
             self.wait(f"{name} in the gateway", lambda: self.up(name) == n, 60)
         self.mark("dependency_back", f"{name} healthy")
 
@@ -221,8 +261,7 @@ class Run:
         table = "SELECT coalesce(max(pk),0) FROM genre"
         first = int(self.psql("books_1", table)[0][0]) + 1000
         self.psql("books_1", f"INSERT INTO genre(pk, genre) VALUES ({first}, '{source}'), ({first + 1}, '{target}')")
-        _, headers, _ = self.call("POST", "/api/public/login", {"username": "maria@gmail.com", "password": "Mariaroberta!123"})
-        token = headers["Authorization"].removeprefix("Bearer ").strip()
+        token = self.token()
 
         t0 = time.time()
         n = self.stop_service("rabbitmq", f"RabbitMQ killed and kept down for {self.a.fault_seconds} s")
@@ -252,13 +291,109 @@ class Run:
         self.hold("authnusers", t0)
         self.start_service("authnusers", n)
 
+    def new_reader(self, purpose: str) -> tuple[str, str]:
+        """(username, reader number) of a reader of this run only, already known to lms-lendings."""
+        user = f"avail-{purpose}-{self.a.seed}@example.org"
+        fields = {"username": user, "password": f"Avail!{self.a.seed}Reader", "fullName": f"Avail {purpose.capitalize()}",
+                  "birthDate": "1990-01-01", "phoneNumber": f"9{int(self.a.seed):08d}", "gdpr": "true"}
+        body = "".join(f'--lms\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields.items()) + "--lms--\r\n"
+        code, _, raw = self.call("POST", "/api/readers", body.encode(), content_type="multipart/form-data; boundary=lms")
+        if code != 201:
+            raise RuntimeError(f"reader not created: HTTP {code} {raw[:300]!r}")
+        self.wait("reader known to lms-lendings",
+                  lambda: self.psql("lendings_1", f"SELECT 1 FROM reader_replicas WHERE username = '{user}'"), 30)
+        self.wait("account created", lambda: self.psql("users_1", f"SELECT 1 FROM t_user WHERE username = '{user}'"), 30)
+        return user, self.psql("readers_1", f"SELECT reader_number FROM reader_details WHERE username = '{user}'")[0][0]
+
+    SAGAS = {"rf2": ("readers_1", "reader_closure_sagas"), "rf3": ("lendings_1", "book_copy_losses")}
+
+    def saga(self, name: str, saga_id: str) -> tuple[str, str]:
+        db, table = self.SAGAS[name]
+        return tuple(self.psql(db, "SELECT status, coalesce(round(extract(epoch FROM finished_at - requested_at)::numeric, 1)::text, '') "
+                                   f"FROM {table} WHERE saga_id = '{saga_id}'")[0])
+
+    def closure_state(self, user: str) -> str:
+        """What the three services that take part in the RF2 say about the reader."""
+        member = self.psql("readers_1", f"SELECT membership_status FROM reader_details WHERE username = '{user}'")[0][0]
+        account = self.psql("users_1", f"SELECT enabled FROM t_user WHERE username = '{user}'")[0][0]
+        replica = self.psql("lendings_1", f"SELECT membership_status FROM reader_replicas WHERE username = '{user}'")[0][0]
+        return f"{member}, account {'enabled' if account == 't' else 'disabled'}, {replica or 'ACTIVE'} in lms-lendings"
+
+    def loss_state(self, lending: str, reader: str) -> str:
+        """What the three services that take part in the RF3 say about the copy and the reader."""
+        lost = self.psql("lendings_1", f"SELECT lost_date IS NOT NULL FROM lendings WHERE lending_number = '{lending}'")[0][0]
+        copy = self.psql("books_1", f"SELECT status FROM book_copy WHERE lending_number = '{lending}'")
+        blocked = self.psql("readers_1", f"SELECT blocked_for_lending FROM reader_details WHERE reader_number = '{reader}'")[0][0]
+        return (f"lending {'lost' if lost == 't' else 'active'}, copy {copy[0][0] if copy else 'unknown'}, "
+                f"reader {'blocked' if blocked == 't' else 'not blocked'}")
+
+    # Only two outcomes are consistent: every service applied the operation, or none did
+    CONSISTENT = {
+        "rf2": {True: "CLOSED, account disabled, CLOSED in lms-lendings", False: "ACTIVE, account enabled, ACTIVE in lms-lendings"},
+        "rf3": {True: "lending lost, copy LOST, reader blocked", False: "lending active, copy LENT, reader not blocked"},
+    }
+
+    def lendings_down(self) -> None:
+        """RF2 and RF3 with every replica of lms-lendings dead: the RF3 is requested just before (lms-lendings runs it), and
+        the RF2 while it is down (lms-readers runs it and needs its answer)."""
+        token = self.token()
+        loser, loser_number = self.new_reader("loss")
+        leaver, leaver_number = self.new_reader("closure")
+        code, _, raw = self.call("POST", "/api/lendings", {"isbn": "9789720706386", "readerNumber": loser_number}, token)
+        if code != 201:
+            raise RuntimeError(f"lending not created: HTTP {code} {raw[:300]!r}")
+        lending = json.loads(raw)["lendingNumber"]
+        self.facts["own_lendings"] = 1
+        self.wait("lending known to lms-books and lms-readers", lambda: self.psql(
+            "books_1", f"SELECT 1 FROM book_copy WHERE lending_number = '{lending}'") and self.psql(
+            "readers_1", f"SELECT 1 FROM reader_lendings WHERE lending_number = '{lending}'"), 30)
+
+        def request(name: str, path: str) -> str:
+            status, _, answer = self.call("POST", path, token=token)
+            if status != 202:
+                raise RuntimeError(f"{name} not accepted: HTTP {status} {answer[:300]!r}")
+            return json.loads(answer)["sagaId"]
+        states = {"rf2": lambda: self.closure_state(leaver), "rf3": lambda: self.loss_state(lending, loser_number)}
+        paths = {"rf2": f"/api/readers/{leaver_number}/closure-requests", "rf3": f"/api/lendings/{lending}/loss"}
+        ids = {"rf3": request("rf3", paths["rf3"])}
+        t0 = time.time()
+        n = self.stop_service("lendings", f"all replicas of lms-lendings killed right after accepting an RF3, down for {self.a.fault_seconds} s")
+        time.sleep(5)
+        ids["rf2"] = request("rf2", paths["rf2"])
+        self.mark("saga_requested", "RF2 accepted without lms-lendings: HTTP 202")
+        self.hold("lendings", t0)
+        self.start_service("lendings", n)
+        for name in ("rf3", "rf2"):
+            self.wait(f"end of the {name}", lambda: self.saga(name, ids[name])[0] != "PENDING", 60, 0.5)
+            self.mark(f"{name}_finished", self.saga(name, ids[name])[0])
+        for name in ("rf3", "rf2"):
+            status, seconds = self.saga(name, ids[name])
+            # The late messages of a cancelled Saga still have to be compensated
+            wanted, end = self.CONSISTENT[name][status == "COMPLETED"], time.time() + 60
+            while states[name]() != wanted and time.time() < end:
+                time.sleep(0.5)
+            self.facts[name] = {"status": status, "seconds": seconds, "state": states[name](), "consistent": states[name]() == wanted}
+            self.mark(f"{name}_settled", f"{status} after {seconds} s: {self.facts[name]['state']}")
+            if status != "COMPLETED":
+                again = request(name, paths[name])
+                self.wait(f"end of the second {name}", lambda: self.saga(name, again)[0] != "PENDING", 60, 0.5)
+                self.facts[name]["second_request"] = self.saga(name, again)[0]
+                self.mark(f"{name}_requested_again", self.facts[name]["second_request"])
+
+    def postgres_down(self) -> None:
+        """The database of the command side of lms-books dies while lendings go on: their events have to wait in the queue."""
+        t0 = time.time()
+        n = self.stop_service("postgres-books", f"PostgreSQL of lms-books killed and kept down for {self.a.fault_seconds} s")
+        self.hold("postgres-books", t0)
+        self.start_service("postgres-books", n)
+
     def mongo_down(self, lose_data: bool = False) -> None:
         """EXP-AVAIL-03: MongoDB stopped, back with its data (A) or empty (B)."""
         t0 = time.time()
         n = self.stop_service("mongo", f"MongoDB killed and kept down for {self.a.fault_seconds} s"
                               + (", data volume deleted" if lose_data else ""))
         if lose_data:
-            volume = f"{self.stack}_mongo_data"
+            volume = f"{self.stack}_{'mongo_books' if self.env else 'mongo_data'}"
             self.wait("MongoDB containers stopped", lambda: not self.containers("mongo"), 30)
             for cid in self.containers("mongo", every=True):
                 docker("rm", "-f", cid, check=False)
@@ -282,14 +417,21 @@ class Run:
         self.mongo_down(lose_data=True)
 
     def gateway_kill(self) -> None:
-        """QA-AVAIL-04: the only instance of the gateway dies; Swarm starts another one."""
-        cid = self.containers("traefik")[0]
-        self.mark("fault_injected", "docker kill of the only Traefik instance")
-        docker("kill", cid)
-        full = {s: self.a.replicas for s in APPS}
-        self.wait("gateway back with every replica",
-                  lambda: {s: v[0] for s, v in (self.servers() or {}).items()} == full, 120)
-        self.mark("redundancy_restored", "Traefik back with every replica UP")
+        """QA-AVAIL-04: an instance of the gateway dies (the only one, or 1 of 2); Swarm starts another one."""
+        running = self.containers("traefik")
+        self.mark("fault_injected", f"docker kill of 1 of {len(running)} Traefik instances")
+        docker("kill", running[0])
+        self.wait("gateway noticed as dead", lambda: running[0] not in self.containers("traefik"), 30)
+        self.wait("gateway back with every replica", lambda: self.whole(len(running)), 120)
+        self.mark("redundancy_restored", f"{len(running)} Traefik instance(s) with every replica UP")
+
+    def whole(self, gateways: int) -> bool:
+        servers = self.servers() or {}
+        return ({s: v[0] for s, v in servers.items()} == {s: self.a.replicas for s in self.apps}
+                and (not self.env or self.gateways == gateways == self.healthy("traefik")))
+
+    def ready(self) -> None:
+        self.wait("every replica in every gateway", lambda: self.whole(2 if self.env else 1), 60, 1)
 
     def _update(self, services: list[str], args: list[str]) -> None:
         for s in services:
@@ -346,6 +488,7 @@ class Run:
         books, views = self.catalogue()
         self.facts["already_out_of_date"] = sorted(i for i, v in books.items() if views.get(i) != v)
         self.facts["already_dead_letters"] = self.dead_letters()
+        self.facts["already_different"] = self.lending_differences() if self.env else {}
         self.observe()
         try:
             time.sleep(self.a.pre)
@@ -376,15 +519,16 @@ class Run:
             w.writerows(rows)
         out = []
         for r in rows:
-            if r["operation"] in OPERATIONS and "phase=measure" in r["extra_tags"]:
+            if r["operation"] in self.operations and "phase=measure" in r["extra_tags"]:
                 status = int(r["status"] or 0)
                 end = instant(r["timestamp"])
                 out.append({"op": r["operation"], "end": end, "start": end - float(r["duration_ms"] or 0) / 1000,
                             "ms": float(r["duration_ms"] or 0), "status": status, "isbn": r["isbn"],
-                            "failed": status == 0 or status >= 500 or status == 404, "ok": 200 <= status < 300,
+                            # The protocol (M4u) counts every unexpected 4xx; the preliminary runs only counted the 404
+                            "failed": status == 0 or status >= (400 if self.env else 500) or status == 404, "ok": 200 <= status < 300,
                             # Everything the traffic asks for exists: a 404 is a wrong answer, although not a 5xx. It comes from an
                             # empty read model, or from the gateway when a service has no replica left (the route disappears)
-                            "wrong": status == 404,
+                            "wrong": 400 <= status < 500 if self.env else status == 404,
                             "m4": status == 0 or status >= 500, "code": str(status) if status else f"transport {r['error_code']}"})
         return out
 
@@ -398,14 +542,44 @@ class Run:
     def catalogue(self) -> tuple[dict[str, int], dict[str, int]]:
         """{isbn: version} of the books in PostgreSQL and in the read model."""
         books = {i: int(v) for i, v in self.psql("books_1", "SELECT isbn, version FROM book")}
-        views = json.loads(docker("exec", self.containers("mongo")[0], "mongosh", "--quiet", "books_query", "--eval",
-                                  "JSON.stringify(db.book_views.find({}, {version: 1}).toArray().map(b => [b._id, Number(b.version)]))"))
+        views = json.loads(self.mongosh(
+            "JSON.stringify(db.book_views.find({}, {version: 1}).toArray().map(b => [b._id, Number(b.version)]))"))
         return books, {i: int(v) for i, v in views}
 
     def dead_letters(self) -> dict[str, int]:
         queues = docker("exec", self.containers("rabbitmq")[0], "rabbitmqctl", "-q", "list_queues", "name", "messages",
                         "--no-table-headers")
         return {q: int(m) for q, m in (line.split() for line in queues.splitlines()) if q.endswith(".dlq") and m != "0"}
+
+    def lending_differences(self) -> dict[str, list[str]]:
+        """Lendings on which the services disagree: lms-lendings against the copies of lms-readers and of the inventory."""
+        def state(returned: str, lost: str) -> str:
+            return "lost" if lost == "t" else "returned" if returned == "t" else "active"
+        sql = "SELECT lending_number, returned_date IS NOT NULL, lost_date IS NOT NULL FROM "
+        own = {n: state(r, x) for n, r, x in self.psql("lendings_1", sql + "lendings")}
+        seen = {n: state(r, x) for n, r, x in self.psql("readers_1", sql + "reader_lendings")}
+        lent = {n for n, in self.psql("books_1", "SELECT lending_number FROM book_copy WHERE status = 'LENT'")}
+        return {"readers": sorted(n for n, s in own.items() if seen.get(n) != s),
+                "inventory": sorted(lent ^ {n for n, s in own.items() if s == "active"})}
+
+    def lending_check(self, reqs: list[dict]) -> dict:
+        """The same questions of data_check for the lendings, after every service had time to converge."""
+        before = self.facts["already_different"]
+        deadline = time.time() + 90
+        while True:
+            different = {k: sorted(set(v) - set(before[k])) for k, v in self.lending_differences().items()}
+            waiting = {db: dict(self.psql(db, "SELECT status, count(*) FROM outbox_events WHERE status <> 'PUBLISHED' GROUP BY status"))
+                       for db in DATABASES}
+            if not any(different.values()) and not any(waiting.values()) or time.time() > deadline:
+                break
+            time.sleep(1)
+        first = min(r["start"] for r in reqs)
+        confirmed = sum(1 for r in reqs if r["op"] == "lending_write" and r["status"] == 201)
+        stored = int(self.psql("lendings_1", "SELECT count(*) FROM outbox_events WHERE routing_key = 'lendings.lending.created' "
+                                             f"AND created_at >= to_timestamp({first - 1})")[0][0]) - self.facts.get("own_lendings", 0)
+        return {"lendings_confirmed": confirmed, "lendings_stored": stored, "confirmed_lendings_lost": max(0, confirmed - stored),
+                "lendings_different_in_readers": len(different["readers"]), "lendings_different_in_inventory": len(different["inventory"]),
+                "outbox_not_published": {db: w for db, w in waiting.items() if w}}
 
     def data_check(self, reqs: list[dict]) -> dict:
         """Compares what the clients were told with PostgreSQL, the Outbox, the DLQ and the read model."""
@@ -434,8 +608,9 @@ class Run:
 
     def outbox_times(self, since: float) -> dict:
         """Publication delay of the events written during the run (published_at - created_at)."""
-        rows = self.psql("books_1", "SELECT extract(epoch FROM created_at), extract(epoch FROM published_at), event_type FROM "
-                         f"outbox_events WHERE published_at IS NOT NULL AND created_at >= to_timestamp({since})")
+        rows = [row for db in (DATABASES if self.env else DATABASES[:1]) for row in self.psql(
+            db, "SELECT extract(epoch FROM created_at), extract(epoch FROM published_at), event_type FROM "
+                f"outbox_events WHERE published_at IS NOT NULL AND created_at >= to_timestamp({since})")]
         times = [(float(c), float(p)) for c, p, _ in rows]
         # a new book waits behind the events of a snapshot: that is the delay that a user (or a Saga) notices
         new = [float(p) - float(c) for c, p, t in rows if t == "BOOK_CREATED"]
@@ -455,7 +630,7 @@ class Run:
         end = max(end_marks + [r["end"] for r in failures])
 
         ops = []
-        for op in OPERATIONS:
+        for op in self.operations:
             mine = [r for r in reqs if r["op"] == op]
             for window, lo, hi in (("before", 0, start), ("during", start, end), ("after", end, float("inf"))):
                 sel = [r for r in mine if lo < r["end"] <= hi]
@@ -478,7 +653,7 @@ class Run:
 
         during = {o["operation"]: o for o in ops if o["window"] == "during"}
         facts = self.facts = json.loads((self.dir / "facts.json").read_text(encoding="utf-8"))
-        data = self.data_check(reqs)
+        data = self.data_check(reqs) | (self.lending_check(reqs) if self.env else {})
         outbox = self.outbox_times(start - 1)
         total = [r for r in reqs if start < r["end"] <= end]
         failed = sum(r["failed"] for r in total)
@@ -499,7 +674,7 @@ class Run:
             crit.append((name, value, limit, met))
 
         def others_ok(affected: set[str]) -> None:
-            n = sum(during[o]["failed"] for o in OPERATIONS if o not in affected)
+            n = sum(during[o]["failed"] for o in self.operations if o not in affected)
             add("failed requests of the other operations", n, "0", n == 0)
 
         no_loss = data["confirmed_missing_in_postgres"] + data["confirmed_missing_in_read_model"]
@@ -529,6 +704,23 @@ class Run:
                 outbox["reconciled_after_broker_s"] <= 15)
             add("RF1 Saga ends in a consistent state", facts.get("saga_status"), "COMPLETED or FAILED",
                 facts.get("saga_status") in ("COMPLETED", "FAILED"))
+        elif sc == "gateway-kill" and self.env:
+            add("error rate (%)", measures["error_pct"], "<= 1", measures["error_pct"] <= 1)
+            r = measures["since_injection_s"]["redundancy_restored"]
+            add("gateway replaced (s)", r, "<= 30", r <= 30)
+        elif sc == "lendings-down":
+            others_ok({"lending_write"})
+            hidden = during["lending_write"]["wrong_404"]
+            add("lendings refused with a 4xx, as if the request were wrong", hidden, "0", hidden == 0)
+            for name in ("rf2", "rf3"):
+                add(f"{name.upper()} Saga ends in a consistent state", f"{facts[name]['status']}: {facts[name]['state']}",
+                    "applied in every service or in none", facts[name]["consistent"])
+        elif sc == "postgres-down":
+            others_ok({"book_create"})
+            late = max((r["end"] - ev["dependency_back"] for r in failures if r["op"] == "book_create"), default=0.0)
+            measures["writes_ok_after_postgres_s"] = round(max(0.0, late), 1)
+            n = sum(data["dead_letters"].values())
+            add("events sent to a DLQ", data["dead_letters"] or 0, "0", n == 0)
         elif sc == "auth-down":
             others_ok({"login"})
             hidden = during["login"]["wrong_404"]
@@ -557,6 +749,13 @@ class Run:
         add("events left in the Outbox (PENDING/FAILED)", int(data["outbox"].get("PENDING", 0)) + int(data["outbox"].get("FAILED", 0)),
             "0", not (int(data["outbox"].get("PENDING", 0)) or int(data["outbox"].get("FAILED", 0))))
 
+        if self.env:
+            n = data["confirmed_lendings_lost"]
+            add("confirmed lendings lost", n, "0", n == 0)
+            n = data["lendings_different_in_readers"] + data["lendings_different_in_inventory"]
+            add("lendings on which the services disagree at the end", n, "0", n == 0)
+            add("events left in the Outbox of the four services", data["outbox_not_published"] or 0, "0", not data["outbox_not_published"])
+
         with (self.dir / "criteria.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(["criterion", "value", "limit", "met"])
@@ -575,14 +774,16 @@ class Run:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["inject", "analyze"])
-    p.add_argument("scenario", choices=["replica-kill", "service-update", "health-rollback", "undetected-release",
-                                        "broker-down", "auth-down", "mongo-down", "mongo-empty", "gateway-kill"])
-    p.add_argument("--run-dir", required=True)
+    p.add_argument("command", choices=["ready", "inject", "analyze"])
+    p.add_argument("scenario", nargs="?", choices=["replica-kill", "service-update", "health-rollback", "undetected-release",
+                                        "broker-down", "auth-down", "mongo-down", "mongo-empty", "gateway-kill",
+                                        "lendings-down", "postgres-down"])
+    p.add_argument("--run-dir", default=".")
+    p.add_argument("--layout", default="campaign", choices=["campaign", "environment"])
     p.add_argument("--stack", default="lmsavail")
     p.add_argument("--gateway", default="http://localhost:8110")
     p.add_argument("--traefik-api", default="http://localhost:8210")
-    p.add_argument("--target", default="books-query", choices=APPS)
+    p.add_argument("--target", default="books-query", choices=tuple(OPERATION_OF))
     p.add_argument("--replicas", type=int, default=2)
     p.add_argument("--resilience", default="on")
     p.add_argument("--repetition", type=int, default=1)

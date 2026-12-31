@@ -13,7 +13,7 @@ source "$infra/lib.sh"
 environment="$1"; rep="${2:-1}"
 [[ "$environment" != production ]] || die "this test changes the configuration of lms-readers: not in production"
 load_environment "$environment"
-RUN_DIR="$here/results/$(date -u +%Y%m%d-%H%M%S)_notification-failure_r$rep"; mkdir -p "$RUN_DIR"
+RUN_DIR="$here/results/$(date -u +%Y%m%d-%H%M%S)_${LABEL:-notification-failure}_r$rep"; mkdir -p "$RUN_DIR"
 source "$here/../rollout-release/lending-lib.sh"
 SINK_PORT="${SINK_PORT:-18099}"
 trap 'docker rm -f "$STACK-k6" "$STACK-sink" >/dev/null 2>&1 || true' EXIT
@@ -27,14 +27,14 @@ docker service update --quiet --force --env-add SPRING_MAIL_HOST=notification-si
   --env-add SPRING_MAIL_SMTP_AUTH=false --env-add SPRING_MAIL_SMTP_STARTTLS=false \
   --env-add NOTIFICATION_SMS_GATEWAY_URL=http://notification-sink:8080/sms \
   --env-add NOTIFICATION_WEBHOOK_URL=http://notification-sink:8080/webhook "${STACK}_readers" >/dev/null
-wait_ready 240 || die "the environment is not ready"
+wait_ready 900 || die "the environment is not ready"
 broker="$(docker ps -q --filter "label=com.docker.swarm.service.name=${STACK}_rabbitmq")"
 for (( i = 0; ; i++ )); do                                 # what an earlier run left in the queue would delay this one
   [[ "$(docker exec "$broker" rabbitmqctl -q list_queues name messages --no-table-headers | awk '$1 == "lms.readers.lendings.queue" {print $2}' | tr -d '\r')" != 0 ]] || break
   (( i < 60 )) || die "lms.readers.lendings.queue does not empty"; sleep 2
 done
 prepare_copies
-"$CAMPAIGNS/common/collect-meta.sh" --campaign availability --scenario notification-failure --env "$environment" \
+"$CAMPAIGNS/common/collect-meta.sh" --campaign availability --scenario "${LABEL:-notification-failure}" --env "$environment" \
   --repetition "$rep" --orchestrator swarm --filter "$STACK" --author "${AUTHOR:-Rafael Brandão}" \
   --output "$RUN_DIR/run-meta.json" >/dev/null
 

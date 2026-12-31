@@ -6,6 +6,7 @@
  *                     write can be looked up afterwards, and no later event can hide a lost one
  *   readers_read 2/s  the reader's own data (lms-readers)
  *   login        1/s  lms-authnusers; the other scenarios use tokens obtained before the measurement
+ *   lending     1/s  only with LENDINGS=true: a librarian lends a book and its reader returns it (lms-lendings), 2 writes
  *
  * Env: BASE_URL, DURATION (30m; run-availability.sh stops it), RUN_SEED (5 digits, start of the ISBNs of the run),
  *      LMS_READER_USER/PASSWORD, LMS_LIBRARIAN_USER/PASSWORD (test users of the bootstrap profile by default).
@@ -20,6 +21,9 @@ const BASE = (__ENV.BASE_URL || 'http://host.docker.internal:8110').replace(/\/+
 const SEED = (__ENV.RUN_SEED || '00000').padStart(5, '0');
 const READER = [__ENV.LMS_READER_USER || 'manuel@gmail.com', __ENV.LMS_READER_PASSWORD || 'Manuelino123!'];
 const LIBRARIAN = [__ENV.LMS_LIBRARIAN_USER || 'maria@gmail.com', __ENV.LMS_LIBRARIAN_PASSWORD || 'Mariaroberta!123'];
+// The lendings go round these readers, who end with nothing lent
+const LENDING_READERS = [READER, ['joao@gmail.com', 'Joaoratao!123'], ['pedro@gmail.com', 'Pedrodascenas!123']];
+const LENDINGS = __ENV.LENDINGS === 'true';
 const TITLES = ['O', 'A', 'Os', 'C'];
 const AUTHORS = ['Manuel', 'J R R', 'Antoine', 'Freida'];
 // A user does not wait longer than this: a slower answer counts as a failed request
@@ -35,15 +39,24 @@ function scenario(rate, fn) {
   };
 }
 
-export const options = measurementOptions({
+export const options = measurementOptions(Object.assign({
   catalog_read: scenario(8, 'catalogRead'),
   book_create: scenario(1, 'bookCreate'),
   readers_read: scenario(2, 'readersRead'),
   login: scenario(1, 'login'),
-});
+}, LENDINGS ? { lending: scenario(1, 'lending') } : {}));
 
 export function setup() {
-  return { reader: loginJwt(BASE, ...READER), librarian: loginJwt(BASE, ...LIBRARIAN) };
+  const data = { reader: loginJwt(BASE, ...READER), librarian: loginJwt(BASE, ...LIBRARIAN), readers: [] };
+  if (LENDINGS) {
+    data.readers = LENDING_READERS.map(([user, password]) => {
+      const token = loginJwt(BASE, user, password);
+      const own = http.get(`${BASE}/api/readers`, { headers: authHeaders(token), tags: { phase: 'setup' } });
+      if (own.status !== 200) { throw new Error(`Reader of ${user} not found: HTTP ${own.status}`); }
+      return { number: own.json('readerNumber'), token };
+    });
+  }
+  return data;
 }
 
 function record(res) {
@@ -99,4 +112,14 @@ export function login() {
   const body = JSON.stringify({ username: READER[0], password: READER[1] });
   record(http.post(`${BASE}/api/public/login`, body,
     { headers: { 'Content-Type': 'application/json' }, timeout: TIMEOUT, tags: { operation: 'login' } }));
+}
+
+export function lending(data) {
+  const i = exec.scenario.iterationInTest;
+  const reader = data.readers[i % data.readers.length];
+  const created = http.post(`${BASE}/api/lendings`, JSON.stringify({ isbn: pickBootstrapIsbn(i), readerNumber: reader.number }),
+    params(data.librarian, 'lending_write'));
+  record(created);
+  if (created.status !== 201) { return; }
+  record(http.patch(`${BASE}/api/lendings/${created.json('lendingNumber')}`, null, params(reader.token, 'lending_write')));
 }

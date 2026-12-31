@@ -1,6 +1,9 @@
 # Campanha de disponibilidade: resumo gerado por `aggregate.py`
 
 Falhas por operação: pedidos falhados / pedidos, da injeção até o sistema estar completo e sem erros.
+
+## Execuções preliminares (`stack.yml` da campanha, sem o `lms-lendings`)
+
 O sufixo `before` indica a configuração anterior à campanha e `before-<alteração>` uma versão intermédia.
 
 | Execução | Imagem do `lms-books` | Janela (s) | Erro total (%) | Leituras do catálogo | Criação de livros | Leitores | Login | Instantes desde a injeção (s) | Escritas confirmadas / perdidas | Critérios |
@@ -72,6 +75,13 @@ O sufixo `before` indica a configuração anterior à campanha e `before-<altera
 | [`mongo-empty-before-batch-confirms_r2`](20261228-195749_mongo-empty-before-batch-confirms_r2/summary.md) | 1.9 | — | — | 4342 | 8741 | 40.67 |
 | [`mongo-empty-before-paging_r1`](20261228-191839_mongo-empty-before-paging_r1/summary.md) | — | — | — | 2869 | 5476 | 76.87 |
 | [`mongo-empty-before-paging_r2`](20261228-192300_mongo-empty-before-paging_r2/summary.md) | — | — | — | 3007 | 5026 | 78.48 |
+
+## Um canal de notificação em baixo (`QA-AVAIL-03`)
+
+| Execução | Empréstimos e devoluções falhados | SMS e *webhook* entregues nas falhas | p95 do atraso do *webhook*: normal · recusa · sem resposta (s) | Critérios |
+|---|---:|---:|---:|---:|
+| [`notification-failure_r1`](20261230-192607_notification-failure_r1/summary.md) | 0 / 460 | 420 / 420 | 0.5 · 0.51 · 48.69 | 4/5 |
+| [`notification-failure_r2`](20261230-193110_notification-failure_r2/summary.md) | 0 / 460 | 420 / 420 | 0.51 · 0.5 · 48.69 | 4/5 |
 
 ## `lms-books` fornecido (*dual write*, sem Outbox) com o RabbitMQ em baixo
 
