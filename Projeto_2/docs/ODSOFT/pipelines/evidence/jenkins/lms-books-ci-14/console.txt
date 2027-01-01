@@ -1,0 +1,550 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/services/lms-books/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+DEPRECATED: The extension that requires a workspace for polling is deprecated for Pipeline jobs. Use Pipeline-native SCM polling instead.
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 2c7e720d8c6a4f8484b5ec791b75208182bdc4b8 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 2c7e720d8c6a4f8484b5ec791b75208182bdc4b8 # timeout=10
+Commit message: "docs(p2): RF3 verificada com os serviços reais e builds do canary e do lms-books no Jenkins - refs #35 #40 #42 #49 #58"
+ > git.exe rev-list --no-walk 2c7e720d8c6a4f8484b5ec791b75208182bdc4b8 # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Prepare)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] load
+[Pipeline] { (Projeto_2/ci/service-pipeline.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] echo
+>>> lms-books will be built whatever changed: started by hand.
+[Pipeline] echo
+>>> lms-books @ commit 2c7e720d8c6a4f8484b5ec791b75208182bdc4b8 (origin/main)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build, Test & Analyse)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] echo
+>>> Controlled-failure run, MAVEN_ARGS: -Dpit.mutation.threshold=90 (this build never publishes an image)
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books>mvnw.cmd -B clean verify -Dpit.mutation.threshold=90
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< pt.ipp.isep:LMSBooks >------------------------
+[INFO] Building LMSBooks 2.0.2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.3.2:clean (default-clean) @ LMSBooks ---
+[INFO] Deleting C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target
+[INFO]
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ LMSBooks ---
+[INFO] argLine set to -javaagent:C:\\WINDOWS\\system32\\config\\systemprofile\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\lms-books-ci\\Projeto_2\\services\\lms-books\\target\\jacoco.exec
+[INFO]
+[INFO] --- spring-boot:3.2.5:build-info (default) @ LMSBooks ---
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ LMSBooks ---
+[INFO] Copying 6 resources from src\main\resources to target\classes
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.8.1:compile (default-compile) @ LMSBooks ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 161 source files to C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\classes
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/SecurityConfig.java: C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\src\main\java\pt\psoft\g1\psoftg1\configuration\SecurityConfig.java uses or overrides a deprecated API that is marked for removal.
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/SecurityConfig.java: Recompile with -Xlint:removal for details.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ LMSBooks ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ LMSBooks ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 58 source files to C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\test-classes
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/test/java/pt/psoft/g1/psoftg1/shared/outbox/OutboxRelayTest.java: C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\src\test\java\pt\psoft\g1\psoftg1\shared\outbox\OutboxRelayTest.java uses unchecked or unsafe operations.
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/test/java/pt/psoft/g1/psoftg1/shared/outbox/OutboxRelayTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.0.0-M9:test (default-test) @ LMSBooks ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Running CDC.consumer.BooksCDCDefinitionTest
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[... 1 lines of application output omitted ...]
+            Please note: we are tracking events anonymously to gather important usage statistics like JVM version
+            and operating system. To disable tracking, set the 'pact_do_not_track' system property or environment
+            variable to 'true'.
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.059 s - in CDC.consumer.BooksCDCDefinitionTest
+[INFO] Running CDC.consumer.LendingsEventsCDCDefinitionTest
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.196 s - in CDC.consumer.LendingsEventsCDCDefinitionTest
+[INFO] Running CDC.consumer.ReadersRepliesCDCDefinitionTest
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s - in CDC.consumer.ReadersRepliesCDCDefinitionTest
+[INFO] Running CDC.consumer.SnapshotRequestCDCDefinitionTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s - in CDC.consumer.SnapshotRequestCDCDefinitionTest
+[INFO] Running model.BookTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.14 s - in model.BookTest
+[INFO] Running model.DescriptionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s - in model.DescriptionTest
+[INFO] Running model.IsbnTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in model.IsbnTest
+[INFO] Running model.TitleTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s - in model.TitleTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.model.AuthorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s - in pt.psoft.g1.psoftg1.authormanagement.model.AuthorTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.model.BioTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s - in pt.psoft.g1.psoftg1.authormanagement.model.BioTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.repository.AuthorRepositoryIntegrationTest
+[... 2 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 100 lines of application output omitted ...]
+Hibernate: drop table if exists author cascade
+[... 1 lines of application output omitted ...]
+Hibernate: drop table if exists book cascade
+Hibernate: drop table if exists book_authors cascade
+Hibernate: drop table if exists book_copy cascade
+Hibernate: drop table if exists feature_release cascade
+Hibernate: drop table if exists feature_release_beta_user cascade
+Hibernate: drop table if exists feature_release_internal_user cascade
+Hibernate: drop table if exists forbidden_name cascade
+Hibernate: drop table if exists genre cascade
+Hibernate: drop table if exists genre_consolidations cascade
+Hibernate: drop table if exists outbox_events cascade
+Hibernate: drop table if exists photo cascade
+Hibernate: drop table if exists processed_events cascade
+Hibernate: drop sequence if exists author_seq
+Hibernate: drop sequence if exists book_copy_seq
+Hibernate: drop sequence if exists book_seq
+Hibernate: drop sequence if exists forbidden_name_seq
+Hibernate: drop sequence if exists genre_seq
+Hibernate: drop sequence if exists photo_seq
+Hibernate: create sequence author_seq start with 1 increment by 50
+[... 1 lines of application output omitted ...]
+Hibernate: create sequence book_copy_seq start with 1 increment by 50
+Hibernate: create sequence book_seq start with 1 increment by 50
+Hibernate: create sequence forbidden_name_seq start with 1 increment by 50
+Hibernate: create sequence genre_seq start with 1 increment by 50
+Hibernate: create sequence photo_seq start with 1 increment by 50
+Hibernate: create table author (author_number bigint not null, photo_id bigint unique, version bigint not null, name varchar(150), bio varchar(4096) not null, primary key (author_number))
+Hibernate: create table book (genre_pk bigint not null, photo_id bigint unique, pk bigint not null, version bigint, isbn varchar(16), title varchar(128), description varchar(4096), primary key (pk), constraint uc_book_isbn unique (isbn))
+Hibernate: create table book_authors (authors_author_number bigint not null, book_pk bigint not null)
+Hibernate: create table book_copy (pk bigint not null, updated_at timestamp(6) with time zone not null, version bigint, loss_saga_id uuid, status varchar(16) not null check (status in ('AVAILABLE','LENT','LOST')), status_before_loss varchar(16) check (status_before_loss in ('AVAILABLE','LENT','LOST')), isbn varchar(17) not null, lending_number varchar(32), copy_id varchar(40) not null, primary key (pk), constraint uc_book_copy_id unique (copy_id))
+Hibernate: create table feature_release (changed_at timestamp(6) with time zone not null, version bigint, stage varchar(16) not null check (stage in ('OFF','INTERNAL','BETA','GENERAL')), feature varchar(64) not null, reason varchar(300), changed_by varchar(320), primary key (feature))
+Hibernate: create table feature_release_beta_user (feature varchar(64) not null, username varchar(320) not null, primary key (feature, username))
+Hibernate: create table feature_release_internal_user (feature varchar(64) not null, username varchar(320) not null, primary key (feature, username))
+Hibernate: create table forbidden_name (pk bigint not null, forbidden_name varchar(255) not null, primary key (pk))
+Hibernate: create table genre (pk bigint not null, genre varchar(100) not null unique, primary key (pk))
+Hibernate: create table genre_consolidations (books_reclassified integer, readers_updated integer, deadline timestamp(6) with time zone not null, finished_at timestamp(6) with time zone, requested_at timestamp(6) with time zone not null, version bigint, saga_id uuid not null, status varchar(20) not null check (status in ('PENDING','COMPLETED','FAILED','CANCELLED')), source_genre varchar(100) not null, target_genre varchar(100) not null, failure_reason varchar(500), primary key (saga_id))
+Hibernate: create table outbox_events (event_version integer not null, retry_count integer not null, created_at timestamp(6) with time zone not null, next_attempt_at timestamp(6) with time zone not null, published_at timestamp(6) with time zone, correlation_id uuid, id uuid not null, status varchar(20) not null check (status in ('PENDING','PUBLISHED','FAILED')), aggregate_type varchar(64) not null, event_type varchar(100) not null, aggregate_id varchar(128) not null, routing_key varchar(128) not null, last_error TEXT, payload TEXT not null, primary key (id))
+Hibernate: create table photo (pk bigint not null, photo_file varchar(255) not null, primary key (pk))
+Hibernate: create table processed_events (processed_at timestamp(6) with time zone not null, event_id uuid not null, consumer_name varchar(100) not null, event_type varchar(100) not null, primary key (event_id))
+Hibernate: create index idx_genre_consolidation_pending on genre_consolidations (status, deadline)
+Hibernate: create index idx_outbox_pending on outbox_events (status, next_attempt_at, created_at)
+Hibernate: alter table if exists author add constraint FKlcc5qir879nsu8vjhfflfl3vm foreign key (photo_id) references photo
+Hibernate: alter table if exists book add constraint FKc4kkvusmioiqpnhuhic8wsjsv foreign key (photo_id) references photo
+Hibernate: alter table if exists book add constraint FKb2b9ofh06sbwdxvvhepcec7 foreign key (genre_pk) references genre
+Hibernate: alter table if exists book_authors add constraint FKkhnivov03734cv65f093rbnqk foreign key (authors_author_number) references author
+Hibernate: alter table if exists book_authors add constraint FKey9jk2is5wfykignfdwiqcnh3 foreign key (book_pk) references book
+Hibernate: alter table if exists feature_release_beta_user add constraint FKospl6vjtcw6775xtq2n83vybc foreign key (feature) references feature_release
+Hibernate: alter table if exists feature_release_internal_user add constraint FKbl7wnu2k1w2fxe718ao83qsp5 foreign key (feature) references feature_release
+[... 483 lines of application output omitted ...]
+Hibernate: select next value for author_seq
+Hibernate: insert into author (bio,name,photo_id,version,author_number) values (?,?,?,?,?)
+Hibernate: select a1_0.author_number,a1_0.bio,a1_0.name,a1_0.photo_id,a1_0.version from author a1_0 where a1_0.name=?
+[... 14 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.895 s - in pt.psoft.g1.psoftg1.authormanagement.repository.AuthorRepositoryIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.services.AuthorServiceImplIntegrationTest
+[... 8 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 35 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.188 s - in pt.psoft.g1.psoftg1.authormanagement.services.AuthorServiceImplIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CompositeBookInfoProviderTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CompositeBookInfoProviderTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapterTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.288 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapterTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.GoogleBooksAdapterTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.GoogleBooksAdapterTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.OpenLibraryAdapterTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.OpenLibraryAdapterTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.model.CatalogueValueBoundariesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in pt.psoft.g1.psoftg1.bookmanagement.model.CatalogueValueBoundariesTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.services.BookServiceImplTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.158 s - in pt.psoft.g1.psoftg1.bookmanagement.services.BookServiceImplTest
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s - in pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumerTest
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrapTest
+[... 11 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.603 s - in pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrapTest
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.release.FeatureExposureServiceTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s - in pt.psoft.g1.psoftg1.catalogquery.release.FeatureExposureServiceTest
+[INFO] Running pt.psoft.g1.psoftg1.CiControlledFailureTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s - in pt.psoft.g1.psoftg1.CiControlledFailureTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.BibliographicConfigTest
+[... 3 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s - in pt.psoft.g1.psoftg1.configuration.BibliographicConfigTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.CatalogRoleFilterTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s - in pt.psoft.g1.psoftg1.configuration.CatalogRoleFilterTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.ShutdownDrainTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s - in pt.psoft.g1.psoftg1.configuration.ShutdownDrainTest
+[INFO] Running pt.psoft.g1.psoftg1.exceptions.GlobalExceptionHandlerTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s - in pt.psoft.g1.psoftg1.exceptions.GlobalExceptionHandlerTest
+[INFO] Running pt.psoft.g1.psoftg1.featurerelease.FeatureReleaseCommandIntegrationTest
+[... 11 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 6091 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.797 s - in pt.psoft.g1.psoftg1.featurerelease.FeatureReleaseCommandIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.featurerelease.model.FeatureReleaseTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s - in pt.psoft.g1.psoftg1.featurerelease.model.FeatureReleaseTest
+[INFO] Running pt.psoft.g1.psoftg1.genremanagement.GenreConsolidationSagaIntegrationTest
+[... 2498 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.729 s - in pt.psoft.g1.psoftg1.genremanagement.GenreConsolidationSagaIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.genremanagement.model.GenreConsolidationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in pt.psoft.g1.psoftg1.genremanagement.model.GenreConsolidationTest
+[INFO] Running pt.psoft.g1.psoftg1.genremanagement.model.GenreTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in pt.psoft.g1.psoftg1.genremanagement.model.GenreTest
+[INFO] Running pt.psoft.g1.psoftg1.inventorymanagement.BookCopyInventoryIntegrationTest
+[... 10 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 4954 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.623 s - in pt.psoft.g1.psoftg1.inventorymanagement.BookCopyInventoryIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopyTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s - in pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopyTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.events.CatalogEventsOutboxIntegrationTest
+[... 11 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 4730 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.414 s - in pt.psoft.g1.psoftg1.shared.events.CatalogEventsOutboxIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.events.CatalogSnapshotRequestConsumerTest
+[... 6 lines of application output omitted ...]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in pt.psoft.g1.psoftg1.shared.events.CatalogSnapshotRequestConsumerTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.NameTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in pt.psoft.g1.psoftg1.shared.model.NameTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.PhotoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in pt.psoft.g1.psoftg1.shared.model.PhotoTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.outbox.OutboxRelayTest
+[... 3 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s - in pt.psoft.g1.psoftg1.shared.outbox.OutboxRelayTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.release.ReleaseAudienceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s - in pt.psoft.g1.psoftg1.shared.release.ReleaseAudienceTest
+[INFO]
+[INFO] Results:
+[INFO]
+[WARNING] Tests run: 198, Failures: 0, Errors: 0, Skipped: 1
+[INFO]
+[INFO]
+[INFO] --- pitest:1.15.8:mutationCoverage (pitest-mutation-coverage) @ LMSBooks ---
+[INFO] Root dir is : C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[INFO] Found plugin : Default csv report plugin
+[INFO] Found plugin : Default xml report plugin
+[INFO] Found plugin : Default html report plugin
+[INFO] Found plugin : Static initializer code detector plugin
+[INFO] Found plugin : Excluded annotations plugin
+[INFO] Found plugin : Try with resources filter
+[INFO] Found plugin : Inlined finally block filter plugin
+[INFO] Found plugin : Implicit null check filter
+[INFO] Found plugin : Method reference null check filter
+[INFO] Found plugin : For each loop filter
+[INFO] Found plugin : Enum junk filter
+[INFO] Found plugin : Record junk mutation filter
+[INFO] Found plugin : String switch filter
+[INFO] Found plugin : Assertions filter
+[INFO] Found plugin : Enum switch filter
+[INFO] Found plugin : Logging calls filter
+[INFO] Found plugin : Infinite for loop filter
+[INFO] Found plugin : Long running iterator loop filter
+[INFO] Found plugin : For loop counter filter
+[INFO] Found plugin : Kotlin junk mutations filter
+[INFO] Found plugin : Groovy junk mutations filter
+[INFO] Found plugin : Max mutations per class limit
+[INFO] Found plugin : Equals shortcut equivalent mutant filter
+[INFO] Found plugin : Trivial return vals equivalence filter
+[INFO] Found plugin : Filters mutants with line number <= 1
+[INFO] Found plugin : Division by one equivalent mutant filter
+[INFO] Found plugin : Lombok junk mutations filter
+[INFO] Found plugin : Filter mutations to defensive return wrappers such as unmodifiableCollection
+[INFO] Found plugin : Mutant export plugin
+[INFO] Found plugin : Auto add java.awt.headless=true to keep keyboard focus on Mac OS
+[INFO] Found plugin : Auto set number of threads based on machine
+[INFO] Found plugin : Default build verifier
+[INFO] Found plugin : Detect missing JUnit5 plugin
+[INFO] Found plugin : Detect missing TestNG plugin
+[INFO] Found plugin : Detect missing kotlin plugin
+[INFO] Found plugin : Detect missing spring plugin
+[INFO] Found plugin : Default coverage exporter
+[INFO] Found shared classpath plugin : Default mutation engine
+[INFO] Found shared classpath plugin : JUnit 5 test framework support
+[INFO] Found shared classpath plugin : JUnit plugin
+[INFO] Available mutators : EXPERIMENTAL_ARGUMENT_PROPAGATION,FALSE_RETURNS,TRUE_RETURNS,CONDITIONALS_BOUNDARY,CONSTRUCTOR_CALLS,EMPTY_RETURNS,INCREMENTS,INLINE_CONSTS,INVERT_NEGS,MATH,NEGATE_CONDITIONALS,NON_VOID_METHOD_CALLS,NULL_RETURNS,PRIMITIVE_RETURNS,REMOVE_CONDITIONALS_EQUAL_IF,REMOVE_CONDITIONALS_EQUAL_ELSE,REMOVE_CONDITIONALS_ORDER_IF,REMOVE_CONDITIONALS_ORDER_ELSE,VOID_METHOD_CALLS,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER,EXPERIMENTAL_MEMBER_VARIABLE,EXPERIMENTAL_NAKED_RECEIVER,REMOVE_INCREMENTS,EXPERIMENTAL_SWITCH,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER
+[INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
+[INFO] Adding org.pitest:pitest to SUT classpath
+[INFO] Auto adding org.junit.platform:junit-platform-launcher:jar:1.10.2 < central (https://repo.maven.apache.org/maven2, default, releases) to classpath.
+[INFO] Mutating from C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\classes
+[INFO] Replacing properties in argLine -javaagent:C:\\WINDOWS\\system32\\config\\systemprofile\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\lms-books-ci\\Projeto_2\\services\\lms-books\\target\\jacoco.exec
+22:26:13 PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+22:26:13 PIT >> INFO : Created 22 mutation test units in pre scan
+22:26:14 PIT >> INFO : MINION : Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+22:26:14 PIT >> INFO : Sending 43 test classes to minion
+22:26:14 PIT >> INFO : Sent tests to minion
+/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\22:26:15 PIT >> INFO : Calculated coverage in 1 seconds.
+22:26:15 PIT >> INFO : Created 20 mutation test units
+/-\|/-\|/-\|/-\|/-\|22:26:27 PIT >> INFO : Completed in 13 seconds
+================================================================================
+- Mutators
+================================================================================
+> org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
+>> Generated 2 Killed 0 (0%)
+> KILLED 0 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 2
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+>> Generated 11 Killed 9 (82%)
+> KILLED 9 SURVIVED 2 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+>> Generated 34 Killed 24 (71%)
+> KILLED 24 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 10
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+>> Generated 17 Killed 11 (65%)
+> KILLED 11 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 6
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+>> Generated 22 Killed 19 (86%)
+> KILLED 19 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 3
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+>> Generated 16 Killed 14 (88%)
+> KILLED 14 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 2
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
+>> Generated 10 Killed 7 (70%)
+> KILLED 7 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 3
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+>> Generated 49 Killed 34 (69%)
+> KILLED 34 SURVIVED 2 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 13
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator
+>> Generated 116 Killed 93 (80%)
+> KILLED 93 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 23
+--------------------------------------------------------------------------------
+================================================================================
+- Timings
+================================================================================
+> pre-scan for mutations : < 1 second
+> scan classpath : < 1 second
+> coverage and dependency analysis : 1 seconds
+> build mutation tests : < 1 second
+> run mutation analysis : 11 seconds
+--------------------------------------------------------------------------------
+> Total  : 13 seconds
+--------------------------------------------------------------------------------
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 327/413 (79%)
+>> Generated 277 mutations Killed 211 (76%)
+>> Mutations with no coverage 62. Test strength 98%
+>> Ran 308 tests (1.11 tests per mutation)
+Enhanced functionality available at https://www.arcmutate.com/
+!! The following issues were detected during the run !!
+Project uses Spring, but the Arcmutate Spring plugin is not present (https://docs.arcmutate.com/docs/spring.html)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:05 min
+[INFO] Finished at: 2026-12-28T22:26:27Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.pitest:pitest-maven:1.15.8:mutationCoverage (pitest-mutation-coverage) on project LMSBooks: Mutation score of 76 is below threshold of 90 -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+Post stage
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[Pipeline] {
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] fileExists
+[Pipeline] echo
+Notice: target/site/jacoco/jacoco.xml not found, 'Cobertura: testes unitários' not recorded.
+[Pipeline] fileExists
+[Pipeline] echo
+Notice: target/site/jacoco-it/jacoco.xml not found, 'Cobertura: testes de integração' not recorded.
+[Pipeline] fileExists
+[Pipeline] recordCoverage
+[Coverage] Skipping execution of coverage recorder since overall result is 'FAILURE'
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Contracts)
+Stage "Contracts" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Container Image)
+Stage "Container Image" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Publish Image)
+Stage "Publish Image" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: script returned exit code 1
+Finished: FAILURE

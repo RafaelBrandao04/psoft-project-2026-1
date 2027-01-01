@@ -1,0 +1,20 @@
+[beta] 2026-12-28T16:08:45Z Users of audience.env ready (0 registered now)
+[beta] 2026-12-28T16:08:46Z event stage_set: OFF v1: start of the progression
+[beta] 2026-12-28T16:08:47Z event stage_applied: OFF v1 on 2 query replicas in 1793 ms
+[beta] 2026-12-28T16:08:51Z event audience_checked: OFF: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:08:51Z event stage_set: INTERNAL v2: progression OFF -> INTERNAL (criteria.env)
+[beta] 2026-12-28T16:08:53Z event stage_applied: INTERNAL v2 on 2 query replicas in 1800 ms
+[beta] 2026-12-28T16:08:56Z event audience_checked: INTERNAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:08:58Z event observation_started: INTERNAL: 60 s
+[beta] 2026-12-28T16:10:00Z event criteria_met: INTERNAL: 123 requests and 36 answers (0.83 useful) of the internal cohort, p95 10 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:10:01Z event stage_set: BETA v3: progression INTERNAL -> BETA (criteria.env)
+[beta] 2026-12-28T16:10:04Z event stage_applied: BETA v3 on 2 query replicas in 3279 ms
+[beta] 2026-12-28T16:10:07Z event audience_checked: BETA: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:10:09Z event observation_started: BETA: 90 s
+[beta] 2026-12-28T16:11:41Z event criteria_met: BETA: 277 requests and 82 answers (0.82 useful) of the beta cohort, p95 10 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:11:42Z event stage_set: GENERAL v4: progression BETA -> GENERAL (criteria.env)
+[beta] 2026-12-28T16:11:46Z event stage_applied: GENERAL v4 on 2 query replicas in 3530 ms
+[beta] 2026-12-28T16:11:48Z event audience_checked: GENERAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:11:50Z event observation_started: GENERAL: 45 s
+[beta] 2026-12-28T16:12:38Z event criteria_met: GENERAL: 140 requests and 42 answers (0.86 useful) of the public cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:12:38Z event released: GENERAL: every user sees related-books

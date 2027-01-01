@@ -1,0 +1,179 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/environments/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 # timeout=10
+Commit message: "docs(p2): Iteração 1 revista com medições, QA-API-01 e QA-AVAIL-03 medidos - refs #58 #32 #56"
+ > git.exe rev-list --no-walk a5cb82f03bb142aca6ce00dfffea9e1148d28dab # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Apply)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments>"C:\Program Files\Git\bin\bash.exe" .run.sh
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\.docker-environments\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments>"C:\Program Files\Git\bin\bash.exe" .run.sh
+[lms-production] 20:09:38Z Secrets: the 13 exist
+[lms-production] 20:09:39Z Deploying ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74, ghcr.io/rafaelbrandao04/lms-authnusers@sha256:238a1d737ec9d57878f8a6bc49360ba6a541385621be9ada82be3cd51eeca03e, ghcr.io/rafaelbrandao04/lms-readers@sha256:6296c2db444730f22776c837c1d7cb516572e8ec47d828eee27dc223a88c8731, ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae
+[lms-production] 20:09:54Z Ready in 16 s: http://localhost:8400
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\.docker-environments
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments>"C:\Program Files\Git\bin\bash.exe" .run.sh
+# lms-production, 2026-12-30T20:09:57Z, Docker 29.10.1
+## Replicas
+SKIP  lendings: switched off (0 replicas)
+PASS  books-command: healthy containers (2)
+PASS  books-command: at least 2 (yes)
+PASS  books-query: healthy containers (2)
+PASS  books-query: at least 2 (yes)
+PASS  authnusers: healthy containers (2)
+PASS  authnusers: at least 2 (yes)
+SKIP  readers: switched off (0 replicas)
+## Routes (http://localhost:8400)
+PASS  authnusers: login returns a token (yes)
+PASS  books-query: GET /api/books/9789720706386 (200)
+PASS  books-command: GET unknown consolidation (404)
+PASS  without a token (401)
+PASS  actuator not exposed by the gateway (404)
+## Isolation
+PASS  services with a published port (lms-production_gateway )
+PASS  books-command reaches postgres-books (yes)
+PASS  books-command reaches postgres-users (no)
+PASS  books-command reaches postgres-readers (no)
+PASS  books-command reaches postgres-lendings (no)
+PASS  authnusers reaches postgres-books (no)
+PASS  authnusers reaches postgres-users (yes)
+PASS  authnusers reaches postgres-readers (no)
+PASS  authnusers reaches postgres-lendings (no)
+## Persistence
+PASS  volumes (8)
+## Secrets
+PASS  secrets of the environment (13)
+PASS  credentials in environment variables (0)
+PASS  token signed with the key of the repository (401)
+RESULT: all checks passed
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-environments\Projeto_2\infra\environments>"C:\Program Files\Git\bin\bash.exe" .run.sh
+## Versioned files, commit 2976eaf, 0 files changed since then
+PASS  private keys, other than the development one
+PASS  tokens of GitHub, AWS, Google or Slack
+PASS  API keys with a value
+## lms-production in execution, 2026-12-30T20:10:23Z
+SKIP  lendings: no replica
+SKIP  readers: no replica
+Values searched: 5
+PASS  in the versioned files
+PASS  in the definitions of services and containers
+Logs read: 42425 lines of 28 containers
+PASS  in the logs
+PASS  access tokens in the logs
+RESULT: no secrets found
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

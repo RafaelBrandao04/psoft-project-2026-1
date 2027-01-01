@@ -1,0 +1,13 @@
+Date: 2026-12-30T15:33:44Z
+Subject: [LMS] lms-authnusers 0.0.1-SNAPSHOT-a5cb82f waits for your approval
+
+lms-authnusers 0.0.1-SNAPSHOT-a5cb82f is in Staging and passed its tests. Production still runs the previous version.
+
+Try it in Staging:   http://localhost:8300/swagger-ui/index.html
+Approve or reject:   http://localhost:8080/job/lms-authnusers-cd/1/input/
+
+Image:     ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba
+Commit:    a5cb82f03bb142aca6ce00dfffea9e1148d28dab
+Pipeline:  http://localhost:8080/job/lms-authnusers-cd/1/
+
+Without an answer in 1440 minutes the promotion expires and production does not change.

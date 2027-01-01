@@ -51,6 +51,8 @@ No fim, cada build arquiva o `promotion.md`: candidata, versão anterior, verifi
 
 ### 4.1 No Jenkins do grupo (30/12/2026)
 
+Registos em [`evidence/jenkins/`](evidence/jenkins/README.md), exceto os dos *builds* #4 e #7 do `lms-books-cd`.
+
 Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e a vigilância real de 120 s por réplica; `lms-readers` e `lms-lendings` sem réplicas, por falta de memória. A produção foi criada pelo `lms-environments` #2 com as imagens do *commit* anterior (`784f355`), para a promoção ser uma atualização verdadeira.
 
 | Build | Resultado | Produção |

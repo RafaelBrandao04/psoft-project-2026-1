@@ -1,0 +1,1500 @@
+Started by GitHub push by Goncalo-Neto-isep
+Obtained Projeto_2/services/lms-books/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Still waiting to schedule task
+Waiting for next available executor
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+DEPRECATED: The extension that requires a workspace for polling is deprecated for Pipeline jobs. Use Pipeline-native SCM polling instead.
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 37c7cdf2792caee1f95a0217c3c6caf9df48d199 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 37c7cdf2792caee1f95a0217c3c6caf9df48d199 # timeout=10
+Commit message: "fix(p2): acentos no motivo do kill switch - refs #50"
+ > git.exe rev-list --no-walk 784f3552de66db9a55bcf7bcbfa6d14dc9a395c5 # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Prepare)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] load
+[Pipeline] { (Projeto_2/ci/service-pipeline.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] echo
+>>> Changed files: 680 (relevant to lms-books: 4) -> SERVICE_CHANGED=true
+[Pipeline] echo
+>>> lms-books @ commit 37c7cdf2792caee1f95a0217c3c6caf9df48d199 (origin/main)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build, Test & Analyse)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books>mvnw.cmd -B clean verify
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< pt.ipp.isep:LMSBooks >------------------------
+[INFO] Building LMSBooks 2.0.2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.3.2:clean (default-clean) @ LMSBooks ---
+[INFO] Deleting C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target
+[INFO]
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ LMSBooks ---
+[INFO] argLine set to -javaagent:C:\\WINDOWS\\system32\\config\\systemprofile\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\lms-books-ci\\Projeto_2\\services\\lms-books\\target\\jacoco.exec
+[INFO]
+[INFO] --- spring-boot:3.2.5:build-info (default) @ LMSBooks ---
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ LMSBooks ---
+[INFO] Copying 6 resources from src\main\resources to target\classes
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.8.1:compile (default-compile) @ LMSBooks ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 170 source files to C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\classes
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/SecurityConfig.java: C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\src\main\java\pt\psoft\g1\psoftg1\configuration\SecurityConfig.java uses or overrides a deprecated API that is marked for removal.
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/main/java/pt/psoft/g1/psoftg1/configuration/SecurityConfig.java: Recompile with -Xlint:removal for details.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ LMSBooks ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ LMSBooks ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 65 source files to C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\test-classes
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/test/java/pt/psoft/g1/psoftg1/shared/outbox/OutboxRelayTest.java: C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\src\test\java\pt\psoft\g1\psoftg1\shared\outbox\OutboxRelayTest.java uses unchecked or unsafe operations.
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/test/java/pt/psoft/g1/psoftg1/shared/outbox/OutboxRelayTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.0.0-M9:test (default-test) @ LMSBooks ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Running CDC.consumer.BooksCDCDefinitionTest
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[... 1 lines of application output omitted ...]
+            Please note: we are tracking events anonymously to gather important usage statistics like JVM version
+            and operating system. To disable tracking, set the 'pact_do_not_track' system property or environment
+            variable to 'true'.
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.329 s - in CDC.consumer.BooksCDCDefinitionTest
+[INFO] Running CDC.consumer.LendingsEventsCDCDefinitionTest
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.393 s - in CDC.consumer.LendingsEventsCDCDefinitionTest
+[INFO] Running CDC.consumer.LibraryActivityCDCDefinitionTest
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.406 s - in CDC.consumer.LibraryActivityCDCDefinitionTest
+[INFO] Running CDC.consumer.ReadersRepliesCDCDefinitionTest
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.123 s - in CDC.consumer.ReadersRepliesCDCDefinitionTest
+[INFO] Running CDC.consumer.SnapshotRequestCDCDefinitionTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s - in CDC.consumer.SnapshotRequestCDCDefinitionTest
+[INFO] Running model.BookTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.345 s - in model.BookTest
+[INFO] Running model.DescriptionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in model.DescriptionTest
+[INFO] Running model.IsbnTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s - in model.IsbnTest
+[INFO] Running model.TitleTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s - in model.TitleTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.model.AuthorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s - in pt.psoft.g1.psoftg1.authormanagement.model.AuthorTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.model.BioTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s - in pt.psoft.g1.psoftg1.authormanagement.model.BioTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.repository.AuthorRepositoryIntegrationTest
+[... 2 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 100 lines of application output omitted ...]
+Hibernate: drop table if exists author cascade
+[... 1 lines of application output omitted ...]
+Hibernate: drop table if exists book cascade
+Hibernate: drop table if exists book_authors cascade
+Hibernate: drop table if exists book_copy cascade
+Hibernate: drop table if exists feature_release cascade
+Hibernate: drop table if exists feature_release_beta_user cascade
+Hibernate: drop table if exists feature_release_internal_user cascade
+Hibernate: drop table if exists forbidden_name cascade
+Hibernate: drop table if exists genre cascade
+Hibernate: drop table if exists genre_consolidations cascade
+Hibernate: drop table if exists outbox_events cascade
+Hibernate: drop table if exists photo cascade
+Hibernate: drop table if exists processed_events cascade
+Hibernate: drop sequence if exists author_seq
+Hibernate: drop sequence if exists book_copy_seq
+Hibernate: drop sequence if exists book_seq
+Hibernate: drop sequence if exists forbidden_name_seq
+Hibernate: drop sequence if exists genre_seq
+Hibernate: drop sequence if exists photo_seq
+Hibernate: create sequence author_seq start with 1 increment by 50
+[... 1 lines of application output omitted ...]
+Hibernate: create sequence book_copy_seq start with 1 increment by 50
+Hibernate: create sequence book_seq start with 1 increment by 50
+Hibernate: create sequence forbidden_name_seq start with 1 increment by 50
+Hibernate: create sequence genre_seq start with 1 increment by 50
+Hibernate: create sequence photo_seq start with 1 increment by 50
+Hibernate: create table author (author_number bigint not null, photo_id bigint unique, version bigint not null, name varchar(150), bio varchar(4096) not null, primary key (author_number))
+Hibernate: create table book (genre_pk bigint not null, photo_id bigint unique, pk bigint not null, version bigint, isbn varchar(16), title varchar(128), description varchar(4096), primary key (pk), constraint uc_book_isbn unique (isbn))
+Hibernate: create table book_authors (authors_author_number bigint not null, book_pk bigint not null)
+Hibernate: create table book_copy (pk bigint not null, updated_at timestamp(6) with time zone not null, version bigint, loss_saga_id uuid, status varchar(16) not null check (status in ('AVAILABLE','LENT','LOST')), status_before_loss varchar(16) check (status_before_loss in ('AVAILABLE','LENT','LOST')), isbn varchar(17) not null, lending_number varchar(32), copy_id varchar(40) not null, primary key (pk), constraint uc_book_copy_id unique (copy_id))
+Hibernate: create table feature_release (changed_at timestamp(6) with time zone not null, version bigint, stage varchar(16) not null check (stage in ('OFF','INTERNAL','BETA','GENERAL')), feature varchar(64) not null, reason varchar(300), changed_by varchar(320), primary key (feature))
+Hibernate: create table feature_release_beta_user (feature varchar(64) not null, username varchar(320) not null, primary key (feature, username))
+Hibernate: create table feature_release_internal_user (feature varchar(64) not null, username varchar(320) not null, primary key (feature, username))
+Hibernate: create table forbidden_name (pk bigint not null, forbidden_name varchar(255) not null, primary key (pk))
+Hibernate: create table genre (pk bigint not null, genre varchar(100) not null unique, primary key (pk))
+Hibernate: create table genre_consolidations (books_reclassified integer, readers_updated integer, deadline timestamp(6) with time zone not null, finished_at timestamp(6) with time zone, requested_at timestamp(6) with time zone not null, version bigint, saga_id uuid not null, status varchar(20) not null check (status in ('PENDING','COMPLETED','FAILED','CANCELLED')), source_genre varchar(100) not null, target_genre varchar(100) not null, failure_reason varchar(500), primary key (saga_id))
+Hibernate: create table outbox_events (event_version integer not null, retry_count integer not null, created_at timestamp(6) with time zone not null, next_attempt_at timestamp(6) with time zone not null, published_at timestamp(6) with time zone, correlation_id uuid, id uuid not null, status varchar(20) not null check (status in ('PENDING','PUBLISHED','FAILED')), aggregate_type varchar(64) not null, event_type varchar(100) not null, aggregate_id varchar(128) not null, routing_key varchar(128) not null, last_error TEXT, payload TEXT not null, primary key (id))
+Hibernate: create table photo (pk bigint not null, photo_file varchar(255) not null, primary key (pk))
+Hibernate: create table processed_events (processed_at timestamp(6) with time zone not null, event_id uuid not null, consumer_name varchar(100) not null, event_type varchar(100) not null, primary key (event_id))
+Hibernate: create index idx_genre_consolidation_pending on genre_consolidations (status, deadline)
+Hibernate: create index idx_outbox_pending on outbox_events (status, next_attempt_at, created_at)
+Hibernate: alter table if exists author add constraint FKlcc5qir879nsu8vjhfflfl3vm foreign key (photo_id) references photo
+Hibernate: alter table if exists book add constraint FKc4kkvusmioiqpnhuhic8wsjsv foreign key (photo_id) references photo
+Hibernate: alter table if exists book add constraint FKb2b9ofh06sbwdxvvhepcec7 foreign key (genre_pk) references genre
+Hibernate: alter table if exists book_authors add constraint FKkhnivov03734cv65f093rbnqk foreign key (authors_author_number) references author
+Hibernate: alter table if exists book_authors add constraint FKey9jk2is5wfykignfdwiqcnh3 foreign key (book_pk) references book
+Hibernate: alter table if exists feature_release_beta_user add constraint FKospl6vjtcw6775xtq2n83vybc foreign key (feature) references feature_release
+Hibernate: alter table if exists feature_release_internal_user add constraint FKbl7wnu2k1w2fxe718ao83qsp5 foreign key (feature) references feature_release
+[... 483 lines of application output omitted ...]
+Hibernate: select next value for author_seq
+Hibernate: insert into author (bio,name,photo_id,version,author_number) values (?,?,?,?,?)
+Hibernate: select a1_0.author_number,a1_0.bio,a1_0.name,a1_0.photo_id,a1_0.version from author a1_0 where a1_0.name=?
+[... 14 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.571 s - in pt.psoft.g1.psoftg1.authormanagement.repository.AuthorRepositoryIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.services.AuthorServiceImplIntegrationTest
+[... 8 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 35 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.609 s - in pt.psoft.g1.psoftg1.authormanagement.services.AuthorServiceImplIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.authormanagement.services.AuthorServiceImplTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.922 s - in pt.psoft.g1.psoftg1.authormanagement.services.AuthorServiceImplTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CompositeBookInfoProviderTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CompositeBookInfoProviderTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapterTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.657 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapterTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.GoogleBooksAdapterTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.GoogleBooksAdapterTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.OpenLibraryAdapterTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s - in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.OpenLibraryAdapterTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.model.CatalogueValueBoundariesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s - in pt.psoft.g1.psoftg1.bookmanagement.model.CatalogueValueBoundariesTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.services.BookDetailsDTOTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s - in pt.psoft.g1.psoftg1.bookmanagement.services.BookDetailsDTOTest
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.services.BookServiceImplTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.147 s - in pt.psoft.g1.psoftg1.bookmanagement.services.BookServiceImplTest
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s - in pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionConsumerTest
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrapTest
+[... 18 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.693 s - in pt.psoft.g1.psoftg1.catalogquery.projection.ReadModelBootstrapTest
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.release.FeatureExposureServiceTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.114 s - in pt.psoft.g1.psoftg1.catalogquery.release.FeatureExposureServiceTest
+[INFO] Running pt.psoft.g1.psoftg1.CiControlledFailureTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s - in pt.psoft.g1.psoftg1.CiControlledFailureTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.BibliographicConfigTest
+[... 3 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s - in pt.psoft.g1.psoftg1.configuration.BibliographicConfigTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.CatalogRoleFilterTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s - in pt.psoft.g1.psoftg1.configuration.CatalogRoleFilterTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.ShutdownDrainTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s - in pt.psoft.g1.psoftg1.configuration.ShutdownDrainTest
+[INFO] Running pt.psoft.g1.psoftg1.exceptions.GlobalExceptionHandlerTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.17 s - in pt.psoft.g1.psoftg1.exceptions.GlobalExceptionHandlerTest
+[INFO] Running pt.psoft.g1.psoftg1.featurerelease.FeatureReleaseCommandIntegrationTest
+[... 11 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 6099 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.154 s - in pt.psoft.g1.psoftg1.featurerelease.FeatureReleaseCommandIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.featurerelease.model.FeatureReleaseTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s - in pt.psoft.g1.psoftg1.featurerelease.model.FeatureReleaseTest
+[INFO] Running pt.psoft.g1.psoftg1.genremanagement.GenreConsolidationSagaIntegrationTest
+[... 2498 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.379 s - in pt.psoft.g1.psoftg1.genremanagement.GenreConsolidationSagaIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.genremanagement.model.GenreConsolidationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s - in pt.psoft.g1.psoftg1.genremanagement.model.GenreConsolidationTest
+[INFO] Running pt.psoft.g1.psoftg1.genremanagement.model.GenreTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s - in pt.psoft.g1.psoftg1.genremanagement.model.GenreTest
+[INFO] Running pt.psoft.g1.psoftg1.inventorymanagement.BookCopyInventoryIntegrationTest
+[... 10 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 4954 lines of application output omitted ...]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.693 s - in pt.psoft.g1.psoftg1.inventorymanagement.BookCopyInventoryIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopyTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in pt.psoft.g1.psoftg1.inventorymanagement.model.BookCopyTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.events.CatalogEventsOutboxIntegrationTest
+[... 11 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 4730 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.926 s - in pt.psoft.g1.psoftg1.shared.events.CatalogEventsOutboxIntegrationTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.events.CatalogSnapshotRequestConsumerTest
+[... 6 lines of application output omitted ...]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s - in pt.psoft.g1.psoftg1.shared.events.CatalogSnapshotRequestConsumerTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.ForbiddenNameTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in pt.psoft.g1.psoftg1.shared.model.ForbiddenNameTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.NameTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in pt.psoft.g1.psoftg1.shared.model.NameTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.PhotoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s - in pt.psoft.g1.psoftg1.shared.model.PhotoTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.StringUtilsCustomTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s - in pt.psoft.g1.psoftg1.shared.model.StringUtilsCustomTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.outbox.OutboxRelayTest
+[... 3 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s - in pt.psoft.g1.psoftg1.shared.outbox.OutboxRelayTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.release.ReleaseAudienceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s - in pt.psoft.g1.psoftg1.shared.release.ReleaseAudienceTest
+[INFO]
+[INFO] Results:
+[INFO]
+[WARNING] Tests run: 236, Failures: 0, Errors: 0, Skipped: 1
+[INFO]
+[INFO]
+[INFO] --- pitest:1.15.8:mutationCoverage (pitest-mutation-coverage) @ LMSBooks ---
+[INFO] Root dir is : C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[INFO] Found plugin : Default csv report plugin
+[INFO] Found plugin : Default xml report plugin
+[INFO] Found plugin : Default html report plugin
+[INFO] Found plugin : Static initializer code detector plugin
+[INFO] Found plugin : Excluded annotations plugin
+[INFO] Found plugin : Try with resources filter
+[INFO] Found plugin : Inlined finally block filter plugin
+[INFO] Found plugin : Implicit null check filter
+[INFO] Found plugin : Method reference null check filter
+[INFO] Found plugin : For each loop filter
+[INFO] Found plugin : Enum junk filter
+[INFO] Found plugin : Record junk mutation filter
+[INFO] Found plugin : String switch filter
+[INFO] Found plugin : Assertions filter
+[INFO] Found plugin : Enum switch filter
+[INFO] Found plugin : Logging calls filter
+[INFO] Found plugin : Infinite for loop filter
+[INFO] Found plugin : Long running iterator loop filter
+[INFO] Found plugin : For loop counter filter
+[INFO] Found plugin : Kotlin junk mutations filter
+[INFO] Found plugin : Groovy junk mutations filter
+[INFO] Found plugin : Max mutations per class limit
+[INFO] Found plugin : Equals shortcut equivalent mutant filter
+[INFO] Found plugin : Trivial return vals equivalence filter
+[INFO] Found plugin : Filters mutants with line number <= 1
+[INFO] Found plugin : Division by one equivalent mutant filter
+[INFO] Found plugin : Lombok junk mutations filter
+[INFO] Found plugin : Filter mutations to defensive return wrappers such as unmodifiableCollection
+[INFO] Found plugin : Mutant export plugin
+[INFO] Found plugin : Auto add java.awt.headless=true to keep keyboard focus on Mac OS
+[INFO] Found plugin : Auto set number of threads based on machine
+[INFO] Found plugin : Default build verifier
+[INFO] Found plugin : Detect missing JUnit5 plugin
+[INFO] Found plugin : Detect missing TestNG plugin
+[INFO] Found plugin : Detect missing kotlin plugin
+[INFO] Found plugin : Detect missing spring plugin
+[INFO] Found plugin : Default coverage exporter
+[INFO] Found shared classpath plugin : Default mutation engine
+[INFO] Found shared classpath plugin : JUnit 5 test framework support
+[INFO] Found shared classpath plugin : JUnit plugin
+[INFO] Available mutators : EXPERIMENTAL_ARGUMENT_PROPAGATION,FALSE_RETURNS,TRUE_RETURNS,CONDITIONALS_BOUNDARY,CONSTRUCTOR_CALLS,EMPTY_RETURNS,INCREMENTS,INLINE_CONSTS,INVERT_NEGS,MATH,NEGATE_CONDITIONALS,NON_VOID_METHOD_CALLS,NULL_RETURNS,PRIMITIVE_RETURNS,REMOVE_CONDITIONALS_EQUAL_IF,REMOVE_CONDITIONALS_EQUAL_ELSE,REMOVE_CONDITIONALS_ORDER_IF,REMOVE_CONDITIONALS_ORDER_ELSE,VOID_METHOD_CALLS,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER,EXPERIMENTAL_MEMBER_VARIABLE,EXPERIMENTAL_NAKED_RECEIVER,REMOVE_INCREMENTS,EXPERIMENTAL_SWITCH,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER
+[INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
+[INFO] Adding org.pitest:pitest to SUT classpath
+[INFO] Auto adding org.junit.platform:junit-platform-launcher:jar:1.10.2 < central (https://repo.maven.apache.org/maven2, default, releases) to classpath.
+[INFO] Mutating from C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\classes
+[INFO] Replacing properties in argLine -javaagent:C:\\WINDOWS\\system32\\config\\systemprofile\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\lms-books-ci\\Projeto_2\\services\\lms-books\\target\\jacoco.exec
+14:28:16 PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+14:28:17 PIT >> INFO : Created 22 mutation test units in pre scan
+14:28:17 PIT >> INFO : MINION : Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+14:28:18 PIT >> INFO : Sending 48 test classes to minion
+14:28:18 PIT >> INFO : Sent tests to minion
+/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-14:28:21 PIT >> INFO : Calculated coverage in 4 seconds.
+14:28:21 PIT >> INFO : Created 20 mutation test units
+/-\|/-\|/-\|/-\|/-\|14:28:46 PIT >> INFO : Completed in 30 seconds
+================================================================================
+- Mutators
+================================================================================
+> org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
+>> Generated 2 Killed 0 (0%)
+> KILLED 0 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 2
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+>> Generated 11 Killed 10 (91%)
+> KILLED 10 SURVIVED 1 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+>> Generated 34 Killed 24 (71%)
+> KILLED 24 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 10
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+>> Generated 17 Killed 12 (71%)
+> KILLED 12 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 5
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+>> Generated 22 Killed 19 (86%)
+> KILLED 19 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 3
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+>> Generated 16 Killed 14 (88%)
+> KILLED 14 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 2
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
+>> Generated 10 Killed 7 (70%)
+> KILLED 7 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 3
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+>> Generated 49 Killed 36 (73%)
+> KILLED 36 SURVIVED 1 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 12
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator
+>> Generated 116 Killed 95 (82%)
+> KILLED 95 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 21
+--------------------------------------------------------------------------------
+================================================================================
+- Timings
+================================================================================
+> pre-scan for mutations : < 1 second
+> scan classpath : < 1 second
+> coverage and dependency analysis : 3 seconds
+> build mutation tests : < 1 second
+> run mutation analysis : 24 seconds
+--------------------------------------------------------------------------------
+> Total  : 29 seconds
+--------------------------------------------------------------------------------
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 334/413 (81%)
+>> Generated 277 mutations Killed 217 (78%)
+>> Mutations with no coverage 58. Test strength 99%
+>> Ran 300 tests (1.08 tests per mutation)
+Enhanced functionality available at https://www.arcmutate.com/
+!! The following issues were detected during the run !!
+Project uses Spring, but the Arcmutate Spring plugin is not present (https://docs.arcmutate.com/docs/spring.html)
+[INFO]
+[INFO] --- jar:3.2.0:jar (default-jar) @ LMSBooks ---
+[INFO] Building jar: C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\LMSBooks-2.0.2.jar
+[INFO]
+[INFO] --- spring-boot:3.2.5:repackage (repackage) @ LMSBooks ---
+[INFO] Layout: ZIP
+[INFO] Replacing main artifact C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\LMSBooks-2.0.2.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\LMSBooks-2.0.2.jar.original
+[INFO]
+[INFO] --- failsafe:3.0.0-M9:integration-test (default) @ LMSBooks ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Running CDC.consumer.BooksCDCConsumerIT
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.957 s - in CDC.consumer.BooksCDCConsumerIT
+[INFO] Running CDC.producer.BooksProducerCDCIT
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a BOOK_CREATED event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsBookCreated(List)
+[... 1 lines of application output omitted ...]
+            Please note: we are tracking events anonymously to gather important usage statistics like JVM version
+            and operating system. To disable tracking, set the 'pact_do_not_track' system property or environment
+            variable to 'true'.
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 9 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a BOOK_UPDATED event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsBookUpdated(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 8 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a BookCopyAdded event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsCopyAdded(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 7 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a BookCopyMarkedLost event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsCopyMarkedLost(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 6 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a BookCopyStatusChanged event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsCopyStatusChanged(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 5 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a FeatureReleaseChanged event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsFeatureReleaseChanged(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 4 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  a GenreConsolidated event
+  Test Name: CDC.consumer.LibraryActivityCDCDefinitionTest.renamesTheConsolidatedGenreInTheInterests(List)
+    generates a message which
+[... 1 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 3 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  an AuthorCreated event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsAuthorCreated(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 2 lines of application output omitted ...]
+Verifying a pact between lms-books-query
+  [Using File target\pacts\lms-books-query-lms-books.json]
+  an AuthorUpdated event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsAuthorUpdated(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.26 s - in CDC.producer.BooksProducerCDCIT
+[INFO] Running CDC.producer.QueryProducerCDCIT
+Verifying a pact between lms-books and lms-books-query
+  [Using File target\pacts\lms-books-lms-books-query.json]
+  a CatalogSnapshotRequested event
+  Test Name: CDC.consumer.SnapshotRequestCDCDefinitionTest.republishesTheCatalogue(List)
+    generates a message which
+[... 2 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.295 s - in CDC.producer.QueryProducerCDCIT
+[INFO] Running pt.psoft.g1.psoftg1.bookmanagement.BookExternalInfoIT
+[... 2 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 4224 lines of application output omitted ...]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.992 s - in pt.psoft.g1.psoftg1.bookmanagement.BookExternalInfoIT
+[... 5 lines of application output omitted ...]
+  Server Version: 29.10.1
+  API Version: 1.57
+  Operating System: Docker Desktop
+  Total Memory: 6859 MB
+  Labels:
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[... 9 lines of application output omitted ...]
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.CatalogQuerySideIT
+[... 13 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 2053 lines of application output omitted ...]
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.555 s - in pt.psoft.g1.psoftg1.catalogquery.CatalogQuerySideIT
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.LibraryStatisticsIT
+[... 5 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 2060 lines of application output omitted ...]
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.864 s - in pt.psoft.g1.psoftg1.catalogquery.LibraryStatisticsIT
+[INFO] Running pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListenerIT
+[... 48 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 69 lines of application output omitted ...]
+ at [Source: UNKNOWN; byte offset: #UNKNOWN] (through reference chain: pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload["authorNumber"])
+[... 72 lines of application output omitted ...]
+ at [Source: UNKNOWN; byte offset: #UNKNOWN] (through reference chain: pt.psoft.g1.psoftg1.shared.events.AuthorEventPayload["authorNumber"])
+[... 42 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.379 s - in pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListenerIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.0.0-M9:verify (default) @ LMSBooks ---
+[INFO]
+[INFO] --- jacoco:0.8.11:report (report) @ LMSBooks ---
+[INFO] Loading execution data file C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\jacoco.exec
+[INFO] Analyzed bundle 'LMSBooks' with 174 classes
+[INFO]
+[INFO] >>> spotbugs:4.8.3.1:check (spotbugs-check) > :spotbugs @ LMSBooks >>>
+[INFO]
+[INFO] --- spotbugs:4.8.3.1:spotbugs (spotbugs) @ LMSBooks ---
+[INFO] Fork Value is true
+     [java] Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Done SpotBugs Analysis....
+[INFO]
+[INFO] <<< spotbugs:4.8.3.1:check (spotbugs-check) < :spotbugs @ LMSBooks <<<
+[INFO]
+[INFO]
+[INFO] --- spotbugs:4.8.3.1:check (spotbugs-check) @ LMSBooks ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:33 min
+[INFO] Finished at: 2026-12-30T14:30:41Z
+[INFO] ------------------------------------------------------------------------
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+Post stage
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[Pipeline] {
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] fileExists
+[Pipeline] recordCoverage
+[Coverage] Recording coverage results
+[Coverage] Creating parser for JaCoCo Coverage Reports
+[Coverage] Searching for all files in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books' that match the pattern 'target/site/jacoco/jacoco.xml'
+[Coverage] Traversing of symbolic links: enabled
+[Coverage] -> found 1 file
+[Coverage] Successfully parsed file 'C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/target/site/jacoco/jacoco.xml'
+[Coverage] Module Coverage: 100.00% (1/1)
+[Coverage] Package Coverage: 97.30% (36/37)
+[Coverage] File Coverage: 92.11% (140/152)
+[Coverage] Class Coverage: 93.10% (162/174)
+[Coverage] Method Coverage: 67.38% (915/1358)
+[Coverage] Line Coverage: 80.58% (2850/3537)
+[Coverage] Branch Coverage: 33.22% (981/2953)
+[Coverage] Instruction Coverage: 61.18% (15559/25433)
+[Coverage] Lines of Code: 3537
+[Coverage] Cyclomatic Complexity: 2841
+[Coverage] Successfully processed file 'target\site\jacoco\jacoco.xml'
+[Coverage] Resolving source code files...
+[Coverage] Searching for source code files in:
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/target/generated-sources/annotations
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/main/java
+[Coverage] -> resolved absolute paths for all 174 source files
+[Coverage] Making paths of 174 source code files relative to workspace root...
+[Checks API] No suitable checks publisher found.
+[Coverage] Obtaining result action of reference build
+[Coverage] Reference build recorder is not configured
+[Coverage] -> Found no reference build
+[Coverage] No quality gates have been set - skipping
+[Coverage] Storing source code files...
+[Coverage] Zipping 174 source files on agent
+[Coverage] -> finished zipping successfully
+[Coverage] -> zipping sources from folder 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\coverage-sources-.tmp16732756426997671861\unit-coverage' as 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\coverage-sources-unit-coverage.zip'
+[Coverage] -> deleted temporary source folder 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\coverage-sources-.tmp16732756426997671861'
+[Coverage] Copying zipped sources from agent to build folder
+[Coverage] -> extracting...
+[Coverage] -> done
+[Coverage] Deleting source code files of build #17
+[Coverage] Finished coverage processing - adding the action to the build...
+[Pipeline] fileExists
+[Pipeline] echo
+Notice: target/site/jacoco-it/jacoco.xml not found, 'Cobertura: testes de integração' not recorded.
+[Pipeline] fileExists
+[Pipeline] recordCoverage
+[Coverage] Recording coverage results
+[Coverage] Creating parser for PIT Mutation Testing Reports
+[Coverage] Searching for all files in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books' that match the pattern 'target/pit-reports/mutations.xml'
+[Coverage] Traversing of symbolic links: enabled
+[Coverage] -> found 1 file
+[Coverage] Successfully parsed file 'C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/target/pit-reports/mutations.xml'
+[Coverage] Module Coverage: 100.00% (1/1)
+[Coverage] Package Coverage: 100.00% (7/7)
+[Coverage] File Coverage: 95.00% (19/20)
+[Coverage] Class Coverage: 95.00% (19/20)
+[Coverage] Method Coverage: 80.19% (85/106)
+[Coverage] Line Coverage: 80.20% (162/202)
+[Coverage] Mutation Coverage: 78.34% (217/277)
+[Coverage] Test Strength: 99.09% (217/219)
+[Coverage] Lines of Code: 202
+[Coverage] Successfully processed file 'target\pit-reports\mutations.xml'
+[Coverage] Resolving source code files...
+[Coverage] Searching for source code files in:
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/target/generated-sources/annotations
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-books-ci/Projeto_2/services/lms-books/src/main/java
+[Coverage] -> resolved absolute paths for all 20 source files
+[Coverage] Making paths of 20 source code files relative to workspace root...
+[Checks API] No suitable checks publisher found.
+[Coverage] Obtaining result action of reference build
+[Coverage] Reference build recorder is not configured
+[Coverage] -> Found no reference build
+[Coverage] No quality gates have been set - skipping
+[Coverage] Storing source code files...
+[Coverage] Zipping 20 source files on agent
+[Coverage] -> finished zipping successfully
+[Coverage] -> zipping sources from folder 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\coverage-sources-.tmp5960424823291741765\mutation' as 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\coverage-sources-mutation.zip'
+[Coverage] -> deleted temporary source folder 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\coverage-sources-.tmp5960424823291741765'
+[Coverage] Copying zipped sources from agent to build folder
+[Coverage] -> extracting...
+[Coverage] -> done
+[Coverage] Deleting source code files of build #17
+[Coverage] Finished coverage processing - adding the action to the build...
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Contracts)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] fileExists
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] echo
+>>> Publishing 6 pact(s) of lms-books as version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 (branch main)
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD -v "C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\pacts:/pacts" pactfoundation/pact-cli:1.5.0.5 pact-broker publish /pacts --consumer-app-version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --branch main --build-url http://localhost:8080/job/lms-books-ci/18/
+Created lms-books version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 with branch main
+Pact successfully published for lms-books version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 and provider lms-books-query.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-books/version/37c7cdf2792caee1f95a0217c3c6caf9df48d199
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-books-query pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+Pact successfully published for lms-books version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 and provider lms-lendings.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books/version/37c7cdf2792caee1f95a0217c3c6caf9df48d199
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-lendings pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+Pact successfully published for lms-books version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 and provider lms-readers.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books/version/37c7cdf2792caee1f95a0217c3c6caf9df48d199
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-readers pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+Created lms-books-query version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 with branch main
+Pact successfully published for lms-books-query version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 and provider lms-books.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-books-query/version/37c7cdf2792caee1f95a0217c3c6caf9df48d199
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied), contract_requiring_verification_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-books pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+Pact successfully published for lms-books-query version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 and provider lms-lendings.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books-query/version/37c7cdf2792caee1f95a0217c3c6caf9df48d199
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-lendings pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+Pact successfully published for lms-books-query version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 and provider lms-readers.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books-query/version/37c7cdf2792caee1f95a0217c3c6caf9df48d199
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-readers pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] echo
+>>> Verifying lms-books as provider against the broker: BooksProducerFromPactBrokerCDCIT, QueryProducerFromPactBrokerCDCIT
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books>mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=BooksProducerFromPactBrokerCDCIT,QueryProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=37c7cdf2792caee1f95a0217c3c6caf9df48d199 -Dpact.provider.branch=main
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< pt.ipp.isep:LMSBooks >------------------------
+[INFO] Building LMSBooks 2.0.2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- failsafe:3.0.0-M9:integration-test (default-cli) @ LMSBooks ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Running CDC.producer.BooksProducerFromPactBrokerCDCIT
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a BOOK_CREATED event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsBookCreated(List)
+[... 1 lines of application output omitted ...]
+            Please note: we are tracking events anonymously to gather important usage statistics like JVM version
+            and operating system. To disable tracking, set the 'pact_do_not_track' system property or environment
+            variable to 'true'.
+    generates a message which
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 9 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a BOOK_UPDATED event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsBookUpdated(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 8 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a BookCopyAdded event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsCopyAdded(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 7 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a BookCopyMarkedLost event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsCopyMarkedLost(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 6 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a BookCopyStatusChanged event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsCopyStatusChanged(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 5 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a FeatureReleaseChanged event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsFeatureReleaseChanged(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 4 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  a GenreConsolidated event
+  Test Name: CDC.consumer.LibraryActivityCDCDefinitionTest.renamesTheConsolidatedGenreInTheInterests(List)
+    generates a message which
+[... 1 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 3 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  an AuthorCreated event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsAuthorCreated(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 2 lines of application output omitted ...]
+Verifying a pact between lms-books-query (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzcmcD1mYWxzZQ]
+  an AuthorUpdated event
+  Test Name: CDC.consumer.BooksCDCDefinitionTest.readsAuthorUpdated(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a BOOK_CREATED event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.replicatesANewBook(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 6 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a BOOK_UPDATED event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.replicatesABookChange(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 5 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a BookCopyAdded event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.replicatesANewCopy(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 4 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a BookCopyMarkLostFailed event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.failsTheSagaWhenTheCopyIsRefused(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 3 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a BookCopyMarkedLost event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.confirmsTheLostCopyAndReplicatesIt(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 2 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a BookCopyStatusChanged event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.replicatesACopyStatus(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+Verifying a pact between lms-readers (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzUmcD1mYWxzZQ]
+  a GenreConsolidationCancelled event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.compensatesGenreConsolidationOnCancellation(List)
+    generates a message which
+[... 1 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 2 lines of application output omitted ...]
+Verifying a pact between lms-readers (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzUmcD1mYWxzZQ]
+  a GenreConsolidationRequested event
+  Test Name: CDC.consumer.BooksEventsCDCDefinitionTest.consolidatesReaderGenreInterestsAndEnqueuesReply(List)
+    generates a message which
+[... 1 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.44 s - in CDC.producer.BooksProducerFromPactBrokerCDCIT
+[INFO] Running CDC.producer.QueryProducerFromPactBrokerCDCIT
+Verifying a pact between lms-books (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books-query
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books-query/consumer/lms-books/pact-version/726af2e0629065a82d0579addedccf7a3a5a2a76 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books-query from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books-query/consumer/lms-books/pact-version/726af2e0629065a82d0579addedccf7a3a5a2a76/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzYmcD1mYWxzZQ]
+  a CatalogSnapshotRequested event
+  Test Name: CDC.consumer.SnapshotRequestCDCDefinitionTest.republishesTheCatalogue(List)
+    generates a message which
+[... 2 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+Verifying a pact between lms-lendings (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books-query
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books-query from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzQmcD1mYWxzZQ]
+  a LibrarySnapshotRequested event
+  Test Name: CDC.consumer.LibrarySnapshotCDCDefinitionTest.publishesTheHistory(List)
+    generates a message which
+[... 2 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+Verifying a pact between lms-readers (37c7cdf2792caee1f95a0217c3c6caf9df48d199) and lms-books-query
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/ca48d7695b509ec6f6035d48528ca637b97f4b26 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+    2) This pact has previously been successfully verified by a version of lms-books-query from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/ca48d7695b509ec6f6035d48528ca637b97f4b26/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MzUmcD1mYWxzZQ]
+  a LibrarySnapshotRequested event
+  Test Name: CDC.consumer.LibrarySnapshotCDCDefinitionTest.publishesTheReaders(List)
+    generates a message which
+[... 2 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.373 s - in CDC.producer.QueryProducerFromPactBrokerCDCIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.0.0-M9:verify (default-cli) @ LMSBooks ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.428 s
+[INFO] Finished at: 2026-12-30T14:31:04Z
+[INFO] ------------------------------------------------------------------------
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Container Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker version
+Client: Docker Engine - Community
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4
+ Git commit:        c48360f
+ Built:             Tue Nov 24 19:49:13 2026
+ OS/Arch:           windows/amd64
+ Context:           default
+Server: Docker Desktop 4.101.0 (247714)
+ Engine:
+  Version:          29.10.1
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.4
+  Git commit:       54cd494
+  Built:            Tue Nov 24 19:44:43 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books>docker build -t ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf --label org.opencontainers.image.revision=37c7cdf2792caee1f95a0217c3c6caf9df48d199 --label org.opencontainers.image.version=2.0.2 --label org.opencontainers.image.title=lms-books --label org.opencontainers.image.source=https://github.com/RafaelBrandao04/psoft-project-2026-1 --label pt.isep.psoft.ci.build=lms-books-ci-18 .
+#0 building with "default" instance using docker driver
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.05kB 0.0s done
+#1 DONE 0.1s
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.5_11-jre-alpine
+#2 DONE 0.7s
+#3 [internal] load .dockerignore
+#3 transferring context: 193B 0.0s done
+#3 DONE 0.1s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [layers 1/4] FROM docker.io/library/eclipse-temurin:21.0.5_11-jre-alpine@sha256:decee204b9a1eb333c364ba4d859a6b1380eb13f0980d2acfd65c09fee53a48a
+#5 resolve docker.io/library/eclipse-temurin:21.0.5_11-jre-alpine@sha256:decee204b9a1eb333c364ba4d859a6b1380eb13f0980d2acfd65c09fee53a48a 0.0s done
+#5 DONE 0.0s
+#4 [internal] load build context
+#4 transferring context: 118.37MB 0.8s done
+#4 DONE 0.8s
+#6 [layers 2/4] WORKDIR /build
+#6 CACHED
+#7 [layers 3/4] COPY target/LMSBooks-*.jar app.jar
+#7 DONE 1.4s
+#8 [layers 4/4] RUN java -Djarmode=layertools -jar app.jar extract
+#8 DONE 2.8s
+#9 [stage-1 5/7] COPY --from=layers /build/spring-boot-loader/ ./
+#9 CACHED
+#10 [stage-1 2/7] RUN addgroup -S lms && adduser -S -G lms lms && mkdir /uploads && chown lms:lms /uploads
+#10 CACHED
+#11 [stage-1 3/7] WORKDIR /app
+#11 CACHED
+#12 [stage-1 4/7] COPY --from=layers /build/dependencies/ ./
+#12 CACHED
+#13 [stage-1 6/7] COPY --from=layers /build/snapshot-dependencies/ ./
+#13 CACHED
+#14 [stage-1 7/7] COPY --from=layers /build/application/ ./
+#14 DONE 0.2s
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.2s done
+#15 exporting manifest sha256:fe706a244ffbd4a000512a2fcea8b1edeb1a021ceff68079f655f6d6e0e4c302 0.0s done
+#15 exporting config sha256:f885b50b74ea82b6fcfb3519f1394d64cb594132061efdb38485bd9c6ea2fe62 0.0s done
+#15 exporting attestation manifest sha256:2bdb01670dbc111d07babd1f8ca2b945c3417137738edf8a7d9e88fc8d96b6fa 0.0s done
+#15 exporting manifest list sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+#15 exporting manifest list sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6 0.0s done
+#15 naming to ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf done
+#15 unpacking to ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf 0.1s done
+#15 DONE 0.5s
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker run --rm --entrypoint java ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf -version
+openjdk version "21.0.5" 2024-10-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.5+11 (build 21.0.5+11-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sharing)
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker run --rm --entrypoint ls ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf -l /app/META-INF/build-info.properties
+-rw-r--r-- 1 root root 190 Dec 30 14:26 /app/META-INF/build-info.properties
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] echo
+>>> Built ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf (sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6) from commit 37c7cdf2792caee1f95a0217c3c6caf9df48d199
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Publish Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker push ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf
+The push refers to repository [ghcr.io/rafaelbrandao04/lms-books]
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Waiting
+44136fa355b3: Waiting
+1f3e46996e29: Layer already exists
+b993f9652cd4: Waiting
+5659b39bd49d: Waiting
+57fadea246b3: Waiting
+b993f9652cd4: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Layer already exists
+57fadea246b3: Waiting
+44136fa355b3: Already exists
+fde96ae108e0: Waiting
+fde96ae108e0: Waiting
+b993f9652cd4: Layer already exists
+c60b2ad13be1: Waiting
+972cc5ad09fa: Waiting
+57fadea246b3: Waiting
+972cc5ad09fa: Waiting
+84fcc366184e: Waiting
+fde96ae108e0: Layer already exists
+dd97dd561e5e: Waiting
+c60b2ad13be1: Layer already exists
+dd97dd561e5e: Waiting
+972cc5ad09fa: Waiting
+84fcc366184e: Waiting
+a2048736c2ca: Waiting
+dd97dd561e5e: Waiting
+972cc5ad09fa: Layer already exists
+84fcc366184e: Waiting
+c45418bebab5: Waiting
+4f4fb700ef54: Waiting
+84fcc366184e: Layer already exists
+a2048736c2ca: Waiting
+dd97dd561e5e: Layer already exists
+a2048736c2ca: Layer already exists
+c45418bebab5: Waiting
+4f4fb700ef54: Waiting
+c45418bebab5: Waiting
+4f4fb700ef54: Layer already exists
+c45418bebab5: Waiting
+c45418bebab5: Waiting
+57fadea246b3: Pushed
+c45418bebab5: Pushed
+2.0.2-37c7cdf: digest: sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6 size: 856
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker image rm ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf
+Untagged: ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf
+Deleted: sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker pull ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6: Pulling from rafaelbrandao04/lms-books
+b993f9652cd4: Pulling fs layer
+c45418bebab5: Pulling fs layer
+fde96ae108e0: Pulling fs layer
+c60b2ad13be1: Pulling fs layer
+972cc5ad09fa: Pulling fs layer
+84fcc366184e: Pulling fs layer
+dd97dd561e5e: Pulling fs layer
+a2048736c2ca: Pulling fs layer
+5659b39bd49d: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+1f3e46996e29: Pulling fs layer
+c60b2ad13be1: Already exists
+972cc5ad09fa: Already exists
+84fcc366184e: Already exists
+dd97dd561e5e: Already exists
+a2048736c2ca: Already exists
+4f4fb700ef54: Already exists
+b993f9652cd4: Already exists
+1f3e46996e29: Already exists
+5659b39bd49d: Already exists
+c45418bebab5: Already exists
+fde96ae108e0: Already exists
+44136fa355b3: Already exists
+c45418bebab5: Pull complete
+57fadea246b3: Download complete
+Digest: sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+Status: Downloaded newer image for ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker tag ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6 ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf
+[Pipeline] echo
+>>> Pull check OK: ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6 has the same image ID as the build (sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6).
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci>docker logout ghcr.io
+Removing login credentials for ghcr.io
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] echo
+>>> Published ghcr.io/rafaelbrandao04/lms-books:2.0.2-37c7cdf
+service=lms-books
+image=ghcr.io/rafaelbrandao04/lms-books
+tag=2.0.2-37c7cdf
+digest=sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+ref=ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6
+version=2.0.2
+commit=37c7cdf2792caee1f95a0217c3c6caf9df48d199
+job=lms-books-ci
+build=18
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] echo
+>>> lms-books: ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6 (tag 2.0.2-37c7cdf, commit 37c7cdf2792caee1f95a0217c3c6caf9df48d199)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

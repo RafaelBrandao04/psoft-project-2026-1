@@ -1,0 +1,265 @@
+{
+  "suite": "post-deploy-validation",
+  "environment": "production",
+  "service_target": "lms-books",
+  "gateway_url": "http://127.0.0.1:8400",
+  "expected_commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e",
+  "started_at": "2026-12-30T17:40:13.751023+00:00",
+  "total_duration_ms": 3172.0,
+  "total_checks": 19,
+  "passed": 19,
+  "failed": 0,
+  "status": "PASSED",
+  "checks": [
+    {
+      "name": "readiness#1",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 47.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8401/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8401/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info#1",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 15.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=fe3eee9a4f48",
+      "details": {
+        "url": "http://127.0.0.1:8401/actuator/info",
+        "artifact": "LMSBooks",
+        "version": "2.0.2",
+        "commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e",
+        "role": "command"
+      }
+    },
+    {
+      "name": "readiness#2",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8402/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8402/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info#2",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 31.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=fe3eee9a4f48",
+      "details": {
+        "url": "http://127.0.0.1:8402/actuator/info",
+        "artifact": "LMSBooks",
+        "version": "2.0.2",
+        "commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e",
+        "role": "command"
+      }
+    },
+    {
+      "name": "readiness#3",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 0.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8403/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8403/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info#3",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=fe3eee9a4f48",
+      "details": {
+        "url": "http://127.0.0.1:8403/actuator/info",
+        "artifact": "LMSBooks",
+        "version": "2.0.2",
+        "commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e",
+        "role": "query"
+      }
+    },
+    {
+      "name": "readiness#4",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 31.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8404/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8404/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info#4",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 47.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=fe3eee9a4f48",
+      "details": {
+        "url": "http://127.0.0.1:8404/actuator/info",
+        "artifact": "LMSBooks",
+        "version": "2.0.2",
+        "commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e",
+        "role": "query"
+      }
+    },
+    {
+      "name": "auth_login_librarian",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 562.0,
+      "message": "LIBRARIAN JWT issued (HTTP 200)",
+      "details": {
+        "http_status": 200
+      }
+    },
+    {
+      "name": "auth_login_reader",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 500.0,
+      "message": "READER JWT issued (HTTP 200)",
+      "details": {
+        "http_status": 200
+      }
+    },
+    {
+      "name": "books_unauthenticated_401",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 63.0,
+      "message": "OK (4 probe(s), http=401, max=47.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books",
+        "probes": 4,
+        "http_status": 401,
+        "max_probe_ms": 47.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_list_contract",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 578.0,
+      "message": "OK (4 probe(s), http=200, max=297.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books?title=",
+        "probes": 4,
+        "http_status": 200,
+        "max_probe_ms": 297.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_detail_etag",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 125.0,
+      "message": "OK (4 probe(s), http=200, max=47.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books/9789720706386",
+        "probes": 4,
+        "http_status": 200,
+        "max_probe_ms": 47.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_search_query",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 469.0,
+      "message": "OK (4 probe(s), http=200, max=250.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books/search",
+        "probes": 4,
+        "http_status": 200,
+        "max_probe_ms": 250.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_copies_librarian_200",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 109.0,
+      "message": "OK (4 probe(s), http=200, max=46.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books/9789720706386/copies",
+        "probes": 4,
+        "http_status": 200,
+        "max_probe_ms": 46.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "authors_list_contract",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 94.0,
+      "message": "OK (4 probe(s), http=200, max=47.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/authors?name=",
+        "probes": 4,
+        "http_status": 200,
+        "max_probe_ms": 47.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_command_rf1_route_404",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 312.0,
+      "message": "OK (4 probe(s), http=404, max=140.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/genres/consolidations/00000000-0000-0000-0000-000000000000",
+        "probes": 4,
+        "http_status": 404,
+        "max_probe_ms": 140.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_command_reader_403",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 94.0,
+      "message": "OK (4 probe(s), http=403, max=31.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books/9780000000002/copies",
+        "probes": 4,
+        "http_status": 403,
+        "max_probe_ms": 31.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "books_copies_reader_403",
+      "service": "lms-books",
+      "passed": true,
+      "duration_ms": 63.0,
+      "message": "OK (4 probe(s), http=403, max=31.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8400/api/books/9789720706386/copies",
+        "probes": 4,
+        "http_status": 403,
+        "max_probe_ms": 31.0,
+        "max_latency_ms": 2000.0
+      }
+    }
+  ]
+}

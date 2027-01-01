@@ -1,0 +1,846 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/promotion/lms-authnusers.Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Candidate)
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd
+[Pipeline] {
+[Pipeline] script
+[Pipeline] {
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision f2bbe1e208f4283cccbbd45423e2b734d02990e6 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f f2bbe1e208f4283cccbbd45423e2b734d02990e6 # timeout=10
+Commit message: "docs(p2): promoções do lms-books e do lms-authnusers e ambiente de produção no Jenkins do grupo - refs #44 #43 #46"
+ > git.exe rev-list --no-walk f2bbe1e208f4283cccbbd45423e2b734d02990e6 # timeout=10
+[Pipeline] load
+[Pipeline] { (Projeto_2/infra/promotion/promotion.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] load
+[Pipeline] { (Projeto_2/ci/service-pipeline.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.candidate
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] copyArtifacts
+Copied 1 artifact from "lms-authnusers-ci" build number 12
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] echo
+>>> Candidate: `0.0.1-SNAPSHOT-a5cb82f` (`ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba`), commit `a5cb82f03bb142aca6ce00dfffea9e1148d28dab`, from lms-authnusers-ci #12
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Development)
+[Pipeline] timeout
+Timeout set to expire in 1 hr 0 min
+[Pipeline] {
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd
+[Pipeline] {
+[Pipeline] script
+[Pipeline] {
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision f2bbe1e208f4283cccbbd45423e2b734d02990e6 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f f2bbe1e208f4283cccbbd45423e2b734d02990e6 # timeout=10
+Commit message: "docs(p2): promoções do lms-books e do lms-authnusers e ambiente de produção no Jenkins do grupo - refs #44 #43 #46"
+[Pipeline] lock
+Trying to acquire lock on [Resource: lms-environments]
+Resource [lms-environments] did not exist. Created.
+Lock acquired on [Resource: lms-environments] at 2026-12-30T15:50:39+0000 after 0:00:00, resources: [lms-environments]
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-dev] 15:50:47Z Secrets: the 13 exist
+[lms-dev] 15:50:47Z Deploying ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6, ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba, ghcr.io/rafaelbrandao04/lms-readers@sha256:de6702ce2b93bf7fe85e31e622a9828d545edf833d41a158d803bfb7a7dc5497, ghcr.io/rafaelbrandao04/lms-lendings@sha256:3f3e5b28d1be38626c19e51100d7dfdafa26529899e601cad95ffa3b1bdb9c1c
+[lms-dev] 15:51:28Z Ready in 43 s: http://localhost:8200
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] echo
+>>> development: created with the versions of production
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment development
+Recorded deployment of lms-books version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment development
+Recorded deployment of lms-books-query version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version a5cb82f03bb142aca6ce00dfffea9e1148d28dab --environment development
+Recorded deployment of lms-authnusers version a5cb82f03bb142aca6ce00dfffea9e1148d28dab to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-readers --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment development
+Recorded deployment of lms-readers version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-lendings --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment development
+Recorded deployment of lms-lendings version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker can-i-deploy --pacticipant lms-authnusers --version a5cb82f03bb142aca6ce00dfffea9e1148d28dab --to-environment development --retry-while-unknown 6 --retry-interval 10
+Computer says yes \o/
+CONSUMER       | C.VERSION  | PROVIDER       | P.VERSION  | SUCCESS? | RESULT#
+---------------|------------|----------------|------------|----------|--------
+lms-authnusers | a5cb82f... | lms-lendings   | 37c7cdf... | true     | 1
+lms-authnusers | a5cb82f... | lms-readers    | 37c7cdf... | true     | 2
+lms-readers    | 37c7cdf... | lms-authnusers | a5cb82f... | true     | 3
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-authnusers/pact-version/926456e134400add570cc1f3e69b6f8f371efa86/metadata/Y3ZuPWE1Y2I4MmYwM2JiMTQyYWNhNmNlMDBkZmZmZWE5ZTExNDhkMjhkYWI/verification-results/241 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-authnusers/pact-version/1f5e291c20c8618b7305d6ee44941c38fb18bda7/metadata/Y3ZuPWE1Y2I4MmYwM2JiMTQyYWNhNmNlMDBkZmZmZWE5ZTExNDhkMjhkYWI/verification-results/246 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/Y3ZuPTM3YzdjZGYyNzkyY2FlZTFmOTVhMDIxN2MzYzZjYWY5ZGY0OGQxOTk/verification-results/256 (success)
+All required verification results are published and successful
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> development: contracts compatible with what runs there
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-dev] 15:51:48Z authnusers: ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba -> ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba
+[lms-dev] 15:51:53Z lms-authnusers updated to ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] echo
+>>> Running smoke tests: env=development, service=lms-authnusers, gateway=http://127.0.0.1:8200
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>del /q "validation-reports\smoke-development-lms-authnusers.xml" "validation-reports\smoke-development-lms-authnusers.json"   2>nul  || exit /b 0
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>python Projeto_2/ci/validation/smoke_test.py --env development --service lms-authnusers --gateway-url http://127.0.0.1:8200 --retries 15 --retry-interval 2 --inject-failure none --service-url lms-authnusers=http://127.0.0.1:8201 --expected-commit a5cb82f03bb142aca6ce00dfffea9e1148d28dab --junit-xml validation-reports/smoke-development-lms-authnusers.xml --json-report validation-reports/smoke-development-lms-authnusers.json
+=== smoke-tests | env=development | service=lms-authnusers | gateway=http://127.0.0.1:8200 ===
+Expected commit: a5cb82f03bb142aca6ce00dfffea9e1148d28dab
+  [PASS] lms-authnusers :: readiness (31.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8201/actuator/health/readiness)
+  [PASS] lms-authnusers :: actuator_info (47.0 ms) - artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=a5cb82f03bb1
+  [PASS] lms-authnusers :: auth_login_librarian (578.0 ms) - POST /api/public/login -> HTTP 200 with JWT
+  [PASS] lms-authnusers :: auth_reject_unauthenticated (16.0 ms) - PATCH http://127.0.0.1:8200/api/users/me -> HTTP 401 (expected 401)
+  [PASS] lms-authnusers :: auth_reject_invalid_credentials (187.0 ms) - POST http://127.0.0.1:8200/api/public/login -> HTTP 401 (expected 401)
+  [PASS] lms-authnusers :: admin_search_requires_auth (0.0 ms) - POST http://127.0.0.1:8200/api/admin/users/search -> HTTP 401 (expected 401)
+--- Verdict: PASSED (6/6 passed, 0 failed, 859.0 ms total) ---
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version a5cb82f03bb142aca6ce00dfffea9e1148d28dab --environment development
+Recorded deployment of lms-authnusers version a5cb82f03bb142aca6ce00dfffea9e1148d28dab to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> development: `0.0.1-SNAPSHOT-a5cb82f` deployed and tested (before: `a5cb82f`)
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-dev] 15:52:14Z Containers and networks removed
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+Lock released on resource [Resource: lms-environments] at 2026-12-30T15:52:14+0000, resources: [lms-environments]
+[Pipeline] // lock
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Staging)
+[Pipeline] timeout
+Timeout set to expire in 1 hr 0 min
+[Pipeline] {
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd
+[Pipeline] {
+[Pipeline] script
+[Pipeline] {
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision f2bbe1e208f4283cccbbd45423e2b734d02990e6 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f f2bbe1e208f4283cccbbd45423e2b734d02990e6 # timeout=10
+Commit message: "docs(p2): promoções do lms-books e do lms-authnusers e ambiente de produção no Jenkins do grupo - refs #44 #43 #46"
+[Pipeline] lock
+Trying to acquire lock on [Resource: lms-environments]
+Resource [lms-environments] did not exist. Created.
+Lock acquired on [Resource: lms-environments] at 2026-12-30T15:52:16+0000 after 0:00:00, resources: [lms-environments]
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-staging] 15:52:23Z Secrets: the 13 exist
+[lms-staging] 15:52:23Z Deploying ghcr.io/rafaelbrandao04/lms-books@sha256:d67f356445b34f9b83673df7062bdbb976b130ce7036fb59e1868ed6ac2931e6, ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba, ghcr.io/rafaelbrandao04/lms-readers@sha256:de6702ce2b93bf7fe85e31e622a9828d545edf833d41a158d803bfb7a7dc5497, ghcr.io/rafaelbrandao04/lms-lendings@sha256:3f3e5b28d1be38626c19e51100d7dfdafa26529899e601cad95ffa3b1bdb9c1c
+[lms-staging] 15:53:14Z Ready in 52 s: http://localhost:8300
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] echo
+>>> staging: created with the versions of production
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment staging
+Recorded deployment of lms-books version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment staging
+Recorded deployment of lms-books-query version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version a5cb82f03bb142aca6ce00dfffea9e1148d28dab --environment staging
+Recorded deployment of lms-authnusers version a5cb82f03bb142aca6ce00dfffea9e1148d28dab to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-readers --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment staging
+Recorded deployment of lms-readers version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-lendings --version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 --environment staging
+Recorded deployment of lms-lendings version 37c7cdf2792caee1f95a0217c3c6caf9df48d199 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker can-i-deploy --pacticipant lms-authnusers --version a5cb82f03bb142aca6ce00dfffea9e1148d28dab --to-environment staging --retry-while-unknown 6 --retry-interval 10
+Computer says yes \o/
+CONSUMER       | C.VERSION  | PROVIDER       | P.VERSION  | SUCCESS? | RESULT#
+---------------|------------|----------------|------------|----------|--------
+lms-authnusers | a5cb82f... | lms-lendings   | 37c7cdf... | true     | 1
+lms-authnusers | a5cb82f... | lms-readers    | 37c7cdf... | true     | 2
+lms-readers    | 37c7cdf... | lms-authnusers | a5cb82f... | true     | 3
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-authnusers/pact-version/926456e134400add570cc1f3e69b6f8f371efa86/metadata/Y3ZuPWE1Y2I4MmYwM2JiMTQyYWNhNmNlMDBkZmZmZWE5ZTExNDhkMjhkYWI/verification-results/241 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-authnusers/pact-version/1f5e291c20c8618b7305d6ee44941c38fb18bda7/metadata/Y3ZuPWE1Y2I4MmYwM2JiMTQyYWNhNmNlMDBkZmZmZWE5ZTExNDhkMjhkYWI/verification-results/246 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/Y3ZuPTM3YzdjZGYyNzkyY2FlZTFmOTVhMDIxN2MzYzZjYWY5ZGY0OGQxOTk/verification-results/256 (success)
+All required verification results are published and successful
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> staging: contracts compatible with what runs there
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-staging] 15:53:34Z authnusers: ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba -> ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba
+[lms-staging] 15:53:39Z lms-authnusers updated to ghcr.io/rafaelbrandao04/lms-authnusers@sha256:20e223ff296f89efd7114f8e53dabb4cf676a277b182abeb42ddaacc951f02ba
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] echo
+>>> Running smoke tests: env=staging, service=lms-authnusers, gateway=http://127.0.0.1:8300
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>del /q "validation-reports\smoke-staging-lms-authnusers.xml" "validation-reports\smoke-staging-lms-authnusers.json"   2>nul  || exit /b 0
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>python Projeto_2/ci/validation/smoke_test.py --env staging --service lms-authnusers --gateway-url http://127.0.0.1:8300 --retries 15 --retry-interval 2 --inject-failure none --service-url lms-authnusers=http://127.0.0.1:8301 --service-url lms-authnusers=http://127.0.0.1:8302 --expected-commit a5cb82f03bb142aca6ce00dfffea9e1148d28dab --junit-xml validation-reports/smoke-staging-lms-authnusers.xml --json-report validation-reports/smoke-staging-lms-authnusers.json
+=== smoke-tests | env=staging | service=lms-authnusers | gateway=http://127.0.0.1:8300 ===
+Expected commit: a5cb82f03bb142aca6ce00dfffea9e1148d28dab
+  [PASS] lms-authnusers :: readiness#1 (47.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8301/actuator/health/readiness)
+  [PASS] lms-authnusers :: actuator_info#1 (15.0 ms) - artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=a5cb82f03bb1
+  [PASS] lms-authnusers :: readiness#2 (0.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8302/actuator/health/readiness)
+  [PASS] lms-authnusers :: actuator_info#2 (16.0 ms) - artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=a5cb82f03bb1
+  [PASS] lms-authnusers :: auth_login_librarian (578.0 ms) - POST /api/public/login -> HTTP 200 with JWT
+  [PASS] lms-authnusers :: auth_reject_unauthenticated (0.0 ms) - PATCH http://127.0.0.1:8300/api/users/me -> HTTP 401 (expected 401)
+  [PASS] lms-authnusers :: auth_reject_invalid_credentials (562.0 ms) - POST http://127.0.0.1:8300/api/public/login -> HTTP 401 (expected 401)
+  [PASS] lms-authnusers :: admin_search_requires_auth (63.0 ms) - POST http://127.0.0.1:8300/api/admin/users/search -> HTTP 401 (expected 401)
+--- Verdict: PASSED (8/8 passed, 0 failed, 1297.0 ms total) ---
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version a5cb82f03bb142aca6ce00dfffea9e1148d28dab --environment staging
+Recorded deployment of lms-authnusers version a5cb82f03bb142aca6ce00dfffea9e1148d28dab to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> staging: `0.0.1-SNAPSHOT-a5cb82f` deployed and tested (before: `a5cb82f`)
+[Pipeline] }
+Lock released on resource [Resource: lms-environments] at 2026-12-30T15:53:47+0000, resources: [lms-environments]
+[Pipeline] // lock
+[Pipeline] emailextrecipients
+[Pipeline] mail
+[Pipeline] echo
+>>> Notification sent with the link to Staging (http://localhost:8300)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Approval)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 2 min 0 sec
+[Pipeline] {
+[Pipeline] input
+Input requested
+Cancelling nested steps due to timeout
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] echo
+>>> Decision: **expired** after 120 s
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Production)
+[Pipeline] timeout
+Timeout set to expire in 1 hr 0 min
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // timeout
+Stage "Production" skipped due to when conditional
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd
+[Pipeline] {
+[Pipeline] script
+[Pipeline] {
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision f2bbe1e208f4283cccbbd45423e2b734d02990e6 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f f2bbe1e208f4283cccbbd45423e2b734d02990e6 # timeout=10
+Commit message: "docs(p2): promoções do lms-books e do lms-authnusers e ambiente de produção no Jenkins do grupo - refs #44 #43 #46"
+[Pipeline] lock
+Trying to acquire lock on [Resource: lms-environments]
+Resource [lms-environments] did not exist. Created.
+Lock acquired on [Resource: lms-environments] at 2026-12-30T15:55:54+0000 after 0:00:00, resources: [lms-environments]
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-staging] 15:56:09Z Containers and networks removed
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+Lock released on resource [Resource: lms-environments] at 2026-12-30T15:56:09+0000, resources: [lms-environments]
+[Pipeline] // lock
+[Pipeline] writeFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] End of Pipeline
+Finished: ABORTED

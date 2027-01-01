@@ -1,0 +1,132 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/release/beta/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision c0c29b8edfd98870ef7f03330a7f73697b2ed28f (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f c0c29b8edfd98870ef7f03330a7f73697b2ed28f # timeout=10
+Commit message: "fix(p2): builds a seguir a uma falha correm sempre e builds saltados ficam NOT_BUILT - refs #42 #51"
+ > git.exe rev-list --no-walk bd44f30ed6adf13ca67147ecaf1f74e0a6e60584 # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] copyArtifacts
+Copied 1 artifact from "lms-books-ci" build number 11
+[Pipeline] readFile
+[Pipeline] echo
+>>> Image ghcr.io/rafaelbrandao04/lms-books@sha256:6803fbcbdbb279f90cf64ec2f6f39cbbd1dc0093f488e015b132482c7f9464cf (scenario success)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Beta release)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta\Projeto_2
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta\Projeto_2>"C:\Program Files\Git\bin\bash.exe" -c "./campaigns/rollout-release/beta/run-beta.sh 'success' 'ghcr.io/rafaelbrandao04/lms-books@sha256:6803fbcbdbb279f90cf64ec2f6f39cbbd1dc0093f488e015b132482c7f9464cf' '4'"
+[beta] 2026-12-28T16:06:11Z Recreating the stack with ghcr.io/rafaelbrandao04/lms-books@sha256:6803fbcbdbb279f90cf64ec2f6f39cbbd1dc0093f488e015b132482c7f9464cf live
+[canary] 2026-12-28T16:06:11Z RECREATE=1: removing stack lmscanary and its volumes
+[canary] 2026-12-28T16:06:22Z Deploying stack lmscanary (slots with 0 replicas)
+[canary] 2026-12-28T16:06:46Z Infrastructure, gateway and lms-authnusers running
+[canary] 2026-12-28T16:06:46Z Seeding the bootstrap dataset of lms-books
+[canary] 2026-12-28T16:07:11Z Dataset seeded
+[canary] 2026-12-28T16:07:12Z Waiting for 2 replicas per role of the blue slot (6803fbcbdbb2)
+[canary] 2026-12-28T16:07:52Z Blue slot live behind the gateway
+[canary] 2026-12-28T16:07:54Z Validating the live release through the public route
+[validate] target http://localhost:8100
+[validate] PASS book 9789720706386 (200, 32 ms)
+[validate] PASS book 9789723716160 (200, 18 ms)
+[validate] PASS book 9789895612864 (200, 19 ms)
+[validate] PASS search by title (200, 182 ms)
+[validate] PASS authors by name (200, 29 ms)
+[validate] PASS unknown book (404, 27 ms)
+[validate] PASS add a copy to the probe book (201, 267 ms)
+[validate] PASS read without a token (401, 14 ms)
+[validate] PASS write as READER (403, 23 ms)
+[validate] RESULT: all checks passed
+[canary] 2026-12-28T16:07:57Z Stack lmscanary up: live slot blue, release 6803fbcbdbb2, gateway http://localhost:8100, Traefik http://localhost:8190
+[beta] 2026-12-28T16:07:57Z Run 20261228-160757_beta-success_r4 (success, release 6803fbcbdbb2, requests/min internal 120 beta 180 public 180)
+[beta] 2026-12-28T16:08:00Z Users of audience.env ready (12 registered now)
+[beta] 2026-12-28T16:08:12Z k6 started; 30 s of traffic with the release OFF
+[beta] 2026-12-28T16:08:45Z Users of audience.env ready (0 registered now)
+[beta] 2026-12-28T16:08:46Z event stage_set: OFF v1: start of the progression
+[beta] 2026-12-28T16:08:47Z event stage_applied: OFF v1 on 2 query replicas in 1793 ms
+[beta] 2026-12-28T16:08:51Z event audience_checked: OFF: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:08:51Z event stage_set: INTERNAL v2: progression OFF -> INTERNAL (criteria.env)
+[beta] 2026-12-28T16:08:53Z event stage_applied: INTERNAL v2 on 2 query replicas in 1800 ms
+[beta] 2026-12-28T16:08:56Z event audience_checked: INTERNAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:08:58Z event observation_started: INTERNAL: 60 s
+[beta] 2026-12-28T16:10:00Z event criteria_met: INTERNAL: 123 requests and 36 answers (0.83 useful) of the internal cohort, p95 10 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:10:01Z event stage_set: BETA v3: progression INTERNAL -> BETA (criteria.env)
+[beta] 2026-12-28T16:10:04Z event stage_applied: BETA v3 on 2 query replicas in 3279 ms
+[beta] 2026-12-28T16:10:07Z event audience_checked: BETA: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:10:09Z event observation_started: BETA: 90 s
+[beta] 2026-12-28T16:11:41Z event criteria_met: BETA: 277 requests and 82 answers (0.82 useful) of the beta cohort, p95 10 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:11:42Z event stage_set: GENERAL v4: progression BETA -> GENERAL (criteria.env)
+[beta] 2026-12-28T16:11:46Z event stage_applied: GENERAL v4 on 2 query replicas in 3530 ms
+[beta] 2026-12-28T16:11:48Z event audience_checked: GENERAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:11:50Z event observation_started: GENERAL: 45 s
+[beta] 2026-12-28T16:12:38Z event criteria_met: GENERAL: 140 requests and 42 answers (0.86 useful) of the public cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:12:38Z event released: GENERAL: every user sees related-books
+[beta] 2026-12-28T16:12:38Z Progression finished (exit 0); 30 s of traffic after it
+[beta] 2026-12-28T16:13:10Z Outcome as expected (released); evidence in /c/ProgramData/Jenkins/.jenkins/workspace/lms-books-beta/Projeto_2/campaigns/rollout-release/beta/results/20261228-160757_beta-success_r4
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

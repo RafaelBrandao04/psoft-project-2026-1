@@ -1,0 +1,413 @@
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+   <head>
+      <meta charset="UTF-8"/>
+      <title>SpotBugs Report</title>
+      <style type="text/css">
+		.tablerow0 {
+			background: #EEEEEE;
+		}
+
+		.tablerow1 {
+			background: white;
+		}
+
+		.detailrow0 {
+			background: #EEEEEE;
+		}
+
+		.detailrow1 {
+			background: white;
+		}
+
+		.tableheader {
+			background: #b9b9fe;
+			font-size: larger;
+		}
+
+		.tablerow0:hover, .tablerow1:hover {
+			background: #aaffaa;
+		}
+
+		.priority-1 {
+				color: red;
+				font-weight: bold;
+		}
+		.priority-2 {
+				color: orange;
+				font-weight: bold;
+		}
+		.priority-3 {
+				color: green;
+				font-weight: bold;
+		}
+		.priority-4 {
+				color: blue;
+				font-weight: bold;
+		}
+		</style>
+      <script type="text/javascript">
+			function toggleRow(elid) {
+				if (document.getElementById) {
+					element = document.getElementById(elid);
+					if (element) {
+						if (element.style.display == 'none') {
+							element.style.display = 'block';
+							//window.status = 'Toggle on!';
+						} else {
+							element.style.display = 'none';
+							//window.status = 'Toggle off!';
+						}
+					}
+				}
+			}
+		</script>
+   </head>
+   <body>
+      <h1>
+         <a href="https://spotbugs.github.io/">SpotBugs</a> Report</h1>
+      <h2>Project Information</h2>
+      <p>Project: 
+		LMSBooks</p>
+      <p>SpotBugs version: 4.8.3</p>
+      <p>Code analyzed:</p>
+      <ul>
+         <li>C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-ci\Projeto_2\services\lms-books\target\classes</li>
+      </ul>
+      <p>
+         <br/>
+         <br/>
+      </p>
+      <h2>Metrics</h2>
+      <p>5539 lines of code analyzed,
+	in 187 classes, 
+	in 46 packages.</p>
+      <table width="500" cellpadding="5" cellspacing="2">
+         <tr class="tableheader">
+            <th align="left">Metric</th>
+            <th align="right">Total</th>
+            <th align="right">Density*</th>
+         </tr>
+         <tr class="tablerow0">
+            <td>High Priority Warnings</td>
+            <td align="right"/>
+            <td align="right">0.00</td>
+         </tr>
+         <tr class="tablerow1">
+            <td>Medium Priority Warnings</td>
+            <td align="right"/>
+            <td align="right">0.00</td>
+         </tr>
+         <tr class="tablerow1">
+            <td>Low Priority Warnings</td>
+            <td align="right">10</td>
+            <td align="right">1.81</td>
+         </tr>
+         <tr class="$totalClass">
+            <td>
+               <b>Total Warnings</b>
+            </td>
+            <td align="right">
+               <b>10</b>
+            </td>
+            <td align="right">
+               <b>1.81</b>
+            </td>
+         </tr>
+      </table>
+      <p>
+         <i>(* Defects per Thousand lines of non-commenting source statements)</i>
+      </p>
+      <p>
+         <br/>
+         <br/>
+      </p>
+      <h2>Contents</h2>
+      <ul>
+         <li>
+            <a href="#Warnings_BAD_PRACTICE">Bad practice Warnings</a>
+         </li>
+         <li>
+            <a href="#Warnings_PERFORMANCE">Performance Warnings</a>
+         </li>
+         <li>
+            <a href="#Warnings_STYLE">Dodgy code Warnings</a>
+         </li>
+         <li>
+            <a href="#Details">Details</a>
+         </li>
+      </ul>
+      <h1>Summary</h1>
+      <table width="500" cellpadding="5" cellspacing="2">
+         <tr class="tableheader">
+            <th align="left">Warning Type</th>
+            <th align="right">Number</th>
+         </tr>
+         <tr class="tablerow0">
+            <td>
+               <a href="#Warnings_BAD_PRACTICE">Bad practice Warnings</a>
+            </td>
+            <td align="right">1</td>
+         </tr>
+         <tr class="tablerow1">
+            <td>
+               <a href="#Warnings_PERFORMANCE">Performance Warnings</a>
+            </td>
+            <td align="right">4</td>
+         </tr>
+         <tr class="tablerow0">
+            <td>
+               <a href="#Warnings_STYLE">Dodgy code Warnings</a>
+            </td>
+            <td align="right">5</td>
+         </tr>
+         <tr class="tablerow1">
+            <td>
+               <b>Total</b>
+            </td>
+            <td align="right">
+               <b>10</b>
+            </td>
+         </tr>
+      </table>
+      <h1>Warnings</h1>
+      <p>Click on a warning row to see full context information.</p>
+      <h2>
+         <a name="Warnings_BAD_PRACTICE">Bad practice Warnings</a>
+      </h2>
+      <table class="warningtable" width="100%" cellspacing="0">
+         <tr class="tableheader">
+            <th align="left">Code</th>
+            <th align="left">Warning</th>
+         </tr>
+         <tr class="tablerow1" onclick="toggleRow('d1e193');">
+            <td>
+               <span class="priority-3">SnVI</span>
+            </td>
+            <td>pt.psoft.g1.psoftg1.bookmanagement.model.Isbn is Serializable; consider declaring a serialVersionUID</td>
+         </tr>
+         <tr class="detailrow1">
+            <td/>
+            <td>
+               <p id="d1e193" style="display: none;">
+                  <a href="#SE_NO_SERIALVERSIONID">Bug type SE_NO_SERIALVERSIONID (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.bookmanagement.model.Isbn<br/>At Isbn.java:[lines 11-72]</p>
+            </td>
+         </tr>
+      </table>
+      <h2>
+         <a name="Warnings_PERFORMANCE">Performance Warnings</a>
+      </h2>
+      <table class="warningtable" width="100%" cellspacing="0">
+         <tr class="tableheader">
+            <th align="left">Code</th>
+            <th align="left">Warning</th>
+         </tr>
+         <tr class="tablerow1" onclick="toggleRow('d1e249');">
+            <td>
+               <span class="priority-3">UPM</span>
+            </td>
+            <td>Private method pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.GenreRepoCustomImpl.getGenreLendingsPerMonthDtos(Map) is never called</td>
+         </tr>
+         <tr class="detailrow1">
+            <td/>
+            <td>
+               <p id="d1e249" style="display: none;">
+                  <a href="#UPM_UNCALLED_PRIVATE_METHOD">Bug type UPM_UNCALLED_PRIVATE_METHOD (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.GenreRepoCustomImpl<br/>In method pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.GenreRepoCustomImpl.getGenreLendingsPerMonthDtos(Map)<br/>At SpringDataGenreRepository.java:[lines 57-67]</p>
+            </td>
+         </tr>
+         <tr class="tablerow0" onclick="toggleRow('d1e301');">
+            <td>
+               <span class="priority-3">UPM</span>
+            </td>
+            <td>Private method pt.psoft.g1.psoftg1.shared.services.FileStorageService.determineFileName(MultipartFile) is never called</td>
+         </tr>
+         <tr class="detailrow0">
+            <td/>
+            <td>
+               <p id="d1e301" style="display: none;">
+                  <a href="#UPM_UNCALLED_PRIVATE_METHOD">Bug type UPM_UNCALLED_PRIVATE_METHOD (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.shared.services.FileStorageService<br/>In method pt.psoft.g1.psoftg1.shared.services.FileStorageService.determineFileName(MultipartFile)<br/>At FileStorageService.java:[line 169]</p>
+            </td>
+         </tr>
+         <tr class="tablerow1" onclick="toggleRow('d1e202');">
+            <td>
+               <span class="priority-3">UrF</span>
+            </td>
+            <td>Unread field: pt.psoft.g1.psoftg1.bootstrapping.Bootstrapper.photoRepository</td>
+         </tr>
+         <tr class="detailrow1">
+            <td/>
+            <td>
+               <p id="d1e202" style="display: none;">
+                  <a href="#URF_UNREAD_FIELD">Bug type URF_UNREAD_FIELD (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.bootstrapping.Bootstrapper<br/>Field pt.psoft.g1.psoftg1.bootstrapping.Bootstrapper.photoRepository<br/>At Bootstrapper.java:[line 28]</p>
+            </td>
+         </tr>
+         <tr class="tablerow0" onclick="toggleRow('d1e261');">
+            <td>
+               <span class="priority-3">UrF</span>
+            </td>
+            <td>Unread field: pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.GenreRepoCustomImpl.entityManager</td>
+         </tr>
+         <tr class="detailrow0">
+            <td/>
+            <td>
+               <p id="d1e261" style="display: none;">
+                  <a href="#URF_UNREAD_FIELD">Bug type URF_UNREAD_FIELD (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.GenreRepoCustomImpl<br/>Field pt.psoft.g1.psoftg1.genremanagement.infrastructure.repositories.impl.GenreRepoCustomImpl.entityManager<br/>At SpringDataGenreRepository.java:[line 49]</p>
+            </td>
+         </tr>
+      </table>
+      <h2>
+         <a name="Warnings_STYLE">Dodgy code Warnings</a>
+      </h2>
+      <table class="warningtable" width="100%" cellspacing="0">
+         <tr class="tableheader">
+            <th align="left">Code</th>
+            <th align="left">Warning</th>
+         </tr>
+         <tr class="tablerow1" onclick="toggleRow('d1e179');">
+            <td>
+               <span class="priority-3">NP</span>
+            </td>
+            <td>Load of known null value in pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapter.mapFromJson(String, JsonNode)</td>
+         </tr>
+         <tr class="detailrow1">
+            <td/>
+            <td>
+               <p id="d1e179" style="display: none;">
+                  <a href="#NP_LOAD_OF_KNOWN_NULL_VALUE">Bug type NP_LOAD_OF_KNOWN_NULL_VALUE (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapter<br/>In method pt.psoft.g1.psoftg1.bookmanagement.infrastructure.gateways.CrossRefAdapter.mapFromJson(String, JsonNode)<br/>Value loaded from thumbnailUrl<br/>At CrossRefAdapter.java:[line 123]</p>
+            </td>
+         </tr>
+         <tr class="tablerow0" onclick="toggleRow('d1e289');">
+            <td>
+               <span class="priority-3">PZLA</span>
+            </td>
+            <td>Should pt.psoft.g1.psoftg1.shared.services.FileStorageService.getFile(String) return a zero length array rather than null?</td>
+         </tr>
+         <tr class="detailrow0">
+            <td/>
+            <td>
+               <p id="d1e289" style="display: none;">
+                  <a href="#PZLA_PREFER_ZERO_LENGTH_ARRAYS">Bug type PZLA_PREFER_ZERO_LENGTH_ARRAYS (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.shared.services.FileStorageService<br/>In method pt.psoft.g1.psoftg1.shared.services.FileStorageService.getFile(String)<br/>At FileStorageService.java:[line 106]</p>
+            </td>
+         </tr>
+         <tr class="tablerow1" onclick="toggleRow('d1e215');">
+            <td>
+               <span class="priority-3">RCN</span>
+            </td>
+            <td>Redundant nullcheck of container, which is known to be non-null in pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener.pause()</td>
+         </tr>
+         <tr class="detailrow1">
+            <td/>
+            <td>
+               <p id="d1e215" style="display: none;">
+                  <a href="#RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE">Bug type RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener<br/>In method pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener.pause()<br/>Value loaded from container<br/>Return value of org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry.getListenerContainer(String) of type org.springframework.amqp.rabbit.listener.MessageListenerContainer<br/>Redundant null check at CatalogProjectionListener.java:[line 50]</p>
+            </td>
+         </tr>
+         <tr class="tablerow0" onclick="toggleRow('d1e232');">
+            <td>
+               <span class="priority-3">RCN</span>
+            </td>
+            <td>Redundant nullcheck of container, which is known to be non-null in pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener.resume()</td>
+         </tr>
+         <tr class="detailrow0">
+            <td/>
+            <td>
+               <p id="d1e232" style="display: none;">
+                  <a href="#RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE">Bug type RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener<br/>In method pt.psoft.g1.psoftg1.catalogquery.projection.CatalogProjectionListener.resume()<br/>Value loaded from container<br/>Return value of org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry.getListenerContainer(String) of type org.springframework.amqp.rabbit.listener.MessageListenerContainer<br/>Redundant null check at CatalogProjectionListener.java:[line 37]</p>
+            </td>
+         </tr>
+         <tr class="tablerow1" onclick="toggleRow('d1e274');">
+            <td>
+               <span class="priority-3">RCN</span>
+            </td>
+            <td>Redundant nullcheck of org.springframework.amqp.rabbit.connection.CorrelationData$Confirm.getReason(), which is known to be non-null in pt.psoft.g1.psoftg1.shared.outbox.OutboxRelay.awaitBrokerConfirm(OutboxEvent, CorrelationData)</td>
+         </tr>
+         <tr class="detailrow1">
+            <td/>
+            <td>
+               <p id="d1e274" style="display: none;">
+                  <a href="#RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE">Bug type RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE (click for details)</a>
+                  <br/>In class pt.psoft.g1.psoftg1.shared.outbox.OutboxRelay<br/>In method pt.psoft.g1.psoftg1.shared.outbox.OutboxRelay.awaitBrokerConfirm(OutboxEvent, CorrelationData)<br/>Return value of org.springframework.amqp.rabbit.connection.CorrelationData$Confirm.getReason() of type String<br/>Redundant null check at OutboxRelay.java:[line 248]</p>
+            </td>
+         </tr>
+      </table>
+      <h1>
+         <a name="Details">Details</a>
+      </h1>
+      <h2>
+         <a name="NP_LOAD_OF_KNOWN_NULL_VALUE">NP_LOAD_OF_KNOWN_NULL_VALUE: Load of known null value</a>
+      </h2>
+
+  <p> The variable referenced at this point is known to be null due to an earlier
+   check against null. Although this is valid, it might be a mistake (perhaps you
+intended to refer to a different variable, or perhaps the earlier check to see if the
+variable is null should have been a check to see if it was non-null).
+</p>
+
+    <h2>
+         <a name="PZLA_PREFER_ZERO_LENGTH_ARRAYS">PZLA_PREFER_ZERO_LENGTH_ARRAYS: Consider returning a zero length array rather than null</a>
+      </h2>
+
+<p> It is often a better design to
+return a length zero array rather than a null reference to indicate that there
+are no results (i.e., an empty list of results).
+This way, no explicit check for null is needed by clients of the method.</p>
+
+<p>On the other hand, using null to indicate
+"there is no answer to this question" is probably appropriate.
+For example, <code>File.listFiles()</code> returns an empty list
+if given a directory containing no files, and returns null if the file
+is not a directory.</p>
+
+    <h2>
+         <a name="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE">RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE: Redundant nullcheck of value known to be non-null</a>
+      </h2>
+
+<p> This method contains a redundant check of a known non-null value against
+the constant null.</p>
+
+    <h2>
+         <a name="SE_NO_SERIALVERSIONID">SE_NO_SERIALVERSIONID: Class is Serializable, but doesn't define serialVersionUID</a>
+      </h2>
+
+  <p> This class implements the <code>Serializable</code> interface, but does
+  not define a <code>serialVersionUID</code> field.&nbsp;
+  A change as simple as adding a reference to a .class object
+    will add synthetic fields to the class,
+   which will unfortunately change the implicit
+   serialVersionUID (e.g., adding a reference to <code>String.class</code>
+   will generate a static field <code>class$java$lang$String</code>).
+   Also, different source code to bytecode compilers may use different
+   naming conventions for synthetic variables generated for
+   references to class objects or inner classes.
+   To ensure interoperability of Serializable across versions,
+   consider adding an explicit serialVersionUID.</p>
+
+    <h2>
+         <a name="UPM_UNCALLED_PRIVATE_METHOD">UPM_UNCALLED_PRIVATE_METHOD: Private method is never called</a>
+      </h2>
+
+<p> This private method is never called. Although it is
+possible that the method will be invoked through reflection,
+it is more likely that the method is never used, and should be
+removed.
+</p>
+
+<h2>
+         <a name="URF_UNREAD_FIELD">URF_UNREAD_FIELD: Unread field</a>
+      </h2>
+
+  <p> This field is never read.&nbsp; Consider removing it from the class.</p>
+
+    </body>
+</html>

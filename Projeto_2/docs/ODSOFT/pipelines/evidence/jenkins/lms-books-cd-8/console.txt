@@ -1,0 +1,1121 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/promotion/lms-books.Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 # timeout=10
+Commit message: "docs(p2): Iteração 1 revista com medições, QA-API-01 e QA-AVAIL-03 medidos - refs #58 #32 #56"
+ > git.exe rev-list --no-walk 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 2 hr 0 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Candidate)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] load
+[Pipeline] { (Projeto_2/infra/promotion/promotion.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] load
+[Pipeline] { (Projeto_2/ci/service-pipeline.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.candidate
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] copyArtifacts
+Copied 1 artifact from "lms-books-ci" build number 21
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] echo
+>>> Candidate: `2.0.2-2976eaf` (`ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489`), commit `2976eaf76943783a762aa71f2fb6f6cf5cd67a61`, from lms-books-ci #21
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Development)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] lock
+Trying to acquire lock on [Resource: lms-environments]
+Resource [lms-environments] did not exist. Created.
+Lock acquired on [Resource: lms-environments] at 2026-12-30T20:11:00+0000 after 0:00:00, resources: [lms-environments]
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-dev] 20:11:08Z Secrets: the 13 exist
+[lms-dev] 20:11:08Z Deploying ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74, ghcr.io/rafaelbrandao04/lms-authnusers@sha256:238a1d737ec9d57878f8a6bc49360ba6a541385621be9ada82be3cd51eeca03e, ghcr.io/rafaelbrandao04/lms-readers@sha256:6296c2db444730f22776c837c1d7cb516572e8ec47d828eee27dc223a88c8731, ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae
+[lms-dev] 20:11:49Z Ready in 42 s: http://localhost:8200
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] echo
+>>> development: created with the versions of production
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment development
+Recorded deployment of lms-books version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment development
+Recorded deployment of lms-books-query version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment development
+Recorded deployment of lms-authnusers version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-readers --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment development
+Recorded deployment of lms-readers version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-lendings --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment development
+Recorded deployment of lms-lendings version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker can-i-deploy --pacticipant lms-books --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --pacticipant lms-books-query --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --to-environment development --retry-while-unknown 6 --retry-interval 10
+Computer says yes \o/
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+----------------|------------|-----------------|------------|----------|--------
+lms-books       | 2976eaf... | lms-books-query | 2976eaf... | true     | 1
+lms-books       | 2976eaf... | lms-lendings    | 2976eaf... | true     | 2
+lms-books       | 2976eaf... | lms-readers     | 2976eaf... | true     | 3
+lms-books-query | 2976eaf... | lms-books       | 2976eaf... | true     | 4
+lms-books-query | 2976eaf... | lms-lendings    | 2976eaf... | true     | 5
+lms-books-query | 2976eaf... | lms-readers     | 2976eaf... | true     | 6
+lms-lendings    | 2976eaf... | lms-books       | 2976eaf... | true     | 7
+lms-lendings    | 2976eaf... | lms-books-query | 2976eaf... | true     | 8
+lms-readers     | 2976eaf... | lms-books       | 2976eaf... | true     | 9
+lms-readers     | 2976eaf... | lms-books-query | 2976eaf... | true     | 10
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-books/pact-version/726af2e0629065a82d0579addedccf7a3a5a2a76/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/279 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books/pact-version/7a727aa569673bf0e3f037de866749dcbe99cfc2/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/284 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books/pact-version/bc7f0e652e12f81ab764cfaa85b4363a167c7cae/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/273 (success)
+4. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/276 (success)
+5. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books-query/pact-version/4bb3301f6a1c6c4c132a2f4a9461e75e6b298b25/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/285 (success)
+6. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books-query/pact-version/44edb529b194d07ad923b69359527385a2d48dcd/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/274 (success)
+7. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/277 (success)
+8. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/280 (success)
+9. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/278 (success)
+10. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/ca48d7695b509ec6f6035d48528ca637b97f4b26/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/281 (success)
+All required verification results are published and successful
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> development: contracts compatible with what runs there
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-dev] 20:12:10Z books-command: ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74 -> ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[lms-dev] 20:13:02Z books-query: ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74 -> ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[lms-dev] 20:13:47Z lms-books updated to ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] echo
+>>> Running smoke tests: env=development, service=lms-books, gateway=http://127.0.0.1:8200
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>del /q "validation-reports\smoke-development-lms-books.xml" "validation-reports\smoke-development-lms-books.json"   2>nul  || exit /b 0
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>python Projeto_2/ci/validation/smoke_test.py --env development --service lms-books --gateway-url http://127.0.0.1:8200 --retries 15 --retry-interval 2 --inject-failure none --service-url lms-books=http://127.0.0.1:8201 --service-url lms-books=http://127.0.0.1:8202 --expected-commit 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --junit-xml validation-reports/smoke-development-lms-books.xml --json-report validation-reports/smoke-development-lms-books.json
+=== smoke-tests | env=development | service=lms-books | gateway=http://127.0.0.1:8200 ===
+Expected commit: 2976eaf76943783a762aa71f2fb6f6cf5cd67a61
+  [PASS] lms-books :: readiness#1 (47.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8201/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#1 (47.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#2 (0.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8202/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#2 (31.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-authnusers :: auth_login_librarian (719.0 ms) - POST /api/public/login -> HTTP 200 with JWT
+  [PASS] lms-books :: auth_reject_unauthenticated (31.0 ms) - GET http://127.0.0.1:8200/api/books -> HTTP 401 (expected 401)
+  [PASS] lms-books :: books_list_query (297.0 ms) - GET /api/books?title= -> HTTP 200 (10 items)
+  [PASS] lms-books :: books_get_by_isbn_query (16.0 ms) - GET /api/books/9789720706386 -> HTTP 200
+  [PASS] lms-books :: books_command_route_probe (109.0 ms) - GET http://127.0.0.1:8200/api/genres/consolidations/00000000-0000-0000-0000-000000000000 -> HTTP 404 (expected 404) (books-command/Postgres reachable without mutating state)
+--- Verdict: PASSED (9/9 passed, 0 failed, 1297.0 ms total) ---
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment development
+Recorded deployment of lms-books version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment development
+Recorded deployment of lms-books-query version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to development environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> development: `2.0.2-2976eaf` deployed and tested (before: `fe3eee9`)
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-dev] 20:14:16Z Containers and networks removed
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+Lock released on resource [Resource: lms-environments] at 2026-12-30T20:14:17+0000, resources: [lms-environments]
+[Pipeline] // lock
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Staging)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] lock
+Trying to acquire lock on [Resource: lms-environments]
+Resource [lms-environments] did not exist. Created.
+Lock acquired on [Resource: lms-environments] at 2026-12-30T20:14:17+0000 after 0:00:00, resources: [lms-environments]
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-staging] 20:14:25Z Secrets: the 13 exist
+[lms-staging] 20:14:25Z Deploying ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74, ghcr.io/rafaelbrandao04/lms-authnusers@sha256:238a1d737ec9d57878f8a6bc49360ba6a541385621be9ada82be3cd51eeca03e, ghcr.io/rafaelbrandao04/lms-readers@sha256:6296c2db444730f22776c837c1d7cb516572e8ec47d828eee27dc223a88c8731, ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae
+[lms-staging] 20:15:12Z Ready in 49 s: http://localhost:8300
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] echo
+>>> staging: created with the versions of production
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment staging
+Recorded deployment of lms-books version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment staging
+Recorded deployment of lms-books-query version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment staging
+Recorded deployment of lms-authnusers version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-readers --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment staging
+Recorded deployment of lms-readers version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-lendings --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment staging
+Recorded deployment of lms-lendings version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker can-i-deploy --pacticipant lms-books --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --pacticipant lms-books-query --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --to-environment staging --retry-while-unknown 6 --retry-interval 10
+Computer says yes \o/
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+----------------|------------|-----------------|------------|----------|--------
+lms-books       | 2976eaf... | lms-books-query | 2976eaf... | true     | 1
+lms-books       | 2976eaf... | lms-lendings    | 2976eaf... | true     | 2
+lms-books       | 2976eaf... | lms-readers     | 2976eaf... | true     | 3
+lms-books-query | 2976eaf... | lms-books       | 2976eaf... | true     | 4
+lms-books-query | 2976eaf... | lms-lendings    | 2976eaf... | true     | 5
+lms-books-query | 2976eaf... | lms-readers     | 2976eaf... | true     | 6
+lms-lendings    | 2976eaf... | lms-books       | 2976eaf... | true     | 7
+lms-lendings    | 2976eaf... | lms-books-query | 2976eaf... | true     | 8
+lms-readers     | 2976eaf... | lms-books       | 2976eaf... | true     | 9
+lms-readers     | 2976eaf... | lms-books-query | 2976eaf... | true     | 10
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-books/pact-version/726af2e0629065a82d0579addedccf7a3a5a2a76/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/279 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books/pact-version/7a727aa569673bf0e3f037de866749dcbe99cfc2/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/284 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books/pact-version/bc7f0e652e12f81ab764cfaa85b4363a167c7cae/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/273 (success)
+4. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/276 (success)
+5. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books-query/pact-version/4bb3301f6a1c6c4c132a2f4a9461e75e6b298b25/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/285 (success)
+6. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books-query/pact-version/44edb529b194d07ad923b69359527385a2d48dcd/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/274 (success)
+7. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/277 (success)
+8. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/280 (success)
+9. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/278 (success)
+10. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/ca48d7695b509ec6f6035d48528ca637b97f4b26/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/281 (success)
+All required verification results are published and successful
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> staging: contracts compatible with what runs there
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-staging] 20:15:27Z books-command: ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74 -> ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[lms-staging] 20:22:25Z books-query: ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74 -> ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[lms-staging] 20:29:12Z lms-books updated to ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] echo
+>>> Running smoke tests: env=staging, service=lms-books, gateway=http://127.0.0.1:8300
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>del /q "validation-reports\smoke-staging-lms-books.xml" "validation-reports\smoke-staging-lms-books.json"   2>nul  || exit /b 0
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>python Projeto_2/ci/validation/smoke_test.py --env staging --service lms-books --gateway-url http://127.0.0.1:8300 --retries 15 --retry-interval 2 --inject-failure none --service-url lms-books=http://127.0.0.1:8301 --service-url lms-books=http://127.0.0.1:8302 --service-url lms-books=http://127.0.0.1:8303 --service-url lms-books=http://127.0.0.1:8304 --expected-commit 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --junit-xml validation-reports/smoke-staging-lms-books.xml --json-report validation-reports/smoke-staging-lms-books.json
+=== smoke-tests | env=staging | service=lms-books | gateway=http://127.0.0.1:8300 ===
+Expected commit: 2976eaf76943783a762aa71f2fb6f6cf5cd67a61
+  [PASS] lms-books :: readiness#1 (47.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8301/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#1 (46.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#2 (0.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8302/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#2 (32.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#3 (15.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8303/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#3 (16.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#4 (16.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8304/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#4 (46.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-authnusers :: auth_login_librarian (516.0 ms) - POST /api/public/login -> HTTP 200 with JWT
+  [PASS] lms-books :: auth_reject_unauthenticated (31.0 ms) - GET http://127.0.0.1:8300/api/books -> HTTP 401 (expected 401)
+  [PASS] lms-books :: books_list_query (313.0 ms) - GET /api/books?title= -> HTTP 200 (10 items)
+  [PASS] lms-books :: books_get_by_isbn_query (297.0 ms) - GET /api/books/9789720706386 -> HTTP 200
+  [PASS] lms-books :: books_command_route_probe (109.0 ms) - GET http://127.0.0.1:8300/api/genres/consolidations/00000000-0000-0000-0000-000000000000 -> HTTP 404 (expected 404) (books-command/Postgres reachable without mutating state)
+--- Verdict: PASSED (13/13 passed, 0 failed, 1484.0 ms total) ---
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment staging
+Recorded deployment of lms-books version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment staging
+Recorded deployment of lms-books-query version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to staging environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> staging: `2.0.2-2976eaf` deployed and tested (before: `fe3eee9`)
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-staging] 20:29:50Z Containers and networks removed
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+Lock released on resource [Resource: lms-environments] at 2026-12-30T20:29:54+0000, resources: [lms-environments]
+[Pipeline] // lock
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Production)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] lock
+Trying to acquire lock on [Resource: lms-environments]
+Resource [lms-environments] did not exist. Created.
+Lock acquired on [Resource: lms-environments] at 2026-12-30T20:29:54+0000 after 0:00:00, resources: [lms-environments]
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment production
+Recorded deployment of lms-books version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment production
+Recorded deployment of lms-books-query version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-authnusers --version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e --environment production
+Recorded deployment of lms-authnusers version fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-readers --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment production
+Recorded deployment of lms-readers version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-lendings --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment production
+Recorded deployment of lms-lendings version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker can-i-deploy --pacticipant lms-books --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --pacticipant lms-books-query --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --to-environment production --retry-while-unknown 6 --retry-interval 10
+Computer says yes \o/
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+----------------|------------|-----------------|------------|----------|--------
+lms-books       | 2976eaf... | lms-books-query | 2976eaf... | true     | 1
+lms-books       | 2976eaf... | lms-lendings    | 2976eaf... | true     | 2
+lms-books       | 2976eaf... | lms-readers     | 2976eaf... | true     | 3
+lms-books-query | 2976eaf... | lms-books       | 2976eaf... | true     | 4
+lms-books-query | 2976eaf... | lms-lendings    | 2976eaf... | true     | 5
+lms-books-query | 2976eaf... | lms-readers     | 2976eaf... | true     | 6
+lms-lendings    | 2976eaf... | lms-books       | 2976eaf... | true     | 7
+lms-lendings    | 2976eaf... | lms-books-query | 2976eaf... | true     | 8
+lms-readers     | 2976eaf... | lms-books       | 2976eaf... | true     | 9
+lms-readers     | 2976eaf... | lms-books-query | 2976eaf... | true     | 10
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-books/pact-version/726af2e0629065a82d0579addedccf7a3a5a2a76/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/279 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books/pact-version/7a727aa569673bf0e3f037de866749dcbe99cfc2/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/284 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books/pact-version/bc7f0e652e12f81ab764cfaa85b4363a167c7cae/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/273 (success)
+4. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/276 (success)
+5. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books-query/pact-version/4bb3301f6a1c6c4c132a2f4a9461e75e6b298b25/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/285 (success)
+6. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books-query/pact-version/44edb529b194d07ad923b69359527385a2d48dcd/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/274 (success)
+7. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/277 (success)
+8. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/280 (success)
+9. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/278 (success)
+10. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/ca48d7695b509ec6f6035d48528ca637b97f4b26/metadata/Y3ZuPTI5NzZlYWY3Njk0Mzc4M2E3NjJhYTcxZjJmYjZmNmNmNWNkNjdhNjE/verification-results/281 (success)
+All required verification results are published and successful
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> production: contracts compatible with what runs there
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[lms-production] 20:30:07Z books-command: ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74 -> ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[lms-production] 20:37:04Z books-query: ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74 -> ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[lms-production] 20:43:39Z lms-books updated to ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] readFile
+[Pipeline] echo
+>>> Running post-deploy validation: env=production, service=lms-books, gateway=http://127.0.0.1:8400
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>del /q "validation-reports\post-deploy-production-lms-books.xml" "validation-reports\post-deploy-production-lms-books.json"   2>nul  || exit /b 0
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>python Projeto_2/ci/validation/post_deploy_validation.py --env production --service lms-books --gateway-url http://127.0.0.1:8400 --probe-count 4 --retries 15 --retry-interval 2 --inject-failure none --service-url lms-books=http://127.0.0.1:8401 --service-url lms-books=http://127.0.0.1:8402 --service-url lms-books=http://127.0.0.1:8403 --service-url lms-books=http://127.0.0.1:8404 --expected-commit 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --max-latency-ms 2000 --junit-xml validation-reports/post-deploy-production-lms-books.xml --json-report validation-reports/post-deploy-production-lms-books.json
+=== post-deploy-validation | env=production | service=lms-books | gateway=http://127.0.0.1:8400 ===
+Expected commit: 2976eaf76943783a762aa71f2fb6f6cf5cd67a61
+  [PASS] lms-books :: readiness#1 (32.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8401/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#1 (31.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#2 (15.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8402/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#2 (32.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#3 (15.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8403/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#3 (16.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-books :: readiness#4 (16.0 ms) - UP on attempt 1/15 (http://127.0.0.1:8404/actuator/health/readiness)
+  [PASS] lms-books :: actuator_info#4 (15.0 ms) - artifact=LMSBooks, version=2.0.2, commit=2976eaf76943
+  [PASS] lms-authnusers :: auth_login_librarian (719.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (359.0 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-books :: books_unauthenticated_401 (78.0 ms) - OK (4 probe(s), http=401, max=47.0 ms)
+  [PASS] lms-books :: books_list_contract (656.0 ms) - OK (4 probe(s), http=200, max=313.0 ms)
+  [PASS] lms-books :: books_detail_etag (78.0 ms) - OK (4 probe(s), http=200, max=46.0 ms)
+  [PASS] lms-books :: books_search_query (406.0 ms) - OK (4 probe(s), http=200, max=188.0 ms)
+  [PASS] lms-books :: books_copies_librarian_200 (94.0 ms) - OK (4 probe(s), http=200, max=46.0 ms)
+  [PASS] lms-books :: authors_list_contract (141.0 ms) - OK (4 probe(s), http=200, max=63.0 ms)
+  [PASS] lms-books :: books_command_rf1_route_404 (312.0 ms) - OK (4 probe(s), http=404, max=141.0 ms)
+  [PASS] lms-books :: books_command_reader_403 (63.0 ms) - OK (4 probe(s), http=403, max=32.0 ms)
+  [PASS] lms-books :: books_copies_reader_403 (62.0 ms) - OK (4 probe(s), http=403, max=32.0 ms)
+--- Verdict: PASSED (19/19 passed, 0 failed, 3172.0 ms total) ---
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\Projeto_2\infra\environments
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment production
+Recorded deployment of lms-books version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD pactfoundation/pact-cli:1.5.0.5 pact-broker record-deployment --pacticipant lms-books-query --version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 --environment production
+Recorded deployment of lms-books-query version 2976eaf76943783a762aa71f2fb6f6cf5cd67a61 to production environment in the Pact Broker.
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-cd\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] echo
+>>> production: `2.0.2-2976eaf` deployed and tested (before: `fe3eee9`)
+[Pipeline] }
+Lock released on resource [Resource: lms-environments] at 2026-12-30T20:44:02+0000, resources: [lms-environments]
+[Pipeline] // lock
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

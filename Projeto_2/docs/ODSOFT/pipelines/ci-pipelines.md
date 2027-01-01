@@ -45,7 +45,7 @@ Os limiares de mutação ficam abaixo do valor atual de cada serviço: impedem q
 
 ### Casos de falha controlada
 
-Cada job tem o parâmetro `MAVEN_ARGS` (**Build with Parameters**), que só aceita *flags* `-Dchave=valor` e é acrescentado ao `mvnw -B clean verify`. Os limiares estão no `pom.xml` como propriedades, por isso um `-D` torna um *gate* mais exigente sem alterar código. Um build com `MAVEN_ARGS` nunca publica a imagem.
+Cada job tem o parâmetro `MAVEN_ARGS` (**Build with Parameters**), que só aceita *flags* `-Dchave=valor` e é acrescentado ao `mvnw -B clean verify`. Os limiares estão no `pom.xml` como propriedades, por isso um `-D` torna um *gate* mais exigente sem alterar código. Um build com `MAVEN_ARGS` nunca publica a imagem. Os registos dos *builds* estão em [`evidence/jenkins/`](evidence/jenkins/README.md).
 
 | Gate | `MAVEN_ARGS` | *Build* | Resultado (Jenkins, 28/12, `lms-books`) |
 |---|---|---|---|

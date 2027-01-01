@@ -1,0 +1,87 @@
+{
+  "suite": "smoke-tests",
+  "environment": "development",
+  "service_target": "lms-authnusers",
+  "gateway_url": "http://127.0.0.1:8200",
+  "expected_commit": "651c6b2d74015ee25153c2f6e287654bfc9c8a96",
+  "started_at": "2026-12-31T23:59:53.542512+00:00",
+  "total_duration_ms": 1031.0,
+  "total_checks": 6,
+  "passed": 6,
+  "failed": 0,
+  "status": "PASSED",
+  "checks": [
+    {
+      "name": "readiness",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 62.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8201/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8201/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 31.0,
+      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=651c6b2d7401",
+      "details": {
+        "url": "http://127.0.0.1:8201/actuator/info",
+        "artifact": "LMSUsers",
+        "version": "0.0.1-SNAPSHOT",
+        "commit": "651c6b2d74015ee25153c2f6e287654bfc9c8a96"
+      }
+    },
+    {
+      "name": "auth_login_librarian",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 735.0,
+      "message": "POST /api/public/login -> HTTP 200 with JWT",
+      "details": {
+        "url": "http://127.0.0.1:8200/api/public/login",
+        "http_status": 200
+      }
+    },
+    {
+      "name": "auth_reject_unauthenticated",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 15.0,
+      "message": "PATCH http://127.0.0.1:8200/api/users/me -> HTTP 401 (expected 401)",
+      "details": {
+        "url": "http://127.0.0.1:8200/api/users/me",
+        "http_status": 401,
+        "expected_status": 401
+      }
+    },
+    {
+      "name": "auth_reject_invalid_credentials",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 172.0,
+      "message": "POST http://127.0.0.1:8200/api/public/login -> HTTP 401 (expected 401)",
+      "details": {
+        "url": "http://127.0.0.1:8200/api/public/login",
+        "http_status": 401,
+        "expected_status": 401
+      }
+    },
+    {
+      "name": "admin_search_requires_auth",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "POST http://127.0.0.1:8200/api/admin/users/search -> HTTP 401 (expected 401)",
+      "details": {
+        "url": "http://127.0.0.1:8200/api/admin/users/search",
+        "http_status": 401,
+        "expected_status": 401
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 3ddd7191b4d5
+[validate] PASS release of the query side (200, 67 ms)
+[validate] PASS release of the command side (200, 43 ms)
+[validate] FAIL book 9789720706386 (HTTP 400, 6 ms, expected 200 and body /"isbn":"9789720706386"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] FAIL book 9789723716160 (HTTP 400, 17 ms, expected 200 and body /"isbn":"9789723716160"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] FAIL book 9789895612864 (HTTP 400, 7 ms, expected 200 and body /"isbn":"9789895612864"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] FAIL search by title (HTTP 400, 7 ms, expected 200 and body /"items":\[\{/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] FAIL authors by name (HTTP 400, 26 ms, expected 200 and body /"authorNumber"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] FAIL unknown book (HTTP 400, 8 ms, expected 404 and body /-/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] FAIL add a copy to the probe book (HTTP 400, 25 ms, expected 201 and body /"copyId"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] PASS read without a token (401, 48 ms)
+[validate] FAIL write as READER (HTTP 400, 26 ms, expected 403 and body /-/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+[validate] RESULT: 8 check(s) failed

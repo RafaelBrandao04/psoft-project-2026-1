@@ -1,0 +1,112 @@
+{
+  "suite": "smoke-tests",
+  "environment": "staging",
+  "service_target": "lms-authnusers",
+  "gateway_url": "http://127.0.0.1:8300",
+  "expected_commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e",
+  "started_at": "2026-12-30T17:11:44.433145+00:00",
+  "total_duration_ms": 1078.0,
+  "total_checks": 8,
+  "passed": 8,
+  "failed": 0,
+  "status": "PASSED",
+  "checks": [
+    {
+      "name": "readiness#1",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 47.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8301/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8301/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info#1",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=fe3eee9a4f48",
+      "details": {
+        "url": "http://127.0.0.1:8301/actuator/info",
+        "artifact": "LMSUsers",
+        "version": "0.0.1-SNAPSHOT",
+        "commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e"
+      }
+    },
+    {
+      "name": "readiness#2",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 15.0,
+      "message": "UP on attempt 1/15 (http://127.0.0.1:8302/actuator/health/readiness)",
+      "details": {
+        "url": "http://127.0.0.1:8302/actuator/health/readiness",
+        "status": 200,
+        "attempts": 1
+      }
+    },
+    {
+      "name": "actuator_info#2",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=fe3eee9a4f48",
+      "details": {
+        "url": "http://127.0.0.1:8302/actuator/info",
+        "artifact": "LMSUsers",
+        "version": "0.0.1-SNAPSHOT",
+        "commit": "fe3eee9a4f4845ce1ebe9fc3e8c16c96c090ca9e"
+      }
+    },
+    {
+      "name": "auth_login_librarian",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 562.0,
+      "message": "POST /api/public/login -> HTTP 200 with JWT",
+      "details": {
+        "url": "http://127.0.0.1:8300/api/public/login",
+        "http_status": 200
+      }
+    },
+    {
+      "name": "auth_reject_unauthenticated",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "PATCH http://127.0.0.1:8300/api/users/me -> HTTP 401 (expected 401)",
+      "details": {
+        "url": "http://127.0.0.1:8300/api/users/me",
+        "http_status": 401,
+        "expected_status": 401
+      }
+    },
+    {
+      "name": "auth_reject_invalid_credentials",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 375.0,
+      "message": "POST http://127.0.0.1:8300/api/public/login -> HTTP 401 (expected 401)",
+      "details": {
+        "url": "http://127.0.0.1:8300/api/public/login",
+        "http_status": 401,
+        "expected_status": 401
+      }
+    },
+    {
+      "name": "admin_search_requires_auth",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 16.0,
+      "message": "POST http://127.0.0.1:8300/api/admin/users/search -> HTTP 401 (expected 401)",
+      "details": {
+        "url": "http://127.0.0.1:8300/api/admin/users/search",
+        "http_status": 401,
+        "expected_status": 401
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/release/beta/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision c0c29b8edfd98870ef7f03330a7f73697b2ed28f (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f c0c29b8edfd98870ef7f03330a7f73697b2ed28f # timeout=10
+Commit message: "fix(p2): builds a seguir a uma falha correm sempre e builds saltados ficam NOT_BUILT - refs #42 #51"
+ > git.exe rev-list --no-walk c0c29b8edfd98870ef7f03330a7f73697b2ed28f # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] copyArtifacts
+Copied 1 artifact from "lms-books-ci" build number 11
+[Pipeline] readFile
+[Pipeline] echo
+>>> Image ghcr.io/rafaelbrandao04/lms-books@sha256:6803fbcbdbb279f90cf64ec2f6f39cbbd1dc0093f488e015b132482c7f9464cf (scenario low-usage)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Beta release)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta\Projeto_2
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-beta\Projeto_2>"C:\Program Files\Git\bin\bash.exe" -c "./campaigns/rollout-release/beta/run-beta.sh 'low-usage' 'ghcr.io/rafaelbrandao04/lms-books@sha256:6803fbcbdbb279f90cf64ec2f6f39cbbd1dc0093f488e015b132482c7f9464cf' '5'"
+[beta] 2026-12-28T16:13:40Z Run 20261228-161340_beta-low-usage_r5 (low-usage, release 6803fbcbdbb2, requests/min internal 120 beta 6 public 180)
+[beta] 2026-12-28T16:13:43Z Users of audience.env ready (0 registered now)
+[beta] 2026-12-28T16:13:54Z k6 started; 30 s of traffic with the release OFF
+[beta] 2026-12-28T16:14:26Z Users of audience.env ready (0 registered now)
+[beta] 2026-12-28T16:14:27Z event stage_set: OFF v6: start of the progression
+[beta] 2026-12-28T16:14:30Z event stage_applied: OFF v6 on 2 query replicas in 3312 ms
+[beta] 2026-12-28T16:14:33Z event audience_checked: OFF: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:14:34Z event stage_set: INTERNAL v7: progression OFF -> INTERNAL (criteria.env)
+[beta] 2026-12-28T16:14:37Z event stage_applied: INTERNAL v7 on 2 query replicas in 3410 ms
+[beta] 2026-12-28T16:14:40Z event audience_checked: INTERNAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:14:42Z event observation_started: INTERNAL: 60 s
+[beta] 2026-12-28T16:15:44Z event criteria_met: INTERNAL: 123 requests and 37 answers (0.78 useful) of the internal cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2026-12-28T16:15:44Z event stage_set: BETA v8: progression INTERNAL -> BETA (criteria.env)
+[beta] 2026-12-28T16:15:48Z event stage_applied: BETA v8 on 2 query replicas in 3309 ms
+[beta] 2026-12-28T16:15:51Z event audience_checked: BETA: 26 answers as expected (inclusion and exclusion)
+[beta] 2026-12-28T16:15:53Z event observation_started: BETA: 90 s
+[beta] 2026-12-28T16:17:25Z event held: BETA kept: 9 requests of the beta cohort < 40;3 feedback answers of the beta cohort < 8;useful ratio 0.33 < 0.6
+[beta] 2026-12-28T16:17:25Z Progression finished (exit 3); 30 s of traffic after it
+[beta] 2026-12-28T16:17:57Z Outcome as expected (held); evidence in /c/ProgramData/Jenkins/.jenkins/workspace/lms-books-beta/Projeto_2/campaigns/rollout-release/beta/results/20261228-161340_beta-low-usage_r5
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] unstable
+WARNING: Feature held by the beta progression: BETA kept: 9 requests of the beta cohort < 40;3 feedback answers of the beta cohort < 8;useful ratio 0.33 < 0.6
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: UNSTABLE

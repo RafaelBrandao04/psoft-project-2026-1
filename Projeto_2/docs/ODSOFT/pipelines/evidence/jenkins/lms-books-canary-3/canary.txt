@@ -1,0 +1,39 @@
+[canary] 2026-12-28T01:24:09Z Canary of 3ddd7191b4d5 on slot green; live slot blue (2.0.2-d9afa3b); steps 10 25 50 100 %
+[canary] 2026-12-28T01:24:09Z event canary_started: 3ddd7191b4d5 on green, live 2.0.2-d9afa3b
+[canary] 2026-12-28T01:24:09Z Extra environment of the candidate: SERVER_MAXHTTPREQUESTHEADERSIZE
+[canary] 2026-12-28T01:24:10Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2026-12-28T01:24:55Z event candidate_ready: 2 replicas per role UP in Traefik
+[canary] 2026-12-28T01:24:55Z Step 10 %: blue 90 % / green 10 %
+[canary] 2026-12-28T01:24:58Z event fault_injected: candidate with SERVER_MAXHTTPREQUESTHEADERSIZE exposed to 10 %
+[canary] 2026-12-28T01:24:58Z event step_10: 10 % of the requests on green
+[canary] 2026-12-28T01:24:58Z Validating the candidate at 10 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 3ddd7191b4d5
+    [validate] PASS release of the query side (200, 58 ms)
+    [validate] PASS release of the command side (200, 56 ms)
+    [validate] FAIL book 9789720706386 (HTTP 400, 24 ms, expected 200 and body /"isbn":"9789720706386"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL book 9789723716160 (HTTP 400, 10 ms, expected 200 and body /"isbn":"9789723716160"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL book 9789895612864 (HTTP 400, 7 ms, expected 200 and body /"isbn":"9789895612864"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL search by title (HTTP 400, 7 ms, expected 200 and body /"items":\[\{/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL authors by name (HTTP 400, 6 ms, expected 200 and body /"authorNumber"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL unknown book (HTTP 400, 6 ms, expected 404 and body /-/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL add a copy to the probe book (HTTP 400, 28 ms, expected 201 and body /"copyId"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] PASS read without a token (401, 37 ms)
+    [validate] FAIL write as READER (HTTP 400, 25 ms, expected 403 and body /-/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] RESULT: 8 check(s) failed
+[canary] 2026-12-28T01:25:02Z event fault_detected: release validation failed at 10 %
+[canary] 2026-12-28T01:25:02Z REVOKING release 3ddd7191b4d5: release validation failed at 10 %
+[canary] 2026-12-28T01:25:03Z event exposure_withdrawn: weights 100 % blue (2.0.2-d9afa3b)
+[canary] 2026-12-28T01:25:10Z Exposure withdrawn: last request on the candidate 2 s after the detection; 5 s without requests on it while blue served 53
+    [validate] target http://localhost:8100
+    [validate] PASS book 9789720706386 (200, 8 ms)
+    [validate] PASS book 9789723716160 (200, 15 ms)
+    [validate] PASS book 9789895612864 (200, 10 ms)
+    [validate] PASS search by title (200, 9 ms)
+    [validate] PASS authors by name (200, 8 ms)
+    [validate] PASS unknown book (404, 18 ms)
+    [validate] PASS add a copy to the probe book (201, 25 ms)
+    [validate] PASS read without a token (401, 6 ms)
+    [validate] PASS write as READER (403, 7 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T01:25:12Z event recovered: 100 % on blue: no requests on the candidate since +2 s, live release validated
+[canary] 2026-12-28T01:25:13Z Release 3ddd7191b4d5 revoked. Exposure until detection: 4 s; detection -> weights withdrawn: 1 s; -> last request on the candidate: 2 s; -> safe state verified: 10 s

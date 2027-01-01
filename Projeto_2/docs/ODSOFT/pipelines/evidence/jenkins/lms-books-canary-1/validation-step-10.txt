@@ -1,0 +1,13 @@
+[validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 3ddd7191b4d5
+[validate] PASS release of the query side (200, 43 ms)
+[validate] PASS release of the command side (200, 88 ms)
+[validate] PASS book 9789720706386 (200, 209 ms)
+[validate] PASS book 9789723716160 (200, 32 ms)
+[validate] PASS book 9789895612864 (200, 27 ms)
+[validate] PASS search by title (200, 23 ms)
+[validate] PASS authors by name (200, 63 ms)
+[validate] PASS unknown book (404, 31 ms)
+[validate] PASS add a copy to the probe book (201, 346 ms)
+[validate] PASS read without a token (401, 21 ms)
+[validate] PASS write as READER (403, 142 ms)
+[validate] RESULT: all checks passed

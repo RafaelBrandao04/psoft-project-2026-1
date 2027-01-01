@@ -1,0 +1,206 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/rollout/canary/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision fac533ac05fb64770b43c2ebbbbb1bded9ee667b (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f fac533ac05fb64770b43c2ebbbbb1bded9ee667b # timeout=10
+Commit message: "docs(p2): interpretação ARQSOFT e ODSOFT da disponibilidade e resultados do Beta no Jenkins - refs #56 #51 #33 #47 #58"
+ > git.exe rev-list --no-walk 37f39c6dad914e42d9fff913143680c66dafaa0e # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Candidate)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] copyArtifacts
+Copied 1 artifact from "lms-books-ci" build number 12
+[Pipeline] readFile
+[Pipeline] echo
+>>> Candidate ghcr.io/rafaelbrandao04/lms-books@sha256:93788c34ee9c868b029f8a9dd7954c2c040f278dde0fb81a28e873b99963457d (scenario success, stable ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Canary rollout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary\Projeto_2
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary\Projeto_2>"C:\Program Files\Git\bin\bash.exe" -c "STABLE_IMAGE='ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b' STEPS='10 25 50 100' ./campaigns/rollout-release/canary/run-canary.sh 'success' 'ghcr.io/rafaelbrandao04/lms-books@sha256:93788c34ee9c868b029f8a9dd7954c2c040f278dde0fb81a28e873b99963457d' '4'"
+[canary] 2026-12-28T21:45:38Z Recreating the stack with ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b live
+[canary] 2026-12-28T21:45:39Z RECREATE=1: removing stack lmscanary and its volumes
+[canary] 2026-12-28T21:45:51Z Deploying stack lmscanary (slots with 0 replicas)
+[canary] 2026-12-28T21:46:09Z Infrastructure, gateway and lms-authnusers running
+[canary] 2026-12-28T21:46:09Z Seeding the bootstrap dataset of lms-books
+[canary] 2026-12-28T21:46:27Z Dataset seeded
+[canary] 2026-12-28T21:46:28Z Waiting for 2 replicas per role of the blue slot (2.0.2-d9afa3b)
+[canary] 2026-12-28T21:47:04Z Blue slot live behind the gateway
+[canary] 2026-12-28T21:47:05Z Validating the live release through the public route
+[validate] target http://localhost:8100
+[validate] PASS book 9789720706386 (200, 32 ms)
+[validate] PASS book 9789723716160 (200, 17 ms)
+[validate] PASS book 9789895612864 (200, 15 ms)
+[validate] PASS search by title (200, 103 ms)
+[validate] PASS authors by name (200, 21 ms)
+[validate] PASS unknown book (404, 37 ms)
+[validate] PASS add a copy to the probe book (201, 193 ms)
+[validate] PASS read without a token (401, 11 ms)
+[validate] PASS write as READER (403, 21 ms)
+[validate] RESULT: all checks passed
+[canary] 2026-12-28T21:47:08Z Stack lmscanary up: live slot blue, release 2.0.2-d9afa3b, gateway http://localhost:8100, Traefik http://localhost:8190
+[canary] 2026-12-28T21:47:08Z Run 20261228-214708_canary-success_r4 (success, candidate ghcr.io/rafaelbrandao04/lms-books@sha256:93788c34ee9c868b029f8a9dd7954c2c040f278dde0fb81a28e873b99963457d)
+[canary] 2026-12-28T21:47:11Z k6 started (10 req/s); 30 s of traffic before the rollout
+[canary] 2026-12-28T21:47:41Z Canary of 93788c34ee9c on slot green; live slot blue (2.0.2-d9afa3b); steps 10 25 50 100 %
+[canary] 2026-12-28T21:47:41Z event canary_started: 93788c34ee9c on green, live 2.0.2-d9afa3b
+[canary] 2026-12-28T21:47:42Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2026-12-28T21:48:23Z event candidate_ready: 2 replicas per role UP in Traefik
+[canary] 2026-12-28T21:48:23Z Step 10 %: blue 90 % / green 10 %
+[canary] 2026-12-28T21:48:26Z event step_10: 10 % of the requests on green
+[canary] 2026-12-28T21:48:26Z Validating the candidate at 10 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 93788c34ee9c
+    [validate] PASS release of the query side (200, 61 ms)
+    [validate] PASS release of the command side (200, 61 ms)
+    [validate] PASS book 9789720706386 (200, 28 ms)
+    [validate] PASS book 9789723716160 (200, 121 ms)
+    [validate] PASS book 9789895612864 (200, 14 ms)
+    [validate] PASS search by title (200, 17 ms)
+    [validate] PASS authors by name (200, 35 ms)
+    [validate] PASS unknown book (404, 24 ms)
+    [validate] PASS add a copy to the probe book (201, 221 ms)
+    [validate] PASS read without a token (401, 12 ms)
+    [validate] PASS write as READER (403, 111 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T21:48:59Z Guardrails after 30 s at 10 %
+[canary] 2026-12-28T21:49:00Z   query: live 244 req (5xx 0.0000, 4xx 0.0000, 5.7 ms) | candidate 27 req (5xx 0.0000, 4xx 0.0000, 16.6 ms) -> PASS
+[canary] 2026-12-28T21:49:01Z   command: candidate got 3 requests (< 5): not judged
+[canary] 2026-12-28T21:49:01Z Step 25 %: blue 75 % / green 25 %
+[canary] 2026-12-28T21:49:04Z event step_25: 25 % of the requests on green
+[canary] 2026-12-28T21:49:04Z Validating the candidate at 25 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 93788c34ee9c
+    [validate] PASS release of the query side (200, 16 ms)
+    [validate] PASS release of the command side (200, 12 ms)
+    [validate] PASS book 9789720706386 (200, 11 ms)
+    [validate] PASS book 9789723716160 (200, 13 ms)
+    [validate] PASS book 9789895612864 (200, 14 ms)
+    [validate] PASS search by title (200, 18 ms)
+    [validate] PASS authors by name (200, 14 ms)
+    [validate] PASS unknown book (404, 13 ms)
+    [validate] PASS add a copy to the probe book (201, 22 ms)
+    [validate] PASS read without a token (401, 7 ms)
+    [validate] PASS write as READER (403, 9 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T21:49:37Z Guardrails after 30 s at 25 %
+[canary] 2026-12-28T21:49:37Z   query: live 204 req (5xx 0.0000, 4xx 0.0000, 5.1 ms) | candidate 68 req (5xx 0.0000, 4xx 0.0000, 9.4 ms) -> PASS
+[canary] 2026-12-28T21:49:38Z   command: live 22 req (5xx 0.0000, 4xx 0.0000, 14.7 ms) | candidate 8 req (5xx 0.0000, 4xx 0.0000, 22.0 ms) -> PASS
+[canary] 2026-12-28T21:49:38Z Step 50 %: blue 50 % / green 50 %
+[canary] 2026-12-28T21:49:41Z event step_50: 50 % of the requests on green
+[canary] 2026-12-28T21:49:41Z Validating the candidate at 50 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 93788c34ee9c
+    [validate] PASS release of the query side (200, 8 ms)
+    [validate] PASS release of the command side (200, 11 ms)
+    [validate] PASS book 9789720706386 (200, 11 ms)
+    [validate] PASS book 9789723716160 (200, 10 ms)
+    [validate] PASS book 9789895612864 (200, 9 ms)
+    [validate] PASS search by title (200, 11 ms)
+    [validate] PASS authors by name (200, 14 ms)
+    [validate] PASS unknown book (404, 33 ms)
+    [validate] PASS add a copy to the probe book (201, 21 ms)
+    [validate] PASS read without a token (401, 21 ms)
+    [validate] PASS write as READER (403, 43 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T21:50:14Z Guardrails after 30 s at 50 %
+[canary] 2026-12-28T21:50:15Z   query: live 136 req (5xx 0.0000, 4xx 0.0000, 4.8 ms) | candidate 135 req (5xx 0.0000, 4xx 0.0000, 8.0 ms) -> PASS
+[canary] 2026-12-28T21:50:15Z   command: live 15 req (5xx 0.0000, 4xx 0.0000, 16.7 ms) | candidate 15 req (5xx 0.0000, 4xx 0.0000, 17.4 ms) -> PASS
+[canary] 2026-12-28T21:50:16Z Step 100 %: blue 0 % / green 100 %
+[canary] 2026-12-28T21:50:19Z event step_100: 100 % of the requests on green
+[canary] 2026-12-28T21:50:19Z Validating the candidate at 100 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 93788c34ee9c
+    [validate] PASS release of the query side (200, 6 ms)
+    [validate] PASS release of the command side (200, 14 ms)
+    [validate] PASS book 9789720706386 (200, 9 ms)
+    [validate] PASS book 9789723716160 (200, 8 ms)
+    [validate] PASS book 9789895612864 (200, 9 ms)
+    [validate] PASS search by title (200, 9 ms)
+    [validate] PASS authors by name (200, 11 ms)
+    [validate] PASS unknown book (404, 10 ms)
+    [validate] PASS add a copy to the probe book (201, 20 ms)
+    [validate] PASS read without a token (401, 4 ms)
+    [validate] PASS write as READER (403, 7 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T21:50:51Z Guardrails after 30 s at 100 %
+[canary] 2026-12-28T21:50:52Z   query: live (previous step) 136 req (5xx 0.0000, 4xx 0.0000, 4.8 ms) | candidate 271 req (5xx 0.0000, 4xx 0.0000, 6.5 ms) -> PASS
+[canary] 2026-12-28T21:50:53Z   command: live (previous step) 15 req (5xx 0.0000, 4xx 0.0000, 16.7 ms) | candidate 30 req (5xx 0.0000, 4xx 0.0000, 16.8 ms) -> PASS
+[canary] 2026-12-28T21:50:53Z Promoting 93788c34ee9c: slot green becomes live
+    [validate] target http://localhost:8100
+    [validate] PASS book 9789720706386 (200, 10 ms)
+    [validate] PASS book 9789723716160 (200, 7 ms)
+    [validate] PASS book 9789895612864 (200, 13 ms)
+    [validate] PASS search by title (200, 12 ms)
+    [validate] PASS authors by name (200, 10 ms)
+    [validate] PASS unknown book (404, 13 ms)
+    [validate] PASS add a copy to the probe book (201, 18 ms)
+    [validate] PASS read without a token (401, 5 ms)
+    [validate] PASS write as READER (403, 7 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T21:50:56Z Draining blue (2.0.2-d9afa3b) for 10 s
+[canary] 2026-12-28T21:51:07Z event promoted: 93788c34ee9c live on green; 2.0.2-d9afa3b scaled to 0
+[canary] 2026-12-28T21:51:07Z Release 93788c34ee9c live on slot green
+[canary] 2026-12-28T21:51:07Z Rollout finished (exit 0); 30 s of traffic after it
+[canary] 2026-12-28T21:51:40Z Outcome as expected (promoted); evidence in /c/ProgramData/Jenkins/.jenkins/workspace/lms-books-canary/Projeto_2/campaigns/rollout-release/canary/results/20261228-214708_canary-success_r4
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

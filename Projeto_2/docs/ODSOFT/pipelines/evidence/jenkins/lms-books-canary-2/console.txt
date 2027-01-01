@@ -1,0 +1,143 @@
+Started by user Rafael Albano Silva Brandão
+Obtained Projeto_2/infra/rollout/canary/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.56.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 578dfb835bd8642d8b636a804f29f1adaed1b86a (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 578dfb835bd8642d8b636a804f29f1adaed1b86a # timeout=10
+Commit message: "Merge branch 'main' of https://github.com/RafaelBrandao04/psoft-project-2026-1"
+ > git.exe rev-list --no-walk 578dfb835bd8642d8b636a804f29f1adaed1b86a # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Candidate)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] copyArtifacts
+Copied 1 artifact from "lms-books-ci" build number 8
+[Pipeline] readFile
+[Pipeline] echo
+>>> Candidate ghcr.io/rafaelbrandao04/lms-books@sha256:3ddd7191b4d58e33d5574290452a7e47cc90a7ac8d73909ea449d40dd5ac5bce (scenario induced-failure, stable ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Canary rollout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary\Projeto_2
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-books-canary\Projeto_2>"C:\Program Files\Git\bin\bash.exe" -c "STABLE_IMAGE='ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b' STEPS='10 25 50 100' ./campaigns/rollout-release/canary/run-canary.sh 'induced-failure' 'ghcr.io/rafaelbrandao04/lms-books@sha256:3ddd7191b4d58e33d5574290452a7e47cc90a7ac8d73909ea449d40dd5ac5bce' '2'"
+[canary] 2026-12-28T01:08:24Z Recreating the stack with ghcr.io/rafaelbrandao04/lms-books:2.0.2-d9afa3b live
+[canary] 2026-12-28T01:08:24Z RECREATE=1: removing stack lmscanary and its volumes
+[canary] 2026-12-28T01:08:35Z Deploying stack lmscanary (slots with 0 replicas)
+[canary] 2026-12-28T01:09:05Z Infrastructure, gateway and lms-authnusers running
+[canary] 2026-12-28T01:09:05Z Seeding the bootstrap dataset of lms-books
+[canary] 2026-12-28T01:09:45Z Dataset seeded
+[canary] 2026-12-28T01:09:46Z Waiting for 2 replicas per role of the blue slot (2.0.2-d9afa3b)
+[canary] 2026-12-28T01:10:35Z Blue slot live behind the gateway
+[canary] 2026-12-28T01:10:37Z Validating the live release through the public route
+[validate] target http://localhost:8100
+[validate] PASS book 9789720706386 (200, 38 ms)
+[validate] PASS book 9789723716160 (200, 27 ms)
+[validate] PASS book 9789895612864 (200, 31 ms)
+[validate] PASS search by title (200, 186 ms)
+[validate] PASS authors by name (200, 40 ms)
+[validate] PASS unknown book (404, 37 ms)
+[validate] PASS add a copy to the probe book (201, 274 ms)
+[validate] PASS read without a token (401, 18 ms)
+[validate] PASS write as READER (403, 36 ms)
+[validate] RESULT: all checks passed
+[canary] 2026-12-28T01:10:41Z Stack lmscanary up: live slot blue, release 2.0.2-d9afa3b, gateway http://localhost:8100, Traefik http://localhost:8190
+[canary] 2026-12-28T01:10:41Z Run 20261228-011041_canary-induced-failure_r2 (induced-failure, candidate ghcr.io/rafaelbrandao04/lms-books@sha256:3ddd7191b4d58e33d5574290452a7e47cc90a7ac8d73909ea449d40dd5ac5bce, fault SERVER_MAXHTTPREQUESTHEADERSIZE=768B)
+[canary] 2026-12-28T01:10:41Z WARNING: no Python, so no run-meta.json, container-metrics.csv or summary.md
+[canary] 2026-12-28T01:10:42Z k6 started (10 req/s); 30 s of traffic before the rollout
+[canary] 2026-12-28T01:11:12Z Canary of 3ddd7191b4d5 on slot green; live slot blue (2.0.2-d9afa3b); steps 10 25 50 100 %
+[canary] 2026-12-28T01:11:13Z event canary_started: 3ddd7191b4d5 on green, live 2.0.2-d9afa3b
+[canary] 2026-12-28T01:11:13Z Extra environment of the candidate: SERVER_MAXHTTPREQUESTHEADERSIZE
+[canary] 2026-12-28T01:11:14Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2026-12-28T01:11:59Z event candidate_ready: 2 replicas per role UP in Traefik
+[canary] 2026-12-28T01:11:59Z Step 10 %: blue 90 % / green 10 %
+[canary] 2026-12-28T01:12:02Z event fault_injected: candidate with SERVER_MAXHTTPREQUESTHEADERSIZE exposed to 10 %
+[canary] 2026-12-28T01:12:03Z event step_10: 10 % of the requests on green
+[canary] 2026-12-28T01:12:03Z Validating the candidate at 10 %
+    [validate] target http://localhost:8100 with header 'X-LMS-Canary: always', expected release 3ddd7191b4d5
+    [validate] PASS release of the query side (200, 67 ms)
+    [validate] PASS release of the command side (200, 43 ms)
+    [validate] FAIL book 9789720706386 (HTTP 400, 6 ms, expected 200 and body /"isbn":"9789720706386"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL book 9789723716160 (HTTP 400, 17 ms, expected 200 and body /"isbn":"9789723716160"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL book 9789895612864 (HTTP 400, 7 ms, expected 200 and body /"isbn":"9789895612864"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL search by title (HTTP 400, 7 ms, expected 200 and body /"items":\[\{/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL authors by name (HTTP 400, 26 ms, expected 200 and body /"authorNumber"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL unknown book (HTTP 400, 8 ms, expected 404 and body /-/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] FAIL add a copy to the probe book (HTTP 400, 25 ms, expected 201 and body /"copyId"/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] PASS read without a token (401, 48 ms)
+    [validate] FAIL write as READER (HTTP 400, 26 ms, expected 403 and body /-/): <!doctype html><html lang="en"><head><title>HTTP Status 400 – Bad Request</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3
+    [validate] RESULT: 8 check(s) failed
+[canary] 2026-12-28T01:12:07Z event fault_detected: release validation failed at 10 %
+[canary] 2026-12-28T01:12:07Z REVOKING release 3ddd7191b4d5: release validation failed at 10 %
+[canary] 2026-12-28T01:12:07Z event exposure_withdrawn: weights 100 % blue (2.0.2-d9afa3b)
+[canary] 2026-12-28T01:12:14Z Exposure withdrawn: last request on the candidate 3 s after the detection; 5 s without requests on it while blue served 53
+    [validate] target http://localhost:8100
+    [validate] PASS book 9789720706386 (200, 10 ms)
+    [validate] PASS book 9789723716160 (200, 11 ms)
+    [validate] PASS book 9789895612864 (200, 11 ms)
+    [validate] PASS search by title (200, 18 ms)
+    [validate] PASS authors by name (200, 14 ms)
+    [validate] PASS unknown book (404, 16 ms)
+    [validate] PASS add a copy to the probe book (201, 24 ms)
+    [validate] PASS read without a token (401, 20 ms)
+    [validate] PASS write as READER (403, 9 ms)
+    [validate] RESULT: all checks passed
+[canary] 2026-12-28T01:12:18Z event recovered: 100 % on blue: no requests on the candidate since +3 s, live release validated
+[canary] 2026-12-28T01:12:19Z Release 3ddd7191b4d5 revoked. Exposure until detection: 4 s; detection -> weights withdrawn: 1 s; -> last request on the candidate: 3 s; -> safe state verified: 11 s
+[canary] 2026-12-28T01:12:19Z Rollout finished (exit 1); 30 s of traffic after it
+[canary] 2026-12-28T01:12:50Z Outcome as expected (not promoted); evidence in /c/ProgramData/Jenkins/.jenkins/workspace/lms-books-canary/Projeto_2/campaigns/rollout-release/canary/results/20261228-011041_canary-induced-failure_r2
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
