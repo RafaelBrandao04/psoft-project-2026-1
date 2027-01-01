@@ -11,9 +11,12 @@ RUN mvn -B package -DskipTests
 
 # Runtime
 FROM eclipse-temurin:21.0.5_11-jre-alpine
+RUN addgroup -S lms && adduser -S -G lms lms && mkdir /uploads && chown lms:lms /uploads
 
 WORKDIR /app
 
 COPY --from=build /app/target/LMSUsers-*.jar app.jar
+USER lms
+EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

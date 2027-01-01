@@ -140,7 +140,7 @@ public class ReadersMessageProviders {
         });
     }
 
-    // RF2 Saga events (initiator in lms-readers, #38)
+    // RF2 Saga events (initiator in lms-readers, TM-09)
 
     @PactVerifyProvider("a ReaderClosureRequested event")
     public MessageAndMetadata readerClosureRequested() {

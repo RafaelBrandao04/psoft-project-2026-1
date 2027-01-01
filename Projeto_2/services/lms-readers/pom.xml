@@ -27,7 +27,7 @@
         <skip.integration.tests>false</skip.integration.tests>
         <skip.mutation.tests>false</skip.mutation.tests>
         <skip.spotbugs>false</skip.spotbugs>
-        <!-- Gate values as properties, so a controlled failure can tighten them with -D (#42) -->
+        <!-- Gate values as properties, so a controlled failure can tighten them with -D -->
         <pit.mutation.threshold>70</pit.mutation.threshold>
         <spotbugs.threshold>Medium</spotbugs.threshold>
         <jacoco.dataFile>${project.build.directory}/jacoco.exec</jacoco.dataFile>
@@ -147,7 +147,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Consumer-Driven Contract testing (Pact) — ISSUE-12 (#41) -->
+        <!-- Consumer-Driven Contract testing (Pact — TM-05 / ASR-COMPAT) -->
         <dependency>
             <groupId>au.com.dius.pact.consumer</groupId>
             <artifactId>junit5</artifactId>

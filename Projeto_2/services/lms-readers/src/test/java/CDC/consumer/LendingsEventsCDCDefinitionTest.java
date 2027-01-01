@@ -52,7 +52,7 @@ import static org.mockito.Mockito.when;
  * - P1 reader notifications and CQRS lending projection (LendingCreated, LendingRenewed, LendingReturned, LendingOverdue)
  * - RF2 closure Saga (ReaderLoansVerified, ReaderHasActiveLoans)
  * - RF3 lost-copy Saga (BookCopyLossReported, BookCopyLossCancelled)
- * lms-lendings verifies this pact once implemented (#39 / #40).
+ * lms-lendings verifies this pact against LendingsProducerFromPactBrokerCDCIT.
  * Running this test writes target/pacts/lms-readers-lms-lendings.json.
  */
 @ExtendWith(PactConsumerTestExt.class)

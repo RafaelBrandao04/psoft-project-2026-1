@@ -21,7 +21,6 @@
 package pt.psoft.g1.psoftg1.usermanagement.services;
 
 import lombok.RequiredArgsConstructor;
-import org.hibernate.Hibernate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -161,16 +160,12 @@ public class UserService implements UserDetailsService {
     }
 
     /**
-     * Loads the authenticated active user account and initializes lazy authorities within the transaction
-     * for {@code GET /api/users/me} (ISSUE-23 / #52).
+     * Loads the authenticated active user account for {@code GET /api/users/me} (ODSOFT 4.1 & 4.4).
      */
     @Transactional(readOnly = true)
     public User getActiveOwnAccount(final Long id) {
-        final User user = userRepo.findById(id).filter(User::isEnabled)
+        return userRepo.findById(id).filter(User::isEnabled)
                 .orElseThrow(() -> new AccessDeniedException("The account is not active"));
-        // Force initialization of LAZY ElementCollection inside the read-only transaction.
-        Hibernate.initialize(user.getAuthorities());
-        return user;
     }
 
     @Transactional
@@ -185,7 +180,7 @@ public class UserService implements UserDetailsService {
     }
 
     /**
-     * Disables a user account logically by business key (username) preserving historical record (RF2 / ISSUE-08).
+     * Disables a user account logically by business key (username) preserving historical record (RF2 / TM-09).
      */
     @Transactional
     public User disableAccountByUsername(final String username, final UUID sagaId) {

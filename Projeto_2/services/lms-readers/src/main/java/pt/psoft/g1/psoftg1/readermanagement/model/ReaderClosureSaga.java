@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * RF2 Saga record kept by lms-readers, the service that starts the reader membership closure and waits for
- * lms-lendings and lms-authnusers (fan-out / fan-in choreography, ISSUE-09).
+ * lms-lendings and lms-authnusers (fan-out / fan-in choreography, TM-09).
  * <p>
  * The reader stays in PENDING_CLOSURE until both lms-lendings verifies zero active loans and lms-authnusers
  * disables the login account. The id is generated in the backend and travels as sagaId / correlationId in every event.

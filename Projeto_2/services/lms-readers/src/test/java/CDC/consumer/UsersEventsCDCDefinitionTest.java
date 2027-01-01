@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verify;
 /**
  * Consumer-driven contract of lms-readers with the events emitted by lms-authnusers:
  * - UserUpdated: keeps the reader contact replica (username/email and fullName) synchronized.
- * - UserAccountDisabled / UserAccountDisableFailed: RF2 closure Saga replies (#38).
+ * - UserAccountDisabled / UserAccountDisableFailed: RF2 closure Saga replies (TM-09).
  * lms-authnusers verifies this pact against UsersMessageProviders.
  * Running this test writes target/pacts/lms-readers-lms-authnusers.json.
  */

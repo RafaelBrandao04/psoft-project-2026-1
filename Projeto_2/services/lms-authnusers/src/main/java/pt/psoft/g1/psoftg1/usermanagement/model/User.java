@@ -114,7 +114,7 @@ public class User implements UserDetails {
     @Embedded
     private Name name;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @Getter
     private final Set<Role> authorities = new HashSet<>();
 
@@ -196,7 +196,7 @@ public class User implements UserDetails {
     }
 
     /**
-     * RF2 logical deactivation preserving the historical user record (ISSUE-08 / ISSUE-09).
+     * RF2 logical deactivation preserving the historical user record (TM-09).
      */
     public boolean disableForSaga(java.util.UUID sagaId) {
         if (!this.enabled) {

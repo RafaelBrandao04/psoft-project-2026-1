@@ -24,11 +24,11 @@
 		<!-- automatically run annotation processors within the incremental compilation -->
 		<m2e.apt.activation>jdt_apt</m2e.apt.activation>
 
-		<!-- CI quality gates (#42): everything runs in `mvnw -B clean verify`; -Punit-only skips them locally -->
+		<!-- CI quality gates: everything runs in `mvnw -B clean verify`; -Punit-only skips them locally -->
 		<skipTests>false</skipTests>
 		<skip.mutation.tests>false</skip.mutation.tests>
 		<skip.spotbugs>false</skip.spotbugs>
-		<!-- Gate values as properties, so a controlled failure can tighten them with -D (#42) -->
+		<!-- Gate values as properties, so a controlled failure can tighten them with -D -->
 		<pit.mutation.threshold>75</pit.mutation.threshold>
 		<spotbugs.threshold>Medium</spotbugs.threshold>
 		<release.commit>local</release.commit>
@@ -146,7 +146,7 @@
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
 
-		<!-- Messaging (RabbitMQ) & Observability (Actuator + Prometheus) — ISSUE-08 -->
+		<!-- Messaging (RabbitMQ) & Observability (Actuator + Prometheus — TM-04 / ODSOFT 3.7) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-amqp</artifactId>
@@ -177,7 +177,7 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- Consumer-Driven Contract testing (Pact) — ISSUE-12 (#41) -->
+		<!-- Consumer-Driven Contract testing (Pact — TM-05 / ASR-COMPAT) -->
 		<dependency>
 			<groupId>au.com.dius.pact.consumer</groupId>
 			<artifactId>junit5</artifactId>

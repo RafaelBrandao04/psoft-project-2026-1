@@ -70,10 +70,10 @@ public class SecurityConfig {
     @Value("${jwt.private.key}")
     private RSAPrivateKey rsaPrivateKey;
 
-    @Value("${springdoc.api-docs.path}")
+    @Value("${springdoc.api-docs.path:/api-docs}")
     private String restApiDocPath;
 
-    @Value("${springdoc.swagger-ui.path}")
+    @Value("${springdoc.swagger-ui.path:/swagger-ui}")
     private String swaggerPath;
 
     @Bean
@@ -165,7 +165,7 @@ public class SecurityConfig {
         final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         final CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.addAllowedOrigin("*");
+        config.addAllowedOriginPattern("*");
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
         source.registerCorsConfiguration("/**", config);

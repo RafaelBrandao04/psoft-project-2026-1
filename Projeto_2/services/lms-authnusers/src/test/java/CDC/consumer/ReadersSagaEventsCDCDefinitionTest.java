@@ -31,7 +31,7 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Consumer-driven contract of lms-authnusers with the RF2 compensation event emitted by lms-readers when a reader
- * closure Saga is cancelled or times out. lms-readers will verify this pact once the RF2 initiator is implemented (#38).
+ * closure Saga is cancelled or times out. lms-readers verifies this pact against ReadersProducerFromPactBrokerCDCIT.
  * Running this test writes target/pacts/lms-authnusers-lms-readers.json.
  */
 @ExtendWith(PactConsumerTestExt.class)

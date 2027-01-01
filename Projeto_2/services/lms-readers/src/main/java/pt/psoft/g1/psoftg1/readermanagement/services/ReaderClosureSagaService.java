@@ -25,7 +25,7 @@ import java.util.UUID;
 
 /**
  * RF2 — close a reader's membership and disable their login account in one request, as a choreographed Saga
- * with lms-lendings and lms-authnusers (fan-out / fan-in, ISSUE-09).
+ * with lms-lendings and lms-authnusers (fan-out / fan-in, TM-09).
  * <ol>
  * <li>{@link #start}: locks the reader row, marks it PENDING_CLOSURE, saves ReaderClosureSaga(PENDING) and enqueues
  * ReaderClosureRequested through the Outbox in one local transaction.</li>

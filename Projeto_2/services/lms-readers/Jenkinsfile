@@ -17,7 +17,7 @@ pipeline {
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '30'))
         timeout(time: 40, unit: 'MINUTES')
-        // CD jobs (#44) copy image/image.properties from this job
+        // CD jobs copy image/image.properties from this job
         copyArtifactPermission('*')
     }
 
@@ -56,7 +56,7 @@ pipeline {
         }
 
         // Consumer pacts to the Pact Broker and provider verification against its consumers' pacts:
-        // a broken contract stops the build before an image exists (#41/#42)
+        // a broken contract stops the build before an image exists (ASR-COMPAT / ODSOFT 1.4)
         stage('Contracts') {
             when {
                 allOf {

@@ -19,7 +19,7 @@ public class BirthDate {
     private static final String DATE_FORMAT_REGEX = "\\d{4}-\\d{2}-\\d{2}";
 
     @Getter
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     @Temporal(TemporalType.DATE)
     private LocalDate birthDate;
 

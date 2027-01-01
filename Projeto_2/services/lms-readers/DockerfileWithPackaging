@@ -1,4 +1,4 @@
-# Build: Maven + JDK 21 (versões fixas, alinhado com ISSUE-01)
+# Build: Maven + JDK 21 (versões fixas)
 FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
 
 WORKDIR /app
@@ -11,9 +11,13 @@ RUN mvn -B package -DskipTests
 
 # Runtime
 FROM eclipse-temurin:21.0.5_11-jre-alpine
+RUN addgroup -S lms && adduser -S -G lms lms \
+    && mkdir /uploads /tmp/uploads-lms-readers && chown lms:lms /uploads /tmp/uploads-lms-readers
 
 WORKDIR /app
 
 COPY --from=build /app/target/LMSReaders-*.jar app.jar
+USER lms
+EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

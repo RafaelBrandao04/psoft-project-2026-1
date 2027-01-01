@@ -204,7 +204,7 @@ class LMSReadersIntegrationIT {
                 .andExpect(jsonPath("$.email").value("daniel@mail.com"))
                 .andExpect(jsonPath("$.quote").exists());
 
-        // Verify PATCH /api/readers with valid If-Match updates reader and enqueues ReaderUpdated
+        // Verify PATCH /api/readers with valid If-Match updates reader (including birthDate) and enqueues ReaderUpdated
         mockMvc.perform(multipart("/api/readers")
                         .with(req -> {
                             req.setMethod("PATCH");
@@ -212,10 +212,19 @@ class LMSReadersIntegrationIT {
                         })
                         .header("Authorization", "Bearer " + readerToken)
                         .header("If-Match", saved.getVersion().toString())
-                        .param("fullName", "Daniel Silva Atualizado"))
+                        .param("fullName", "Daniel Silva Atualizado")
+                        .param("birthDate", "1998-07-20"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fullName").value("Daniel Silva Atualizado"));
+                .andExpect(jsonPath("$.fullName").value("Daniel Silva Atualizado"))
+                .andExpect(jsonPath("$.birthDate").value("1998-07-20"));
         verify(accountClient).updateOwnAccount(readerToken, null, null, "Daniel Silva Atualizado");
+
+        // Confirm birthDate change was actually persisted in the database (not dropped by updatable = false)
+        mockMvc.perform(get("/api/readers")
+                        .header("Authorization", "Bearer " + readerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Daniel Silva Atualizado"))
+                .andExpect(jsonPath("$.birthDate").value("1998-07-20"));
 
         assertEquals(1, outboxEventRepository.findByEventTypeOrderByCreatedAtAsc("ReaderUpdated").size());
         // the consumers of the interests (lms-books-query) order the events of a reader by its version

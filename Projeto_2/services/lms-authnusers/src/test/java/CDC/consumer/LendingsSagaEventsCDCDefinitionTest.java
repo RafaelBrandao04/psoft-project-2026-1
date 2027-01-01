@@ -33,7 +33,7 @@ import static org.mockito.Mockito.verify;
 
 /**
  * Consumer-driven contract of lms-authnusers with the RF2 fan-out event emitted by lms-lendings once a reader is
- * verified to have zero active loans. lms-lendings verifies this pact once implemented (#39).
+ * verified to have zero active loans. lms-lendings verifies this pact against LendingsProducerFromPactBrokerCDCIT.
  * Running this test writes target/pacts/lms-authnusers-lms-lendings.json.
  */
 @ExtendWith(PactConsumerTestExt.class)
