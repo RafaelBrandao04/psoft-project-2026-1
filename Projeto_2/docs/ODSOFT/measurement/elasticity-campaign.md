@@ -126,7 +126,7 @@ As conclusões são as mesmas. O que a oficial corrige é a ideia de que os temp
 | # | Mudança | Efeito esperado | Onde |
 |---|---|---|---|
 | 1 | Limitar os *logins* em espera e baixar o *timeout* do HikariCP (30 s) | Recusa rápida em vez de uma fila que gasta memória e derruba réplicas | `lms-authnusers` |
-| 2 | Contar o `cooldown` da descida a partir da decisão | Descida em cerca de 47 a 90 s, dentro do objetivo | `autoscale-loop.sh` (`#57`) |
-| 3 | Não escalar com o *host* acima de um limite de CPU | Evita o agravamento medido | Política (`#57`) |
+| 2 | Contar o `cooldown` da descida a partir da decisão | Descida em cerca de 47 a 90 s, dentro do objetivo | **Feito** na política `1.0` (`#57`), por medir |
+| 3 | Não escalar com o *host* acima de um limite de CPU | Evita o agravamento medido | **Feito** na política `1.0` (`#57`), por medir: [75 %](scaling-scripts.md#21-de-onde-vem-cada-valor) |
 | 4 | Passo de 1 réplica | Metade do CPU gasto em arranques simultâneos | `--step 1`, a ensaiar |
 | 5 | Repetir com folga de CPU e o k6 noutra máquina | Medir o ganho das 4 réplicas, e não só o custo | `#45` |

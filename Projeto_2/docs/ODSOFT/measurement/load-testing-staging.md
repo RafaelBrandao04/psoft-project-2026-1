@@ -4,7 +4,7 @@
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Artefactos executáveis:** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md)  
-> **Estado (`2026-12-31`):** 🟢 **Campanha oficial feita** com 3 repetições e a `v1.0-frozen` (secção 2.2). O critério nominal é cumprido: `p95` de 108 ms, `p99` de 183 ms e 0 erros. Falta a revisão dos colegas.
+> **Estado (`2026-12-31`):** 🟢 **Campanha oficial feita** com 3 repetições e a `v1.0-frozen` (secção 2.2). O critério nominal é cumprido: `p95` de 108 ms, `p99` de 183 ms e 0 erros. Falta a revisão do Gonçalo; o Rafael já reviu as decisões do `TM-01` e do `TM-02` com estes dados.
 
 ---
 
@@ -107,9 +107,9 @@ A partir de 180 pedidos/s o `authnusers` fica sem CPU e forma-se fila, sem respo
 
 ## 4. Ligação Direta à `ISSUE-28` (`#57` — Escalabilidade por Scripts, `ODSOFT 3.5`)
 
-Números a usar na calibração da [`policy.json`](../../../infra/scaling/policy.json), documentada em [`scaling-scripts.md`](scaling-scripts.md):
+Números usados na calibração da [`policy.json`](../../../infra/scaling/policy.json), documentada em [`scaling-scripts.md`](scaling-scripts.md):
 
-| Sinal | Nominal (20) | Pico (60) | 100 req/s | 140 req/s | Limiar provisório | Leitura |
+| Sinal | Nominal (20) | Pico (60) | 100 req/s | 140 req/s | Limiar | Leitura |
 |---|---:|---:|---:|---:|---|---|
 | CPU média do `authnusers` | 12,8 % | 32,5 % | 62 % | 92 % | subir > 70 %, descer < 30 % | Avisa entre 100 e 140 pedidos/s, **antes** de a latência passar o limite |
 | `p95` total | 108 ms | 117 ms | 148 ms | 268 ms | subir > 300 ms, descer < 180 ms | Só avisa depois dos 140, já perto da saturação |
@@ -117,8 +117,8 @@ Números a usar na calibração da [`policy.json`](../../../infra/scaling/policy
 
 As colunas de 20 e 60 são oficiais; as de 100 e 140 vêm da escada exploratória.
 
-- **Os limiares provisórios servem.** O pico de 60 pedidos/s não dispara nenhum, por isso duas réplicas chegam. É o CPU que deve mandar na subida.
-- **O serviço a escalar é o `authnusers`,** e não o `books-query`, que é o alvo por omissão da política.
+- **Os limiares provisórios servem,** e passaram a definitivos na política `1.0`. O pico de 60 pedidos/s não dispara nenhum, por isso duas réplicas chegam. É o CPU que deve mandar na subida.
+- **O serviço a escalar é o `authnusers`,** e não o `books-query`, que era o alvo por omissão da política.
 - **Descer é seguro.** Com 4 réplicas a 60 pedidos/s, cada uma ficaria perto de 16 % (estimativa: metade dos 32,5 %), abaixo dos 30 %. Depois de voltar a 2, os 32,5 % ficam longe dos 70 %, e o sistema não oscila.
 - **Para a `C-SCALE`,** a menor taxa desta escada que passa um limiar é 140 pedidos/s.
 

@@ -5,7 +5,7 @@
 > **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Ligação direta:** [`load-testing-staging.md`](load-testing-staging.md) (`ISSUE-25` / `#54`) · [`environments.md`](../provisioning/environments.md) (`ISSUE-14` / `#43`) · `ISSUE-26` (`#55` — Elasticidade, Gonçalo)  
 > **Artefactos executáveis:** [`Projeto_2/infra/scaling/`](../../../infra/scaling/README.md) · [`Projeto_2/campaigns/scaling/`](../../../campaigns/scaling/README.md)  
-> **Estado (`2026-12-29`):** 🟡 **Automação concluída e ensaiada** — as 6 fases da `C-SCALE` correram no Staging local com uma repetição (secção 4.1). Os [números oficiais da `#54`](load-testing-staging.md#4-ligação-direta-à-issue-28-57--escalabilidade-por-scripts-odsoft-35) já existem. Faltam a calibração final da política e as execuções oficiais.
+> **Estado (`2027-01-01`):** 🟡 **Política calibrada (`1.0`), campanha oficial por correr.** Os limiares foram confirmados com os [números oficiais da `#54`](load-testing-staging.md#4-ligação-direta-à-issue-28-57--escalabilidade-por-scripts-odsoft-35), e a campanha de elasticidade da `#55` acrescentou três regras (secção 2.1). As 6 fases da `C-SCALE` já correram no Staging local com uma repetição (secção 4.1).
 
 ---
 
@@ -19,7 +19,7 @@ Para respeitar o orçamento de hardware (`ODSOFT NFR 2`) — um ambiente complet
 
 ## 2. Política Declarativa e Justificação dos Parâmetros (`policy.json`)
 
-Os parâmetros residem em [`infra/scaling/policy.json`](../../../infra/scaling/policy.json) (`policy_version: 0.1-provisional`, provisória até à calibração pós-`#54`; `Y` e limites fechados na [`#31`](evaluation-scenarios.md)):
+Os parâmetros residem em [`infra/scaling/policy.json`](../../../infra/scaling/policy.json) (`policy_version: 1.0`; `Y` e limites fechados na [`#31`](evaluation-scenarios.md)):
 
 | Parâmetro | `scale_up` (OR) | `scale_down` (AND) | Justificação Operacional |
 |---|---|---|---|
@@ -28,14 +28,49 @@ Os parâmetros residem em [`infra/scaling/policy.json`](../../../infra/scaling/p
 | **Taxa de erro (`M3`)** | `> 1,0%` | `<= 0,2%` | Qualquer degradação acima do limiar de *Staging* dispara reforço; descida exige estabilidade. |
 | **`dropped_iterations` (`k6`)** | `> 0` | `== 0` | Se o *k6* não consegue lançar pedidos, o sistema ou gerador está saturado. |
 | **`step`** | `+2` | `-2` | `C-SCALE` compara `2 → 4` réplicas. O `--step` sobrepõe-se à política, por exemplo para a `C-ELAST` (`#55`) ensaiar passos de 1. |
-| **`cooldown_s`** | `60 s` | `120 s` | *Scale-down* mais conservador que *scale-up* para absorver picos curtos consecutivos. |
+| **`cooldown_s`** | `60 s`, desde que as réplicas ficam prontas | `120 s`, desde a decisão | *Scale-down* mais conservador que *scale-up* para absorver picos curtos consecutivos. O ponto de partida é o `cooldown_from` (secção 3). |
 | **`consecutive_breaches`** | `2` amostras | `3` amostras | Usado pelo `autoscale-loop.sh` para filtrar ruído transitório. Contam também durante o `cooldown`, sem agir (secção 3). |
+| **CPU média do *host*** | só sobe com `<= 75%` | — | Num só nó, réplicas novas num *host* cheio tiram CPU às que já lá estão (secção 2.1). |
+| **`max_extra_replicas`** | `2` acima do mínimo, somadas por todos os serviços (`1` em `development`) | — | Só cabe um serviço de cada vez no máximo num *host* de 8 GB. |
 
 ### Salvaguardas arquiteturais obrigatórias
 
 - **Serviços *stateful* proibidos:** `postgres-books`, `postgres-users`, `postgres-readers`, `postgres-lendings`, `mongo-books` e `rabbitmq` têm `replicas: 1` fixo em [`stack.yml`](../../../infra/environments/stack.yml). Qualquer tentativa de escala é rejeitada com `exit 2`.
 - **`min_replicas = 2` em `staging`/`production`:** garante que o *scale-down* nunca viola o requisito funcional `ODSOFT §1.4.2` (`≥2` instâncias concorrentes).
-- **`max_replicas = 4` em `staging`/`production`:** evita OOM num nó único (`~4,5 GB` base + até `2 × 640 MB = 1,28 GB` adicionais para `books-query` → `~5,8 GB` no pior caso).
+- **`max_replicas = 4` em `staging`/`production`:** evita OOM num nó único (`~4,5 GB` base + até `2 × 640 MB = 1,28 GB` adicionais para o serviço escalado → `~5,8 GB` no pior caso). O `max_extra_replicas` garante que esse pior caso é um só serviço. O `scale-service.sh` também o aplica, com as réplicas lidas do Swarm, para valer num pedido manual.
+
+### 2.1 De onde vem cada valor
+
+**Os limiares da versão provisória foram confirmados pela carga oficial da `#54`, sem alterações:**
+
+| Regra | O que a `#54` mediu no `authnusers` | Conclusão |
+|---|---|---|
+| Subir com CPU > 70 % | 62 % a 100 req/s e 92 % a 140, com o `p95` ainda em 148 e 268 ms | Avisa **antes** de a latência passar o limite. É a regra que deve mandar |
+| Subir com `p95` > 300 ms | 268 ms a 140 req/s, 1057 ms a 180 | É o limite do critério nominal. Chega tarde, serve de segunda linha |
+| Descer com CPU < 30 % | 32,5 % a 60 req/s com 2 réplicas; cerca de 16 % com 4 (estimativa) | Com 4 réplicas desce, e de volta a 2 fica longe dos 70 %: não oscila |
+| Serviço por omissão | O único com CPU relevante é o `authnusers` | `default_target_service` passou de `books-query` para `authnusers` |
+
+Aplicada às três execuções oficiais de pico da `#54`, a política `1.0` decide `hold`: a 60 req/s, duas réplicas chegam.
+
+**As três regras novas vêm da campanha oficial da [`#55`](elasticity-campaign.md),** que mediu a versão `0.1-provisional`:
+
+- **Folga no *host*.** Cada réplica pode gastar 1 CPU, e o *host* tem 8 lógicas: um passo de 2 réplicas pode pedir mais 25 pontos. Com mais de 75 % ocupados, não cabem.
+- **Limite global.** Era a melhoria prevista na secção 5.3. Se o gargalo precisar de reforço e outro serviço tiver réplicas a mais, a política retira primeiro essas; sem isso, o gargalo ficava à espera de um lugar que ninguém libertava.
+- **`cooldown` da descida contado desde a decisão.** Contado desde que as réplicas ficam prontas, somava à descida os 66 a 161 s do arranque.
+
+**O que a política `1.0` decidiria com os dados gravados na `#55`** (cálculo sobre os CSV, não é uma medição):
+
+| | r1 | r2 | r3 |
+|---|---:|---:|---:|
+| CPU do *host* na confirmação da subida (média de 30 s) | 63,2 % | 76,4 % | 75,2 % |
+| Decisão da `1.0` | sobe | recusa | recusa |
+| CPU do *host* na 2.ª metade do pico, depois de ter escalado | 85 % | 99 % | 99 % |
+| Descida medida, com a `0.1` | 89 s | 164 s | 131 s |
+| Descida com a `1.0`, se tivesse escalado | 45 s | 87 s | 86 s |
+
+Recusaria as duas subidas que levaram o *host* à saturação. A r3 passa o limite por 0,2 pontos, por isso estes três casos não o provam: o valor vem do cálculo acima.
+
+**Consequência a aceitar:** neste portátil, com o `k6` na mesma máquina, a política vai recusar muitas subidas. A `140 req/s`, a única medição feita com 2 réplicas tinha o *host* a 82 % (secção 4.1). É a resposta certa num nó sem folga: a solução é mais uma máquina, e não mais réplicas. Sem registo da CPU do *host*, a política decide como antes e deixa um aviso na decisão.
 
 ---
 
@@ -60,7 +95,11 @@ flowchart TD
 | [`autoscale-loop.sh`](../../../infra/scaling/autoscale-loop.sh) | Avalia periodicamente `container-metrics.csv`, exige `consecutive_breaches` e respeita `cooldown_s` antes de invocar `scale-service.sh`. | `ISSUE-26` (`#55` — Gonçalo) |
 | [`run-scaling-campaign.sh`](../../../campaigns/scaling/run-scaling-campaign.sh) | Orquestra as 6 fases completas de `C-SCALE` (baseline → decisão → scale-up → medição pós-scaling → comparação → scale-down + `verify.sh`). | `ODSOFT 3.5` |
 
-**Amostras durante o `cooldown`.** Até `2026-12-30` o laço recomeçava a contagem em cada avaliação feita em `cooldown`, e a descida esperava os 120 s mais três amostras. Agora essas amostras contam, mas a escala só muda depois do `cooldown`. Uma amostra dentro da banda morta continua a pôr a contagem a zero. Aplicada às decisões gravadas na [campanha da `#55`](elasticity-campaign.md), a regra nova desce 21 s e 22 s mais cedo, sobe no mesmo instante e não muda nada nas execuções `hold`. **Confirmado na campanha oficial de `2026-12-31`:** a ordem de descer saiu na primeira avaliação depois do `cooldown` nas três repetições. A descida demorou 89, 164 e 131 s, porque o `cooldown` só começa quando as réplicas novas ficam prontas ([proposta](elasticity-campaign.md#32-a-descida-depende-da-subida)).
+**Amostras durante o `cooldown`.** Até `2026-12-30` o laço recomeçava a contagem em cada avaliação feita em `cooldown`, e a descida esperava os 120 s mais três amostras. Agora essas amostras contam, mas a escala só muda depois do `cooldown`. Uma amostra dentro da banda morta continua a pôr a contagem a zero. Aplicada às decisões gravadas na [campanha da `#55`](elasticity-campaign.md), a regra nova desce 21 s e 22 s mais cedo, sobe no mesmo instante e não muda nada nas execuções `hold`. **Confirmado na campanha oficial de `2026-12-31`:** a ordem de descer saiu na primeira avaliação depois do `cooldown` nas três repetições. A descida demorou 89, 164 e 131 s, porque o `cooldown` só começava quando as réplicas novas ficavam prontas ([proposta](elasticity-campaign.md#32-a-descida-depende-da-subida)).
+
+**Início do `cooldown` (política `1.0`).** Na descida conta desde a decisão; as 3 amostras seguidas mantêm-se e protegem contra a oscilação. Na subida continua a contar desde que as réplicas ficam prontas, para o CPU do arranque não pedir ainda mais réplicas.
+
+**CPU do *host*.** O [`host_cpu.py`](../../../campaigns/elasticity/host_cpu.py) grava `host-cpu.csv` ao lado do `container-metrics.csv`, nas campanhas `C-ELAST` e `C-SCALE`, e o avaliador usa-o sem configuração. Uma subida recusada não conta para as amostras seguidas.
 
 ---
 
@@ -115,6 +154,10 @@ O que **não** se repetiu foi o `p95` global: 4 réplicas perderam numa ordem e 
 
 ### 4.2 Execuções oficiais (`v1.0-frozen`) — *por correr*
 
+1. **60 req/s:** registar a decisão, que se espera `hold`.
+2. **140 req/s,** a menor taxa da escada da `#54` que passa um limiar: 3 repetições com 2 réplicas, decisão, escala e 3 repetições com 4.
+3. Se a política recusar a subida por falta de folga no *host*, a recusa fica em `scaling-decision.json` e a nova medição faz-se com `--target-replicas 4`. Mede-se assim o efeito de escalar contra a recomendação, que é a forma de a pôr à prova.
+
 | Métrica | Baseline (`2` répl., med. mín–máx) | Pós-scaling (`4` répl., med. mín–máx) | Variação `%` | Leitura (`summarize-run.py`) |
 |---|---:|---:|---:|---|
 | Débito (`M2`, req/s) | *pendente* | *pendente* | *pendente* | *pendente* |
@@ -143,11 +186,16 @@ O que **não** se repetiu foi o `p95` global: 4 réplicas perderam numa ordem e 
 2. **Contenção num único nó Swarm:** em *single-node* (Docker Desktop ou VM única `#45`), todas as réplicas e o gerador `k6` competem pelos mesmos núcleos físicos. Um aumento de `2 → 4` réplicas com `1.0 CPU` de limite cada pode atrasar os serviços vizinhos, como se observou na secção 4.1.
 3. **Tempo de arranque da JVM e *readiness*:** novas réplicas Spring Boot demoram dezenas de segundos até passarem `/actuator/health/readiness` (ver [`remote-and-rollback.md`](../provisioning/remote-and-rollback.md)). Picos muito curtos (`< 30 s`) podem terminar antes de as novas réplicas receberem tráfego.
 4. **Refresh do Traefik (`5 s`):** após a réplica ficar saudável, `--providers.swarm.refreshseconds=5` adiciona até `5 s` de latência até entrar efetivamente no *load balancer*.
-5. **Invariante de memória no *scale-up*:** sem `max_replicas` estrito, escalar múltiplos serviços em simultâneo excede rapidamente a RAM disponível e pode provocar OOM nos serviços vizinhos.
+5. **Invariante de memória no *scale-up*:** escalar vários serviços em simultâneo excede rapidamente a RAM disponível e pode provocar OOM nos serviços vizinhos. Por isso a política limita cada serviço (`max_replicas`) e o conjunto (`max_extra_replicas`).
+6. **O limite de CPU do *host* depende da máquina:** os 75 % valem para 8 CPU lógicas e um passo de 2 réplicas. Noutro *host*, é preciso refazer o cálculo.
 
-### 5.3 Melhorias previstas para a política e os scripts *(a rever após os dados reais)*
+### 5.3 Melhorias
 
-- **Calibração empírica de `policy.json`:** substituir os limiares provisórios pelos valores efetivamente observados na curva `taxa vs. p95/CPU` da `ISSUE-25` (`#54`).
-- **Métrica por operação como gatilho:** evoluir `evaluate-scaling.py` para avaliar também `operations-summary.json` (ex.: `op_get_book_ms` p95 isolado) além do `p95` global do `k6`.
-- **Scaling *multi-service* coordenado com orçamento global de memória:** introduzir um teto global de `total_replicas` na política para impedir que dois serviços atinjam `max_replicas` ao mesmo tempo em *hosts* de `8 GB`.
+**Feitas na política `1.0`:** limiares confirmados com a `#54`, limite global de réplicas, condição de CPU livre no *host* e `cooldown` da descida contado desde a decisão.
+
+**Propostas:**
+
+- **Calcular o limite de CPU do *host*** a partir do número de CPU, do passo e do limite por réplica, em vez de o fixar na política.
+- **Métrica por operação como gatilho:** avaliar também o `operations-summary.json` (ex.: `p95` do *login*), porque o `p95` global mistura operações que reagem ao contrário (secção 4.1).
+- **Passo de 1 réplica:** metade do CPU gasto em arranques simultâneos, e mais hipóteses de caber num *host* com pouca folga. Já é possível com `--step 1`; falta medir.
 - **Pool de conexões consciente de réplicas:** limitar `spring.datasource.hikari.maximum-pool-size` quando `max_replicas` aumenta, evitando exaustão de `max_connections` no PostgreSQL.
