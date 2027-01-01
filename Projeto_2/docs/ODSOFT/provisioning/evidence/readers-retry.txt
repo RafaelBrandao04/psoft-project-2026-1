@@ -1,0 +1,35 @@
+# lms-readers: leituras durante a queda de uma replica, antes e depois do retry no gateway. 2027-01-01, Docker Desktop (Windows 11).
+# Copia do Staging (campaigns/availability/run-official.sh up), 2 replicas de cada servico e do gateway, sem outro trafego.
+# 50 GET /api/readers por segundo durante 25 s, de dentro da rede do stack (k6 0.54.0). Cerca de 8 s depois do inicio,
+# "docker kill" de uma das 2 replicas de lms-readers. 3 quedas por configuracao. Horas em UTC.
+# Ensaio da correcao, feito depois da campanha oficial e com o stack.yml ainda por gravar: nao e uma execucao do protocolo.
+
+## Sem retry (configuracao da campanha oficial)
+queda 1: kill 13:31:50Z, 1251 pedidos {'200': 1213, '502': 1, '504': 37} falhas=38 (3.04 %) p95=28 ms max=503 ms, falhas durante 3 s
+queda 2: kill 13:32:34Z, 1251 pedidos {'200': 1197, '502': 1, '504': 53} falhas=54 (4.32 %) p95=35 ms max=507 ms, falhas durante 4 s
+queda 3: kill 13:33:18Z, 1251 pedidos {'200': 1220, '502': 2, '504': 29} falhas=31 (2.48 %) p95=11 ms max=503 ms, falhas durante 3 s
+
+## retry.attempts=2, initialinterval=50ms (a repeticao pode cair outra vez na replica morta)
+queda 1: kill 13:41:38Z, 1250 pedidos {'200': 1237, '502': 1, '504': 12} falhas=13 (1.04 %) p95=93 ms max=1077 ms, falhas durante 4 s
+queda 2: kill 13:42:22Z, 1251 pedidos {'200': 1241, '504': 10} falhas=10 (0.80 %) p95=10 ms max=1076 ms, falhas durante 3 s
+queda 3: kill 13:43:05Z, 1251 pedidos {'200': 1237, '502': 1, '504': 13} falhas=14 (1.12 %) p95=12 ms max=1069 ms, falhas durante 4 s
+
+## retry.attempts=4, initialinterval=50ms (configuracao adotada, a mesma do catalogo)
+queda 1: kill 13:43:53Z, 1251 pedidos {'200': 1250, '502': 1} falhas=1 (0.08 %) p95=16 ms max=1725 ms, falhas durante 1 s
+queda 2: kill 13:44:37Z, 1251 pedidos {'200': 1247, '502': 2, '504': 2} falhas=4 (0.32 %) p95=25 ms max=2177 ms, falhas durante 4 s
+queda 3: kill 13:45:21Z, 1251 pedidos {'200': 1246, '502': 2, '504': 3} falhas=5 (0.40 %) p95=30 ms max=2195 ms, falhas durante 4 s
+
+## Gerador (k6; credenciais de um leitor de teste em U e P)
+import http from 'k6/http';
+import { Counter } from 'k6/metrics';
+const B = 'http://gateway', codes = new Counter('codes');
+export const options = { scenarios: { r: { executor: 'constant-arrival-rate', rate: 50, timeUnit: '1s', duration: '25s', preAllocatedVUs: 60, maxVUs: 300 } } };
+export function setup() {
+  const r = http.post(`${B}/api/public/login`, JSON.stringify({ username: __ENV.U, password: __ENV.P }), { headers: { 'Content-Type': 'application/json' } });
+  return { t: r.headers['Authorization'] || r.json('token') };
+}
+export default function (d) {
+  const r = http.get(`${B}/api/readers`, { headers: { Authorization: d.t.startsWith('Bearer') ? d.t : `Bearer ${d.t}` }, timeout: '10s', tags: { m: 'y' } });
+  codes.add(1, { code: `${r.status}` });
+}
+export function handleSummary(x) { return { stdout: '' }; }

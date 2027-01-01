@@ -19,7 +19,7 @@ Os números do `TM-01`, do `TM-02` (`#54`) e do `TM-07` (`#55`) vêm de mediçõ
 | Decisão | Autor | Hipótese | O que se mediu | Decisão revista | Onde |
 |---|---|---|---|---|---|
 | `TM-01` CQRS, `TM-02` MongoDB | Rafael | Mais 25 % de débito ou menos 25 % no `p95` do que o P1 (`QA-PERF-01`) | **Refutada** com 3 repetições: débito igual e `p95` no pico 37 % maior do que no P1. Escritas isoladas do pico. Com 5 000 livros, o MongoDB empata com o PostgreSQL com os mesmos índices | **Mantidas** pelo isolamento e pela disponibilidade, e não pela rapidez; num projeto novo, começava-se pelo PostgreSQL | [performance-experiments, secção 4](performance-experiments.md#4-revisão-crítica-das-decisões-add-tm-01tm-03) |
-| `TM-01`, `TM-03`, `TM-04` em falha | Rafael | `QA-AVAIL-01..04` | 0 escritas confirmadas perdidas; falhas contidas | Alterados o consumo sem MongoDB, o *snapshot* e o *gateway* | [availability-experiments](availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura) |
+| `TM-01`, `TM-03`, `TM-04` em falha | Rafael | `QA-AVAIL-01..04` | Campanha oficial: 0 escritas confirmadas perdidas em 28 execuções; cada falha contida no seu serviço. Réplica reposta em 29,8–36,0 s, para um limite de 30 s | Alterados o consumo sem MongoDB, o *snapshot* e o *gateway* | [availability-experiments](availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura) |
 | `TM-03` API-led e Strangler Fig | Rafael | `QA-API-01..03` | Coleção do P1 (47 pedidos): 0 testes falhados no P2; uma regressão de formato encontrada e corrigida | **Mantida** | [Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões) |
 | `TM-05` compatibilidade, `TM-06` contas | Daniel | `QA-COMPAT-01..02` | 60 interações verificadas; 2 alterações *breaking* bloqueadas | Mantidas | [cdc-contracts](../../ODSOFT/pipelines/cdc-contracts.md) |
 | `TM-07` elasticidade | Gonçalo | `QA-ELAST-01..03` | 1 confirmada, 2 refutadas no tempo | **Mantida, com âmbito menor** | Secção 2.1 |
@@ -132,6 +132,6 @@ A matriz completa está no [índice, secção 4](../arqsoft-documentation.md#4-m
 
 - [x] `TM-01` e `TM-02` com a medição oficial de carga (`#54`, Daniel).
 - [x] Confirmação do Rafael, autor das duas decisões ([Iteração 1, secção 3.7](../system-to-be/ADD/add-iteracao-1-perf-apiled.md#37-o-que-as-medições-disseram-destas-decisões)).
-- [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 7 da secção 2.4).
+- [x] `QA-AVAIL-03`: [medido](availability-experiments.md#4-revisão-das-hipóteses-do-add) a `2026-12-30` e repetido na campanha oficial (Rafael). Cumprido, exceto no atraso dos outros canais (melhoria 7 da secção 2.4).
 - [ ] Resposta do PO à proposta para o `QA-ELAST-01` (`#31`).
 - [ ] Revisão cruzada: cada autor confirma a linha das suas decisões na secção 1.

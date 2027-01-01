@@ -66,6 +66,7 @@ Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e
 | `lms-books-cd` #5, a falha do #2 repetida com a correção | `FAILURE` em 21 min: 13/14 em *Staging*, versão anterior reposta e validada (13/13) em 133 s, etapa de produção saltada | Intacta |
 | `lms-books-cd` #6 (disparado pelo CI) e #7, com um contrato que a versão em produção ainda não tinha verificado | `FAILURE` em Dev, antes de instalar a versão: recusada pelo `can-i-deploy` (ver abaixo) | Intacta |
 | `lms-books-cd` #8, a mesma imagem depois de atualizar o `lms-lendings` | `SUCCESS` em 33 min: contratos aceites nos três ambientes; 9/9, 13/13 e 19/19 | `fe3eee9` → `2976eaf` |
+| `lms-authnusers-cd` #5, imagem do `lms-authnusers-ci` #16 | `SUCCESS`: 8/8 em *Staging*, aprovado pelo Rafael 46 min depois do email, 13/13 em produção | `fe3eee9` → `651c6b2` |
 
 Quase todo o tempo é vigilância: no serviço A, cerca de 14 dos 41 min foram a atualizar e validar 4 réplicas em produção, uma de cada vez; no B, 7 dos 20 min foram para 2 réplicas.
 

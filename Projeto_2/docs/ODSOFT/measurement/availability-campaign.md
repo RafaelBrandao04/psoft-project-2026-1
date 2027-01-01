@@ -53,6 +53,8 @@ Cenários novos:
 | `lendings-down` | Todas as réplicas do `lms-lendings` mortas durante 40 s, logo depois de aceitar uma RF3; a RF2 é pedida já sem ele | Só falham os empréstimos; as duas Sagas acabam aplicadas em todos os serviços ou em nenhum |
 | `postgres-down` | PostgreSQL do `lms-books` morto durante 40 s | As leituras do catálogo e os outros serviços continuam; 0 escritas confirmadas perdidas |
 
+A campanha correu a `2027-01-01` em duas partes (01:10–05:07 e 12:48–13:31 UTC), com o PC suspenso no intervalo e a mesma cópia do ambiente. As 30 execuções usaram o mesmo *commit* (`651c6b2`), sem alterações por gravar. O `notification-failure` foi o último cenário.
+
 No fim de cada execução comparam-se também os empréstimos confirmados com o `lms-readers` e com o inventário do `lms-books`, e as Outbox dos quatro serviços.
 
 **Antes e depois.** As execuções `before` usam a imagem publicada `2.0.2-c0c29b8` e o *gateway* como estava. As restantes têm as correções da secção 4. Os sufixos `before-paging`, `before-fallback` e `before-batch-confirms` são versões intermédias, guardadas porque mostram o efeito de cada correção.
@@ -88,7 +90,7 @@ Cada pasta de `results/` tem os ficheiros do protocolo (`run-meta.json`, `k6-tim
 
 ## 3. Resultados
 
-Valores das duas repetições (r1 · r2). Os tempos contam a partir da falha, salvo indicação.
+Valores das duas repetições (r1 · r2). Os tempos contam a partir da falha, salvo indicação. **Os resultados que contam são os da secção 3.5, a campanha oficial.** As secções 3.1 a 3.4 são da campanha preliminar e mostram o efeito de cada correção.
 
 ### 3.1 Queda de uma réplica
 
@@ -141,11 +143,51 @@ Medido a `2026-12-30`, já com o `lms-lendings`: 1 empréstimo e 1 devolução p
 - **SMS e *webhook* chegam todos, mas podem chegar tarde.** O consumidor trata um evento de cada vez e tenta os canais em série: com 3 s de *timeout* por email e 2 eventos por segundo, a fila cresce enquanto a avaria durar. Depois recupera em cerca de 1 s.
 - **Um email que falha não volta a ser tentado:** perderam-se 111 · 110 dos 460. Os 2 que faltam na fase normal são eventos tratados já com o servidor a recusar.
 
-**Critérios não cumpridos:**
+**Critérios não cumpridos na campanha preliminar:**
 - **Atraso dos outros canais (secção 3.4):** o limite que fixámos para o ensaio era de 5 s no p95.
 - **`mongo-empty`, tempo de reconstrução** (r2: 30,6 s, limite 25 s). O *snapshot* demorou cerca de 20,5 s para 6 100–6 300 livros, e a réplica só deu pela volta do MongoDB 9 s depois (verifica de 10 em 10 s). O tempo cresce com o catálogo, que passou de 10 livros para mais de 6 000 por causa das escritas da própria campanha.
 - **`mongo-empty`, respostas `404`.** Enquanto o modelo está a ser refeito, um livro que ainda não chegou parece não existir.
-- **`undetected-release`**, analisado a seguir.
+- **`undetected-release`**, analisado na secção 5.
+
+### 3.5 Campanha oficial (`v1.0-frozen`)
+
+15 cenários com 2 repetições, todas válidas ([resumo gerado](../../../campaigns/availability/results/campaign-summary.md)). **Nas 28 execuções que comparam as bases de dados não se perdeu nenhuma das 5 199 criações de livros nem nenhum dos 5 149 empréstimos confirmados**, e os serviços acabaram sempre de acordo entre si.
+
+| Cenário | Pedidos falhados | O que falhou | Recuperação | Critérios |
+|---|---:|---|---|---:|
+| `replica-kill`, `lms-books` *query* | 0/431 · 0/424 | Nada | 2.ª réplica em **30,7 · 30,4 s** | 8/9 · 8/9 |
+| `replica-kill`, `lms-books` *command* | 1/504 · 0/486 | 1 criação de livro (`504`) | **36,0 · 34,6 s** | 7/9 · 8/9 |
+| `replica-kill`, `lms-readers` | 1/493 · 0/439 | 1 leitura (`504`) | **35,2 · 31,4 s** | 7/9 · 8/9 |
+| `replica-kill`, `lms-lendings` | 1/416 · 1/418 | 1 escrita de empréstimo (`504`) | 29,8 · 29,9 s | 8/9 · 8/9 |
+| `gateway-kill`, 1 de 2 | 1/156 · 1/157 | 1 pedido em curso | 11,2 · 11,2 s | 8/8 · 8/8 |
+| `broker-down` | 0/820 · 0/731 | Nada; a RF1 terminou `COMPLETED` | Eventos publicados 3,7 · 11,0 s depois de o broker voltar | 9/9 · 9/9 |
+| `auth-down` | 71/1024 · 72/1049 | Só o *login*, com `503` e 1 a 2 `504` | *Login* 33,3 · 34,5 s depois da ordem de arranque | 8/8 · 8/8 |
+| `lendings-down` | 66/900 · 66/902 | Só os empréstimos, com `503` e 1 `504` | 29,0 · 29,0 s depois da ordem; RF2 e RF3 aplicadas em todos os serviços | 10/10 · 10/10 |
+| `postgres-down` | 40/762 · 30/639 | Só a criação de livros, sem resposta em 10 s | 5,9 · 5,8 s depois da ordem; 0 eventos na DLQ | 8/8 · 8/8 |
+| `mongo-down` | 353/649 · 360/662 | Só leituras do catálogo, sempre `503` com `Retry-After` | Modelo completo 9,6 · 10,7 s depois de o MongoDB voltar | 10/10 · 10/10 |
+| `mongo-empty`, 8 863 · 9 040 livros | 406/783 · 378/690 | Só leituras do catálogo, das quais **52 · 18 com `404`** | Modelo completo em **36,3 · 28,7 s** | 8/10 · 8/10 |
+| `service-update` | 0/5822 · 0/5894 | Nada | Atualização em 415,9 · 421,0 s | 8/8 · 8/8 |
+| `health-rollback` | 0/4508 · 0/4503 | Nada | Detetada em 316,9 · 316,4 s, revertida 5,2 s depois | 8/8 · 8/8 |
+| `undetected-release` | 2899/6716 · 2937/6773 | Leituras do catálogo (`503`) | **O Swarm não deteta**; *rollback* manual | 7/8 · 7/8 |
+| `notification-failure` | 0/462 · 0/460 | Nenhum empréstimo; 129 · 129 emails | SMS e *webhook* atrasados, p95 **39,8 · 39,5 s** | 4/5 · 4/5 |
+
+**O que mudou em relação à campanha preliminar:**
+
+| | Preliminar | Oficial | Causa |
+|---|---|---|---|
+| Queda do *gateway* | 84 · 85 pedidos falhados; 8,5 · 8,8 s sem serviço | 1 · 1 pedido | Duas instâncias do Traefik |
+| 2.ª réplica de volta | 13,4–17,2 s | 29,8–36,0 s | O limite de 1 CPU por réplica duplica o arranque da JVM (de 10 s para 21–26 s), e o Swarm espera 5 s antes de criar a réplica, em vez de 1 s |
+| Deteção da versão avariada | 99,6–215,7 s | 316–317 s | Prazo de arranque de 300 s ([`#45`](../provisioning/remote-and-rollback.md)), para não condenar arranques lentos. Só custa tempo: 0 pedidos falhados |
+| Duração da atualização | 50–56 s | 416–421 s | 120 s de vigilância depois de cada réplica |
+| Uma Saga com um participante em baixo | Não ensaiado | RF2 e RF3 coerentes | `lms-lendings` no ambiente |
+
+**Critérios não cumpridos na campanha oficial.** Nenhum limite foi alterado depois de ver os resultados:
+- **Réplica reposta em ≤ 30 s:** falhou em 6 de 8 execuções, por 0,4 a 6,0 s. Sem o limite de CPU ou com 1 s de espera no Swarm ficaria mais perto do objetivo, mas o utilizador não nota a diferença: a outra réplica responde a tudo.
+- **≤ 1 % de erros por operação na queda de uma réplica:** falhou em 4 de 8 execuções, sempre por **um só pedido**, em 36 a 71 dessa operação (no total de cada execução, no máximo 0,24 %). É o pedido que chega entre a morte da réplica e a verificação seguinte do Traefik, de 2 em 2 s. **Não é só efeito de haver poucos pedidos:** sem repetição, a 50 leituras por segundo falharam 2,5 a 4,3 % ([ensaio](#41-depois-da-campanha-oficial)). Nas leituras do `lms-readers` isso ficou corrigido. Nas escritas mantém-se, porque repetir o pedido podia fazê-lo duas vezes: o cliente recebe um erro e tem de voltar a tentar.
+- **`mongo-empty`:** a reconstrução anda a 240–320 livros por segundo, e o catálogo tinha cerca de 9 000. O `QA-AVAIL-04` [só fixa o tempo para 10 livros](../../ARQSOFT/system-to-be/quality-scenarios.md#5-todos-os-cenários), por isso o valor conta como medida, e não como falha do requisito. Os `404` são um defeito real: nos 10 s depois de o MongoDB voltar, um livro ainda por copiar parece não existir.
+- **`undetected-release`** e **atraso das notificações:** confirmam a campanha preliminar.
+
+**Um efeito que os critérios não medem:** com o PostgreSQL em baixo, cada criação de livro fica 10 s sem resposta, até o cliente desistir. É a espera por uma ligação à BD (30 s por omissão). Um limite mais curto daria um `503` imediato, como já acontece com o MongoDB.
 
 ## 4. Problemas encontrados e corrigidos
 
@@ -161,11 +203,21 @@ Os ensaios e as primeiras execuções revelaram defeitos que os testes do CI nã
 
 A espera de 78 s era mais grave do que parece: ultrapassa os 60 s do *timeout* da Saga RF1, por isso uma reconstrução do catálogo podia cancelar uma consolidação de género saudável.
 
+### 4.1 Depois da campanha oficial
+
+| Problema | Correção | Efeito medido |
+|---|---|---|
+| O *gateway* dos ambientes repetia as leituras do catálogo e dos empréstimos, mas não as do `lms-readers` | Rota `readers-reads` com `retry`, em [`stack.yml`](../../../infra/environments/stack.yml) | 50 leituras por segundo e 3 quedas por configuração: de 2,5–4,3 % de falhas para 0,8–1,1 % com 2 tentativas e **0,08–0,40 % com 4**, o valor adotado. Com 2, a repetição podia cair outra vez na réplica morta; as leituras do `lms-lendings` também passaram de 2 para 4, sem medição própria ([ensaio](../provisioning/evidence/readers-retry.txt)) |
+| O `run-official.sh` voltava a carregar os 6 000 livros antes de cada cenário do MongoDB. O serviço recusa um livro existente com `400`, e o carregamento repetia cada um durante segundos: a campanha parou duas horas | Só carrega quando faltam livros | — |
+| A reposição provocada por um cenário era lida como avaria pelo seguinte, que não arrancava | O estado anterior é anotado antes de verificar o ambiente | — |
+
+Os dois erros do script só atrasaram a campanha: nenhuma medição estava em curso. As execuções seguintes foram lançadas uma a uma, com os mesmos scripts.
+
 ## 5. Análise
 
 **Fiabilidade do *rollback*.** O *rollback* do Swarm vale o que vale o *health check*:
 - Em `health-rollback` a *readiness* inclui o MongoDB, o Swarm deteta e reverte, e ninguém dá por nada.
-- Em `undetected-release` a versão é a mesma, mas a *readiness* é a normal do projeto, que não inclui dependências. O Swarm deu a atualização por concluída, retirou as réplicas boas e cerca de 40 % dos pedidos falharam até ao *rollback* manual, dado 20 s depois. Em produção esse tempo depende de alguém reparar.
+- Em `undetected-release` a versão é a mesma, mas a *readiness* é a normal do projeto, que não inclui dependências. O Swarm deu a atualização por concluída, retirou as réplicas boas e cerca de 40 % dos pedidos falharam até ao *rollback* manual, dado 20 s depois. Na campanha oficial, os 120 s de vigilância por réplica não ajudaram (43 %): o Swarm espera mais tempo, mas continua a olhar para o sinal errado. Em produção esse tempo depende de alguém reparar.
 
 **Porque não incluir o MongoDB na *readiness*.** Uma queda do MongoDB tiraria todas as réplicas do *gateway* ao mesmo tempo, e o Swarm reiniciaria contentores saudáveis. A *readiness* responde a "esta réplica funciona?", não a "o sistema está bem?". A pergunta que falta, "esta versão funciona?", é a dos testes de validação da *release*: é o que faz o [canary](../rollout-release/canary-rollout.md), que com 10 % do tráfego revogou sozinho uma falha do mesmo tipo (configuração errada que passa os *health checks*). Recomendação para a `#45` e a `#50`: *rolling update* com *rollback* por *health check* **e** validação funcional depois do *deploy* (suite da `#46`).
 
@@ -173,18 +225,21 @@ A espera de 78 s era mais grave do que parece: ultrapassa os 60 s do *timeout* d
 
 **A métrica M4 também pode enganar.** Só conta `5xx` e erros de transporte. Com a única réplica em baixo, 48 % e 50 % dos pedidos falharam, mas a M4 só contava 6 % e 16 %: o resto eram `404` e `405` do *gateway*. Esta campanha conta também como falha um `404` em recursos que existem.
 
-**Limites desta medição:**
-- Um só nó, com o gerador de carga na mesma máquina: não há falhas de rede nem de nó. O stack do canary esteve ligado ao lado, sem tráfego.
-- Duas repetições e tráfego baixo. 0 falhas em 161–208 pedidos por execução não prova um erro abaixo de 1 % para qualquer carga.
-- As execuções não usaram todas a mesma imagem (coluna própria no resumo). `replica-kill` correu com a primeira correção; `auth-down`, `undetected-release`, `service-update` e `health-rollback` r2 com o *snapshot* por páginas; as restantes com a versão final. As diferenças entre estas imagens estão só na Outbox e no *snapshot*.
-- As execuções partilham as BD: o catálogo cresce de umas para as outras, e a reconstrução final é medida com mais livros do que a inicial.
-- Todos os serviços usam o mesmo contentor PostgreSQL, com BD separadas. A queda do PostgreSQL não foi ensaiada.
-- Uma execução de `broker-down` foi repetida: o Swarm repôs o RabbitMQ ao fim de 18 s em vez de 40 s. O script passou a impedi-lo, e confirmou-se nos eventos do Docker que as outras não foram afetadas.
+**Limites das duas campanhas:**
+- Um só nó, com o gerador de carga na mesma máquina: não há falhas de rede nem de nó.
+- Duas repetições e tráfego baixo (12 a 14 pedidos por segundo). 0 falhas em algumas centenas de pedidos não prova um erro abaixo de 1 % para qualquer carga.
+- As execuções partilham as BD: o catálogo cresce de umas para as outras.
 - O `gateway-kill` é medido de dentro da rede do stack, porque o Docker Desktop pode demorar minutos a voltar a encaminhar a porta publicada.
+
+**Limites só da campanha preliminar**, resolvidos na oficial:
+- As execuções não usaram todas a mesma imagem (coluna própria no resumo). `replica-kill` correu com a primeira correção; `auth-down`, `undetected-release`, `service-update` e `health-rollback` r2 com o *snapshot* por páginas; as restantes com a versão final. As diferenças entre estas imagens estão só na Outbox e no *snapshot*.
+- O stack do canary esteve ligado ao lado, sem tráfego.
+- Todos os serviços usavam o mesmo contentor PostgreSQL, com BD separadas, e a sua queda não foi ensaiada.
+- Uma execução de `broker-down` foi repetida: o Swarm repôs o RabbitMQ ao fim de 18 s em vez de 40 s. O script passou a impedi-lo, e confirmou-se nos eventos do Docker que as outras não foram afetadas.
 
 ## 6. Pendentes
 
-- **Traefik com mais de uma instância** nos ambientes da `#43` e no servidor da `#45`: das falhas ensaiadas, é a única que para tudo. Um *health check* mais frequente (5 s aqui) reduz a paragem, mas não a elimina. Os ambientes da `#43` já têm 2 réplicas; um [primeiro ensaio](../provisioning/evidence/gateway-replica-kill.txt) deu 1 falha em 900 pedidos de dentro da rede e 36 a 49 pela porta publicada no Docker Desktop. Estas últimas não são conclusivas ([ADD, secção 3.6](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)): falta repetir no servidor da `#45`.
+- **Queda do *gateway* vista de fora:** com 2 instâncias, de dentro da rede falha 1 pedido (secção 3.5). Falta medi-la pela porta publicada no servidor da `#45`. Um [primeiro ensaio](../provisioning/evidence/gateway-replica-kill.txt) deu 1 falha em 900 pedidos de dentro da rede e 36 a 49 pela porta publicada no Docker Desktop. Estas últimas não são conclusivas ([ADD, secção 3.6](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)): falta repetir no servidor da `#45`.
 - **Reconstrução do catálogo:** as duas réplicas *command* fazem cada uma o seu *snapshot* completo. Combinar entre elas quem o faz corta metade do trabalho. Falta também responder `503` em vez de `404` enquanto o modelo não está completo.
-- **`lms-lendings`** (`#39`) ainda fora do stack da campanha: chegou ao repositório no dia das medições. Entrou só no ensaio das notificações (secção 3.4). Falta incluí-lo e ensaiar a queda durante a RF2 e a RF3.
-- Repetir depois do congelamento do protocolo (`v1.0-frozen`): estas execuções usaram o `v0.9-pre-freeze`.
+- **PostgreSQL em baixo:** responder `503` logo, com um limite curto para obter uma ligação à BD, em vez de deixar o pedido à espera.
+- **Um nó só:** repetir a queda de uma réplica e do *gateway* no servidor da `#45`.

@@ -177,9 +177,18 @@ No P1, `POST /api/readers` cria o leitor e o utilizador com que ele entra, e `PA
 
 ### 3.6 O que as medições da `#56` disseram destas decisões
 
-Resultados preliminares do Rafael (`2026-12-28`, 2 repetições por falha), interpretados em [availability-experiments](../../evaluation/availability-experiments.md):
+Resultados do Rafael, com 2 repetições por falha: preliminares (`2026-12-28`) e **oficiais** (`2027-01-01`, `v1.0-frozen`, com os quatro serviços). Interpretação em [availability-experiments](../../evaluation/availability-experiments.md):
 
-| Cenário | Resultado | Consequência para o `TM-04` |
+| Cenário | Oficial | Conclusão |
+|---|---|---|
+| `QA-AVAIL-01` | No máximo 1 pedido falhado por execução (0,24 %); réplica reposta em 29,8–36,0 s | Erros cumpridos nas leituras e no total; nas escritas, que não se repetem, um pedido pode falhar. O tempo falha por pouco, por causa do limite de 1 CPU, que se mantém |
+| `QA-AVAIL-02` | 0 falhas e 0 eventos perdidos; 3,7 · 11,0 s. Com o `lms-lendings` em baixo, a RF2 e a RF3 terminam coerentes | Confirmado |
+| `QA-AVAIL-03` | 0 empréstimos falhados; SMS e *webhook* até 43 s tarde | Falta isolar os canais no tempo |
+| `QA-AVAIL-04` | MongoDB contido e sem perdas; queda de 1 dos 2 Traefik: 1 pedido falhado | Confirmado. Ficam os `404` durante a reconstrução |
+
+O que a campanha preliminar mudou nas decisões:
+
+| Cenário | Resultado preliminar | Consequência para o `TM-04` |
 |---|---|---|
 | `QA-AVAIL-01` (1 réplica em baixo) | Falhou com a configuração inicial do *gateway* (7,0 % · 8,8 % de erros); 0 % depois de a corrigir | A redundância não chega: o *gateway* precisa de um *timeout* de ligação curto e de repetir as leituras |
 | `QA-AVAIL-02` (RabbitMQ em baixo cerca de 55 s) | 0 eventos perdidos, 0 escritas falhadas, reconciliação em 0,7 s · 2,0 s | Confirma a Outbox. Mostrou também que um lote por intervalo é lento: corrigido no *relay* (secção 4.2) |

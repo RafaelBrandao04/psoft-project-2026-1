@@ -43,8 +43,8 @@ O estado de cada critério está no [índice](odsoft-documentation.md#3-síntese
 
 | Campanhas | *Commit* registado | Código igual ao *commit*? |
 |---|---|---|
-| Carga; escala; elasticidade, *rolling update*, *dark launch* e A/B | `5ccbfc6`; `4cda0cc`; `f503465` | Sim |
-| Disponibilidade e as outras quatro de *rollout* e *release* | Um por campanha, ou dois | **Não garantido**: havia alterações por gravar |
+| Carga; escala; elasticidade, *rolling update*, *dark launch* e A/B; disponibilidade | `5ccbfc6`; `4cda0cc`; `f503465`; `651c6b2` | Sim |
+| Disponibilidade preliminar e as outras quatro de *rollout* e *release* | Um por campanha, ou dois | **Não garantido**: havia alterações por gravar |
 
 Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o código. As execuções oficiais devem partir de um repositório sem alterações.
 
@@ -58,7 +58,8 @@ Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o
 | E se a versão for má? | Depende do que a deteta. Se bloqueia, o Swarm reverte com cerca de 1 % de pedidos falhados. Se responde mal mas está saudável, o Swarm não vê: cerca de 40 % falharam até ao *rollback* manual | [rolling](rollout-release/rolling-update.md#2-resultados), [disponibilidade](measurement/availability-campaign.md#5-análise) |
 | Então, o que protege de erros funcionais? | A validação da versão. O *canary* retirou-a em 15 a 19 s, com 6 a 10 pedidos falhados | [canary](rollout-release/canary-rollout.md#3-resultados) |
 | E uma funcionalidade que corre mal? | Desliga-se sem *deployment*, em menos de 0,4 s | [kill switch](rollout-release/dark-launch-kill-switch.md#3-resultados) |
-| Duas réplicas chegam para aguentar a queda de uma? | Só depois de afinar o *gateway*: de 7 a 9 % de leituras falhadas para 0 % | [disponibilidade](measurement/availability-campaign.md#31-queda-de-uma-réplica) |
+| Duas réplicas chegam para aguentar a queda de uma? | Só depois de afinar o *gateway*: de 7 a 9 % de leituras falhadas para no máximo 1 pedido por queda. A réplica volta em 30 a 36 s | [antes e depois](measurement/availability-campaign.md#31-queda-de-uma-réplica), [oficial](measurement/availability-campaign.md#35-campanha-oficial-v10-frozen) |
+| E se cair um serviço inteiro ou uma base de dados? | Só falha o que depende deles, sem perder dados confirmados, e recupera sem intervenção | [disponibilidade](measurement/availability-campaign.md#35-campanha-oficial-v10-frozen) |
 | Escalar ajuda num pico? | Nesta máquina, não. As réplicas novas só ficam prontas 109 a 200 s depois de passado o limiar, e o seu arranque gasta o CPU que faltava | [elasticidade](measurement/elasticity-campaign.md#3-interpretação-operacional) |
 
 **Conclusão prática.** Nenhum mecanismo chega sozinho, porque cada um vê uma falha diferente: o *health check* vê réplicas que não respondem, a validação vê respostas erradas e o *kill switch* resolve o que só se descobre com a funcionalidade em uso. Para os picos, é mais seguro ter capacidade pronta do que reagir, e recusar cedo o que não se consegue servir: numa execução, a fila de *logins* esgotou a memória de uma réplica e derrubou-a.
@@ -125,7 +126,7 @@ A autoria de cada alteração confirma-se com `git log --author=<nome> -- Projet
 |---|---|---|
 | Servidor remoto real: *deployment*, *health checks* e repetição dos ensaios | `3.3`, `3.7`, `3.8`, `4.3`, `4.4` | Gonçalo (`#45`) |
 | Repetir com a `v1.0-frozen` a escala, o *blue/green* e a *release* gradual | `3.5`, `3.8`, `4.1`, `4.4` | Daniel (`#57`, `#48`, `#52`) |
-| Repetir com a `v1.0-frozen` o *canary*, o beta e a disponibilidade | `3.7`, `3.8`, `4.2`, `4.4` | Rafael (`#49`, `#51`, `#56`) |
+| Repetir com a `v1.0-frozen` o *canary* e o beta | `3.8`, `4.2`, `4.4` | Rafael (`#49`, `#51`) |
 | Exportar para `docs/ODSOFT/` os logs dos *builds* citados na secção 1, sem segredos | `1.1` a `1.3`, `1.5` a `3.2`, `3.8`, `4.2`, `4.4` | Rafael |
 | *Build* do grupo com um *smoke test* a falhar | `3.6` | Daniel e Rafael |
 | Rever e assinar as linhas próprias desta página | Todos | Cada um |

@@ -673,7 +673,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
     - Indisponibilidade temporária controlada de um serviço dependente/broker (verificando degradação controlada, Outbox e recuperação após regresso).
   - [x] Recolher taxa de erro, disponibilidade observada, tempo de deteção e tempo de recuperação ([resumo](../../campaigns/availability/results/campaign-summary.md)).
   - [x] Produzir **interpretação arquitetural** (propagação de falhas, isolamento, redundância, revisão ADD — `ARQSOFT`) e **interpretação operacional** (continuidade de serviço, fiabilidade do rollback — `ODSOFT`): [ARQSOFT](../ARQSOFT/evaluation/availability-experiments.md) e [ODSOFT](../ODSOFT/measurement/availability-campaign.md).
-  - [ ] Repetir depois do congelamento do protocolo (`#47`) e nos ambientes da `#43`/`#45`, já com o `lms-lendings` no stack.
+  - [x] Repetir depois do congelamento do protocolo (`#47`), no ambiente da `#43` e já com o `lms-lendings`: [30 execuções](../ODSOFT/measurement/availability-campaign.md#35-campanha-oficial-v10-frozen). *(No servidor real repete-se com a `#45`.)*
 - **Critérios de Aceitação (Nível 5):** Campanhas automatizadas, resultados brutos/resumidos e análise crítica das falhas detetadas e não detetadas.
 
 #### `ISSUE-28` ([#57](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/57)) `[ODSOFT]` — Scripts de Escalabilidade Fundamentados nos Testes de Carga
