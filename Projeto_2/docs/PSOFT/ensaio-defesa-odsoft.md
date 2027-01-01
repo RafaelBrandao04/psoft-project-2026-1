@@ -36,7 +36,7 @@ Os *scripts* `run-*.sh` guardam uma pasta nova em `results/`. Os ensaios **não 
 
 | Critério | Mostrar | Duração | O que se deve ver |
 |---|---|---|---|
-| 3.8 | `run-blue-green.sh post-switch-rollback` ([comandos](../ODSOFT/rollout-release/blue-green-rollout.md#4-execução-reproduzível)) | Cerca de 3 min, mais a criação do *stack* | Troca, falha e regresso em 5 s, com 0 erros |
+| 3.8 | `run-blue-green.sh post-switch-rollback` ([comandos](../ODSOFT/rollout-release/blue-green-rollout.md#4-execução-reproduzível)) | Cerca de 3 min, mais a criação do *stack* | Troca, falha e regresso à versão anterior cerca de 7 s depois da falha, com 0 erros |
 | 4.1, 4.4 | [*Release* gradual](../ODSOFT/rollout-release/gradual-release.md): `run-gradual-release.sh --test-rollback` | Cerca de 3 min | Quem está fora da percentagem não vê; recuo aos 25 % |
 | 3.4, 3.5 | [Carga](../ODSOFT/measurement/load-testing-staging.md) e [escala](../ODSOFT/measurement/scaling-scripts.md) | 2 min | Como os números da carga levaram à regra de escala |
 | 1.4 | [Falhas de contrato](../ODSOFT/pipelines/cdc-contracts.md) e o [*build* bloqueado](../ODSOFT/pipelines/evidence/contracts-ci-breaking.txt) | 2 min | Quem consome, quem fornece e o que partiu |
@@ -68,15 +68,16 @@ Responder em menos de 1 min, com um número e uma limitação.
 | Qual a diferença entre *dark launch*, *kill switch* e A/B? | O primeiro testa sem mostrar, o segundo corta, o terceiro compara. Nenhum precisa de *deployment* |
 | B ganhou os três A/B. Porque não vai para produção? | Os leitores são simulados e a campanha definiu o que preferem. Prova o mecanismo, não a preferência |
 | Os três A/A deram B abaixo de A. Há enviesamento? | Juntos ficam em p = 0,05. As listas eram iguais e o ensaio deu o contrário: lemos como acaso, e seria sempre contra B |
-| Escalar resolveu os picos? | Não nesta máquina: 109 a 200 s até a réplica estar pronta, para um objetivo de 60 s |
+| Escalar resolveu os picos? | A meio do pico, não nesta máquina: 109 a 200 s até a réplica estar pronta, para um objetivo de 60 s. Com as 4 réplicas prontas antes, sim: `p95` de 25,3 s para 0,9 s a 140 pedidos/s |
 
 **Daniel**
 
 | Pergunta | Ideia da resposta |
 |---|---|
-| Porquê *blue/green* e não *rolling* no `lms-authnusers`? | Regresso em 5 s, contra minutos; custa o dobro das réplicas |
+| Porquê *blue/green* e não *rolling* no `lms-authnusers`? | Regresso cerca de 7 s depois da falha, contra minutos; custa o dobro das réplicas |
 | O que falha se a base de dados mudar entre as duas cores? | Só mudanças aditivas: o regresso repõe a imagem, não os dados |
 | Onde satura o sistema e porquê? | Entre 140 e 180 pedidos por segundo, por causa do *login* |
+| A política recusou uma subida que resolvia o problema. Porquê? | A regra dos 75 % de CPU do *host* quis evitar o caso da elasticidade, em que o arranque das réplicas piorou o pico. A medição mostrou que é rígida demais: fica por rever, com medição nova |
 | Os 0 erros provam que nunca há interrupção? | Não: em 9004 pedidos, são compatíveis com uma taxa até cerca de 0,03 % |
 
 **Rafael**

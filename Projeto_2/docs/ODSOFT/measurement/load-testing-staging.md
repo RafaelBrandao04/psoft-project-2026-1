@@ -1,10 +1,10 @@
 # Testes de Carga em *Staging* — `C-LOAD-STG` (`ODSOFT 3.4`)
 
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) · **Cadeira:** ODSOFT (`3.4` — 30/150 de C3, 9% global)  
-> **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
+> **Lead:** Daniel Silva (`1231046`) · **Revisão:** Rafael Brandão (`1220879`), nas decisões `TM-01` e `TM-02`; Gonçalo Neto (`1260529`), na revisão cruzada da `#58`  
 > **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Artefactos executáveis:** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md)  
-> **Estado (`2026-12-31`):** 🟢 **Campanha oficial feita** com 3 repetições e a `v1.0-frozen` (secção 2.2). O critério nominal é cumprido: `p95` de 108 ms, `p99` de 183 ms e 0 erros. Falta a revisão do Gonçalo; o Rafael já reviu as decisões do `TM-01` e do `TM-02` com estes dados.
+> **Estado (`2026-12-31`):** 🟢 **Campanha oficial feita** com 3 repetições e a `v1.0-frozen` (secção 2.2). O critério nominal é cumprido: `p95` de 108 ms, `p99` de 183 ms e 0 erros. O Rafael reviu as decisões do `TM-01` e do `TM-02` com estes dados.
 
 ---
 

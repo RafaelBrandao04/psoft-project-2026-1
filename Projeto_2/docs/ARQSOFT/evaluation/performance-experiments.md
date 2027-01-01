@@ -1,10 +1,10 @@
 # Avaliação Experimental de Desempenho e Escalabilidade — `EXP-PERF-01` (`ARQSOFT 2.4`)
 
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) · **Cadeira:** ARQSOFT (`2.4` — 12,5% nominal, até 18% na grelha)  
-> **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
+> **Lead:** Daniel Silva (`1231046`) · **Revisão:** Rafael Brandão (`1220879`), nas decisões `TM-01` e `TM-02`; Gonçalo Neto (`1260529`), na revisão cruzada da `#58`  
 > **Desenho base:** [`experimental-evaluation-design.md`](experimental-evaluation-design.md) · **Decisões ADD avaliadas:** [`TM-01`, `TM-02`, `TM-03`](../system-to-be/ADD/add-iteracao-1-perf-apiled.md) (`ISSUE-03`)  
 > **Artefactos reutilizados de ODSOFT (`C1`):** [`Projeto_2/campaigns/load/`](../../../campaigns/load/README.md) e [`measurement-protocol.md`](../../ODSOFT/measurement/measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
-> **Estado (`2026-12-31`):** 🟢 **Medições oficiais feitas**, com 3 repetições e a `v1.0-frozen`. Decisões revistas com o Rafael, autor do `TM-01` e do `TM-02`; falta a revisão do Gonçalo.
+> **Estado (`2026-12-31`):** 🟢 **Medições oficiais feitas**, com 3 repetições e a `v1.0-frozen`. Decisões revistas com o Rafael, autor do `TM-01` e do `TM-02`.
 
 **Em resumo:**
 

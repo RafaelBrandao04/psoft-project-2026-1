@@ -60,7 +60,7 @@ Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o
 | E uma funcionalidade que corre mal? | Desliga-se sem *deployment*, em menos de 0,4 s | [kill switch](rollout-release/dark-launch-kill-switch.md#3-resultados) |
 | Duas réplicas chegam para aguentar a queda de uma? | Só depois de afinar o *gateway*: de 7 a 9 % de leituras falhadas para no máximo 1 pedido por queda. A réplica volta em 30 a 36 s | [antes e depois](measurement/availability-campaign.md#31-queda-de-uma-réplica), [oficial](measurement/availability-campaign.md#35-campanha-oficial-v10-frozen) |
 | E se cair um serviço inteiro ou uma base de dados? | Só falha o que depende deles, sem perder dados confirmados, e recupera sem intervenção | [disponibilidade](measurement/availability-campaign.md#35-campanha-oficial-v10-frozen) |
-| Escalar ajuda num pico? | Nesta máquina, não. As réplicas novas só ficam prontas 109 a 200 s depois de passado o limiar, e o seu arranque gasta o CPU que faltava | [elasticidade](measurement/elasticity-campaign.md#3-interpretação-operacional) |
+| Escalar ajuda num pico? | Sim, se as réplicas já estiverem prontas: a 140 pedidos/s, passar de 2 para 4 baixou o `p95` de 25,3 s para 0,9 s e os erros de 1,2 % para 0. A meio do pico, nesta máquina, não: as réplicas novas só ficam prontas 109 a 200 s depois de passado o limiar, e o seu arranque gasta o CPU que faltava | [escala](measurement/scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01), [elasticidade](measurement/elasticity-campaign.md#3-interpretação-operacional) |
 
 **Conclusão prática.** Nenhum mecanismo chega sozinho, porque cada um vê uma falha diferente: o *health check* vê réplicas que não respondem, a validação vê respostas erradas e o *kill switch* resolve o que só se descobre com a funcionalidade em uso. Para os picos, é mais seguro ter capacidade pronta do que reagir, e recusar cedo o que não se consegue servir: numa execução, a fila de *logins* esgotou a memória de uma réplica e derrubou-a.
 
@@ -82,7 +82,7 @@ Nas segundas, os dados identificam a imagem usada, mas o *commit* só aproxima o
 | Decisão do A/B | 3 | Sim, sempre B, com ganhos diferentes: +12,9, +22,0 e +12,6 pontos |
 | Reconstrução do catálogo | 2 | Pouco: 21,9 e 30,6 s |
 | `p95` a 20 e 60 pedidos/s, longe da saturação | 3 | Sim: 107 a 109 ms e 111 a 124 ms ([carga](measurement/load-testing-staging.md)) |
-| `p95` perto da saturação, com a mesma configuração | 3 na elasticidade, 2 na escala | **Não**: 96, 3 482 e 3 611 ms na elasticidade; 333 e 8 343 ms na escala, esta com aquecimento e ordem diferentes |
+| `p95` perto da saturação, com a mesma configuração | 3 na elasticidade, 3 na escala | **Não**: 96, 3 482 e 3 611 ms na elasticidade; 19,9 a 30,1 s na escala, com 2 réplicas a 140 pedidos/s |
 
 **Porquê.** As decisões e as trocas dependem de regras e prazos fixos. As latências dependem do CPU livre, e o gerador de carga corre na mesma máquina que o sistema. Longe da saturação há CPU de sobra e o `p95` repete-se; perto dela, não. O arranque de réplicas durante um pico sofre do mesmo. Por isso, usamos como resultado as decisões, os tempos das trocas e os `p95` da campanha de carga; perto da saturação, damos o intervalo e não um valor único.
 
@@ -114,7 +114,7 @@ Cada um responde pelas suas linhas; a [divisão completa](../PSOFT/planeamento.m
 | | Daniel Silva (`1231046`) | Rafael Brandão (`1220879`) | Gonçalo Neto (`1260529`) |
 |---|---|---|---|
 | **`3.8` *Rollout*** | [*Blue/Green*](rollout-release/blue-green-rollout.md) do `lms-authnusers` | [*Canary*](rollout-release/canary-rollout.md) do `lms-books` | [*Rolling Update*](rollout-release/rolling-update.md) do `lms-lendings` |
-| Resultado próprio | Troca em 4,6 a 5,0 s; regresso em 4,6 e 4,7 s | Revogação automática a 10 % do tráfego: detetada em 1 s, com 3 ou 4 pedidos falhados | Vigilância de 90 para 120 s: de 1 097 pedidos falhados para 24 a 27 |
+| Resultado próprio | Troca em 4,2 a 4,6 s; tráfego de volta à versão anterior 7,0 a 7,4 s depois da falha | Revogação automática a 10 % do tráfego: detetada em 1 s, com 3 ou 4 pedidos falhados | Vigilância de 90 para 120 s: de 1 097 pedidos falhados para 24 a 27 |
 | **`4.4` *Release*** | [Gradual](rollout-release/gradual-release.md), por percentagem de contas | [Beta](rollout-release/beta-release.md), por lista de convidados | [A/B](rollout-release/ab-testing.md), por sorteio |
 | Resultado próprio | 0 desvios de audiência em cada etapa; recuo automático aos 25 % | Avança, retém ou reduz conforme o uso e os limites | Atribuição certa em 2 554 leitores; nenhum dos três A/A deu diferença |
 | **Outros critérios** | `1.4` (coordenação), `3.4`, `3.5`, `3.6`, `4.1` | `1.1`, `1.2`, `1.3`, `1.5`, `2.2`, `3.1`, `3.2`, `4.2` | `2.1`, `3.3`, `3.7`, `4.3` |

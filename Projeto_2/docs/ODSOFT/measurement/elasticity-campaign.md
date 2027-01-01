@@ -86,7 +86,7 @@ A regra só permite descer 120 s depois de as réplicas novas ficarem prontas. S
 2. **Depois de prontas, ajudaram.** Ainda na r1, a CPU por réplica desceu de 90 para 43 % e o `p95` para 170 ms. É o único sinal do ganho de ter 4 réplicas, e só se viu porque houve 50 s de pico para o ver. Mesmo assim, ficou acima dos 102 ms da fixa.
 3. **Com a máquina saturada, a fila já não se desfez.** Na r2 e na r3 todos os erros foram *logins*: `503` ao fim de 30 s à espera de uma ligação à BD, com o *host* a 99 %. A elástica falhou 2,6 e 3,0 vezes mais pedidos do que a fixa.
 
-Isto confirma, com três repetições, o que a [`#57`](scaling-scripts.md#4-resultados-c-scale) já tinha indicado. **Não prova que 4 réplicas quentes, com CPU para as alimentar, sirvam pior do que 2.**
+Isto confirma, com três repetições, o que o ensaio preliminar da [`#57`](scaling-scripts.md#4-resultados-c-scale) já tinha indicado. **Não prova que 4 réplicas quentes sirvam pior do que 2:** na campanha oficial da `#57`, com as 4 prontas antes da carga, serviram [muito melhor](scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01).
 
 ### 3.5 Uma réplica foi terminada por falta de memória
 

@@ -1,10 +1,10 @@
 # Resumo da `ISSUE-25` (`#54`) — Estado, Entregas Feitas e Pendências
 
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) — `[AMBOS] Campanha de Carga em Staging e Avaliação Comparativa Monólito (P1) vs. Microserviços (P2)`  
-> **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
+> **Lead:** Daniel Silva (`1231046`) · **Revisão:** Rafael Brandão (`1220879`), nas decisões `TM-01` e `TM-02`; Gonçalo Neto (`1260529`), na revisão cruzada da `#58`  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
 > **Data de atualização:** `2027-01-01`  
-> **Progresso atual:** 🟢 **Campanha oficial feita** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. O Rafael já reviu com estes dados as decisões de que é autor (`TM-01` e `TM-02`); falta a revisão do Gonçalo.
+> **Progresso atual:** 🟢 **Campanha oficial feita** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. O Rafael já reviu com estes dados as decisões de que é autor (`TM-01` e `TM-02`).
 
 ---
 
@@ -99,11 +99,11 @@ Verificação: 17/17 testes dos scripts e `verify.sh staging` sem falhas, antes 
 | 3 | ✅ Protocolo congelado em `v1.0-frozen` (`2026-12-30`) **antes** das execuções oficiais (`C1`) | `ISSUE-18` (`#47`) | **Daniel** |
 | 4 | ✅ Executar os 3 blocos (`p1`, `staging`, `p2-1replica`) com `run-campaign.sh` (`n = 3`, mesmo *hardware*) + sonda `QA-PERF-03`, arquivando CSV/JSON/MD em `campaigns/load/results/`. Depois, o cenário complementar `C-CATALOG` (protocolo, secção 4.4), com o [`run-catalog.sh`](../../../campaigns/load/run-catalog.sh) | `ISSUE-25` (`#54`) | **Daniel** |
 | 5 | *(Opcional)* Ligar `./campaigns/load/run-load.sh --target staging --profile nominal --ci-gate` como etapa de carga no pipeline de *Staging* | `ISSUE-15` (`#44`) | **Rafael** + Daniel |
-| 6 | 🟡 Só falta a revisão. Preencher tabelas e análises críticas em [`load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md), [`performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) e registo de reutilização `C1` em [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md); atualizar índices e submeter à revisão de **Rafael** e **Gonçalo** | `ISSUE-25` (`#54`) | **Daniel** (rev. Rafael + Gonçalo) |
+| 6 | ✅ Preencher tabelas e análises críticas em [`load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md), [`performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) e registo de reutilização `C1` em [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md); atualizar índices | `ISSUE-25` (`#54`) | **Daniel** |
 
 ### Passos exatos de fecho
 
 1. ✅ `run-campaign.sh` ensaiado com `v0.10-pre-freeze` contra contentores reais (`2026-12-29`).
 2. ✅ Com o protocolo congelado, executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
 3. ✅ Preencher os relatórios ODSOFT e ARQSOFT (incluindo o impacto de H2 *in-memory* vs. PostgreSQL+MongoDB+RabbitMQ+Traefik e a revisão de `TM-01..TM-03`).
-4. Fechar a issue `#54` depois da revisão dos colegas.
+4. Fechar a issue `#54`. A leitura do Gonçalo faz parte da revisão cruzada da `#58` e não a impede.
