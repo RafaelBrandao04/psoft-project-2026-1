@@ -37,7 +37,7 @@
 
 ### 1.1 Testes de validação da *release*
 
-Por omissão corre a [suite pós-deploy da `#46`](../pipelines/smoke-and-validation.md#via-canarysh-49), que cobre a versão candidata nos dois papéis, leituras, escrita de uma cópia e segurança (não inclui o caso do livro inexistente). O ensaio local está [registado com a suite](../pipelines/smoke-and-validation.md#4-evidências-de-validação-local-após-revisão-2026-12-28--2026-12-29). A tabela descreve o `validate-release.sh`, que foi a suite das execuções da secção 3 e continua a correr nas máquinas sem Python.
+Por omissão corre a [suite pós-deploy da `#46`](../pipelines/smoke-and-validation.md#via-canarysh-49), que cobre a versão candidata nos dois papéis, leituras, escrita de uma cópia e segurança (não inclui o caso do livro inexistente). O ensaio local está [registado com a suite](../pipelines/smoke-and-validation.md#4-evidências-de-validação-local-após-revisão-2026-12-28--2026-12-29). A tabela descreve o `validate-release.sh`, que foi a suite das execuções preliminares (secção 3.2) e continua a correr nas máquinas sem Python.
 
 | Verificação | Lado | Esperado |
 |---|---|---|
@@ -72,6 +72,7 @@ A partir de `Projeto_2/`, com Docker (o Swarm é iniciado se não estiver ativo)
 ./campaigns/rollout-release/canary/run-canary.sh induced-failure <imagem> <rep>   # espera revogação
 ./campaigns/rollout-release/canary/run-canary.sh not-ready       <imagem> <rep>   # espera abortar sem exposição
 ./infra/rollout/canary/stack-up.sh down
+./campaigns/rollout-release/run-official.sh <estável> <candidata>                 # campanha oficial do canary e do beta, 3 repetições
 ```
 
 Cada execução medida recria o stack quando a *release* viva não é a estável (`STABLE_IMAGE`), para todas partirem do mesmo estado. Envia 10 req/s com o *mix* do protocolo (50 % livro por ISBN, 25 % pesquisa, 15 % autores, 10 % cópias do livro de teste), desde 30 s antes do rollout até 30 s depois. Guarda em `results/<data>_canary-<cenário>_r<n>/` os ficheiros do protocolo (`run-meta.json`, `k6-summary.json`, `k6-timeseries.csv`, `container-metrics.csv`, `events.csv`, `summary.md`) e ainda `canary.log`, `canary-steps.csv` e um `validation-*.log` por etapa.
@@ -91,7 +92,42 @@ Só a evidência dessa execução é arquivada.
 
 ## 3. Resultados
 
-Candidata `2.0.2-3dd2b43` (inclui o *timeout* de 3 s do MongoDB no lado *query*) sobre a estável `2.0.2-d9afa3b`. Stack Swarm de um nó em Docker Desktop (16 CPUs, 7 GB para o Docker).
+### 3.1 Campanha oficial (`v1.0-frozen`)
+
+Nove execuções em 2027-01-01, três por cenário, com o repositório limpo (*commit* `f76d771`) e todas com o desfecho esperado. Candidata `2.0.2-2976eaf` sobre a estável `2.0.2-fe3eee9`, a mesma troca que a promoção já tinha feito em produção. Duas réplicas por papel, 10 pedidos/s, 30 s de aquecimento à parte e validação com a suite da `#46`. Stack Swarm de um nó em Docker Desktop (16 CPUs, 7 GB para o Docker).
+
+| Cenário | Desfecho | Pedidos k6 (r1 · r2 · r3) | `4xx` | `5xx` | p95 (ms) | Duração do rollout |
+|---|---|---:|---:|---:|---:|---|
+| `success` ([r1](../../../campaigns/rollout-release/canary/results/20270101-142408_canary-success_r1/summary.md), [r2](../../../campaigns/rollout-release/canary/results/20270101-145516_canary-success_r2/summary.md), [r3](../../../campaigns/rollout-release/canary/results/20270101-152609_canary-success_r3/summary.md)) | promovida | 2520 · 2467 · 2453 | 0 | 0 | 19,9 · 19,0 · 20,5 | 190 · 186 · 185 s (30 a 33 s até ficar pronta, 152 a 154 s exposta) |
+| `induced-failure` ([r1](../../../campaigns/rollout-release/canary/results/20270101-141659_canary-induced-failure_r1/summary.md), [r2](../../../campaigns/rollout-release/canary/results/20270101-144808_canary-induced-failure_r2/summary.md), [r3](../../../campaigns/rollout-release/canary/results/20270101-151901_canary-induced-failure_r3/summary.md)) | revogada a 10 % | 1101 · 1075 · 1078 | 4 · 3 · 3 | 0 | 29,3 · 28,1 · 27,2 | 48 · 46 · 46 s |
+| `not-ready` ([r1](../../../campaigns/rollout-release/canary/results/20270101-141958_canary-not-ready_r1/summary.md), [r2](../../../campaigns/rollout-release/canary/results/20270101-145103_canary-not-ready_r2/summary.md), [r3](../../../campaigns/rollout-release/canary/results/20270101-152157_canary-not-ready_r3/summary.md)) | abortada sem exposição | 1829 · 1857 · 1857 | 0 | 0 | 21,6 · 22,2 · 22,9 | 121 · 124 · 124 s (`READY_TIMEOUT` 120 s) |
+
+Em 16 237 pedidos houve 10 falhados, todos `400` da candidata com a falha induzida (0,28 a 0,36 % dos pedidos de cada execução). A disponibilidade M4 do protocolo, que só conta `5xx` e erros de transporte, foi de 100 % em todas.
+
+**Revogação** (instantes de `events.csv` e `canary.log`):
+
+| Execução | Exposição até à deteção (TTD) | Deteção → pesos retirados | Deteção → último pedido na candidata | Deteção → estado seguro verificado | Exposição até à recuperação (TTR) |
+|---|---:|---:|---:|---:|---:|
+| r1 | 1,2 s | 0,8 s | 4 s | 10,0 s | 11,2 s |
+| r2 | 1,0 s | 0,8 s | 3 s | 8,5 s | 9,4 s |
+| r3 | 1,2 s | 0,8 s | 2 s | 8,6 s | 9,7 s |
+
+A deteção é a validação da etapa de 10 %: 8 das 13 verificações deram `400`. As que passaram são as que não levam JWT à candidata. O estado seguro inclui 5 s sem pedidos na candidata e a validação da viva.
+
+**Repartição nas execuções de sucesso** (r1 · r2 · r3, por etapa; `canary-steps.csv`):
+
+| Etapa | *Query*: pedidos candidata / viva | *Query*: latência média candidata / viva (ms) | *Command*: pedidos candidata / viva |
+|---|---|---|---|
+| 10 % | 27 / 244 · 28 / 243 · 28 / 243 | 10,4 / 3,7 · 10,6 / 3,6 · 10,9 / 3,7 | 3 / 27 nas três (amostra < 5, não julgado) |
+| 25 % | 68 / 203 · 67 / 204 · 67 / 204 | 8,2 / 3,6 · 8,0 / 3,5 · 8,5 / 3,5 | 7 / 23 · 8 / 22 · 8 / 22 |
+| 50 % | 136 / 135 · 135 / 136 · 135 / 136 | 7,2 / 3,6 nas três | 15 / 15 nas três |
+| 100 % | 271 nas três | 6,2 · 5,9 · 6,1 | 30 nas três |
+
+A repartição bate com o peso pedido, porque o Traefik reparte por *round-robin* ponderado e não ao acaso.
+
+### 3.2 Execuções preliminares e no Jenkins
+
+Correram com o protocolo `v0.9-pre-freeze`, sem aquecimento à parte e com o `validate-release.sh`. Candidata `2.0.2-3dd2b43` (inclui o *timeout* de 3 s do MongoDB no lado *query*) sobre a estável `2.0.2-d9afa3b`. Stack Swarm de um nó em Docker Desktop (16 CPUs, 7 GB para o Docker).
 
 Cinco execuções medidas, todas com o resultado esperado (`run-canary.sh` terminou com `0`). Cada linha liga à pasta com os dados brutos.
 
@@ -114,17 +150,6 @@ A disponibilidade M4 do protocolo só conta `5xx` e erros de transporte. A falha
 
 A deteção é a validação da etapa de 10 %: 8 das 10 verificações deram `400`. As duas que passaram (`/actuator/info` e leitura sem *token*) são as que não levam JWT, e confirmam que o pedido chegou mesmo à candidata. O estado seguro inclui 5 s sem pedidos na candidata e a validação da viva.
 
-**Repartição nas execuções de sucesso** (lado *query*, por etapa; `canary-steps.csv`):
-
-| Etapa | Pedidos candidata / viva (r1 · r2) | Latência média candidata / viva, ms (r1 · r2) | *Command* candidata / viva (r1 · r2) |
-|---|---|---|---|
-| 10 % | 27 / 245 · 27 / 244 | 31,0 / 11,2 · 19,2 / 4,2 | 3 / 27 · 3 / 27 (amostra < 5, não julgado) |
-| 25 % | 68 / 204 · 68 / 203 | 16,0 / 7,8 · 11,1 / 4,2 | 8 / 22 · 8 / 22 |
-| 50 % | 136 / 136 · 136 / 135 | 9,9 / 5,3 · 9,5 / 4,2 | 15 / 15 · 15 / 15 |
-| 100 % | 270 · 271 (viva da etapa anterior: 136 · 135) | 8,8 / 5,3 · 7,6 / 4,2 | 30 · 30 |
-
-Todas as etapas passaram, com 0 `4xx` e 0 `5xx` nas duas versões. A repartição bate com o peso pedido (9,9 %, 25,0 %, 50,0 %), porque o Traefik reparte por *round-robin* ponderado e não ao acaso.
-
 **No Jenkins**, com a imagem publicada pelo `lms-books-ci`, por *digest* (#8, `sha256:3ddd7191b4d5…`, nos *builds* #1 a #3; #12, `sha256:93788c34ee9c…`, no #4):
 
 | *Build* | Cenário | Resultado | Pedidos k6 | `4xx` / `5xx` | Tempos |
@@ -138,14 +163,15 @@ Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revoga
 
 ## 4. Análise
 
-- **Porque validar depois de expor, e não só antes.** A validação funcional antes da produção é o papel dos *smoke tests* de *staging* (`#46`). A falha induzida é uma configuração que só existe em produção e passa os *health checks*. O canary limita o impacto a 10 % dos pedidos durante a janela de deteção, e o resultado mostra-o: 9 e 10 pedidos com `400` (0,63 % e 0,72 % do total) e nenhum `5xx`. Todos ocorreram entre a primeira exposição e 2–3 s depois da retirada dos pesos, a cerca de 1 pedido por segundo (10 % de 10 req/s). Com um *recreate*, todos os pedidos autenticados falhariam até alguém reparar.
+- **Porque validar depois de expor, e não só antes.** A validação funcional antes da produção é o papel dos *smoke tests* de *staging* (`#46`). A falha induzida é uma configuração que só existe em produção e passa os *health checks*. O canary limita o impacto a 10 % dos pedidos durante a janela de deteção, e o resultado mostra-o: 3 ou 4 pedidos com `400` (0,28 a 0,36 % do total) e nenhum `5xx`. Todos ocorreram nos primeiros 3 s de exposição, a cerca de 1 pedido por segundo (10 % de 10 req/s). Com um *recreate*, todos os pedidos autenticados falhariam até alguém reparar.
+- **O tempo de deteção é o tempo da suite.** Nas preliminares a validação demorava 4 a 6 s e falhavam 6 a 10 pedidos; com a suite da `#46`, que acaba em cerca de 0,5 s, a deteção baixou para 1 s e os falhados para 3 ou 4. Agora o que mais pesa é o atraso do Traefik a aplicar os pesos (2 a 4 s). Entre as duas campanhas mudaram também as versões e o aquecimento, mas nenhum deles entra neste tempo.
 - **O que os pesos controlam e o que não controlam.**
   - Os pesos repartem pedidos HTTP, não utilizadores: o mesmo utilizador pode ver as duas versões em pedidos seguidos. Para coortes estáveis há o acesso beta (`#51`) e a *release* gradual (`#52`).
   - O consumo de mensagens não é repartido. As réplicas *query* da candidata consomem eventos da fila partilhada desde que arrancam, e as *command* publicam pela mesma Outbox.
   - Por isso, uma *release* tem de ser compatível com a anterior nos eventos e no esquema (*expand and contract*, catálogo de eventos), e a revogação não desfaz escritas já feitas pela candidata.
 - **Falsos alarmes** e como estão contidos:
   - amostras pequenas: amostra mínima e prolongamento da observação;
-  - latência de arranque da JVM: piso de 200 ms. Sem ele, as duas execuções de sucesso teriam sido revogadas a 10 %: a candidata estava a 2,8× e 4,6× da viva, mas abaixo de 32 ms;
+  - latência de arranque da JVM: piso de 200 ms. Sem ele, todas as execuções de sucesso teriam sido revogadas a 10 %: nas oficiais a candidata estava a 2,8 a 2,9× da viva (limite 2×), mas abaixo de 11 ms;
   - `4xx` legítimos: comparação relativa com a viva;
   - falha da própria suite (login): código `2` repetido.
   
@@ -154,7 +180,7 @@ Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revoga
   - Os *guardrails* médios não veem um erro que afete só uma operação rara (ex.: 1 pedido em 1000).
   - Com 10 req/s, o lado *command* só é avaliado a partir de 25 %.
   - Ambos os casos ficam para a validação funcional, que exercita a escrita em todas as etapas.
-- **Atraso entre a configuração e o encaminhamento.** A API do Traefik mostra os pesos novos antes de o encaminhamento mudar: nas duas revogações a candidata ainda recebeu pedidos 2–3 s depois de os pesos estarem retirados. Por isso, a retirada só é dada como verificada quando o contador de pedidos da candidata pára durante 5 s com a viva a servir. O instante do último pedido fica registado.
+- **Atraso entre a configuração e o encaminhamento.** A API do Traefik mostra os pesos novos antes de o encaminhamento mudar: nas três revogações oficiais a candidata ainda recebeu pedidos 1 a 3 s depois de os pesos estarem retirados. Por isso, a retirada só é dada como verificada quando o contador de pedidos da candidata pára durante 5 s com a viva a servir. O instante do último pedido fica registado.
 - **Falha da recuperação.**
   - Se o Traefik não carregar os pesos novos em 30 s, o script termina com erro sem escalar a candidata para 0. Um serviço *weighted* que aponte para uma *slot* sem tarefas deixa a rota inválida, e isso seria uma indisponibilidade total.
   - Fica tudo registado e é preciso intervenção manual. A revogação depende do Traefik, que é um ponto único neste stack de um nó; nos ambientes da `#43` deve ter réplicas.
@@ -166,7 +192,7 @@ Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revoga
   | Capacidade extra | 2× durante o rollout | 2× durante a troca | 1 réplica (`start-first`) |
   | Evidência antes da exposição total | sim, por etapas e com métricas | só testes da cor inativa | só *health checks* |
   | Raio de impacto de uma falha | % da etapa × tempo de deteção | 100 % após a troca | réplicas já atualizadas |
-  | Duração (aqui) | ~5 min | segundos | segundos a minutos |
+  | Duração (aqui) | ~3 min | segundos | segundos a minutos |
 
   O canary troca tempo e capacidade por evidência sob tráfego real e um impacto limitado. Compensa quando a *release* traz mudanças que só o tráfego real exercita. Numa correção urgente e de baixo risco, o Blue/Green é mais rápido.
 - **Limites desta medição.**
@@ -177,5 +203,4 @@ Os *builds* #1 e #2 correram antes de o resultado do *build* distinguir a revoga
 ## 5. Pendentes
 
 - Correr o mesmo `canary.sh` nos ambientes da `#43` (servidor remoto da `#45`) e chamá-lo na promoção para produção do serviço A (`#44`).
-- Repetir o job `lms-books-canary` com a suite da `#46`: os *builds* #1 a #4 correram ainda com o `validate-release.sh`.
-- Repetir as execuções depois do congelamento do protocolo (`v1.0-frozen`, secção 8): estas correram com `v0.9-pre-freeze`.
+- Repetir o job `lms-books-canary` com a suite da `#46`: os *builds* #1 a #4 correram ainda com o `validate-release.sh`. As execuções oficiais já a usaram.

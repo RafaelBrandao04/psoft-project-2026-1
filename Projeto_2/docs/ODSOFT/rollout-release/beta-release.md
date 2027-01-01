@@ -74,6 +74,7 @@ A partir de `Projeto_2/`, com o stack Swarm do canary ([`stack-up.sh`](../../../
 ./campaigns/rollout-release/beta/run-beta.sh success          <imagem> <rep>   # medido: espera GENERAL
 ./campaigns/rollout-release/beta/run-beta.sh low-usage        <imagem> <rep>   # espera hold em BETA
 ./campaigns/rollout-release/beta/run-beta.sh guardrail-breach <imagem> <rep>   # espera reduce para INTERNAL
+./campaigns/rollout-release/run-official.sh <estável> <imagem> beta                # campanha oficial, 3 repetições
 ```
 
 Cada execução medida põe a *release* em `OFF`, gera tráfego das três audiências desde 30 s antes da progressão até 30 s depois (2 pedidos/s da equipa, 3 dos leitores beta e 3 do público; 30 % das visitas com resposta de *feedback*, 80 % "útil") e guarda em `results/<data>_beta-<cenário>_r<n>/` os ficheiros do protocolo e ainda:
@@ -94,7 +95,39 @@ Cada execução medida põe a *release* em `OFF`, gera tráfego das três audiê
 
 ## 3. Resultados
 
-Imagem local `lms-books-local:2.0.2-beta`, construída com o código deste *commit*, no stack Swarm de um nó em Docker Desktop (2 réplicas por papel). Seis execuções medidas em 2026-12-28, todas com o resultado esperado. Cada linha liga à pasta com os dados brutos.
+### 3.1 Campanha oficial (`v1.0-frozen`)
+
+Nove execuções em 2027-01-01, três por cenário, com o repositório limpo (*commit* `f76d771`) e todas com o desfecho esperado. Imagem `2.0.2-2976eaf`, publicada pelo CI e a mesma de produção, com 2 réplicas por papel e 30 s de aquecimento à parte.
+
+| Cenário | Desfecho | Pedidos k6 (r1 · r2 · r3) | Falhados | p95 (ms) | Verificação ativa da audiência | Da 1.ª exposição à decisão final |
+|---|---|---:|---:|---:|---:|---:|
+| `success` ([r1](../../../campaigns/rollout-release/beta/results/20270101-144022_beta-success_r1/summary.md), [r2](../../../campaigns/rollout-release/beta/results/20270101-151126_beta-success_r2/summary.md), [r3](../../../campaigns/rollout-release/beta/results/20270101-154213_beta-success_r3/summary.md)) | `GENERAL` | 2791 · 2768 · 2767 | 0 | 9,8 · 9,2 · 9,3 | 104 / 104 em cada | 231 · 228 · 227 s |
+| `low-usage` ([r1](../../../campaigns/rollout-release/beta/results/20270101-142928_beta-low-usage_r1/summary.md), [r2](../../../campaigns/rollout-release/beta/results/20270101-150031_beta-low-usage_r2/summary.md), [r3](../../../campaigns/rollout-release/beta/results/20270101-153122_beta-low-usage_r3/summary.md)) | retida em `BETA` | 1359 · 1365 · 1366 | 0 | 11,6 · 11,0 · 11,0 | 78 / 78 em cada | 174 · 173 · 173 s |
+| `guardrail-breach` ([r1](../../../campaigns/rollout-release/beta/results/20270101-143450_beta-guardrail-breach_r1/summary.md), [r2](../../../campaigns/rollout-release/beta/results/20270101-150556_beta-guardrail-breach_r2/summary.md), [r3](../../../campaigns/rollout-release/beta/results/20270101-153646_beta-guardrail-breach_r3/summary.md)) | reduzida a `INTERNAL` | 2224 · 2197 · 2202 | 0 | 10,3 · 10,0 · 10,0 | 104 / 104 em cada | 181 · 178 · 180 s |
+
+Os `4xx` do `summary.md` são os `404` esperados de quem não está na audiência.
+
+**Inclusão e exclusão.** As 858 respostas da verificação ativa foram as esperadas. No tráfego contínuo, os 15 490 pedidos da funcionalidade feitos fora das janelas de propagação (`related_exposed` em `k6-timeseries.csv`, com 1 s de margem) também: ninguém de fora da audiência a viu e ninguém de dentro ficou sem ela. As métricas do servidor dão 0 fugas e 0 exclusões erradas em todas as janelas.
+
+**Decisão por estágio** (`stages.csv`; pedidos, *feedback* e utilidade do *cohort* que entrou no estágio, r1 · r2 · r3; o p95 medido pelo serviço ficou sempre no *bucket* de 5 ms):
+
+| Cenário | `INTERNAL` | `BETA` | `GENERAL` |
+|---|---|---|---|
+| `success` | 124 · 124 · 123 ped.; 36 · 37 · 36 resp.; 0,78 · 0,81 · 0,78 útil → avança | 276 · 276 · 277; 83 · 83 · 82; 0,80 · 0,81 · 0,80 → avança | 142 · 141 · 141; 42 · 43 · 43; 0,83 · 0,84 · 0,84 → fica para todos |
+| `low-usage` | 124; 36; 0,78 nas três → avança | **10** (< 40); **3** (< 8); **0,33** (< 0,6) nas três → **retém** | — |
+| `guardrail-breach` | 125 · 123 · 125; 36; 0,78 → avança | 276; 82 · 83 · 84; 0,79 · 0,80 · 0,80; **5 ms (> 1 ms)** → **reduz** | — |
+
+**Tempo de uma mudança.**
+
+- Propagação (do `202` até as duas réplicas *query* responderem com a versão nova): entre 1,8 e 4,1 s em todas as mudanças de estágio.
+- Redução, da ordem até à exclusão verificada: 7,3 · 7,0 · 7,1 s.
+- Entre a ordem de redução e a propagação, 5, 5 e 2 de 15 pedidos dos leitores beta ainda viram a funcionalidade, todos no primeiro segundo.
+
+Em cada repetição os três cenários correram no mesmo *stack*, com a *release* reposta em `OFF` antes de cada um.
+
+### 3.2 Execuções preliminares e no Jenkins
+
+Correram com o protocolo `v0.9-pre-freeze` e sem aquecimento à parte. Imagem local `lms-books-local:2.0.2-beta`, construída com o código deste *commit*, no stack Swarm de um nó em Docker Desktop (2 réplicas por papel). Seis execuções medidas em 2026-12-28, todas com o resultado esperado. Cada linha liga à pasta com os dados brutos.
 
 | Execução | Resultado | Pedidos k6 | `5xx` | p95 / p99 (ms) | Verificação ativa da audiência | Da 1.ª exposição à decisão final |
 |---|---|---:|---:|---:|---:|---:|
@@ -105,26 +138,7 @@ Imagem local `lms-books-local:2.0.2-beta`, construída com o código deste *comm
 | [`guardrail-breach_r1`](../../../campaigns/rollout-release/beta/results/20261228-150831_beta-guardrail-breach_r1/summary.md) | reduzida a `INTERNAL` | 2244 | 0 | 11,1 / 16,9 | 104 / 104 | 3 min 2 s |
 | [`guardrail-breach_r2`](../../../campaigns/rollout-release/beta/results/20261228-151306_beta-guardrail-breach_r2/summary.md) | reduzida a `INTERNAL` | 2477 | 0 | 49,2 / 953,2 | 104 / 104 | 3 min 14 s |
 
-Os `4xx` do `summary.md` são os `404` esperados de quem não está na audiência.
-
-**Inclusão e exclusão.** As 572 respostas da verificação ativa foram as esperadas. No tráfego contínuo, os 9283 pedidos da funcionalidade feitos fora das janelas de propagação (`related_exposed` em `k6-timeseries.csv`, com 1 s de margem) também: nenhum utilizador fora da audiência a viu e nenhum de dentro ficou sem ela. As métricas do servidor dão o mesmo, com 0 fugas e 0 exclusões erradas em todas as janelas.
-
-**Decisão por estágio** (`stages.csv`; pedidos, *feedback* e utilidade são os do *cohort* que entrou no estágio, e o p95 é o limite superior do *bucket*):
-
-| Execução | `INTERNAL` | `BETA` | `GENERAL` |
-|---|---|---|---|
-| `success_r1` | 124 ped., 36 resp., 0,78 útil, p95 5 ms → avança | 276, 83, 0,81, 5 ms → avança | 141, 42, 0,86, 5 ms → fica para todos |
-| `success_r2` | 124, 36, 0,78, 10 ms → avança | 278, 83, 0,81, 10 ms → avança | 143, 42, 0,86, 5 ms → fica para todos |
-| `low-usage_r1` | 124, 36, 0,78, 10 ms → avança | **9** (< 40), **2** (< 8), **0,50** (< 0,6), 5 ms → **retém** | — |
-| `low-usage_r2` | 123, 36, 0,78, 5 ms → avança | **9** (< 40), **3** (< 8), **0,33** (< 0,6), 5 ms → **retém** | — |
-| `guardrail-breach_r1` | 124, 36, 0,78, 5 ms → avança | 280, 83, 0,80, **5 ms (> 1 ms)** → **reduz** | — |
-| `guardrail-breach_r2` | 126, 37, 0,78, 10 ms → avança | 276, 84, 0,80, **10 ms (> 1 ms)** → **reduz** | — |
-
-**Tempo de uma mudança.**
-
-- Propagação (do `202` até as duas réplicas *query* responderem com a versão nova): entre 2,0 e 5,8 s em todas as mudanças de estágio.
-- Redução, da ordem até à exclusão verificada: 7,1 s (r1) e 8,2 s (r2).
-- Entre a ordem de redução e a propagação, 3 de 15 (r1) e 5 de 21 (r2) pedidos dos leitores beta ainda viram a funcionalidade, todos nos primeiros 2 s.
+As 572 respostas da verificação ativa e os 9283 pedidos do tráfego contínuo fora das janelas de propagação foram os esperados, e as decisões foram as mesmas da campanha oficial. As mudanças propagaram-se em 2,0 a 5,8 s e as reduções ficaram verificadas em 7,1 e 8,2 s.
 
 **No Jenkins** (`lms-books-beta`), sobre a imagem que o `lms-books-ci` #11 publicou (`2.0.2-c0c29b8`, por *digest*), com a evidência arquivada em cada *build*:
 
@@ -143,13 +157,13 @@ Uma primeira execução da `success` foi repetida e retirada: o gerador de tráf
 - **O que os critérios provam e o que não provam.**
   - **Exclusão:** é determinística (lista explícita), por isso a verificação ativa de todos os utilizadores chega para a provar nas duas réplicas. O tráfego contínuo confirma-a: fora das janelas de propagação, nenhum pedido teve uma resposta diferente da esperada.
   - **Taxa de erro:** 0 erros em cerca de 280 pedidos só permite dizer, com 95 % de confiança, que a taxa real é inferior a ~1,1 % (regra de três). Em `INTERNAL`, com 124 pedidos, o limite é ~2,4 %. O *guardrail* de 1 % apanha falhas grosseiras, não uma regressão pequena.
-  - **Utilidade:** com o mínimo de 8 respostas, uma funcionalidade que só agradasse a metade dos leitores passaria o limite de 0,6 em 36 % das vezes (5 ou mais em 8). Com as ~83 respostas das execuções completas, passaria em cerca de 4 %. As 2 e 3 respostas da `low-usage` (0,50 e 0,33) são ruído, e é o critério de amostra que impede uma decisão com base nelas. **Melhoria:** subir o mínimo de respostas ou exigir que o limite inferior do intervalo de confiança passe 0,6.
+  - **Utilidade:** com o mínimo de 8 respostas, uma funcionalidade que só agradasse a metade dos leitores passaria o limite de 0,6 em 36 % das vezes (5 ou mais em 8). Com as ~83 respostas das execuções completas, passaria em cerca de 4 %. As 3 respostas da `low-usage` (0,33, quando o valor simulado é 0,8) são ruído, e é o critério de amostra que impede uma decisão com base nelas. **Melhoria:** subir o mínimo de respostas ou exigir que o limite inferior do intervalo de confiança passe 0,6.
 - **Enviesamentos.**
   - *Audiência:* a equipa conhece o produto e os convidados escolheram participar. Tendem a usar mais e a ser mais tolerantes, por isso a utilidade medida em `BETA` é provavelmente otimista para o público.
   - *Resposta:* só parte das visitas responde (30 % aqui), e quem responde não é uma amostra ao acaso.
   - *Dados sintéticos:* o k6 responde "útil" em 80 % dos casos. Os valores de utilidade mostram que o circuito mede e decide bem, e nada dizem sobre a qualidade dos livros relacionados.
   - *Sem causa:* os *cohorts* são pessoas diferentes, não grupos sorteados. Comparar `BETA` com o público não diz se a funcionalidade melhora alguma coisa; para isso é preciso A/B (`#53`).
-- **O que os *guardrails* não veem.** A latência é medida dentro do serviço e só nos pedidos em que a funcionalidade aparece. Na `guardrail-breach` r2 o k6 registou um p99 de 953 ms e um máximo de 4,1 s, mas nenhum pedido medido pelo serviço nessa execução, até à decisão de reduzir, passou de 50 ms. Os pedidos lentos foram respostas `404` ou esperaram antes do código medido, que só começa depois da decisão de exposição; a evidência guardada não permite dizer qual, nem a causa. O controlador não reagiria a uma degradação destas. **Melhoria:** acrescentar um *guardrail* medido no Traefik.
+- **O que os *guardrails* não veem.** A latência é medida dentro do serviço e só nos pedidos em que a funcionalidade aparece. Na `guardrail-breach` r2 preliminar o k6 registou um p99 de 953 ms e um máximo de 4,1 s, mas nenhum pedido medido pelo serviço nessa execução, até à decisão de reduzir, passou de 50 ms. Os pedidos lentos foram respostas `404` ou esperaram antes do código medido, que só começa depois da decisão de exposição; a evidência guardada não permite dizer qual, nem a causa. Nas nove execuções oficiais, já com aquecimento, não se repetiu (p99 até 16,5 ms). O controlador não reagiria a uma degradação destas. **Melhoria:** acrescentar um *guardrail* medido no Traefik.
 - **A `guardrail-breach` testa o controlador, não uma avaria.** O limite foi forçado a 1 ms; prova que um *guardrail* partido leva à redução e que a exclusão volta a ser verificada. A deteção só acontece no fim da janela (90 s em `BETA`): uma avaria logo no início ficaria exposta esse tempo. **Melhoria:** avaliar os *guardrails* a meio da janela e deixar a amostra para o fim.
 - **Riscos de exposição.**
   - *Janela de propagação:* uma mudança chega às réplicas em segundos, não de imediato (Outbox, RabbitMQ, projeção e *cache* de 2 s). Ao alargar é inofensivo. Ao reduzir, alguns pedidos ainda veem a funcionalidade (secção 3). Para uma funcionalidade com risco de segurança seria pouco, e a decisão teria de ler a *release* sem *cache*.
@@ -168,9 +182,8 @@ Uma primeira execução da `success` foi repetida e retirada: o gerador de tráf
   | Unidade que muda | exposição (sem *deploy*) | exposição (sem *deploy*) | exposição (sem *deploy*) | versão (*deploy*) |
 
   São complementares: canary para pôr a versão em produção com a funcionalidade em `OFF`, beta para a validar com pessoas conhecidas, *release* gradual para a alargar. O salto de `BETA` para `GENERAL` aqui é de 5 convidados para todos, e é a maior fragilidade desta estratégia sozinha. O mecanismo (evento com versão, decisão por utilizador, métricas por *cohort*) aceita um estágio por percentagem entre os dois.
-- **Limites desta medição.** Um nó, 13 utilizadores sintéticos, duas repetições por cenário e janelas de 45–90 s. A propagação depende do intervalo da Outbox e da *cache*, e a contagem de pedidos durante a redução tem resolução de 1 s.
+- **Limites desta medição.** Um nó, 13 utilizadores sintéticos, três repetições por cenário e janelas de 45–90 s. A propagação depende do intervalo da Outbox e da *cache*, e a contagem de pedidos durante a redução tem resolução de 1 s.
 
 ## 5. Pendentes
 
 - Correr a progressão nos ambientes da `#43` (servidor remoto da `#45`).
-- Repetir as execuções depois do congelamento do protocolo (`v1.0-frozen`, secção 8): estas correram com `v0.9-pre-freeze`.
