@@ -18,7 +18,7 @@
 #                            validation failure -> immediate switch-back to warm Blue (expected: exit 1)
 #
 # Env: STABLE_IMAGE (default lms-authnusers:local), RATE (10 req/s), WARMUP_SECONDS (30), PRE_SECONDS (30),
-#      POST_SECONDS (30), FAULT_ENV, K6_IMAGE (grafana/k6:0.54.0), PROTOCOL_VERSION (v1.0-frozen),
+#      POST_SECONDS (30), COOL_DOWN_SECONDS (30), FAULT_ENV, K6_IMAGE (grafana/k6:0.54.0), PROTOCOL_VERSION (v1.0-frozen),
 #      ENV_NAME (blue-green-swarm-local), AUTHOR ("Daniel Silva"), OUTCOME_FILE (optional, for Jenkins).
 # Exit: 0 when outcome matches the scenario expectation; 1 on unexpected outcome; 2 on usage/setup error.
 set -euo pipefail
@@ -304,6 +304,7 @@ if [[ -n "${OUTCOME_FILE:-}" ]]; then
     "$reason" > "$OUTCOME_FILE"
 fi
 
+sleep "${COOL_DOWN_SECONDS:-30}"                             # protocol, section 4.3
 if [[ "$rc" -eq "$expected" ]]; then
   log "Outcome matched expectation (exit $rc); evidence saved in $RUN_DIR"
   exit 0

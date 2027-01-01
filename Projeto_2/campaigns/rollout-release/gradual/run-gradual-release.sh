@@ -69,6 +69,7 @@ Opções:
 Variáveis de ambiente esperadas (fora de --dry-run):
   LMS_ADMIN_USERNAME / LMS_ADMIN_PASSWORD   Credenciais LIBRARIAN ou ADMIN
   LMS_COHORT_PASSWORD                       Password das contas de teste (opcional)
+  COOL_DOWN_SECONDS                         Pausa no fim da execução, antes da seguinte (default: 30)
 USAGE
 }
 
@@ -333,6 +334,7 @@ echo "[7/7] Generating summaries..."
   --max-p95-ms "$MAX_P95_MS"
 
 echo "[done] Campaign artifacts written to $OUTPUT_DIR"
+sleep "${COOL_DOWN_SECONDS:-30}"   # protocol, section 4.3
 if [[ "$TEST_ROLLBACK" == true ]]; then
   # The test only passes if the breach at 25% was the one that stopped the release
   [[ "$ROLLED_BACK" == "gate_breach_at_25" ]] || { echo "[rollback-test] FAIL: expected rollback at 25%, got '${ROLLED_BACK:-none}'" >&2; exit 1; }
