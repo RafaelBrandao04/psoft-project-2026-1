@@ -5,7 +5,7 @@
 > **Critérios ODSOFT:** `3.8` (*Blue/Green Deployment* — **9,0%** global, `30/150` de C3, avaliação individual) + evidência complementar de *zero-downtime* para `4.1` / `NFR3` *(evidência principal de `4.1` em `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por *slot*: `authnusers-blue` e `authnusers-green`)  
 > **Data de atualização:** `2027-01-01`  
-> **Progresso atual:** 🟡 **Campanha oficial feita em Swarm local** — os 4 cenários, com 3 repetições e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen)). Falta um *build* no Jenkins.
+> **Progresso atual:** ✅ **Concluída (100%)** — campanha oficial em Swarm local: os 4 cenários, com 3 repetições e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen)). Dois *builds* no Jenkins, um promovido e outro revertido ([secção 5.4](../../ODSOFT/rollout-release/blue-green-rollout.md#54-builds-no-jenkins)). Pronta a fechar.
 
 ---
 
@@ -62,17 +62,16 @@
 
 ---
 
-## 3. O que falta para concluir a `ISSUE-19` a 100% (Fase B)
+## 3. Fase B (toda feita)
 
 | # | Pendência / Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
 | 1 | ✅ **Execução preliminar em Docker Swarm** *(máquina local)* | **Daniel** | Feito em `2026-12-29`: `success` ×2, `dark-validation-failure`, `not-ready` e `post-switch-rollback` ×2, registados na Secção 5.2 de `blue-green-rollout.md`. As duas etiquetas usadas (`v1` e `v2`) eram a mesma imagem. |
 | 2 | ✅ **Campanha oficial** *(`v1.0-frozen`)* | **Daniel** | Feita em `2027-01-01`: 4 cenários × 3 repetições, entre duas versões diferentes, no [`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen). |
-| 3 | ***Build* no Jenkins** | **Daniel** | Correr 1 ou 2 *builds* com `infra/rollout/blue-green/Jenkinsfile` e guardar a evidência. |
+| 3 | ✅ ***Build* no Jenkins** | **Daniel** | Feito em `2027-01-01`, no *job* `lms-authnusers-blue-green`: [#1](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-1/) `SUCCESS` (promovida) e [#2](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-2/) `UNSTABLE` (revertida). |
 
 ---
 
 ## 4. Como fechar a issue
 
-1. Correr o *job* do Jenkins com `infra/rollout/blue-green/Jenkinsfile` (`success` e, se houver tempo, `post-switch-rollback`), indicando em `STABLE_IMAGE` uma versão diferente da candidata.
-2. Juntar a ligação do *build* à Secção 5 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md), passar `3.8` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e fechar a issue `#48`.
+Está pronta a fechar: resultados na Secção 5.3 e *builds* na Secção 5.4 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md).

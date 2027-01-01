@@ -6,7 +6,7 @@
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por cor — Blue e Green)  
 > **Campanha associada:** `C-ROLLOUT-REL` de [`measurement-protocol.md`](../measurement/measurement-protocol.md)  
 > **Data de atualização:** `2027-01-01`  
-> **Estado atual:** 🟡 **Campanha oficial feita em Swarm local:** os 4 cenários, com 3 repetições cada e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([secção 5.3](#53-campanha-oficial-v10-frozen)). Falta um *build* no Jenkins.
+> **Estado atual:** 🟢 **Campanha oficial feita em Swarm local:** os 4 cenários, com 3 repetições cada e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([secção 5.3](#53-campanha-oficial-v10-frozen)). O *job* do Jenkins promoveu uma versão e reverteu outra ([secção 5.4](#54-builds-no-jenkins)).
 
 ---
 
@@ -178,6 +178,19 @@ O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego
 - No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
 - Com 0 erros em 15 848 pedidos, a taxa real pode ainda ir até cerca de 0,02 % (95 % de confiança).
 - 10 pedidos/s provam continuidade, não capacidade. Uma só máquina não tem falhas de rede nem de nó.
+
+### 5.4 *Builds* no Jenkins
+
+O *job* `lms-authnusers-blue-green`, no Jenkins do Daniel, corre o [`Jenkinsfile`](../../../infra/rollout/blue-green/Jenkinsfile) a partir do GitHub, com as mesmas duas imagens da campanha. Os dois *builds* são de `2027-01-01`, do *commit* `61286c7`, e não entram nos totais da secção 5.3.
+
+| *Build* | Cenário | Resultado no Jenkins | O que aconteceu | Pedidos / erros | Tempos |
+|---|---|---|---|---:|---|
+| [#1](../pipelines/evidence/jenkins/lms-authnusers-blue-green-1/) | `success` | `SUCCESS` | Promovida, `blue → green` | 1405 / 0 | Troca em 4,8 s |
+| [#2](../pipelines/evidence/jenkins/lms-authnusers-blue-green-2/) | `post-switch-rollback` | `UNSTABLE` | Revertida para o `blue` | 1368 / 0 | TTD 2,9 s; tráfego de volta em 7,9 s; TTR 14,6 s |
+
+- **`UNSTABLE` é o resultado certo no #2:** o processo funcionou, mas a versão não foi promovida. Um `FAILURE` quer dizer que o cenário não terminou como previsto.
+- **Repetir:** *Build with Parameters*, com `SCENARIO`, `CANDIDATE_IMAGE` e, em `STABLE_IMAGE`, uma versão diferente da candidata. O serviço Jenkins tem de encontrar o Python 3: neste, foi preciso a variável global `PATH+PYTHON`, porque o Python está instalado só para o utilizador.
+- **`dirty=True` no `run-meta.json`:** vem só da pasta temporária `.blue-green/`, criada pelo próprio *job*. O código é o do *commit*.
 
 ---
 
