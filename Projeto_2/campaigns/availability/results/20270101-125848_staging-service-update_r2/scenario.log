@@ -1,0 +1,11 @@
+[avail] 2027-01-01T13:00:13.997Z event update_started: rolling update of books-command and books-query to ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+[avail] 2027-01-01T13:07:14.971Z event update_finished: books-command: completed, books-query: completed
+[avail] 0 of 5894 requests failed in 421.0 s (0.0 %); criteria met: 8/8
+[avail]   ok  failed requests: 0 (limit 0)
+[avail]   ok  update completed: {'books-command': 'completed', 'books-query': 'completed'} (limit completed)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)
+[avail]   ok  confirmed lendings lost: 0 (limit 0)
+[avail]   ok  lendings on which the services disagree at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox of the four services: 0 (limit 0)

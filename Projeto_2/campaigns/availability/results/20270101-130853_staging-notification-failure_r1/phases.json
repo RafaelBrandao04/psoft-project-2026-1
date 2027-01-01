@@ -1,0 +1,32 @@
+[
+  {
+    "phase": "warmup",
+    "smtp": "ok",
+    "start": 1798809348.476937
+  },
+  {
+    "phase": "normal",
+    "smtp": "ok",
+    "start": 1798809378.4891975
+  },
+  {
+    "phase": "smtp_refuses",
+    "smtp": "refuse",
+    "start": 1798809423.4927506
+  },
+  {
+    "phase": "normal_again",
+    "smtp": "ok",
+    "start": 1798809468.4961731
+  },
+  {
+    "phase": "smtp_hangs",
+    "smtp": "hang",
+    "start": 1798809498.4991052
+  },
+  {
+    "phase": "recovery",
+    "smtp": "ok",
+    "start": 1798809558.5022128
+  }
+]

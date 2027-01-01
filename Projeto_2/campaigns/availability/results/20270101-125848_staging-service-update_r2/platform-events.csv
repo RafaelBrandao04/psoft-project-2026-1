@@ -1,0 +1,33 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T13:00:14.041Z,service,update,lms-avail_books-command,
+2027-01-01T13:00:14.043Z,service,update,lms-avail_books-command,updatestate.new=updating
+2027-01-01T13:00:14.112Z,service,update,lms-avail_books-query,
+2027-01-01T13:00:14.114Z,service,update,lms-avail_books-query,updatestate.new=updating
+2027-01-01T13:00:14.372Z,container,create,lms-avail_books-query.2.jueq3gb3ofttmizgnzclea0am,
+2027-01-01T13:00:14.374Z,container,create,lms-avail_books-command.2.jzx95ww7hlp2otf81vo8s2be3,
+2027-01-01T13:00:14.960Z,container,start,lms-avail_books-command.2.jzx95ww7hlp2otf81vo8s2be3,
+2027-01-01T13:00:14.990Z,container,start,lms-avail_books-query.2.jueq3gb3ofttmizgnzclea0am,
+2027-01-01T13:00:16.433Z,container,destroy,lms-avail_books-query.2.iez15razkkrexh9tgwzd09vu6,
+2027-01-01T13:00:35.767Z,container,health_status: healthy,lms-avail_books-query.2.jueq3gb3ofttmizgnzclea0am,
+2027-01-01T13:00:38.981Z,container,kill,lms-avail_books-query.2.lt12vxnt53td2rxc0n0b38n69,signal=15
+2027-01-01T13:00:40.390Z,container,stop,lms-avail_books-query.2.lt12vxnt53td2rxc0n0b38n69,
+2027-01-01T13:00:40.395Z,container,die,lms-avail_books-query.2.lt12vxnt53td2rxc0n0b38n69,exitCode=143
+2027-01-01T13:00:46.049Z,container,health_status: healthy,lms-avail_books-command.2.jzx95ww7hlp2otf81vo8s2be3,
+2027-01-01T13:00:49.218Z,container,kill,lms-avail_books-command.2.xrw2djuwhz5pkpvy0ulsa0ehd,signal=15
+2027-01-01T13:00:55.469Z,container,stop,lms-avail_books-command.2.xrw2djuwhz5pkpvy0ulsa0ehd,
+2027-01-01T13:00:55.476Z,container,die,lms-avail_books-command.2.xrw2djuwhz5pkpvy0ulsa0ehd,exitCode=143
+2027-01-01T13:02:36.057Z,container,create,lms-avail_books-query.1.grj2ihkilti05sy0sx49h4f8g,
+2027-01-01T13:02:36.507Z,container,start,lms-avail_books-query.1.grj2ihkilti05sy0sx49h4f8g,
+2027-01-01T13:02:38.274Z,container,destroy,lms-avail_books-query.1.vkd1xaykpe4qt6dme16r3lrq7,
+2027-01-01T13:02:46.360Z,container,create,lms-avail_books-command.1.y0aklpxlf88lcarceuhhqk23v,
+2027-01-01T13:02:46.806Z,container,start,lms-avail_books-command.1.y0aklpxlf88lcarceuhhqk23v,
+2027-01-01T13:02:57.241Z,container,health_status: healthy,lms-avail_books-query.1.grj2ihkilti05sy0sx49h4f8g,
+2027-01-01T13:03:00.483Z,container,kill,lms-avail_books-query.1.v97gud63reatz499xei13e02j,signal=15
+2027-01-01T13:03:01.398Z,container,stop,lms-avail_books-query.1.v97gud63reatz499xei13e02j,
+2027-01-01T13:03:01.402Z,container,die,lms-avail_books-query.1.v97gud63reatz499xei13e02j,exitCode=143
+2027-01-01T13:03:12.573Z,container,health_status: healthy,lms-avail_books-command.1.y0aklpxlf88lcarceuhhqk23v,
+2027-01-01T13:03:15.762Z,container,kill,lms-avail_books-command.1.rem8yqsuew810pbyb9sqk3ato,signal=15
+2027-01-01T13:03:22.058Z,container,stop,lms-avail_books-command.1.rem8yqsuew810pbyb9sqk3ato,
+2027-01-01T13:03:22.062Z,container,die,lms-avail_books-command.1.rem8yqsuew810pbyb9sqk3ato,exitCode=143
+2027-01-01T13:06:58.350Z,service,update,lms-avail_books-query,updatestate.new=completed; updatestate.old=updating
+2027-01-01T13:07:13.647Z,service,update,lms-avail_books-command,updatestate.new=completed; updatestate.old=updating

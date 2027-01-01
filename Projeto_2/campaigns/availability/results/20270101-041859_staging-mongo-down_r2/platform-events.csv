@@ -1,0 +1,8 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T04:20:26.904Z,container,kill,lms-avail_mongo-books.1.l6ca3tp0nlqgbjq49seukiktb,signal=9
+2027-01-01T04:20:27.091Z,container,die,lms-avail_mongo-books.1.l6ca3tp0nlqgbjq49seukiktb,exitCode=137
+2027-01-01T04:20:27.141Z,service,update,lms-avail_mongo-books,replicas.new=0; replicas.old=1
+2027-01-01T04:21:06.941Z,service,update,lms-avail_mongo-books,replicas.new=1; replicas.old=0
+2027-01-01T04:21:07.172Z,container,create,lms-avail_mongo-books.1.ec7bcyp1ozp6a507ankyje467,
+2027-01-01T04:21:07.433Z,container,start,lms-avail_mongo-books.1.ec7bcyp1ozp6a507ankyje467,
+2027-01-01T04:21:13.100Z,container,health_status: healthy,lms-avail_mongo-books.1.ec7bcyp1ozp6a507ankyje467,

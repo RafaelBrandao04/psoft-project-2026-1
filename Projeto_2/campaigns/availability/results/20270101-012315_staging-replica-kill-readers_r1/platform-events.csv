@@ -1,0 +1,6 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T01:24:41.222Z,container,kill,lms-avail_readers.2.ra0u2pozn5c43qkpfxoam4uub,signal=9
+2027-01-01T01:24:41.647Z,container,die,lms-avail_readers.2.ra0u2pozn5c43qkpfxoam4uub,exitCode=137
+2027-01-01T01:24:41.989Z,container,create,lms-avail_readers.2.hw6uj1duajp6hxnhchjq63pkb,
+2027-01-01T01:24:47.302Z,container,start,lms-avail_readers.2.hw6uj1duajp6hxnhchjq63pkb,
+2027-01-01T01:25:13.316Z,container,health_status: healthy,lms-avail_readers.2.hw6uj1duajp6hxnhchjq63pkb,

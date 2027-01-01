@@ -1,0 +1,6 @@
+timestamp_utc,event,detail
+2027-01-01T02:12:35.522Z,fault_injected,MongoDB killed and kept down for 40 s
+2027-01-01T02:13:15.962Z,dependency_returning,mongo started again (1 replica(s))
+2027-01-01T02:13:22.114Z,dependency_back,mongo healthy
+2027-01-01T02:13:31.752Z,read_model_rebuilt,the 8561 books of that moment are in MongoDB
+2027-01-01T02:13:32.114Z,outbox_drained,no event waiting for more than 2 s

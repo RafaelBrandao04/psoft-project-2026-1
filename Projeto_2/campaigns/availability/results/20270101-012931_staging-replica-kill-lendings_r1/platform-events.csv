@@ -1,0 +1,6 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T01:30:56.670Z,container,kill,lms-avail_lendings.2.4tgmzw55s9ttwxhpghv69c0qf,signal=9
+2027-01-01T01:30:57.073Z,container,die,lms-avail_lendings.2.4tgmzw55s9ttwxhpghv69c0qf,exitCode=137
+2027-01-01T01:30:57.357Z,container,create,lms-avail_lendings.2.nbyc7iw0dz8dtj9ktadhvz1dc,
+2027-01-01T01:31:02.652Z,container,start,lms-avail_lendings.2.nbyc7iw0dz8dtj9ktadhvz1dc,
+2027-01-01T01:31:23.501Z,container,health_status: healthy,lms-avail_lendings.2.nbyc7iw0dz8dtj9ktadhvz1dc,

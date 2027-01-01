@@ -1,0 +1,19 @@
+[avail] 2027-01-01T01:57:27.533Z event fault_injected: all replicas of lms-lendings killed right after accepting an RF3, down for 40 s
+[avail] 2027-01-01T01:57:33.542Z event saga_requested: RF2 accepted without lms-lendings: HTTP 202
+[avail] 2027-01-01T01:58:07.534Z event dependency_returning: lendings started again (2 replica(s))
+[avail] 2027-01-01T01:58:36.518Z event dependency_back: lendings healthy
+[avail] 2027-01-01T01:58:36.879Z event rf3_finished: COMPLETED
+[avail] 2027-01-01T01:58:37.271Z event rf2_finished: COMPLETED
+[avail] 2027-01-01T01:58:39.337Z event rf3_settled: COMPLETED after 0.1 s: lending lost, copy LOST, reader blocked
+[avail] 2027-01-01T01:58:41.341Z event rf2_settled: COMPLETED after 55.4 s: CLOSED, account disabled, CLOSED in lms-lendings
+[avail] 66 of 900 requests failed in 69.0 s (7.33 %); criteria met: 10/10
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  lendings refused with a 4xx, as if the request were wrong: 0 (limit 0)
+[avail]   ok  RF2 Saga ends in a consistent state: COMPLETED: CLOSED, account disabled, CLOSED in lms-lendings (limit applied in every service or in none)
+[avail]   ok  RF3 Saga ends in a consistent state: COMPLETED: lending lost, copy LOST, reader blocked (limit applied in every service or in none)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)
+[avail]   ok  confirmed lendings lost: 0 (limit 0)
+[avail]   ok  lendings on which the services disagree at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox of the four services: 0 (limit 0)

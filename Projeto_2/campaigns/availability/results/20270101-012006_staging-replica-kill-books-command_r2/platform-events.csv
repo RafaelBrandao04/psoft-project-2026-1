@@ -1,0 +1,6 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T01:21:31.721Z,container,kill,lms-avail_books-command.2.n9bx48ypnq3b30xo0xsv59889,signal=9
+2027-01-01T01:21:32.121Z,container,die,lms-avail_books-command.2.n9bx48ypnq3b30xo0xsv59889,exitCode=137
+2027-01-01T01:21:32.462Z,container,create,lms-avail_books-command.2.rv9p9nn2bhw4f69i1bmy46d3m,
+2027-01-01T01:21:37.758Z,container,start,lms-avail_books-command.2.rv9p9nn2bhw4f69i1bmy46d3m,
+2027-01-01T01:22:03.545Z,container,health_status: healthy,lms-avail_books-command.2.rv9p9nn2bhw4f69i1bmy46d3m,

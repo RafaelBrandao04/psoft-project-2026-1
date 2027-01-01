@@ -1,0 +1,9 @@
+timestamp_utc,event,detail
+2027-01-01T01:57:27.533Z,fault_injected,"all replicas of lms-lendings killed right after accepting an RF3, down for 40 s"
+2027-01-01T01:57:33.542Z,saga_requested,RF2 accepted without lms-lendings: HTTP 202
+2027-01-01T01:58:07.534Z,dependency_returning,lendings started again (2 replica(s))
+2027-01-01T01:58:36.518Z,dependency_back,lendings healthy
+2027-01-01T01:58:36.879Z,rf3_finished,COMPLETED
+2027-01-01T01:58:37.271Z,rf2_finished,COMPLETED
+2027-01-01T01:58:39.337Z,rf3_settled,"COMPLETED after 0.1 s: lending lost, copy LOST, reader blocked"
+2027-01-01T01:58:41.341Z,rf2_settled,"COMPLETED after 55.4 s: CLOSED, account disabled, CLOSED in lms-lendings"

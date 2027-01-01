@@ -1,0 +1,4 @@
+timestamp_utc,gateway_api,authnusers_up,authnusers_known,readers_up,readers_known,books-command_up,books-command_known,books-query_up,books-query_known,lendings_up,lendings_known
+2027-01-01T01:36:35.815Z,2 gateway(s),2,2,2,2,2,2,2,2,2,2
+2027-01-01T01:37:05.910Z,1 gateway(s),2,2,2,2,2,2,2,2,2,2
+2027-01-01T01:37:16.961Z,2 gateway(s),2,2,2,2,2,2,2,2,2,2

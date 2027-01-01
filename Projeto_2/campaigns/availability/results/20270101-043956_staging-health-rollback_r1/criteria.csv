@@ -1,0 +1,9 @@
+criterion,value,limit,met
+failed requests,0,0,yes
+previous version restored without intervention,True,true,yes
+confirmed writes lost,0,0,yes
+books out of date in the read model at the end,0,0,yes
+events left in the Outbox (PENDING/FAILED),0,0,yes
+confirmed lendings lost,0,0,yes
+lendings on which the services disagree at the end,0,0,yes
+events left in the Outbox of the four services,0,0,yes

@@ -1,0 +1,9 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T02:08:28.969Z,container,kill,lms-avail_postgres-books.1.i0tj2e3cyws68woxdx9j2nuyl,signal=9
+2027-01-01T02:08:29.125Z,container,die,lms-avail_postgres-books.1.i0tj2e3cyws68woxdx9j2nuyl,exitCode=137
+2027-01-01T02:08:29.200Z,service,update,lms-avail_postgres-books,replicas.new=0; replicas.old=1
+2027-01-01T02:08:31.588Z,container,destroy,lms-avail_postgres-books.1.i0tj2e3cyws68woxdx9j2nuyl,
+2027-01-01T02:09:09.323Z,service,update,lms-avail_postgres-books,replicas.new=1; replicas.old=0
+2027-01-01T02:09:09.567Z,container,create,lms-avail_postgres-books.1.j94x4k0ybf4qjt9xw42eudab7,
+2027-01-01T02:09:09.784Z,container,start,lms-avail_postgres-books.1.j94x4k0ybf4qjt9xw42eudab7,
+2027-01-01T02:09:14.851Z,container,health_status: healthy,lms-avail_postgres-books.1.j94x4k0ybf4qjt9xw42eudab7,

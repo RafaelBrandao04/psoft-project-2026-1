@@ -1,0 +1,717 @@
+{
+  "meta": {
+    "run_id": "20270101-124825_staging-undetected-release_r2",
+    "campaign": "availability",
+    "scenario": "staging-undetected-release",
+    "environment": "staging",
+    "repetition": 2,
+    "timestamp_utc": "2027-01-01T12:48:25Z",
+    "protocol_version": "v1.0-frozen",
+    "author": "Rafael Brandão",
+    "notes": "Disposable copy of the Staging of infra/environments (lms-avail)",
+    "git": {
+      "commit": "651c6b2d74015ee25153c2f6e287654bfc9c8a96",
+      "branch": "main",
+      "dirty": false
+    },
+    "orchestrator": "swarm",
+    "host": {
+      "hostname": "Rafael",
+      "os": "Windows 11",
+      "arch": "AMD64",
+      "cpu_cores": 16,
+      "ram_mb": 14188.1
+    },
+    "tools": {
+      "k6_version": "0.54.0",
+      "python_version": "3.13.14"
+    },
+    "docker": {
+      "available": true,
+      "server_version": "29.10.1",
+      "swarm_state": "active"
+    },
+    "targets": {
+      "filter": "lms-avail",
+      "containers_count": 19,
+      "containers": [
+        {
+          "name": "lms-avail_books-query.1.i2bab1lqmt08ofjcykwx0c0dl",
+          "image": "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "image_id": "sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489"
+          ],
+          "container_id": "9b5d86489d45",
+          "status": "Up 8 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_books-query.2.3y0zee0eckwux7abpbqukj942",
+          "image": "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "image_id": "sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489"
+          ],
+          "container_id": "c3e094099408",
+          "status": "Up 8 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_books-command.1.rem8yqsuew810pbyb9sqk3ato",
+          "image": "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "image_id": "sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489"
+          ],
+          "container_id": "10a41ecd348e",
+          "status": "Up 8 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_books-command.2.xrw2djuwhz5pkpvy0ulsa0ehd",
+          "image": "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "image_id": "sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489"
+          ],
+          "container_id": "9be07872a88e",
+          "status": "Up 8 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_mongo-books.1.e5zai0mzmtg50nr7h3m070rd4",
+          "image": "mongo:7.0.14@sha256:0032d2ca20db5fa34926f196c8a43b74e34ed239a7f2453ff1505b6f12ba8ea6",
+          "image_id": "sha256:0032d2ca20db5fa34926f196c8a43b74e34ed239a7f2453ff1505b6f12ba8ea6",
+          "repo_digests": [
+            "mongo@sha256:0032d2ca20db5fa34926f196c8a43b74e34ed239a7f2453ff1505b6f12ba8ea6"
+          ],
+          "container_id": "5e2e55789f45",
+          "status": "Up 8 hours (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lms-avail_postgres-books.1.j94x4k0ybf4qjt9xw42eudab7",
+          "image": "postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "repo_digests": [
+            "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+          ],
+          "container_id": "94e876456f8a",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lms-avail_lendings.2.qp8wbo25lqk1c3hxwac6f74n1",
+          "image": "ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae",
+          "image_id": "sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae"
+          ],
+          "container_id": "54964ed767ab",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_lendings.1.lkipqmiuxnlmfwmpgy5clsfzl",
+          "image": "ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae",
+          "image_id": "sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae"
+          ],
+          "container_id": "065e21dd2344",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_authnusers.2.w6ei0qjgbddpor3q25brdq4px",
+          "image": "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+          "image_id": "sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042"
+          ],
+          "container_id": "d56b41e1c396",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_authnusers.1.wm4l9b14x9dnltzb4yzild87u",
+          "image": "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+          "image_id": "sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042"
+          ],
+          "container_id": "bdd155cd2ca0",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_rabbitmq.1.vrym7r1k8i20h5dlmvcemyw7s",
+          "image": "rabbitmq:3.13.7-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+          "image_id": "sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+          "repo_digests": [
+            "rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69"
+          ],
+          "container_id": "e75fe908ae35",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lms-avail_gateway.2.oix03cjizabtsmznyxu0fnbd8",
+          "image": "traefik:v3.6.2@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+          "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+          "repo_digests": [
+            "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+          ],
+          "container_id": "15b3f3c3a9d3",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": "80/tcp"
+        },
+        {
+          "name": "lms-avail_readers.2.xph8lwl520jngy8n5cw5xqsay",
+          "image": "ghcr.io/rafaelbrandao04/lms-readers@sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9",
+          "image_id": "sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-readers@sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9"
+          ],
+          "container_id": "a225e0269313",
+          "status": "Up 11 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail-view",
+          "image": "python:3.12.8-alpine",
+          "image_id": "sha256:ba13ef990f6e5d13014e9e8d04c02a8fdb0fe53d6dccf6e19147f316e6cc3a84",
+          "repo_digests": [
+            "python@sha256:ba13ef990f6e5d13014e9e8d04c02a8fdb0fe53d6dccf6e19147f316e6cc3a84"
+          ],
+          "container_id": "28811d55a40a",
+          "status": "Up 12 hours",
+          "health": "none",
+          "ports": "127.0.0.1:18098->8080/tcp"
+        },
+        {
+          "name": "lms-avail_readers.1.wvqr9qfd5l7oje4lzvevxn3zf",
+          "image": "ghcr.io/rafaelbrandao04/lms-readers@sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9",
+          "image_id": "sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9",
+          "repo_digests": [
+            "ghcr.io/rafaelbrandao04/lms-readers@sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9"
+          ],
+          "container_id": "f7dba4858f52",
+          "status": "Up 12 hours (healthy)",
+          "health": "healthy",
+          "ports": "8080/tcp"
+        },
+        {
+          "name": "lms-avail_postgres-readers.1.j4j4y115u2ue1682jz5okif22",
+          "image": "postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "repo_digests": [
+            "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+          ],
+          "container_id": "fd95c6efd53c",
+          "status": "Up 12 hours (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lms-avail_postgres-users.1.va8se1fxsc5tqfekesu3askwc",
+          "image": "postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "repo_digests": [
+            "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+          ],
+          "container_id": "73798796ecb4",
+          "status": "Up 12 hours (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lms-avail_postgres-lendings.1.zl4vc0ovpdgd0in53cmi26hhn",
+          "image": "postgres:16.6@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+          "repo_digests": [
+            "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+          ],
+          "container_id": "355be488ca30",
+          "status": "Up 12 hours (healthy)",
+          "health": "healthy",
+          "ports": ""
+        },
+        {
+          "name": "lms-avail_gateway.1.balmzlfmegehdh7jteg7f78zh",
+          "image": "traefik:v3.6.2@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+          "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+          "repo_digests": [
+            "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+          ],
+          "container_id": "e11bc95a1759",
+          "status": "Up 12 hours (healthy)",
+          "health": "healthy",
+          "ports": "80/tcp"
+        }
+      ],
+      "swarm_services_count": 12,
+      "swarm_services": [
+        {
+          "name": "lms-avail_authnusers",
+          "image": "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+          "replicas": "2/2",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_books-command",
+          "image": "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "replicas": "2/2",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_books-query",
+          "image": "ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489",
+          "replicas": "2/2",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_gateway",
+          "image": "traefik:v3.6.2",
+          "replicas": "2/2",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_lendings",
+          "image": "ghcr.io/rafaelbrandao04/lms-lendings@sha256:ed211b02f83cef8f681447b414392d9d5d5345b562ab8d003bf9ace3d606e2ae",
+          "replicas": "2/2",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_mongo-books",
+          "image": "mongo:7.0.14",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_postgres-books",
+          "image": "postgres:16.6",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_postgres-lendings",
+          "image": "postgres:16.6",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_postgres-readers",
+          "image": "postgres:16.6",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_postgres-users",
+          "image": "postgres:16.6",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_rabbitmq",
+          "image": "rabbitmq:3.13.7-management",
+          "replicas": "1/1",
+          "mode": "replicated"
+        },
+        {
+          "name": "lms-avail_readers",
+          "image": "ghcr.io/rafaelbrandao04/lms-readers@sha256:eb3c76947aa78d372df927574ba2a74c940b5bc13da4c295fd3e0025e87682b9",
+          "replicas": "2/2",
+          "mode": "replicated"
+        }
+      ]
+    }
+  },
+  "k6": {
+    "requests_scope": "phase:measure",
+    "total_requests": 7652,
+    "throughput_rps": 13.996869097209812,
+    "latency_avg_ms": 1163.9715248902266,
+    "latency_p50_ms": 25.687371,
+    "latency_p90_ms": 3006.6489772,
+    "latency_p95_ms": 3007.95828925,
+    "latency_p99_ms": 3011.40569052,
+    "latency_max_ms": 3774.792662,
+    "error_rate_pct": 38.38212232096184,
+    "status_2xx": 4715,
+    "status_4xx": null,
+    "status_5xx": 2937,
+    "status_transport": null,
+    "status_unexpected_4xx": 0,
+    "observed_availability_pct": 61.61787767903816,
+    "useful_availability_pct": 61.61787767903816,
+    "availability_basis": "5xx+transport",
+    "checks_pass_pct": 61.61787767903816,
+    "dropped_iterations": 0,
+    "vus_max": 65
+  },
+  "availability_per_second": {
+    "seconds": 547,
+    "seconds_available": 96,
+    "availability_pct": 17.550274223034734,
+    "longest_outage_s": 451
+  },
+  "recovery": {
+    "ttd_s": 31.937999963760376,
+    "ttd_basis": "primeira falha observada",
+    "ttr_s": 482.9379999637604,
+    "ttr_basis": "primeira amostra boa de cada fonte depois da última falha"
+  },
+  "events": [
+    {
+      "instant": 1798807775.062,
+      "event": "fault_injected",
+      "detail": "update of books-query to a version that cannot reach MongoDB, with the normal readiness",
+      "timestamp_utc": "2027-01-01T12:49:35.062Z"
+    },
+    {
+      "instant": 1798808189.951,
+      "event": "update_finished",
+      "detail": "Swarm: completed",
+      "timestamp_utc": "2027-01-01T12:56:29.951Z"
+    },
+    {
+      "instant": 1798808209.952,
+      "event": "operator_rollback",
+      "detail": "docker service rollback, given by hand",
+      "timestamp_utc": "2027-01-01T12:56:49.952Z"
+    },
+    {
+      "instant": 1798808258.724,
+      "event": "rollback_finished",
+      "detail": "previous version on every replica",
+      "timestamp_utc": "2027-01-01T12:57:38.724Z"
+    }
+  ],
+  "telemetry": {
+    "duration_observed_s": 545.85,
+    "containers": {
+      "lms-avail_authnusers.1.wm4l9b14x9dnltzb4yzild87u": {
+        "samples": 256,
+        "cpu_avg_pct": 4.45328125,
+        "cpu_p95_pct": 10.5575,
+        "cpu_max_pct": 20.6,
+        "mem_avg_mib": 335.74296875,
+        "mem_max_mib": 341.3,
+        "net_rx_max_mb": 17.6,
+        "net_tx_max_mb": 27.5
+      },
+      "lms-avail_authnusers.2.w6ei0qjgbddpor3q25brdq4px": {
+        "samples": 256,
+        "cpu_avg_pct": 4.71609375,
+        "cpu_p95_pct": 10.032499999999999,
+        "cpu_max_pct": 72.31,
+        "mem_avg_mib": 341.020703125,
+        "mem_max_mib": 351.8,
+        "net_rx_max_mb": 17.6,
+        "net_tx_max_mb": 27.5
+      },
+      "lms-avail_books-command.1.rem8yqsuew810pbyb9sqk3ato": {
+        "samples": 256,
+        "cpu_avg_pct": 2.796875,
+        "cpu_p95_pct": 7.074999999999999,
+        "cpu_max_pct": 16.23,
+        "mem_avg_mib": 405.6359375,
+        "mem_max_mib": 411.4,
+        "net_rx_max_mb": 15.0,
+        "net_tx_max_mb": 21.7
+      },
+      "lms-avail_books-command.2.xrw2djuwhz5pkpvy0ulsa0ehd": {
+        "samples": 256,
+        "cpu_avg_pct": 2.54140625,
+        "cpu_p95_pct": 6.25,
+        "cpu_max_pct": 12.79,
+        "mem_avg_mib": 415.778125,
+        "mem_max_mib": 425.4,
+        "net_rx_max_mb": 15.6,
+        "net_tx_max_mb": 22.6
+      },
+      "lms-avail_books-query.1.cp2020yyrik4bag1ivp5tvrpe": {
+        "samples": 157,
+        "cpu_avg_pct": 10.484012738853503,
+        "cpu_p95_pct": 37.71199999999965,
+        "cpu_max_pct": 104.85,
+        "mem_avg_mib": 286.67573248407643,
+        "mem_max_mib": 300.3,
+        "net_rx_max_mb": 1.69,
+        "net_tx_max_mb": 1.22
+      },
+      "lms-avail_books-query.1.i2bab1lqmt08ofjcykwx0c0dl": {
+        "samples": 98,
+        "cpu_avg_pct": 5.835408163265306,
+        "cpu_p95_pct": 12.123499999999979,
+        "cpu_max_pct": 34.97,
+        "mem_avg_mib": 294.20204081632653,
+        "mem_max_mib": 302.7,
+        "net_rx_max_mb": 5.31,
+        "net_tx_max_mb": 4.78
+      },
+      "lms-avail_books-query.1.v97gud63reatz499xei13e02j": {
+        "samples": 26,
+        "cpu_avg_pct": 38.42115384615385,
+        "cpu_p95_pct": 101.965,
+        "cpu_max_pct": 103.93,
+        "mem_avg_mib": 255.02269230769232,
+        "mem_max_mib": 288.1,
+        "net_rx_max_mb": 0.494,
+        "net_tx_max_mb": 0.435
+      },
+      "lms-avail_books-query.2.3y0zee0eckwux7abpbqukj942": {
+        "samples": 29,
+        "cpu_avg_pct": 4.2572413793103445,
+        "cpu_p95_pct": 8.439999999999998,
+        "cpu_max_pct": 12.29,
+        "mem_avg_mib": 295.30689655172415,
+        "mem_max_mib": 300.0,
+        "net_rx_max_mb": 4.81,
+        "net_tx_max_mb": 3.92
+      },
+      "lms-avail_books-query.2.lt12vxnt53td2rxc0n0b38n69": {
+        "samples": 36,
+        "cpu_avg_pct": 37.914722222222224,
+        "cpu_p95_pct": 101.24000000000001,
+        "cpu_max_pct": 104.25,
+        "mem_avg_mib": 267.96666666666664,
+        "mem_max_mib": 296.2,
+        "net_rx_max_mb": 2.54,
+        "net_tx_max_mb": 1.55
+      },
+      "lms-avail_books-query.2.o5xh07l43bpveem6vmek14r9a": {
+        "samples": 217,
+        "cpu_avg_pct": 8.641244239631337,
+        "cpu_p95_pct": 18.357999999999976,
+        "cpu_max_pct": 102.54,
+        "mem_avg_mib": 276.10423963133644,
+        "mem_max_mib": 287.4,
+        "net_rx_max_mb": 2.37,
+        "net_tx_max_mb": 1.73
+      },
+      "lms-avail_gateway.1.balmzlfmegehdh7jteg7f78zh": {
+        "samples": 256,
+        "cpu_avg_pct": 4.8233203125,
+        "cpu_p95_pct": 11.702499999999999,
+        "cpu_max_pct": 15.72,
+        "mem_avg_mib": 92.625625,
+        "mem_max_mib": 106.1,
+        "net_rx_max_mb": 197.0,
+        "net_tx_max_mb": 1090.0
+      },
+      "lms-avail_gateway.2.oix03cjizabtsmznyxu0fnbd8": {
+        "samples": 256,
+        "cpu_avg_pct": 4.9641796875,
+        "cpu_p95_pct": 11.295,
+        "cpu_max_pct": 44.82,
+        "mem_avg_mib": 85.533671875,
+        "mem_max_mib": 100.9,
+        "net_rx_max_mb": 163.0,
+        "net_tx_max_mb": 781.0
+      },
+      "lms-avail_lendings.1.lkipqmiuxnlmfwmpgy5clsfzl": {
+        "samples": 256,
+        "cpu_avg_pct": 3.056171875,
+        "cpu_p95_pct": 6.8825,
+        "cpu_max_pct": 39.81,
+        "mem_avg_mib": 324.19296875,
+        "mem_max_mib": 330.4,
+        "net_rx_max_mb": 389.0,
+        "net_tx_max_mb": 84.4
+      },
+      "lms-avail_lendings.2.qp8wbo25lqk1c3hxwac6f74n1": {
+        "samples": 256,
+        "cpu_avg_pct": 3.7022265625,
+        "cpu_p95_pct": 7.202500000000001,
+        "cpu_max_pct": 47.01,
+        "mem_avg_mib": 318.594921875,
+        "mem_max_mib": 323.4,
+        "net_rx_max_mb": 1810.0,
+        "net_tx_max_mb": 101.0
+      },
+      "lms-avail_mongo-books.1.e5zai0mzmtg50nr7h3m070rd4": {
+        "samples": 256,
+        "cpu_avg_pct": 4.2895703125,
+        "cpu_p95_pct": 38.725,
+        "cpu_max_pct": 57.26,
+        "mem_avg_mib": 199.17265625,
+        "mem_max_mib": 319.4,
+        "net_rx_max_mb": 32.6,
+        "net_tx_max_mb": 49.4
+      },
+      "lms-avail_postgres-books.1.j94x4k0ybf4qjt9xw42eudab7": {
+        "samples": 256,
+        "cpu_avg_pct": 2.1300390625,
+        "cpu_p95_pct": 7.65,
+        "cpu_max_pct": 15.73,
+        "mem_avg_mib": 162.7390625,
+        "mem_max_mib": 171.4,
+        "net_rx_max_mb": 257.0,
+        "net_tx_max_mb": 222.0
+      },
+      "lms-avail_postgres-lendings.1.zl4vc0ovpdgd0in53cmi26hhn": {
+        "samples": 256,
+        "cpu_avg_pct": 3.6656640625,
+        "cpu_p95_pct": 9.76,
+        "cpu_max_pct": 23.24,
+        "mem_avg_mib": 88.2047265625,
+        "mem_max_mib": 94.35,
+        "net_rx_max_mb": 176.0,
+        "net_tx_max_mb": 2420.0
+      },
+      "lms-avail_postgres-readers.1.j4j4y115u2ue1682jz5okif22": {
+        "samples": 256,
+        "cpu_avg_pct": 1.96234375,
+        "cpu_p95_pct": 7.135,
+        "cpu_max_pct": 9.24,
+        "mem_avg_mib": 59.9246484375,
+        "mem_max_mib": 68.61,
+        "net_rx_max_mb": 60.2,
+        "net_tx_max_mb": 40.6
+      },
+      "lms-avail_postgres-users.1.va8se1fxsc5tqfekesu3askwc": {
+        "samples": 256,
+        "cpu_avg_pct": 1.575,
+        "cpu_p95_pct": 6.78,
+        "cpu_max_pct": 10.76,
+        "mem_avg_mib": 51.1408203125,
+        "mem_max_mib": 57.41,
+        "net_rx_max_mb": 37.7,
+        "net_tx_max_mb": 23.0
+      },
+      "lms-avail_rabbitmq.1.vrym7r1k8i20h5dlmvcemyw7s": {
+        "samples": 256,
+        "cpu_avg_pct": 22.8636328125,
+        "cpu_p95_pct": 231.62,
+        "cpu_max_pct": 351.93,
+        "mem_avg_mib": 172.283203125,
+        "mem_max_mib": 236.7,
+        "net_rx_max_mb": 133.0,
+        "net_tx_max_mb": 245.0
+      },
+      "lms-avail_readers.1.wvqr9qfd5l7oje4lzvevxn3zf": {
+        "samples": 256,
+        "cpu_avg_pct": 2.2191015625,
+        "cpu_p95_pct": 5.2075,
+        "cpu_max_pct": 29.88,
+        "mem_avg_mib": 318.0734375,
+        "mem_max_mib": 330.8,
+        "net_rx_max_mb": 40.5,
+        "net_tx_max_mb": 47.3
+      },
+      "lms-avail_readers.2.xph8lwl520jngy8n5cw5xqsay": {
+        "samples": 256,
+        "cpu_avg_pct": 2.0201953125,
+        "cpu_p95_pct": 5.095,
+        "cpu_max_pct": 19.49,
+        "mem_avg_mib": 321.312890625,
+        "mem_max_mib": 328.5,
+        "net_rx_max_mb": 35.9,
+        "net_tx_max_mb": 42.5
+      }
+    },
+    "swarm_services": {
+      "lms-avail_authnusers": {
+        "samples": 256,
+        "replicas_running_min": 2,
+        "replicas_running_max": 2,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      },
+      "lms-avail_books-command": {
+        "samples": 256,
+        "replicas_running_min": 2,
+        "replicas_running_max": 2,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      },
+      "lms-avail_books-query": {
+        "samples": 256,
+        "replicas_running_min": 2,
+        "replicas_running_max": 3,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      },
+      "lms-avail_gateway": {
+        "samples": 256,
+        "replicas_running_min": 2,
+        "replicas_running_max": 2,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      },
+      "lms-avail_lendings": {
+        "samples": 256,
+        "replicas_running_min": 2,
+        "replicas_running_max": 2,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      },
+      "lms-avail_mongo-books": {
+        "samples": 256,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lms-avail_postgres-books": {
+        "samples": 256,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lms-avail_postgres-lendings": {
+        "samples": 256,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lms-avail_postgres-readers": {
+        "samples": 256,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lms-avail_postgres-users": {
+        "samples": 256,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lms-avail_rabbitmq": {
+        "samples": 256,
+        "replicas_running_min": 1,
+        "replicas_running_max": 1,
+        "replicas_desired_min": 1,
+        "replicas_desired_max": 1
+      },
+      "lms-avail_readers": {
+        "samples": 256,
+        "replicas_running_min": 2,
+        "replicas_running_max": 2,
+        "replicas_desired_min": 2,
+        "replicas_desired_max": 2
+      }
+    },
+    "http_probes": {}
+  }
+}

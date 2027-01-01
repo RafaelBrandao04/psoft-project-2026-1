@@ -1,0 +1,27 @@
+
+     ✓ status 2xx
+
+     checks.........................: 100.00% 5384 out of 5384
+     data_received..................: 8.3 MB  22 kB/s
+     data_sent......................: 3.6 MB  9.2 kB/s
+     http_req_blocked...............: avg=16.37µs  min=2.58µs  med=6.2µs    max=23.9ms   p(90)=10.09µs  p(95)=13.71µs  p(99)=314.27µs
+     http_req_connecting............: avg=8.05µs   min=0s      med=0s       max=23.81ms  p(90)=0s       p(95)=0s       p(99)=253.09µs
+     http_req_duration..............: avg=10.89ms  min=2.67ms  med=4.45ms   max=99.71ms  p(90)=24.2ms   p(95)=61.24ms  p(99)=66.29ms 
+       { expected_response:true }...: avg=10.89ms  min=2.67ms  med=4.45ms   max=99.71ms  p(90)=24.2ms   p(95)=61.24ms  p(99)=66.29ms 
+     ✓ { phase:measure }............: avg=10.84ms  min=2.79ms  med=4.45ms   max=99.71ms  p(90)=24.1ms   p(95)=61.2ms   p(99)=65.57ms 
+     http_req_failed................: 0.00%   0 out of 5392
+     ✓ { phase:measure }............: 0.00%   0 out of 5384
+     http_req_receiving.............: avg=251.06µs min=25.17µs med=256.55µs max=6.88ms   p(90)=379.28µs p(95)=426.62µs p(99)=592.33µs
+     http_req_sending...............: avg=41.77µs  min=9.39µs  med=42.38µs  max=355.69µs p(90)=64.21µs  p(95)=73.92µs  p(99)=103.18µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=10.6ms   min=2.33ms  med=4.19ms   max=99.49ms  p(90)=23.83ms  p(95)=61.06ms  p(99)=66.12ms 
+     http_reqs......................: 5392    14.016157/s
+     ✓ { phase:measure }............: 5384    13.995361/s
+     http_status_2xx................: 5384    13.995361/s
+     http_status_unexpected_4xx.....: 0       0/s
+     iteration_duration.............: avg=12.07ms  min=3.07ms  med=4.68ms   max=100.08ms p(90)=33.35ms  p(95)=61.68ms  p(99)=66.67ms 
+     iterations.....................: 4999    12.994578/s
+     vus............................: 0       min=0            max=0 
+     vus_max........................: 65      min=65           max=65
+
+time="2027-01-01T04:56:02Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

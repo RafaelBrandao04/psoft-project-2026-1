@@ -1,0 +1,13 @@
+[avail] 2027-01-01T01:30:56.621Z event fault_injected: docker kill of 1 of 2 replicas of lendings
+[avail] 2027-01-01T01:30:57.862Z event fault_detected: the gateway stopped using the dead replica of lendings
+[avail] 2027-01-01T01:31:26.403Z event redundancy_restored: 2 replicas of lendings in the gateway again
+[avail] 1 of 416 requests failed in 29.8 s (0.24 %); criteria met: 8/9
+[avail]   NOT error rate of lending_write (%): 1.69 (limit <= 1)
+[avail]   ok  replica replaced (s): 29.8 (limit <= 30)
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)
+[avail]   ok  confirmed lendings lost: 0 (limit 0)
+[avail]   ok  lendings on which the services disagree at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox of the four services: 0 (limit 0)

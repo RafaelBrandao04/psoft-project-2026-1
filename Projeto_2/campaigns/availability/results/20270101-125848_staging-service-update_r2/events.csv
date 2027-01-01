@@ -1,0 +1,3 @@
+timestamp_utc,event,detail
+2027-01-01T13:00:13.997Z,update_started,rolling update of books-command and books-query to ghcr.io/rafaelbrandao04/lms-books@sha256:6acd9767ae884c97cb238dee412b16c15905b40376fce0e62cb44a08e2db3489
+2027-01-01T13:07:14.971Z,update_finished,"books-command: completed, books-query: completed"

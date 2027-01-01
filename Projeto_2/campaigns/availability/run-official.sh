@@ -33,13 +33,19 @@ start_view() {
   docker run -d --name "$STACK-view" --restart unless-stopped --network "${STACK}_edge" -p "127.0.0.1:$VIEW_PORT:8080" \
     -v "$(host_path "$here"):/app:ro" python:3.12.8-alpine python -u /app/gateway_view.py >/dev/null
 }
+count_books() {
+  docker exec "$(docker ps -q --filter "label=com.docker.swarm.service.name=${STACK}_postgres-books")" \
+    psql -U lms -d books_1 -Atc 'select count(*) from book' | tr -d '\r'
+}
 # fill_catalogue: with the 10 books of the seed data, rebuilding the read model would say nothing about its duration
 fill_catalogue() {
   local books projected i
-  LMS_USERNAME="${LMS_LIBRARIAN_USER:-maria@gmail.com}" LMS_PASSWORD="${LMS_LIBRARIAN_PASSWORD:-Mariaroberta!123}" \
-    "$PY" "$(host_path "$CAMPAIGNS/load/catalog_search.py")" seed --base-url "$GATEWAY_URL" --books "${BOOKS:-6000}"
-  books="$(docker exec "$(docker ps -q --filter "label=com.docker.swarm.service.name=${STACK}_postgres-books")" \
-    psql -U lms -d books_1 -Atc 'select count(*) from book' | tr -d '\r')"
+  # Only once: the service refuses an existing book with 400, and the load would retry all of them for over 2 hours
+  if (( $(count_books) < ${BOOKS:-6000} )); then
+    LMS_USERNAME="${LMS_LIBRARIAN_USER:-maria@gmail.com}" LMS_PASSWORD="${LMS_LIBRARIAN_PASSWORD:-Mariaroberta!123}" \
+      "$PY" "$(host_path "$CAMPAIGNS/load/catalog_search.py")" seed --base-url "$GATEWAY_URL" --books "${BOOKS:-6000}"
+  fi
+  books="$(count_books)"
   for (( i = 0; i < 120; i++ )); do
     # shellcheck disable=SC2016
     projected="$(docker exec "$(docker ps -q --filter "label=com.docker.swarm.service.name=${STACK}_mongo-books")" sh -c \
@@ -87,6 +93,7 @@ cleanup() {
 }
 
 log "Run $RUN_ID"
+note_updates                                               # the rollback that the previous run provoked is not a fault
 wait_ready 900 || die "the environment is not whole"
 [[ -n "$(docker ps -q --filter "name=^$STACK-view$")" ]] || start_view
 wait_view

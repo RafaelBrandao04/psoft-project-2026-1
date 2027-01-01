@@ -1,0 +1,2 @@
+[collect-metrics] Início: output=C:\Users\lenovo\Desktop\Rafael\Universade\Mestrado\1_ano_Uni\Cadeiras\1ºSemestre\ARQSOFT\psoft-project-2026-1\Projeto_2\campaigns\availability\results\20270101-124807_staging-undetected-release_r2\container-metrics.csv mode=swarm interval=1.0s duration=0.0s probes=0
+[collect-metrics] Concluído: 7731 linhas gravadas em C:\Users\lenovo\Desktop\Rafael\Universade\Mestrado\1_ano_Uni\Cadeiras\1ºSemestre\ARQSOFT\psoft-project-2026-1\Projeto_2\campaigns\availability\results\20270101-124807_staging-undetected-release_r2\container-metrics.csv

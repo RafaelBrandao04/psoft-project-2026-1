@@ -1,0 +1,10 @@
+criterion,value,limit,met
+error rate of lending_write (%),1.69,<= 1,no
+replica replaced (s),29.9,<= 30,yes
+failed requests of the other operations,0,0,yes
+confirmed writes lost,0,0,yes
+books out of date in the read model at the end,0,0,yes
+events left in the Outbox (PENDING/FAILED),0,0,yes
+confirmed lendings lost,0,0,yes
+lendings on which the services disagree at the end,0,0,yes
+events left in the Outbox of the four services,0,0,yes

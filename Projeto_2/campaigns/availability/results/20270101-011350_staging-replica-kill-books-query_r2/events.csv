@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2027-01-01T01:15:15.967Z,fault_injected,docker kill of 1 of 2 replicas of books-query
+2027-01-01T01:15:17.996Z,fault_detected,the gateway stopped using the dead replica of books-query
+2027-01-01T01:15:46.318Z,redundancy_restored,2 replicas of books-query in the gateway again

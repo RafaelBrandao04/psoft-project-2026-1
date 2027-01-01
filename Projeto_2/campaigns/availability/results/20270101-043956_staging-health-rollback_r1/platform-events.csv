@@ -1,0 +1,11 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T04:41:22.124Z,service,update,lms-avail_books-query,
+2027-01-01T04:41:22.130Z,service,update,lms-avail_books-query,updatestate.new=updating
+2027-01-01T04:41:22.436Z,container,create,lms-avail_books-query.1.o4ltpqmrqeqzp0n3d523zuw8x,
+2027-01-01T04:41:22.895Z,container,start,lms-avail_books-query.1.o4ltpqmrqeqzp0n3d523zuw8x,
+2027-01-01T04:46:35.772Z,container,health_status: unhealthy,lms-avail_books-query.1.o4ltpqmrqeqzp0n3d523zuw8x,
+2027-01-01T04:46:37.790Z,container,kill,lms-avail_books-query.1.o4ltpqmrqeqzp0n3d523zuw8x,signal=15
+2027-01-01T04:46:38.310Z,container,stop,lms-avail_books-query.1.o4ltpqmrqeqzp0n3d523zuw8x,
+2027-01-01T04:46:38.321Z,container,die,lms-avail_books-query.1.o4ltpqmrqeqzp0n3d523zuw8x,exitCode=143
+2027-01-01T04:46:38.380Z,service,update,lms-avail_books-query,updatestate.new=rollback_started; updatestate.old=updating
+2027-01-01T04:46:43.399Z,service,update,lms-avail_books-query,updatestate.new=rollback_completed; updatestate.old=rollback_started

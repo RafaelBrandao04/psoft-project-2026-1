@@ -1,0 +1,21 @@
+{
+  "already_out_of_date": [],
+  "already_dead_letters": {},
+  "already_different": {
+    "readers": [],
+    "inventory": []
+  },
+  "own_lendings": 1,
+  "rf3": {
+    "status": "COMPLETED",
+    "seconds": "0.1",
+    "state": "lending lost, copy LOST, reader blocked",
+    "consistent": true
+  },
+  "rf2": {
+    "status": "COMPLETED",
+    "seconds": "55.4",
+    "state": "CLOSED, account disabled, CLOSED in lms-lendings",
+    "consistent": true
+  }
+}

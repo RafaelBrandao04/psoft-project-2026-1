@@ -23,6 +23,7 @@ docker run -d --name "$STACK-sink" --network "${STACK}_edge" --network-alias not
   -p "127.0.0.1:$SINK_PORT:8080" -v "$(host_path "$here"):/app:ro" python:3.12.8-alpine python -u /app/notification_sink.py >/dev/null
 # Always restarted: the HTTP client of the SMS and webhook channels keeps the address of an earlier sink for 10 minutes
 log "lms-readers restarts and sends its notifications to the sink"
+note_updates
 docker service update --quiet --force --env-add SPRING_MAIL_HOST=notification-sink --env-add SPRING_MAIL_PORT=2525 \
   --env-add SPRING_MAIL_SMTP_AUTH=false --env-add SPRING_MAIL_SMTP_STARTTLS=false \
   --env-add NOTIFICATION_SMS_GATEWAY_URL=http://notification-sink:8080/sms \

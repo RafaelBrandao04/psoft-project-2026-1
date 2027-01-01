@@ -1,0 +1,128 @@
+{
+  "scenario": "mongo-empty",
+  "target": "",
+  "replicas": 2,
+  "resilience": "on",
+  "repetition": 2,
+  "measures": {
+    "window_s": 49.3,
+    "requests": 690,
+    "failed": 378,
+    "error_pct": 54.78,
+    "error_pct_m4": 52.17,
+    "since_injection_s": {
+      "dependency_returning": 40.4,
+      "dependency_back": 46.9,
+      "read_model_rebuilt": 75.7,
+      "outbox_drained": 75.9
+    },
+    "http_503": 360,
+    "http_503_retry_after": 360,
+    "reads_ok_after_mongo_s": 2.4,
+    "read_model_rebuilt_after_mongo_s": 28.7,
+    "outbox_drained_after_mongo_s": 28.9,
+    "books_rebuilt": 9040
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 395,
+      "failed": 378,
+      "wrong_404": 18,
+      "error_pct": 95.7,
+      "p50_ms": 564.0,
+      "max_ms": 2812.8,
+      "first_failure_s": 3.2,
+      "last_failure_s": 49.3,
+      "codes": "404:18 503:360"
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 49,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 9.9,
+      "max_ms": 26.2,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 99,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 4.4,
+      "max_ms": 7.7,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 49,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 62.4,
+      "max_ms": 77.3,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "lending_write": {
+      "operation": "lending_write",
+      "window": "during",
+      "requests": 98,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 18.8,
+      "max_ms": 38.6,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    }
+  },
+  "facts": {
+    "already_out_of_date": [],
+    "already_dead_letters": {},
+    "already_different": {
+      "readers": [],
+      "inventory": []
+    },
+    "books_at_recovery": 9040
+  },
+  "data": {
+    "writes_confirmed": 139,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 9099,
+    "books_in_read_model": 9099,
+    "outbox": {
+      "PUBLISHED": "86083"
+    },
+    "dead_letters": {},
+    "lendings_confirmed": 139,
+    "lendings_stored": 139,
+    "confirmed_lendings_lost": 0,
+    "lendings_different_in_readers": 0,
+    "lendings_different_in_inventory": 0,
+    "outbox_not_published": {},
+    "events_in_dlq": 0
+  },
+  "outbox_during": {
+    "events": 18840,
+    "max_delay_s": 1.08,
+    "max_delay_new_book_s": 0.86
+  },
+  "criteria_met": "8/10"
+}

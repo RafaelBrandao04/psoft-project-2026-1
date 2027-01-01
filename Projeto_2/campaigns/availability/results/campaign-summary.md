@@ -2,6 +2,60 @@
 
 Falhas por operação: pedidos falhados / pedidos, da injeção até o sistema estar completo e sem erros.
 
+## Execuções oficiais (protocolo `v1.0-frozen`, cópia do Staging, com o `lms-lendings`)
+
+| Execução | Janela (s) | Erro total (%) | Leituras do catálogo | Criação de livros | Leitores | Login | Empréstimos | Instantes desde a injeção (s) | Escritas confirmadas (livros · empréstimos) / perdidas | Critérios |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| [`auth-down_r1`](20270101-014822_staging-auth-down_r1/summary.md) | 73.3 | 6.93 | 0 / 586 | 0 / 73 | 0 / 147 | 71 / 72 | 0 / 146 | `dependency_returning` 40.0, `dependency_back` 73.3 | 136 · 136 / 0 | 8/8 |
+| [`auth-down_r2`](20270101-015209_staging-auth-down_r2/summary.md) | 75.0 | 6.86 | 0 / 600 | 0 / 75 | 0 / 150 | 72 / 74 | 0 / 150 | `dependency_returning` 40.5, `dependency_back` 75.0 | 138 · 138 / 0 | 8/8 |
+| [`broker-down_r1`](20270101-014110_staging-broker-down_r1/summary.md) | 58.4 | 0.0 | 0 / 467 | 0 / 59 | 0 / 117 | 0 / 59 | 0 / 118 | `saga_requested` 5.6, `dependency_returning` 40.2, `dependency_back` 58.4, `saga_finished` 60.0 | 123 · 123 / 0 | 9/9 |
+| [`broker-down_r2`](20270101-014444_staging-broker-down_r2/summary.md) | 52.2 | 0.0 | 0 / 418 | 0 / 52 | 0 / 105 | 0 / 52 | 0 / 104 | `saga_requested` 5.6, `dependency_returning` 40.2, `dependency_back` 52.2, `saga_finished` 63.5 | 128 · 128 / 0 | 9/9 |
+| [`gateway-kill_r1`](20270101-013540_staging-gateway-kill_r1/summary.md) | 11.2 | 0.64 | 1 / 90 | 0 / 11 | 0 / 22 | 0 / 11 | 0 / 22 | `redundancy_restored` 11.2 | 74 · 74 / 0 | 8/8 |
+| [`gateway-kill_r2`](20270101-013825_staging-gateway-kill_r2/summary.md) | 11.2 | 0.64 | 1 / 90 | 0 / 11 | 0 / 23 | 0 / 11 | 0 / 22 | `redundancy_restored` 11.2 | 74 · 74 / 0 | 8/8 |
+| [`health-rollback_r1`](20270101-043956_staging-health-rollback_r1/summary.md) | 322.1 | 0.0 | 0 / 2576 | 0 / 322 | 0 / 644 | 0 / 322 | 0 / 644 | `fault_detected` 316.9, `recovered` 322.1 | 385 · 385 / 0 | 8/8 |
+| [`health-rollback_r2`](20270101-044842_staging-health-rollback_r2/summary.md) | 321.6 | 0.0 | 0 / 2572 | 0 / 322 | 0 / 643 | 0 / 322 | 0 / 644 | `fault_detected` 316.4, `recovered` 321.6 | 385 · 385 / 0 | 8/8 |
+| [`lendings-down_r1`](20270101-015558_staging-lendings-down_r1/summary.md) | 69.0 | 7.33 | 0 / 552 | 0 / 69 | 0 / 138 | 0 / 69 | 66 / 72 | `saga_requested` 6.0, `dependency_returning` 40.0, `dependency_back` 69.0, `rf3_finished` 69.3, `rf2_finished` 69.7, `rf3_settled` 71.8, `rf2_settled` 73.8 | 141 · 75 / 0 | 10/10 |
+| [`lendings-down_r2`](20270101-015951_staging-lendings-down_r2/summary.md) | 69.3 | 7.32 | 0 / 554 | 0 / 69 | 0 / 138 | 0 / 69 | 66 / 72 | `saga_requested` 5.8, `dependency_returning` 40.3, `dependency_back` 69.3, `rf3_finished` 69.8, `rf2_finished` 70.1, `rf3_settled` 72.1, `rf2_settled` 74.2 | 139 · 73 / 0 | 10/10 |
+| [`mongo-down_r1`](20270101-021109_staging-mongo-down_r1/summary.md) | 47.3 | 54.39 | 353 / 367 | 0 / 47 | 0 / 94 | 0 / 47 | 0 / 94 | `dependency_returning` 40.4, `dependency_back` 46.6, `read_model_rebuilt` 56.2, `outbox_drained` 56.6 | 120 · 120 / 0 | 10/10 |
+| [`mongo-down_r2`](20270101-041859_staging-mongo-down_r2/summary.md) | 48.2 | 54.38 | 360 / 374 | 0 / 48 | 0 / 96 | 0 / 48 | 0 / 96 | `dependency_returning` 40.0, `dependency_back` 46.5, `read_model_rebuilt` 57.2, `outbox_drained` 57.5 | 121 · 121 / 0 | 10/10 |
+| [`mongo-empty_r1`](20270101-042234_staging-mongo-empty_r1/summary.md) | 55.8 | 51.85 | 406 / 447 (dos quais 52 `4xx`) | 0 / 56 | 0 / 112 | 0 / 56 | 0 / 112 | `dependency_returning` 40.0, `dependency_back` 46.2, `read_model_rebuilt` 82.5, `outbox_drained` 82.8 | 146 · 146 / 0 | 8/10 |
+| [`mongo-empty_r2`](20270101-042633_staging-mongo-empty_r2/summary.md) | 49.3 | 54.78 | 378 / 395 (dos quais 18 `4xx`) | 0 / 49 | 0 / 99 | 0 / 49 | 0 / 98 | `dependency_returning` 40.4, `dependency_back` 46.9, `read_model_rebuilt` 75.7, `outbox_drained` 75.9 | 139 · 139 / 0 | 8/10 |
+| [`postgres-down_r1`](20270101-020343_staging-postgres-down_r1/summary.md) | 55.8 | 5.25 | 0 / 446 | 40 / 40 | 0 / 111 | 0 / 55 | 0 / 110 | `dependency_returning` 40.4, `dependency_back` 46.3 | 63 · 109 / 0 | 8/8 |
+| [`postgres-down_r2`](20270101-020703_staging-postgres-down_r2/summary.md) | 46.2 | 4.69 | 0 / 369 | 30 / 40 | 0 / 92 | 0 / 46 | 0 / 92 | `dependency_returning` 40.4, `dependency_back` 46.2 | 73 · 109 / 0 | 8/8 |
+| [`replica-kill-books-command_r1`](20270101-011654_staging-replica-kill-books-command_r1/summary.md) | 36.0 | 0.2 | 0 / 288 | 1 / 36 | 0 / 72 | 0 / 36 | 0 / 72 | `fault_detected` 2.3, `redundancy_restored` 36.0 | 98 · 99 / 0 | 7/9 |
+| [`replica-kill-books-command_r2`](20270101-012006_staging-replica-kill-books-command_r2/summary.md) | 34.6 | 0.0 | 0 / 277 | 0 / 35 | 0 / 69 | 0 / 35 | 0 / 70 | `fault_detected` 1.0, `redundancy_restored` 34.6 | 98 · 98 / 0 | 8/9 |
+| [`replica-kill-books-query_r1`](20270101-011037_staging-replica-kill-books-query_r1/summary.md) | 30.7 | 0.0 | 0 / 246 | 0 / 31 | 0 / 61 | 0 / 31 | 0 / 62 | `fault_detected` 1.0, `redundancy_restored` 30.7 | 94 · 94 / 0 | 8/9 |
+| [`replica-kill-books-query_r2`](20270101-011350_staging-replica-kill-books-query_r2/summary.md) | 30.4 | 0.0 | 0 / 243 | 0 / 30 | 0 / 61 | 0 / 30 | 0 / 60 | `fault_detected` 2.0, `redundancy_restored` 30.4 | 93 · 93 / 0 | 8/9 |
+| [`replica-kill-lendings_r1`](20270101-012931_staging-replica-kill-lendings_r1/summary.md) | 29.8 | 0.24 | 0 / 238 | 0 / 30 | 0 / 60 | 0 / 29 | 1 / 59 | `fault_detected` 1.2, `redundancy_restored` 29.8 | 93 · 93 / 0 | 8/9 |
+| [`replica-kill-lendings_r2`](20270101-013236_staging-replica-kill-lendings_r2/summary.md) | 29.9 | 0.24 | 0 / 239 | 0 / 30 | 0 / 60 | 0 / 30 | 1 / 59 | `fault_detected` 1.5, `redundancy_restored` 29.9 | 93 · 92 / 0 | 8/9 |
+| [`replica-kill-readers_r1`](20270101-012315_staging-replica-kill-readers_r1/summary.md) | 35.2 | 0.2 | 0 / 282 | 0 / 35 | 1 / 71 | 0 / 35 | 0 / 70 | `fault_detected` 1.5, `redundancy_restored` 35.2 | 98 · 98 / 0 | 7/9 |
+| [`replica-kill-readers_r2`](20270101-012624_staging-replica-kill-readers_r2/summary.md) | 31.4 | 0.0 | 0 / 252 | 0 / 31 | 0 / 63 | 0 / 31 | 0 / 62 | `fault_detected` 0.5, `redundancy_restored` 31.4 | 94 · 94 / 0 | 8/9 |
+| [`service-update_r1`](20270101-043025_staging-service-update_r1/summary.md) | 415.9 | 0.0 | 0 / 3327 | 0 / 416 | 0 / 831 | 0 / 416 | 0 / 832 | `update_finished` 415.9 | 479 · 479 / 0 | 8/8 |
+| [`service-update_r2`](20270101-125848_staging-service-update_r2/summary.md) | 421.0 | 0.0 | 0 / 3368 | 0 / 421 | 0 / 842 | 0 / 421 | 0 / 842 | `update_finished` 421.0 | 484 · 484 / 0 | 8/8 |
+| [`undetected-release_r1`](20270101-045641_staging-undetected-release_r1/summary.md) | 479.7 | 43.17 | 2899 / 3837 | 0 / 480 | 0 / 959 | 0 / 480 | 0 / 960 | `update_finished` 415.5, `operator_rollback` 435.5, `rollback_finished` 479.5 | 543 · 543 / 0 | 7/8 |
+| [`undetected-release_r2`](20270101-124807_staging-undetected-release_r2/summary.md) | 483.7 | 43.36 | 2937 / 3869 | 0 / 484 | 0 / 968 | 0 / 484 | 0 / 968 | `update_finished` 414.9, `operator_rollback` 434.9, `rollback_finished` 483.7 | 547 · 547 / 0 | 7/8 |
+
+**Critérios não cumpridos**
+
+| Execução | Critério | Medido | Limite |
+|---|---|---|---|
+| `mongo-empty_r1` | read model rebuilt after MongoDB is back (s) | 36.3 | <= 25 (10 s to ask + 15 s to rebuild) |
+| `mongo-empty_r1` | failed reads that were not a 503 | 52 | 0 |
+| `mongo-empty_r2` | read model rebuilt after MongoDB is back (s) | 28.7 | <= 25 (10 s to ask + 15 s to rebuild) |
+| `mongo-empty_r2` | failed reads that were not a 503 | 18 | 0 |
+| `replica-kill-books-command_r1` | error rate of book_create (%) | 2.78 | <= 1 |
+| `replica-kill-books-command_r1` | replica replaced (s) | 36.0 | <= 30 |
+| `replica-kill-books-command_r2` | replica replaced (s) | 34.6 | <= 30 |
+| `replica-kill-books-query_r1` | replica replaced (s) | 30.7 | <= 30 |
+| `replica-kill-books-query_r2` | replica replaced (s) | 30.4 | <= 30 |
+| `replica-kill-lendings_r1` | error rate of lending_write (%) | 1.69 | <= 1 |
+| `replica-kill-lendings_r2` | error rate of lending_write (%) | 1.69 | <= 1 |
+| `replica-kill-readers_r1` | error rate of readers_read (%) | 1.41 | <= 1 |
+| `replica-kill-readers_r1` | replica replaced (s) | 35.2 | <= 30 |
+| `replica-kill-readers_r2` | replica replaced (s) | 31.4 | <= 30 |
+| `undetected-release_r1` | Swarm detects the broken version | completed | rollback_completed |
+| `undetected-release_r2` | Swarm detects the broken version | completed | rollback_completed |
+
 ## Execuções preliminares (`stack.yml` da campanha, sem o `lms-lendings`)
 
 O sufixo `before` indica a configuração anterior à campanha e `before-<alteração>` uma versão intermédia.
@@ -82,6 +136,8 @@ O sufixo `before` indica a configuração anterior à campanha e `before-<altera
 |---|---:|---:|---:|---:|
 | [`notification-failure_r1`](20261230-192607_notification-failure_r1/summary.md) | 0 / 460 | 420 / 420 | 0.5 · 0.51 · 48.69 | 4/5 |
 | [`notification-failure_r2`](20261230-193110_notification-failure_r2/summary.md) | 0 / 460 | 420 / 420 | 0.51 · 0.5 · 48.69 | 4/5 |
+| [`staging-notification-failure_r1`](20270101-130853_staging-notification-failure_r1/summary.md) | 0 / 462 | 422 / 422 | 0.36 · 0.5 · 39.84 | 4/5 |
+| [`staging-notification-failure_r2`](20270101-131950_staging-notification-failure_r2/summary.md) | 0 / 460 | 420 / 420 | 0.5 · 0.34 · 39.53 | 4/5 |
 
 ## `lms-books` fornecido (*dual write*, sem Outbox) com o RabbitMQ em baixo
 

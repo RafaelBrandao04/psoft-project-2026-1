@@ -1,0 +1,119 @@
+{
+  "scenario": "gateway-kill",
+  "target": "",
+  "replicas": 2,
+  "resilience": "on",
+  "repetition": 2,
+  "measures": {
+    "window_s": 11.2,
+    "requests": 157,
+    "failed": 1,
+    "error_pct": 0.64,
+    "error_pct_m4": 0.64,
+    "since_injection_s": {
+      "redundancy_restored": 11.2
+    },
+    "http_503": 0,
+    "http_503_retry_after": 0
+  },
+  "operations_during": {
+    "catalog_read": {
+      "operation": "catalog_read",
+      "window": "during",
+      "requests": 90,
+      "failed": 1,
+      "wrong_404": 0,
+      "error_pct": 1.11,
+      "p50_ms": 3.7,
+      "max_ms": 7.0,
+      "first_failure_s": 0.1,
+      "last_failure_s": 0.1,
+      "codes": "transport 1212:1"
+    },
+    "book_create": {
+      "operation": "book_create",
+      "window": "during",
+      "requests": 11,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 10.8,
+      "max_ms": 14.6,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "readers_read": {
+      "operation": "readers_read",
+      "window": "during",
+      "requests": 23,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 5.7,
+      "max_ms": 8.3,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "login": {
+      "operation": "login",
+      "window": "during",
+      "requests": 11,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 63.5,
+      "max_ms": 64.5,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    },
+    "lending_write": {
+      "operation": "lending_write",
+      "window": "during",
+      "requests": 22,
+      "failed": 0,
+      "wrong_404": 0,
+      "error_pct": 0.0,
+      "p50_ms": 12.8,
+      "max_ms": 19.6,
+      "first_failure_s": "",
+      "last_failure_s": "",
+      "codes": ""
+    }
+  },
+  "facts": {
+    "already_out_of_date": [],
+    "already_dead_letters": {},
+    "already_different": {
+      "readers": [],
+      "inventory": []
+    }
+  },
+  "data": {
+    "writes_confirmed": 74,
+    "confirmed_missing_in_postgres": 0,
+    "confirmed_missing_in_read_model": 0,
+    "failed_but_committed": 0,
+    "books_out_of_date_in_read_model": 0,
+    "books_in_postgres": 1227,
+    "books_in_read_model": 1227,
+    "outbox": {
+      "PUBLISHED": "3711"
+    },
+    "dead_letters": {},
+    "lendings_confirmed": 74,
+    "lendings_stored": 74,
+    "confirmed_lendings_lost": 0,
+    "lendings_different_in_readers": 0,
+    "lendings_different_in_inventory": 0,
+    "outbox_not_published": {}
+  },
+  "outbox_during": {
+    "events": 212,
+    "max_delay_s": 0.51,
+    "max_delay_new_book_s": 0.49
+  },
+  "criteria_met": "8/8"
+}

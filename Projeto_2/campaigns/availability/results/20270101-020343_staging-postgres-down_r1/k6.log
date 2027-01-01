@@ -1,0 +1,70 @@
+time="2027-01-01T02:05:19Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400334\": request timeout"
+time="2027-01-01T02:05:20Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400341\": request timeout"
+time="2027-01-01T02:05:21Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400358\": request timeout"
+time="2027-01-01T02:05:22Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400365\": request timeout"
+time="2027-01-01T02:05:23Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400372\": request timeout"
+time="2027-01-01T02:05:25Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400389\": request timeout"
+time="2027-01-01T02:05:27Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400396\": request timeout"
+time="2027-01-01T02:05:29Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400402\": request timeout"
+time="2027-01-01T02:05:30Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400419\": request timeout"
+time="2027-01-01T02:05:31Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400426\": request timeout"
+time="2027-01-01T02:05:32Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400433\": request timeout"
+time="2027-01-01T02:05:33Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400440\": request timeout"
+time="2027-01-01T02:05:34Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400457\": request timeout"
+time="2027-01-01T02:05:36Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400464\": request timeout"
+time="2027-01-01T02:05:37Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400471\": request timeout"
+time="2027-01-01T02:05:38Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400488\": request timeout"
+time="2027-01-01T02:05:40Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400495\": request timeout"
+time="2027-01-01T02:05:41Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400501\": request timeout"
+time="2027-01-01T02:05:42Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400518\": request timeout"
+time="2027-01-01T02:05:43Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400525\": request timeout"
+time="2027-01-01T02:05:44Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400532\": request timeout"
+time="2027-01-01T02:05:45Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400549\": request timeout"
+time="2027-01-01T02:05:46Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400556\": request timeout"
+time="2027-01-01T02:05:47Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400563\": request timeout"
+time="2027-01-01T02:05:48Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400570\": request timeout"
+time="2027-01-01T02:05:49Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400587\": request timeout"
+time="2027-01-01T02:05:51Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400594\": request timeout"
+time="2027-01-01T02:05:52Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400600\": request timeout"
+time="2027-01-01T02:05:53Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400617\": request timeout"
+time="2027-01-01T02:05:54Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400624\": request timeout"
+time="2027-01-01T02:05:55Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400631\": request timeout"
+time="2027-01-01T02:05:56Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400648\": request timeout"
+time="2027-01-01T02:05:57Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400655\": request timeout"
+time="2027-01-01T02:05:58Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400662\": request timeout"
+time="2027-01-01T02:05:59Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400679\": request timeout"
+time="2027-01-01T02:06:00Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400686\": request timeout"
+time="2027-01-01T02:06:01Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400693\": request timeout"
+time="2027-01-01T02:06:02Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400709\": request timeout"
+time="2027-01-01T02:06:03Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400716\": request timeout"
+time="2027-01-01T02:06:04Z" level=warning msg="Request Failed" error="Put \"http://gateway/api/books/9787690400723\": request timeout"
+
+     ✗ status 2xx
+      ↳  97% — ✓ 1478 / ✗ 40
+
+     checks.........................: 97.36% 1478 out of 1518
+     data_received..................: 1.8 MB 17 kB/s
+     data_sent......................: 1.0 MB 9.2 kB/s
+     dropped_iterations.............: 6      0.054993/s
+     http_req_blocked...............: avg=49.09µs  min=2.93µs med=6.3µs    max=19.46ms  p(90)=13.88µs  p(95)=349.55µs p(99)=491.47µs
+     http_req_connecting............: avg=35.48µs  min=0s     med=0s       max=19.37ms  p(90)=0s       p(95)=273.56µs p(99)=380.7µs 
+     http_req_duration..............: avg=309.1ms  min=2.54ms med=4.19ms   max=10s      p(90)=63.07ms  p(95)=68.07ms  p(99)=10s     
+       { expected_response:true }...: avg=48.24ms  min=2.54ms med=4.11ms   max=9.84s    p(90)=27.38ms  p(95)=64.8ms   p(99)=77.25ms 
+     ✓ { phase:measure }............: avg=310.49ms min=2.54ms med=4.18ms   max=10s      p(90)=62.83ms  p(95)=67.3ms   p(99)=10s     
+     http_req_failed................: 2.62%  40 out of 1526
+     ✓ { phase:measure }............: 2.63%  40 out of 1518
+     http_req_receiving.............: avg=262.99µs min=0s     med=263.07µs max=2.14ms   p(90)=430.44µs p(95)=507.77µs p(99)=742.07µs
+     http_req_sending...............: avg=43.93µs  min=9.73µs med=43.17µs  max=685.28µs p(90)=68.82µs  p(95)=78.82µs  p(99)=117.62µs
+     http_req_tls_handshaking.......: avg=0s       min=0s     med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=308.79ms min=2.22ms med=3.9ms    max=10s      p(90)=62.91ms  p(95)=67.91ms  p(99)=9.99s   
+     http_reqs......................: 1526   13.98665/s
+     ✓ { phase:measure }............: 1518   13.913326/s
+     http_status_2xx................: 1478   13.546703/s
+     http_status_transport..........: 40     0.366623/s
+     http_status_unexpected_4xx.....: 0      0/s
+     iteration_duration.............: avg=334.95ms min=2.83ms med=4.41ms   max=10s      p(90)=64.07ms  p(95)=68.7ms   p(99)=10s     
+     iterations.....................: 1409   12.914279/s
+     vus............................: 0      min=0            max=10
+     vus_max........................: 71     min=65           max=71
+
+time="2027-01-01T02:06:25Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

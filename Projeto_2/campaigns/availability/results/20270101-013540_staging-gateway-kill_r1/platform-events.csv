@@ -1,0 +1,6 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T01:37:05.887Z,container,kill,lms-avail_gateway.2.z8scqlbve7lqh7b68t4puapyu,signal=9
+2027-01-01T01:37:06.269Z,container,die,lms-avail_gateway.2.z8scqlbve7lqh7b68t4puapyu,exitCode=137
+2027-01-01T01:37:06.576Z,container,create,lms-avail_gateway.2.zcq5iewtdbfy54t0a0na0uz87,
+2027-01-01T01:37:11.833Z,container,start,lms-avail_gateway.2.zcq5iewtdbfy54t0a0na0uz87,
+2027-01-01T01:37:16.904Z,container,health_status: healthy,lms-avail_gateway.2.zcq5iewtdbfy54t0a0na0uz87,

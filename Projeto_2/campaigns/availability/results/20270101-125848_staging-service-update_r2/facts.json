@@ -1,0 +1,12 @@
+{
+  "already_out_of_date": [],
+  "already_dead_letters": {},
+  "already_different": {
+    "readers": [],
+    "inventory": []
+  },
+  "update_states": {
+    "books-command": "completed",
+    "books-query": "completed"
+  }
+}

@@ -1,0 +1,13 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T01:57:27.587Z,container,kill,lms-avail_lendings.1.zvpkhwf9hcmbjeiwbji6synq6,signal=9
+2027-01-01T01:57:27.589Z,container,kill,lms-avail_lendings.2.zb377qrttq9n0894wioa6ac8f,signal=9
+2027-01-01T01:57:28.355Z,container,die,lms-avail_lendings.1.zvpkhwf9hcmbjeiwbji6synq6,exitCode=137
+2027-01-01T01:57:28.397Z,container,die,lms-avail_lendings.2.zb377qrttq9n0894wioa6ac8f,exitCode=137
+2027-01-01T01:57:28.466Z,service,update,lms-avail_lendings,replicas.new=0; replicas.old=2
+2027-01-01T01:58:07.578Z,service,update,lms-avail_lendings,replicas.new=2; replicas.old=0
+2027-01-01T01:58:07.809Z,container,create,lms-avail_lendings.2.io8kftf93inzqs69whvprfatd,
+2027-01-01T01:58:07.813Z,container,create,lms-avail_lendings.1.2bdxt1d7xbx8u2x3kii07j2zq,
+2027-01-01T01:58:08.493Z,container,start,lms-avail_lendings.2.io8kftf93inzqs69whvprfatd,
+2027-01-01T01:58:08.529Z,container,start,lms-avail_lendings.1.2bdxt1d7xbx8u2x3kii07j2zq,
+2027-01-01T01:58:29.442Z,container,health_status: healthy,lms-avail_lendings.2.io8kftf93inzqs69whvprfatd,
+2027-01-01T01:58:29.596Z,container,health_status: healthy,lms-avail_lendings.1.2bdxt1d7xbx8u2x3kii07j2zq,

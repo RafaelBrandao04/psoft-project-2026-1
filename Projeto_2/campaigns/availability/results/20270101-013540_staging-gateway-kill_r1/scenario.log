@@ -1,0 +1,11 @@
+[avail] 2027-01-01T01:37:05.840Z event fault_injected: docker kill of 1 of 2 Traefik instances
+[avail] 2027-01-01T01:37:17.060Z event redundancy_restored: 2 Traefik instance(s) with every replica UP
+[avail] 1 of 156 requests failed in 11.2 s (0.64 %); criteria met: 8/8
+[avail]   ok  error rate (%): 0.64 (limit <= 1)
+[avail]   ok  gateway replaced (s): 11.2 (limit <= 30)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)
+[avail]   ok  confirmed lendings lost: 0 (limit 0)
+[avail]   ok  lendings on which the services disagree at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox of the four services: 0 (limit 0)

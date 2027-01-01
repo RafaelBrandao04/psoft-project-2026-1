@@ -1,0 +1,10 @@
+{
+  "already_out_of_date": [],
+  "already_dead_letters": {},
+  "already_different": {
+    "readers": [],
+    "inventory": []
+  },
+  "saga_request_http": 202,
+  "saga_status": "COMPLETED"
+}

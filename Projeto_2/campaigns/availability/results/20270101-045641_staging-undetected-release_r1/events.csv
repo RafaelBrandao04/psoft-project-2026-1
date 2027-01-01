@@ -1,0 +1,5 @@
+timestamp_utc,event,detail
+2027-01-01T04:58:07.269Z,fault_injected,"update of books-query to a version that cannot reach MongoDB, with the normal readiness"
+2027-01-01T05:05:02.730Z,update_finished,Swarm: completed
+2027-01-01T05:05:22.732Z,operator_rollback,"docker service rollback, given by hand"
+2027-01-01T05:06:06.791Z,rollback_finished,previous version on every replica

@@ -1,0 +1,222 @@
+{
+  "phases": {
+    "warmup": {
+      "requests": 60,
+      "failed": 0,
+      "events": 60,
+      "channels": {
+        "email": {
+          "delivered": 60,
+          "p50_s": 0.13,
+          "p95_s": 0.51,
+          "max_s": 1.0
+        },
+        "sms": {
+          "delivered": 60,
+          "p50_s": 0.13,
+          "p95_s": 0.52,
+          "max_s": 1.04
+        },
+        "webhook": {
+          "delivered": 60,
+          "p50_s": 0.13,
+          "p95_s": 0.52,
+          "max_s": 1.05
+        }
+      },
+      "lend": {
+        "p50_ms": 25.2,
+        "p95_ms": 33.8
+      },
+      "return": {
+        "p50_ms": 5.1,
+        "p95_ms": 9.8
+      }
+    },
+    "normal": {
+      "requests": 90,
+      "failed": 0,
+      "events": 90,
+      "channels": {
+        "email": {
+          "delivered": 88,
+          "p50_s": 0.32,
+          "p95_s": 0.46,
+          "max_s": 0.51
+        },
+        "sms": {
+          "delivered": 90,
+          "p50_s": 0.33,
+          "p95_s": 0.49,
+          "max_s": 0.52
+        },
+        "webhook": {
+          "delivered": 90,
+          "p50_s": 0.34,
+          "p95_s": 0.5,
+          "max_s": 0.52
+        }
+      },
+      "lend": {
+        "p50_ms": 25.3,
+        "p95_ms": 31.0
+      },
+      "return": {
+        "p50_ms": 5.2,
+        "p95_ms": 7.4
+      }
+    },
+    "smtp_refuses": {
+      "requests": 90,
+      "failed": 0,
+      "events": 90,
+      "channels": {
+        "email": {
+          "delivered": 2,
+          "p50_s": 0.33,
+          "p95_s": 0.34,
+          "max_s": 0.34
+        },
+        "sms": {
+          "delivered": 90,
+          "p50_s": 0.18,
+          "p95_s": 0.33,
+          "max_s": 0.51
+        },
+        "webhook": {
+          "delivered": 90,
+          "p50_s": 0.18,
+          "p95_s": 0.34,
+          "max_s": 0.51
+        }
+      },
+      "lend": {
+        "p50_ms": 25.0,
+        "p95_ms": 30.6
+      },
+      "return": {
+        "p50_ms": 5.0,
+        "p95_ms": 6.2
+      }
+    },
+    "normal_again": {
+      "requests": 60,
+      "failed": 0,
+      "events": 60,
+      "channels": {
+        "email": {
+          "delivered": 58,
+          "p50_s": 0.41,
+          "p95_s": 0.51,
+          "max_s": 0.53
+        },
+        "sms": {
+          "delivered": 60,
+          "p50_s": 0.41,
+          "p95_s": 0.52,
+          "max_s": 6.07
+        },
+        "webhook": {
+          "delivered": 60,
+          "p50_s": 0.41,
+          "p95_s": 0.53,
+          "max_s": 6.08
+        }
+      },
+      "lend": {
+        "p50_ms": 24.6,
+        "p95_ms": 29.3
+      },
+      "return": {
+        "p50_ms": 5.0,
+        "p95_ms": 6.5
+      }
+    },
+    "smtp_hangs": {
+      "requests": 120,
+      "failed": 0,
+      "events": 120,
+      "channels": {
+        "email": {
+          "delivered": 83,
+          "p50_s": 20.91,
+          "p95_s": 39.52,
+          "max_s": 41.49
+        },
+        "sms": {
+          "delivered": 120,
+          "p50_s": 21.9,
+          "p95_s": 39.53,
+          "max_s": 42.47
+        },
+        "webhook": {
+          "delivered": 120,
+          "p50_s": 21.9,
+          "p95_s": 39.53,
+          "max_s": 42.48
+        }
+      },
+      "lend": {
+        "p50_ms": 24.9,
+        "p95_ms": 31.5
+      },
+      "return": {
+        "p50_ms": 5.1,
+        "p95_ms": 7.8
+      }
+    },
+    "recovery": {
+      "requests": 40,
+      "failed": 0,
+      "events": 40,
+      "channels": {
+        "email": {
+          "delivered": 40,
+          "p50_s": 0.08,
+          "p95_s": 0.51,
+          "max_s": 0.53
+        },
+        "sms": {
+          "delivered": 40,
+          "p50_s": 0.09,
+          "p95_s": 0.51,
+          "max_s": 0.54
+        },
+        "webhook": {
+          "delivered": 40,
+          "p50_s": 0.09,
+          "p95_s": 0.51,
+          "max_s": 0.55
+        }
+      },
+      "lend": {
+        "p50_ms": 26.3,
+        "p95_ms": 30.3
+      },
+      "return": {
+        "p50_ms": 4.9,
+        "p95_ms": 6.5
+      }
+    }
+  },
+  "smtp_attempts": {
+    "ok": 333,
+    "refuse": 90,
+    "hang": 39
+  },
+  "dead_letters": {},
+  "copies_missing_in_readers": 0,
+  "criteria": {
+    "no lending request fails": true,
+    "p50 of the lending requests at most 1.10 times the normal one": true,
+    "SMS and webhook deliver every event": true,
+    "SMS and webhook p95 within 5 s": false,
+    "no event in the DLQ and no lending missing in lms-readers": true
+  },
+  "slowdown_p50": {
+    "smtp_refuses/lend": 0.99,
+    "smtp_refuses/return": 0.96,
+    "smtp_hangs/lend": 0.98,
+    "smtp_hangs/return": 0.98
+  }
+}

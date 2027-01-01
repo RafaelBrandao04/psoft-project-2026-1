@@ -1,0 +1,13 @@
+timestamp_utc,type,action,name,detail
+2027-01-01T01:53:34.869Z,container,kill,lms-avail_authnusers.2.ej67nae4zpa0pe2qfm6fphruz,signal=9
+2027-01-01T01:53:34.869Z,container,kill,lms-avail_authnusers.1.nj8rxqw9bdingspxq8jzi62gs,signal=9
+2027-01-01T01:53:35.529Z,container,die,lms-avail_authnusers.2.ej67nae4zpa0pe2qfm6fphruz,exitCode=137
+2027-01-01T01:53:35.623Z,container,die,lms-avail_authnusers.1.nj8rxqw9bdingspxq8jzi62gs,exitCode=137
+2027-01-01T01:53:35.684Z,service,update,lms-avail_authnusers,replicas.new=0; replicas.old=2
+2027-01-01T01:54:15.345Z,service,update,lms-avail_authnusers,replicas.new=2; replicas.old=0
+2027-01-01T01:54:15.589Z,container,create,lms-avail_authnusers.1.wm4l9b14x9dnltzb4yzild87u,
+2027-01-01T01:54:15.598Z,container,create,lms-avail_authnusers.2.w6ei0qjgbddpor3q25brdq4px,
+2027-01-01T01:54:16.268Z,container,start,lms-avail_authnusers.2.w6ei0qjgbddpor3q25brdq4px,
+2027-01-01T01:54:16.306Z,container,start,lms-avail_authnusers.1.wm4l9b14x9dnltzb4yzild87u,
+2027-01-01T01:54:42.587Z,container,health_status: healthy,lms-avail_authnusers.2.w6ei0qjgbddpor3q25brdq4px,
+2027-01-01T01:54:42.703Z,container,health_status: healthy,lms-avail_authnusers.1.wm4l9b14x9dnltzb4yzild87u,

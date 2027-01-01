@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2027-01-01T02:05:08.732Z,fault_injected,PostgreSQL of lms-books killed and kept down for 40 s
+2027-01-01T02:05:49.123Z,dependency_returning,postgres-books started again (1 replica(s))
+2027-01-01T02:05:55.037Z,dependency_back,postgres-books healthy

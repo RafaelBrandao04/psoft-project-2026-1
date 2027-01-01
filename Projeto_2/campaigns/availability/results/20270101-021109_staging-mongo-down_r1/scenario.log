@@ -1,0 +1,16 @@
+[avail] 2027-01-01T02:12:35.522Z event fault_injected: MongoDB killed and kept down for 40 s
+[avail] 2027-01-01T02:13:15.962Z event dependency_returning: mongo started again (1 replica(s))
+[avail] 2027-01-01T02:13:22.114Z event dependency_back: mongo healthy
+[avail] 2027-01-01T02:13:31.752Z event read_model_rebuilt: the 8561 books of that moment are in MongoDB
+[avail] 2027-01-01T02:13:32.114Z event outbox_drained: no event waiting for more than 2 s
+[avail] 353 of 649 requests failed in 47.3 s (54.39 %); criteria met: 10/10
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  read model rebuilt after MongoDB is back (s): 9.6 (limit <= 25 (10 s to ask + 15 s to rebuild))
+[avail]   ok  failed reads that were not a 503: 0 (limit 0)
+[avail]   ok  503 answers with Retry-After: 353/353 (limit all)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)
+[avail]   ok  confirmed lendings lost: 0 (limit 0)
+[avail]   ok  lendings on which the services disagree at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox of the four services: 0 (limit 0)

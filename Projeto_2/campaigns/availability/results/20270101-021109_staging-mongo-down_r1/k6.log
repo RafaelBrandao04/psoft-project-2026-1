@@ -1,0 +1,31 @@
+
+     ✗ status 2xx
+      ↳  78% — ✓ 1321 / ✗ 353
+
+     checks.........................: 78.91% 1321 out of 1674
+     data_received..................: 2.0 MB 17 kB/s
+     data_sent......................: 1.1 MB 9.2 kB/s
+     http_503.......................: 353    2.94835/s
+     http_503_retry_after...........: 353    2.94835/s
+     http_req_blocked...............: avg=35.06µs  min=2.66µs  med=6.51µs   max=17.47ms p(90)=13.63µs p(95)=39.88µs p(99)=483.8µs 
+     http_req_connecting............: avg=22.61µs  min=0s      med=0s       max=17.38ms p(90)=0s      p(95)=0s      p(99)=370.77µs
+     http_req_duration..............: avg=666.39ms min=2.63ms  med=11.44ms  max=3.02s   p(90)=3s      p(95)=3s      p(99)=3s      
+       { expected_response:true }...: avg=45.41ms  min=2.63ms  med=8.06ms   max=2.99s   p(90)=63.37ms p(95)=70.1ms  p(99)=1.31s   
+     ✓ { phase:measure }............: avg=669.36ms min=2.63ms  med=11.4ms   max=3.02s   p(90)=3s      p(95)=3s      p(99)=3s      
+     http_req_failed................: 20.98% 353 out of 1682
+     ✓ { phase:measure }............: 21.08% 353 out of 1674
+     http_req_receiving.............: avg=441.79µs min=28.83µs med=247.75µs max=60.54ms p(90)=577.5µs p(95)=1.08ms  p(99)=3.58ms  
+     http_req_sending...............: avg=47.34µs  min=9.36µs  med=43.91µs  max=3.08ms  p(90)=72.32µs p(95)=85.76µs p(99)=132.78µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s      p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_waiting...............: avg=665.9ms  min=2.36ms  med=10.69ms  max=3.02s   p(90)=3s      p(95)=3s      p(99)=3s      
+     http_reqs......................: 1682   14.048513/s
+     ✓ { phase:measure }............: 1674   13.981694/s
+     http_status_2xx................: 1321   11.033344/s
+     http_status_5xx................: 353    2.94835/s
+     http_status_unexpected_4xx.....: 0      0/s
+     iteration_duration.............: avg=721.55ms min=2.98ms  med=14.86ms  max=3.02s   p(90)=3s      p(95)=3s      p(99)=3s      
+     iterations.....................: 1554   12.979422/s
+     vus............................: 1      min=0            max=25
+     vus_max........................: 65     min=65           max=65
+
+time="2027-01-01T02:14:02Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

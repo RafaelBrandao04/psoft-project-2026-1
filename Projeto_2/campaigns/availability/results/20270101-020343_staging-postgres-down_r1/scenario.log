@@ -1,0 +1,12 @@
+[avail] 2027-01-01T02:05:08.732Z event fault_injected: PostgreSQL of lms-books killed and kept down for 40 s
+[avail] 2027-01-01T02:05:49.123Z event dependency_returning: postgres-books started again (1 replica(s))
+[avail] 2027-01-01T02:05:55.037Z event dependency_back: postgres-books healthy
+[avail] 40 of 762 requests failed in 55.8 s (5.25 %); criteria met: 8/8
+[avail]   ok  failed requests of the other operations: 0 (limit 0)
+[avail]   ok  events sent to a DLQ: 0 (limit 0)
+[avail]   ok  confirmed writes lost: 0 (limit 0)
+[avail]   ok  books out of date in the read model at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox (PENDING/FAILED): 0 (limit 0)
+[avail]   ok  confirmed lendings lost: 0 (limit 0)
+[avail]   ok  lendings on which the services disagree at the end: 0 (limit 0)
+[avail]   ok  events left in the Outbox of the four services: 0 (limit 0)
