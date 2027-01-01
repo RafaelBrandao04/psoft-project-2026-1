@@ -4,8 +4,8 @@
 > **Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `4.4` (*Release Gradual* — **13,5%** global, avaliação individual) e `4.1` (*Exposição gradual sem interrupção observável* — **9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
-> **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** **implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** *(6 execuções preliminares: 9004 pedidos e 0 erros; falta repetir a campanha como oficial, com o protocolo já congelado)*
+> **Data de atualização:** `2027-01-01`  
+> **Progresso atual:** ✅ **Concluída (100%)** — campanha oficial no Staging, com 3 progressões e 3 recuos automáticos: 0 erros em 9004 pedidos e 0 desvios de audiência ([`gradual-release.md`, secção 6.4](../../ODSOFT/rollout-release/gradual-release.md#64-campanha-oficial-v10-frozen)). Pronta a fechar.
 
 ---
 
@@ -61,6 +61,7 @@
 - **Campanha curta em contentores locais (1 réplica, só para validar os scripts):** **PASS** nas 5 etapas, 551 pedidos medidos, 0 erros, 0 *mismatches* e 0 JWTs nos resultados.
 - **Campanha preliminar em Swarm local (2 réplicas, 10 pedidos/s, protocolo `v0.10-pre-freeze`):** 2 progressões completas `0% → 100%` e 2 recuos automáticos aos `25%`. **6002 pedidos, 0 erros, 0 desvios de audiência**, `p95` total entre 13,7 e 24,2 ms, funcionalidade desligada até 1,3 s depois da decisão. Detalhe e limites na secção 6 de [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md).
 - **Ensaio no Staging da `#43` (`2026-12-29`, stack completo com 2 réplicas por serviço):** 1 progressão e 1 recuo automático, **3002 pedidos, 0 erros, 0 desvios**, `p95` total 32,4 e 20,2 ms, funcionalidade desligada 1,2 s depois da decisão.
+- **Campanha oficial no Staging (`2027-01-01`, `v1.0-frozen`):** 3 progressões e 3 recuos, **9004 pedidos, 0 erros, 0 desvios**, `p95` total entre 10,3 e 25,2 ms, funcionalidade desligada 0,6 a 0,8 s depois da decisão.
 
 ---
 
@@ -69,26 +70,24 @@
 | Requisito da rubrica | Estado | Evidência / Bloqueio |
 |---|---|---|
 | Separação *Release* vs. *Deployment* e autoria individual | ✅ Feito | Motor `featureflags` partilhado em `lms-authnusers` sem redeploy + [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md) |
-| Controlo determinístico de audiência (inclusão/exclusão) | 🟡 Preliminar ✅ | 100 contas verificadas em cada etapa, com 2 réplicas, em Swarm local e no Staging da `#43`; falta a corrida oficial |
-| Tráfego contínuo medido antes/durante/depois (`4.1`, `0` erros) | 🟡 Preliminar ✅ | 0 erros em 9004 pedidos (6 execuções); falta a corrida oficial |
-| Critérios objetivos de progressão e recuo sem redeploy | 🟡 Preliminar ✅ | Recuo decidido pelo *gate* em 3 execuções; falta registo oficial |
+| Controlo determinístico de audiência (inclusão/exclusão) | ✅ Feito | 100 contas verificadas em cada etapa, com 2 réplicas, nas 6 execuções oficiais no Staging da `#43`: 0 desvios |
+| Tráfego contínuo medido antes/durante/depois (`4.1`, `0` erros) | ✅ Feito | 0 erros em 9004 pedidos (6 execuções oficiais) |
+| Critérios objetivos de progressão e recuo sem redeploy | ✅ Feito | Recuo decidido pelo *gate* em 3 execuções oficiais, com a coorte verificada em menos de 4 s |
 | Comparação crítica (Beta/A-B), riscos, enviesamentos e limites | ✅ Feito | Secção 7 de [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md) |
 
 ---
 
-## 4. O que falta para concluir a `ISSUE-23` a 100% (Parte B)
+## 4. Dependências da Parte B (todas resolvidas)
 
 | # | Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
 | 1 | ✅ **`ISSUE-02` (`#31`)** — PO & Cenários | **Gonçalo** | Feito: 10 pedidos/s, 0 erros `5xx` ou de transporte e `p95` ≤ 300 ms, como pressupostos do grupo. |
 | 2 | ✅ **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod (≥2 réplicas) | **Gonçalo** | Feito: campanha ensaiada no `lms-staging`, com as portas por réplica do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh). Foi preciso acrescentar a rota `/api/admin/feature-flags` ao *gateway* dos ambientes. |
 | 3 | ✅ **`ISSUE-16` (`#45`)** — Servidor Docker Remoto | **Gonçalo** | Não é condição: a campanha oficial corre no Staging local (protocolo, secção 4.1). |
-| 4 | ✅ **`ISSUE-18` (`#47`)** — Congelamento `v1.0-frozen` | **Daniel** | Feito em `2026-12-30`. Falta correr a campanha oficial. |
+| 4 | ✅ **`ISSUE-18` (`#47`)** — Congelamento `v1.0-frozen` | **Daniel** | Feito em `2026-12-30`; campanha oficial corrida em `2027-01-01`. |
 
 ---
 
 ## 5. Como fechar a issue
 
-1. Com o protocolo congelado (`v1.0-frozen`), correr `run-gradual-release.sh` (`n ≥ 2` repetições completas `0% → 10% → 25% → 50% → 100%`) e uma corrida com `--test-rollback` sobre `≥2` réplicas de `lms-authnusers`.
-2. Arquivar resultados brutos e resumos em `Projeto_2/campaigns/rollout-release/gradual/results/<run_id>/`.
-3. Substituir os resultados preliminares pelos oficiais na Secção 6 de [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md), passar `4.1` e `4.4` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.
+Está pronta a fechar: a campanha oficial está em [`results/`](../../../campaigns/rollout-release/gradual/results/) (pastas `20270101-*`) e analisada em [`gradual-release.md`, secção 6.4](../../ODSOFT/rollout-release/gradual-release.md#64-campanha-oficial-v10-frozen).

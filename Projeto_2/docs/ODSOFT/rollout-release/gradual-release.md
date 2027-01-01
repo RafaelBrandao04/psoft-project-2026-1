@@ -4,8 +4,8 @@
 > **Autor / Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `4.4` — *Release Gradual* (**13,5%** global, avaliação estritamente individual) e `4.1` — *Exposição progressiva sem interrupção observável* (**9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
-> **Data de atualização:** `2026-12-29`  
-> **Estado atual:** 🟡 **Implementada e medida com 2 réplicas, em Swarm local e no Staging da `#43`** (secção 6, medições preliminares). Falta repetir a campanha como oficial, com o protocolo já congelado (`v1.0-frozen`).
+> **Data de atualização:** `2027-01-01`  
+> **Estado atual:** 🟢 **Implementada e medida na campanha oficial** (`v1.0-frozen`), no Staging da `#43`, com 2 réplicas: 3 progressões `0% → 100%` e 3 recuos automáticos, com 0 erros em 9004 pedidos e 0 desvios de audiência ([secção 6.4](#64-campanha-oficial-v10-frozen)).
 
 ---
 
@@ -110,7 +110,7 @@ O modo `--test-rollback` prova esse caminho: na etapa `25%` o limite do `p95` pa
 
 ## 6. Resultados da Campanha `C-ROLLOUT-REL` (`ODSOFT 4.1` & `4.4`)
 
-> **Medições preliminares**, com o protocolo em `v0.10-pre-freeze`. A campanha oficial, por correr, usa a `v1.0-frozen`.
+> **O resultado a citar é o da [campanha oficial](#64-campanha-oficial-v10-frozen)**, com a `v1.0-frozen`. As secções 6.1 a 6.3 são medições preliminares (`v0.10-pre-freeze`) e não se misturam com ela.
 
 **Condições:** Swarm local com **2 réplicas** de `lms-authnusers` atrás do Traefik, PostgreSQL e RabbitMQ; 10 pedidos/s contínuos a `GET /api/users/me`; coorte de 100 contas; etapas de 30 s; portátil com Windows 11, 8 CPUs e 20 GB, com o `k6` na mesma máquina. Código sobre o commit `fac533a`, com alterações ainda por commitar.
 
@@ -166,13 +166,50 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 - **A etapa `0%` foi a mais lenta** e a funcionalidade ainda estava desligada, por isso não é um custo dela. O ambiente tinha arrancado há poucos minutos; a causa não foi investigada.
 - O total inclui pedidos que não pertencem a nenhuma etapa, como em 6.1.
 
-### 6.4 O que estes resultados não provam
+### 6.4 Campanha oficial (`v1.0-frozen`)
 
-- São 2 repetições em Swarm local e 1 no Staging, sempre na mesma máquina, que também gerava a carga: não se extrapolam para o servidor remoto (`#45`).
+**Condições:** `2027-01-01`, no *stack* `lms-staging` completo (4 microserviços e *gateway* com 2 réplicas cada), *commit* `e947b3f` sem alterações por gravar. A carga, a coorte e as etapas são as das medições preliminares. Foram 3 progressões e 3 recuos, alternados.
+
+**Resultado:** **0 erros em 9004 pedidos**, todos os segundos medidos com respostas válidas, 0 desvios de audiência e as 2 réplicas sempre ativas. O total é igual ao das preliminares porque o ritmo e a duração são os mesmos.
+
+**Progressão `0% → 100%`** (veredicto PASS em todas as etapas; valores de r1 / r2 / r3):
+
+| Etapa | Pedidos | `p50` ms | `p95` ms | `p99` ms | Contas incluídas (de 100) |
+|---|---:|---:|---:|---:|---:|
+| `0%` | 310 / 310 / 310 | 10,4 / 7,2 / 6,2 | 22,2 / 15,8 / 10,4 | 32,2 / 22,1 / 16,7 | 0 |
+| `10%` | 310 / 310 / 311 | 9,4 / 6,6 / 6,4 | 23,3 / 12,0 / 12,3 | 30,3 / 15,7 / 17,8 | 8 |
+| `25%` | 310 / 310 / 320 | 9,2 / 7,0 / 6,2 | 25,8 / 12,2 / 11,4 | 49,2 / 19,9 / 16,7 | 26 |
+| `50%` | 310 / 310 / 319 | 9,0 / 6,4 / 6,2 | 30,0 / 12,3 / 11,1 | 95,4 / 19,3 / 14,7 | 54 |
+| `100%` | 366 / 361 / 349 | 8,1 / 6,7 / 6,0 | 19,6 / 10,7 / 10,1 | 29,4 / 14,7 / 15,3 | 100 |
+| **Total da execução** | **1650 / 1651 / 1651** | 9,3 / 6,8 / 6,2 | **25,2 / 12,7 / 11,4** | 49,4 / 19,7 / 17,1 | |
+
+**Recuo automático aos `25%`** (provocado como em 6.2):
+
+| Medida | r1 | r2 | r3 |
+|---|---:|---:|---:|
+| Pedidos na execução inteira | 1351 | 1351 | 1350 |
+| Erros (`4xx`, `5xx`, transporte) | 0 | 0 | 0 |
+| Da decisão até a flag estar desligada | 0,6 s | 0,8 s | 0,7 s |
+| Da decisão até a coorte inteira estar verificada (0 de 100 incluídas) | 3,6 s | 3,8 s | 3,7 s |
+| Pedidos com a funcionalidade ligada depois da decisão | 0 | 1 | 0 |
+| `p95` antes (`25%`) / depois do recuo | 16,9 / 15,2 ms | 13,5 / 11,3 ms | 9,9 / 9,0 ms |
+
+- **Audiência repetível:** em todas as execuções entram 8, 26, 54 e 100 contas, as previstas pelo *bucket*, servidas pelas duas réplicas.
+- **Sem custo visível da funcionalidade:** `p95` com ela ligada e desligada de 23,6 e 26,4 ms (r1), 12,1 e 13,2 ms (r2) e 10,9 e 11,8 ms (r3).
+- **A latência desceu de execução para execução,** e não de etapa para etapa; os recuos, feitos pelo meio, seguem a mesma descida. A r1 começou cerca de 4 min depois de o ambiente ficar pronto, o que aponta para aquecimento do serviço, e não para a percentagem exposta. A causa não foi investigada. Mesmo o pior `p95` (30,0 ms) está muito abaixo do limite de 300 ms.
+- **Pedidos fora das etapas:** os totais incluem 42 a 50 pedidos por execução, quase todos dos segundos anteriores à etapa `0%`.
+
+**Dados:** progressão [r1](../../../campaigns/rollout-release/gradual/results/20270101-195250_staging_gradual-release_r1/), [r2](../../../campaigns/rollout-release/gradual/results/20270101-200105_staging_gradual-release_r2/), [r3](../../../campaigns/rollout-release/gradual/results/20270101-200902_staging_gradual-release_r3/); recuo [r1](../../../campaigns/rollout-release/gradual/results/20270101-195721_staging_gradual-release-rollback_r1/), [r2](../../../campaigns/rollout-release/gradual/results/20270101-200519_staging_gradual-release-rollback_r2/), [r3](../../../campaigns/rollout-release/gradual/results/20270101-201315_staging_gradual-release-rollback_r3/).
+
+### 6.5 O que estes resultados não provam
+
+- As 3 repetições oficiais correram no Staging local, na máquina que também gerava a carga: não se extrapolam para o servidor remoto (`#45`).
+- No recuo, a decisão é a do *gate* real, mas a causa é artificial: a funcionalidade não tinha nenhum defeito.
+- Com 0 erros em 9004 pedidos, a taxa real pode ainda ir até cerca de 0,03 % (95 % de confiança).
 - 10 pedidos/s ficam longe da carga alvo do protocolo (40 pedidos/s). Provam continuidade, não capacidade.
 - O limite de 300 ms é um pressuposto do grupo (`#31`), sem resposta do PO.
 
-**Dados:** [progressão r1](../../../campaigns/rollout-release/gradual/results/20261228-215134_swarm-local_gradual-release_r1/), [progressão r2](../../../campaigns/rollout-release/gradual/results/20261228-215635_swarm-local_gradual-release_r2/), [recuo r1](../../../campaigns/rollout-release/gradual/results/20261228-220113_swarm-local_gradual-release-rollback_r1/) e [recuo r2](../../../campaigns/rollout-release/gradual/results/20261228-220534_swarm-local_gradual-release-rollback_r2/); Staging: [progressão](../../../campaigns/rollout-release/gradual/results/20261229-003033_staging_gradual-release_r1/) e [recuo](../../../campaigns/rollout-release/gradual/results/20261229-003453_staging_gradual-release-rollback_r1/).
+**Dados das medições preliminares:** [progressão r1](../../../campaigns/rollout-release/gradual/results/20261228-215134_swarm-local_gradual-release_r1/), [progressão r2](../../../campaigns/rollout-release/gradual/results/20261228-215635_swarm-local_gradual-release_r2/), [recuo r1](../../../campaigns/rollout-release/gradual/results/20261228-220113_swarm-local_gradual-release-rollback_r1/) e [recuo r2](../../../campaigns/rollout-release/gradual/results/20261228-220534_swarm-local_gradual-release-rollback_r2/); Staging: [progressão](../../../campaigns/rollout-release/gradual/results/20261229-003033_staging_gradual-release_r1/) e [recuo](../../../campaigns/rollout-release/gradual/results/20261229-003453_staging_gradual-release-rollback_r1/).
 
 ---
 
@@ -199,5 +236,5 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 - **Coorte sintética vs. tráfego real:** 100 utilizadores criados sinteticamente validam o mecanismo de *bucketing* e consistência multi-réplica, mas não refletem distribuição real de papéis, horários ou padrões de acesso. Além disso, em `N = 100` é normal haver pequenos desvios de amostragem (ex.: `20%` ou `28%` incluídos na etapa alvo de `25%`), razão pela qual o *gate* verifica o **conjunto esperado exato** (`bucket < pct`) e reporta ambos os valores.
 - **Hardware partilhado:** correr `k6`, Traefik, réplicas, PostgreSQL e RabbitMQ no mesmo host introduz contenção de CPU/I/O que afeta `p95`/`p99` (mitigado por *warm-up* separado de `30 s`, malha aberta `constant-arrival-rate` e registo de hardware em `run-meta.json`).
 - **Granularidade de telemetria (`1 s`):** `docker stats` e *probes* HTTP podem não capturar micro-picos sub-segundo; a disponibilidade `M4` baseia-se primariamente em **todos** os pedidos emitidos pelo `k6` (`k6-timeseries.csv`).
-- **Latência extra do `GET /api/users/me`:** a chamada `v2` serializa poucos bytes extra (`accountSummary`) e consulta `T_FEATURE_FLAG` em cache local (`500 ms`), e nas medições preliminares não se viu custo (secção 6.1). Falta confirmar com a carga alvo.
+- **Latência extra do `GET /api/users/me`:** a chamada `v2` serializa poucos bytes extra (`accountSummary`) e consulta `T_FEATURE_FLAG` em cache local (`500 ms`), e nas medições não se viu custo (secções 6.1 e 6.4). Falta confirmar com a carga alvo.
 - **Melhorias futuras propostas:** adicionar *cache* distribuída ou *version stamp* no JWT se o n.º de flags crescer; suportar *allowlists* por utilizador para combinar Beta + Release Gradual na mesma tabela `T_FEATURE_FLAG`; e adicionar *circuit breaker* automático acoplado às métricas Prometheus `feature_flag_evaluations_total` / `http_server_requests_seconds`.

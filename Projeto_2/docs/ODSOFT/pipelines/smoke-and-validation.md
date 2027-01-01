@@ -269,4 +269,4 @@ A validação pós-deploy é usada em três fluxos:
 
 - **Promoção (`#44`):** verifica a produção depois de cada *deploy*.
 - **Canary (`#49`):** decidiu as 9 execuções oficiais da [campanha](../rollout-release/canary-rollout.md#3-resultados), com a `v1.0-frozen`: as 3 falhas induzidas foram revogadas a 10 %. Os *builds* #1 a #4 do `lms-books-canary` são anteriores e usaram o `validate-release.sh`.
-- **Blue/Green (`#48`):** valida a cor nova antes da troca, em [Swarm local](../rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze). O *build* no Jenkins e a campanha oficial pertencem à `#48`.
+- **Blue/Green (`#48`):** valida a cor nova antes da troca, na [campanha oficial em Swarm local](../rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen): rejeitou a versão com falha nas 3 repetições. O *build* no Jenkins pertence à `#48`.

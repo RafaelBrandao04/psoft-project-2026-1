@@ -4,8 +4,8 @@
 > **Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.8` (*Blue/Green Deployment* — **9,0%** global, `30/150` de C3, avaliação individual) + evidência complementar de *zero-downtime* para `4.1` / `NFR3` *(evidência principal de `4.1` em `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por *slot*: `authnusers-blue` e `authnusers-green`)  
-> **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** 🟡 **Implementado e ensaiado em Swarm local** — os 4 cenários correram em 6 execuções preliminares, com 0 erros em 8320 pedidos ([`blue-green-rollout.md`, secção 5.2](../../ODSOFT/rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze)). Faltam as execuções oficiais, com o protocolo já congelado (`v1.0-frozen`), e um *build* no Jenkins.
+> **Data de atualização:** `2027-01-01`  
+> **Progresso atual:** 🟡 **Campanha oficial feita em Swarm local** — os 4 cenários, com 3 repetições e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen)). Falta um *build* no Jenkins.
 
 ---
 
@@ -46,6 +46,7 @@
 - `Projeto_2/ci/validation/test_validation_scripts.py`: **21/21 testes OK** (incluindo 3 novos testes Blue/Green: cabeçalho `X-LMS-Slot: green` em 100% dos pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão incorreta ou falha funcional).
 - `Projeto_2/campaigns/rollout-release/blue-green/test_blue_green_scripts.py`: **8/8 testes OK** (`deploy` completo com `docker` e Traefik simulados, `lib.sh`, geração YAML atómica de `active-slot.yml`, `--dry-run` dos 4 cenários, erro `exit 2` em uso inválido, `K6_RUNNER=docker`/`RUN_DIR_OVERRIDE`/`fault_injected` e execução real do adaptador `blue-green-validation.sh` contra servidor *mock* com 0 segredos nos relatórios JUnit/JSON).
 - **Swarm local:** 6 execuções dos 4 cenários, todas com o resultado esperado. A troca demorou 4,6 a 5,0 s e o *switch-back* 4,6 a 4,7 s. O ensaio encontrou um defeito em `slot_loaded()` (`lib.sh`), já corrigido.
+- **Campanha oficial (`2027-01-01`, `v1.0-frozen`):** 12 execuções entre `5a4deb8` e o código atual, todas com o resultado esperado e 0 erros em 15 848 pedidos. Troca em 4,2 a 4,6 s; tráfego de volta 7,0 a 7,4 s depois da falha.
 - Integridade de links relativos nos documentos criados e atualizados: **0 links partidos**.
 
 ---
@@ -55,8 +56,8 @@
 | Requisito da rubrica `3.8` | Estado | Evidência / Pendência |
 |---|---|---|
 | Estratégia admitida com autoria individual clara | ✅ Feito | Daniel Silva · `infra/rollout/blue-green/` + `blue-green-rollout.md` |
-| Versões coexistentes, troca controlada e validação prévia (*dark*) | ✅ Implementado / 🟡 Medição preliminar | `active-slot.yml` atómico + `blue-green-validation.sh` (`#46`); 2 promoções `blue → green` com 0 erros. Falta a campanha oficial |
-| Falha controlada e recuperação imediata (*switch-back*) | ✅ Implementado / 🟡 Medição preliminar | `dark-validation-failure` e `not-ready` abortados antes da troca; `post-switch-rollback` ×2 com TTR de 15,6 e 16,1 s. Falta a campanha oficial |
+| Versões coexistentes, troca controlada e validação prévia (*dark*) | ✅ Medido na campanha oficial | `active-slot.yml` atómico + `blue-green-validation.sh` (`#46`); 3 promoções `blue → green` entre duas versões diferentes, com 0 erros em 4088 pedidos |
+| Falha controlada e recuperação imediata (*switch-back*) | ✅ Medido na campanha oficial | `dark-validation-failure` e `not-ready` (×3 cada) abortados antes da troca, sem nenhum pedido servido pela versão rejeitada; `post-switch-rollback` ×3 com TTR de 14,7 a 15,4 s |
 | Comparação crítica, compromissos (capacidade, BD, raio de impacto) e limites | ✅ Feito | Secção 6 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md) |
 
 ---
@@ -65,12 +66,13 @@
 
 | # | Pendência / Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
-| 1 | ✅ **Execução preliminar em Docker Swarm** *(máquina local)* | **Daniel** | Feito em `2026-12-29`: `success` ×2, `dark-validation-failure`, `not-ready` e `post-switch-rollback` ×2, registados na Secção 5.2 de `blue-green-rollout.md`. As duas etiquetas usadas (`v1` e `v2`) eram a mesma imagem: falta uma execução entre duas versões diferentes do código. |
-| 2 | **Campanha oficial** *(protocolo congelado em `2026-12-30`)* | **Daniel** | Repetir `run-blue-green.sh` no Swarm local com a `v1.0-frozen`, entre duas versões diferentes, e registar 1–2 *builds* no Jenkins via `infra/rollout/blue-green/Jenkinsfile`. |
+| 1 | ✅ **Execução preliminar em Docker Swarm** *(máquina local)* | **Daniel** | Feito em `2026-12-29`: `success` ×2, `dark-validation-failure`, `not-ready` e `post-switch-rollback` ×2, registados na Secção 5.2 de `blue-green-rollout.md`. As duas etiquetas usadas (`v1` e `v2`) eram a mesma imagem. |
+| 2 | ✅ **Campanha oficial** *(`v1.0-frozen`)* | **Daniel** | Feita em `2027-01-01`: 4 cenários × 3 repetições, entre duas versões diferentes, no [`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen). |
+| 3 | ***Build* no Jenkins** | **Daniel** | Correr 1 ou 2 *builds* com `infra/rollout/blue-green/Jenkinsfile` e guardar a evidência. |
 
 ---
 
 ## 4. Como fechar a issue
 
-1. Repetir o cenário `success` com duas versões diferentes do `lms-authnusers`, com os comandos da Secção 4 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md).
-2. Com o protocolo congelado (`v1.0-frozen`), repetir a execução como campanha oficial (`PROTOCOL_VERSION=v1.0-frozen`), atualizar a tabela da Secção 5.2 em [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md), passar `3.8` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e fechar a issue `#48`.
+1. Correr o *job* do Jenkins com `infra/rollout/blue-green/Jenkinsfile` (`success` e, se houver tempo, `post-switch-rollback`), indicando em `STABLE_IMAGE` uma versão diferente da candidata.
+2. Juntar a ligação do *build* à Secção 5 de [`blue-green-rollout.md`](../../ODSOFT/rollout-release/blue-green-rollout.md), passar `3.8` (Daniel) para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e fechar a issue `#48`.

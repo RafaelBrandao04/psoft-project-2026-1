@@ -5,8 +5,8 @@
 > **Critérios ODSOFT:** `3.8` — *Estratégia de rollout individual: Blue/Green Deployment* (**9,0%** global, `30/150` de C3, avaliação estritamente individual) + evidência complementar de continuidade *zero-downtime* para `4.1` / `NFR3` *(a evidência principal de exposição progressiva de `4.1` encontra-se em [`gradual-release.md`](gradual-release.md), `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por cor — Blue e Green)  
 > **Campanha associada:** `C-ROLLOUT-REL` de [`measurement-protocol.md`](../measurement/measurement-protocol.md)  
-> **Data de atualização:** `2026-12-29`  
-> **Estado atual:** 🟡 **Implementado e ensaiado em Swarm local:** os 4 cenários deram o resultado esperado em 6 execuções preliminares, com 0 erros em 8320 pedidos (secção 5.2). Faltam as execuções oficiais, com o protocolo já congelado (`v1.0-frozen`), e um *build* no Jenkins.
+> **Data de atualização:** `2027-01-01`  
+> **Estado atual:** 🟡 **Campanha oficial feita em Swarm local:** os 4 cenários, com 3 repetições cada e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([secção 5.3](#53-campanha-oficial-v10-frozen)). Falta um *build* no Jenkins.
 
 ---
 
@@ -91,25 +91,26 @@ stateDiagram-v2
 A partir de `Projeto_2/` (Docker + Bash + Python 3.8+; `k6` `0.54.0`, nativo ou pela imagem `grafana/k6:0.54.0`):
 
 ```bash
-# 0. Construir V1 e etiquetar V2 localmente (ou usar imagens versionadas por digest do GHCR)
-(cd services/lms-authnusers && ./mvnw -B -q package -DskipTests && docker build -t lms-authnusers:v1 .)
-docker tag lms-authnusers:v1 lms-authnusers:v2
+# 0. Duas versões diferentes: a estável, publicada no GHCR, e a candidata, do código atual
+export STABLE_IMAGE=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8
+CANDIDATE=lms-authnusers:local
+docker pull "$STABLE_IMAGE"
+(cd services/lms-authnusers && ./mvnw -B -q package -DskipTests && docker build -t "$CANDIDATE" .)
+RUN=./campaigns/rollout-release/blue-green/run-blue-green.sh
 
-# 1. Promoção Blue -> Green sem interrupção observável (n = 2 repetições)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh success lms-authnusers:v2 1
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh success lms-authnusers:v2 2
+# 1. Promoção Blue -> Green sem interrupção observável
+"$RUN" success "$CANDIDATE" 1
 
 # 2. Falha funcional induzida rejeitada em dark (SERVER_MAXHTTPREQUESTHEADERSIZE=768B -> 0 pedidos afetados)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh dark-validation-failure lms-authnusers:v2 1
+"$RUN" dark-validation-failure "$CANDIDATE" 1
 
 # 3. Candidata que não arranca (SPRING_DATASOURCE_DRIVER_CLASS_NAME=invalid.Driver -> abortada antes da troca)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh not-ready lms-authnusers:v2 1
+"$RUN" not-ready "$CANDIDATE" 1
 
-# 4. Falha controlada pós-troca -> switch-back imediato para a cor anterior quente (n = 2 repetições)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh post-switch-rollback lms-authnusers:v2 1
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh post-switch-rollback lms-authnusers:v2 2
+# 4. Falha controlada pós-troca -> switch-back imediato para a cor anterior quente
+"$RUN" post-switch-rollback "$CANDIDATE" 1
 
-# 5. Remover o stack no fim
+# 5. Repetir 1 a 4 com as repetições 2 e 3 (cerca de 4 min cada) e remover o stack no fim
 ./infra/rollout/blue-green/stack-up.sh down
 ```
 
@@ -143,12 +144,40 @@ O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego
 
 **Defeito encontrado no ensaio e corrigido.** O `slot_loaded()` de `lib.sh` procurava `authnusers-` na resposta do Traefik para saber se a rota *dark* ainda existia. O `404` do Traefik repete o nome da rota, por isso a verificação falhava sempre e o `stack-up.sh` parava ao fim de 30 s. Passou a ler o campo `service`. Os auto-testes não o apanharam porque o `fake_swarm.sh` devolvia uma resposta vazia; agora devolve a mesma mensagem que o Traefik.
 
-**Limites destas execuções:**
+**Limites destas execuções** (o primeiro e o último já não se aplicam à campanha oficial):
 - `v1` e `v2` são a mesma imagem com etiquetas diferentes: fica provado o mecanismo de troca, não a passagem entre duas versões do código.
 - No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
 - Foram feitas antes do *commit* da correção (`dirty` em `run-meta.json`).
 
-As execuções oficiais, por correr, usam a `v1.0-frozen`.
+### 5.3 Campanha oficial (`v1.0-frozen`)
+
+**Condições:** `2027-01-01`, Swarm local de um nó (Windows 11, 8 CPUs, 20 GB), 10 pedidos/s com o `k6` na mesma máquina, 2 réplicas por cor e *commit* `e947b3f` sem alterações por gravar. Cada cenário correu 3 vezes, com os quatro intercalados em cada repetição.
+
+**Duas versões diferentes:** a estável é a imagem publicada `0.0.1-SNAPSHOT-5a4deb8`; a candidata é `lms-authnusers:local`, construída depois do *commit* `706f85e`. A candidata acrescenta a paragem ordenada e só consome eventos com a base de dados acessível. Não está no GHCR: o `run-meta.json` e o `/actuator/info` dizem qual correu.
+
+**Resultado:** as 12 execuções terminaram como previsto, com **0 erros em 15 848 pedidos** e todos os segundos medidos com respostas válidas.
+
+| Cenário | Resultado (3 em 3) | Pedidos | `p95` ms | Tempos (r1 / r2 / r3) | Dados |
+|---|---|---:|---:|---|---|
+| `success` | Promovida, `blue → green` | 4088 | 321 / 320 / 303 | Troca: 4,4 / 4,5 / 4,3 s | [r1](../../../campaigns/rollout-release/blue-green/results/20270101-190138_blue-green-success_r1/summary.md), [r2](../../../campaigns/rollout-release/blue-green/results/20270101-191738_blue-green-success_r2/summary.md), [r3](../../../campaigns/rollout-release/blue-green/results/20270101-193219_blue-green-success_r3/summary.md) |
+| `dark-validation-failure` | Rejeitada antes da troca: 3 das 10 verificações deram `400` | 3032 | 302 / 319 / 331 | Rejeição, depois de pronta: 7,5 / 7,2 / 6,7 s | [r1](../../../campaigns/rollout-release/blue-green/results/20270101-190611_blue-green-dark-validation-failure_r1/summary.md), [r2](../../../campaigns/rollout-release/blue-green/results/20270101-192107_blue-green-dark-validation-failure_r2/summary.md), [r3](../../../campaigns/rollout-release/blue-green/results/20270101-193544_blue-green-dark-validation-failure_r3/summary.md) |
+| `not-ready` | Abortada antes da troca | 4647 | 496 / 362 / 365 | Desistência: 91,2 / 91,9 / 91,4 s (limite de 90 s) | [r1](../../../campaigns/rollout-release/blue-green/results/20270101-191017_blue-green-not-ready_r1/summary.md), [r2](../../../campaigns/rollout-release/blue-green/results/20270101-192503_blue-green-not-ready_r2/summary.md), [r3](../../../campaigns/rollout-release/blue-green/results/20270101-193945_blue-green-not-ready_r3/summary.md) |
+| `post-switch-rollback` | Regresso ao `blue` | 4081 | 294 / 318 / 310 | Ver abaixo | [r1](../../../campaigns/rollout-release/blue-green/results/20270101-191410_blue-green-post-switch-rollback_r1/summary.md), [r2](../../../campaigns/rollout-release/blue-green/results/20270101-192850_blue-green-post-switch-rollback_r2/summary.md), [r3](../../../campaigns/rollout-release/blue-green/results/20270101-194333_blue-green-post-switch-rollback_r3/summary.md) |
+
+| Recuo depois da troca | r1 | r2 | r3 |
+|---|---:|---:|---:|
+| Da falha até ser detetada (TTD) | 2,7 s | 2,5 s | 2,8 s |
+| Da falha até o tráfego estar de volta ao `blue` | 7,2 s | 7,0 s | 7,4 s |
+| Da falha até o `blue` estar validado (TTR) | 14,7 s | 14,7 s | 15,4 s |
+
+- **A versão rejeitada nunca chegou aos utilizadores:** em `dark-validation-failure` e `not-ready`, todos os pedidos a `GET /api/users/me` foram servidos pelo `blue`.
+- **Os tempos repetem-se:** a troca varia 0,4 s entre as seis execuções que a fazem (4,2 a 4,6 s), porque depende de prazos fixos e não da carga.
+- **O `p95` reflete os *logins*,** que são 20 % dos pedidos e os mais lentos; a mediana ficou entre 12 e 17 ms. O valor mais alto é o da r1 de `not-ready`, em que a candidata gasta CPU a tentar arrancar. Nas outras duas repetições foi menor, e a causa não foi investigada.
+
+**O que estes resultados não provam:**
+- No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
+- Com 0 erros em 15 848 pedidos, a taxa real pode ainda ir até cerca de 0,02 % (95 % de confiança).
+- 10 pedidos/s provam continuidade, não capacidade. Uma só máquina não tem falhas de rede nem de nó.
 
 ---
 
@@ -162,7 +191,7 @@ As execuções oficiais, por correr, usam a `v1.0-frozen`.
 | **Capacidade extra exigida** | **`2×` capacidade** durante deploy *dark*, validação e janela de *warm standby* (`4` JVMs em `lms-authnusers`) | **`2×` capacidade** durante todo o *rollout* (`~4–5 min`) | **`+1` réplica** (`parallelism: 1`, `order: start-first`) |
 | **Validação antes de exposição a utilizadores** | **Sim** (suite funcional `#46` em *dark* via `X-LMS-Slot`) | Sim (*readiness* antes de `10%`, validação funcional + *guardrails* sob tráfego real) | Apenas *health checks* de prontidão (`/actuator/health/readiness`) |
 | **Raio de impacto de defeito que escape aos testes *dark*** | **`100%`** do tráfego público até ao *switch-back* | Limitado à percentagem da etapa (ex.: `10%`) durante `TTD` | Proporcional às réplicas já substituídas (`50%` com 2 réplicas) |
-| **Velocidade de recuperação (*rollback*)** | **Imediata (segundos)** enquanto a cor anterior estiver em *warm standby* (sem arranque de JVM) | Muito rápida (`9,4–11,2 s` da exposição ao estado seguro, [campanha oficial da `#49`](canary-rollout.md#3-resultados), retirando pesos a `0%`) | Mais lenta (`203–214 s` até voltar a haver duas réplicas boas, [campanha oficial da `#50`](rolling-update.md#2-resultados), limitada por `healthcheck` + `monitor`) |
+| **Velocidade de recuperação (*rollback*)** | **`7,0–7,4 s`** da falha até o tráfego voltar ao `blue` e `14,7–15,4 s` até estar validado ([secção 5.3](#53-campanha-oficial-v10-frozen)), enquanto a cor anterior estiver em *warm standby* (sem arranque de JVM) | Muito rápida (`9,4–11,2 s` da exposição ao estado seguro, [campanha oficial da `#49`](canary-rollout.md#3-resultados), retirando pesos a `0%`) | Mais lenta (`203–214 s` até voltar a haver duas réplicas boas, [campanha oficial da `#50`](rolling-update.md#2-resultados), limitada por `healthcheck` + `monitor`) |
 | **Quando escolher** | Correções rápidas, lançamentos onde não é aceitável misturar versões para o mesmo utilizador e quando há folga de `2×` RAM/CPU | Alterações arriscadas que só o tráfego real exercita e exigem limitar o raio de impacto | Ambientes com restrição estrita de memória/custo onde não cabe `2×` capacidade |
 
 ### 6.2 Compromissos e riscos residuais
@@ -172,4 +201,4 @@ As execuções oficiais, por correr, usam a `v1.0-frozen`.
 3. **Consumo de mensagens RabbitMQ em paralelo:** enquanto a cor *dark* ou *standby* está ligada com `replicas > 0`, as suas instâncias ligam-se à fila partilhada `lms.authnusers.sagas.queue` e ao *fanout* `lms.feature-flags.fanout`. Por isso os contratos de eventos (`ISSUE-12` / `#41`, Pact) têm de manter compatibilidade bidirecional (*Tolerant Reader*) entre `V1` e `V2`, e a cor antiga não deve permanecer ativa indefinidamente após a validação.
 4. **Raio de impacto de `100%` após o corte:** se existir um defeito que só se manifeste em operações não cobertas pela suite *dark* (`#46`), todos os utilizadores passam a vê-lo no instante da troca. A mitigação em camadas combina: (a) validação funcional *dark* obrigatória (`#46`), (b) verificação pós-troca imediata, (c) *warm standby* para *switch-back* em segundos e (d) separação de exposição funcional por *feature flags* (`ISSUE-23` / `#52`, começando a `0%`).
 5. **Atraso sub-segundo entre API do Traefik e encaminhamento real:** tal como observado em [`canary-rollout.md`](canary-rollout.md#4-análise), a API do Traefik pode refletir a nova configuração `~1–2 s` antes de todas as ligações *keep-alive* drenarem. Por isso `blue-green.sh` só considera a troca concluída após `5 s` consecutivos sem novos pedidos na cor anterior (`wait_slot_quiet`) e aguarda `DRAIN_SECONDS` (`10 s`, somando ao `SERVER_SHUTDOWN=graceful` de `15 s`) antes de escalar a cor antiga para `0`.
-6. **Limites da medição:** Swarm de um único nó (Traefik como ponto único no *stack* de ensaio, enquanto nos ambientes `#43` tem `2` réplicas), carga sintética constante de `10 req/s` (`80%` leitura `/api/users/me` + `20%` login), amostragem de contentores a `1–2 s` e resultados preliminares sujeitos a repetição com o protocolo `v1.0-frozen` (`#47`).
+6. **Limites da medição:** Swarm de um único nó (Traefik como ponto único no *stack* de ensaio, enquanto nos ambientes `#43` tem `2` réplicas), carga sintética constante de `10 req/s` (`80%` leitura `/api/users/me` + `20%` login), amostragem de contentores a `1–2 s` e 3 repetições por cenário, que mostram que o mecanismo funciona mas não permitem estimar probabilidades. Os tempos do *canary* vêm de outra máquina (16 CPU) e não se comparam diretamente.

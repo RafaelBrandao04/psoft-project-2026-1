@@ -8,40 +8,43 @@
 - Python 3.8+ (usado pela suite de validação `#46` e por `campaigns/common/summarize-run.py`);
 - `k6` `0.54.0`, a versão de todas as campanhas: em Windows, ou se o do *host* for outra versão, corre pela imagem `grafana/k6:0.54.0`.
 
-## Preparar duas versões locais da imagem (`V1` e `V2`)
+## Preparar duas versões diferentes do serviço
 
 A partir de `Projeto_2/`:
 
 ```bash
-# Construir a imagem base (V1) e etiquetar uma candidata (V2) para ensaios locais
-(cd services/lms-authnusers && ./mvnw -B -q package -DskipTests && docker build -t lms-authnusers:v1 .)
-docker tag lms-authnusers:v1 lms-authnusers:v2
+# Estável: uma imagem já publicada no GHCR
+export STABLE_IMAGE=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8
+docker pull "$STABLE_IMAGE"
+# Candidata: o código atual
+CANDIDATE=lms-authnusers:local
+(cd services/lms-authnusers && ./mvnw -B -q package -DskipTests && docker build -t "$CANDIDATE" .)
 ```
 
-*(Em CI/CD ou contra o GHCR, passar diretamente as imagens versionadas por digest: `STABLE_IMAGE=ghcr.io/rafaelbrandao04/lms-authnusers:<tag1>@sha256:...` e `<candidate-image>=ghcr.io/rafaelbrandao04/lms-authnusers:<tag2>@sha256:...` com `RESOLVE_IMAGE=always`.)*
+Duas etiquetas da mesma imagem só provam o mecanismo de troca, não a passagem entre versões.
+
+*(Em CI/CD, passar as duas imagens versionadas por digest, `<imagem>:<tag>@sha256:...`, com `RESOLVE_IMAGE=always`.)*
 
 ## Executar os cenários medidos
 
-A partir de `Projeto_2/`:
+A partir de `Projeto_2/`, sem outros *stacks* ligados e com o Git sem alterações por gravar. Cada execução demora cerca de 4 min; a campanha oficial tem 3 repetições de cada cenário:
 
 ```bash
-# 1. Promoção Blue -> Green sem interrupção (n >= 2 repetições)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh success lms-authnusers:v2 1
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh success lms-authnusers:v2 2
-
-# 2. Falha funcional induzida rejeitada em modo dark (0 impacto para utilizadores)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh dark-validation-failure lms-authnusers:v2 1
-
-# 3. Candidata que não arranca (abortada antes da comutação, 0 impacto)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh not-ready lms-authnusers:v2 1
-
-# 4. Falha controlada pós-switch -> switch-back imediato para a cor anterior quente (n >= 2 repetições)
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh post-switch-rollback lms-authnusers:v2 1
-STABLE_IMAGE=lms-authnusers:v1 ./campaigns/rollout-release/blue-green/run-blue-green.sh post-switch-rollback lms-authnusers:v2 2
+for rep in 1 2 3; do
+  # success: promoção Blue -> Green sem interrupção
+  # dark-validation-failure: falha funcional induzida, rejeitada em modo dark (0 impacto para utilizadores)
+  # not-ready: candidata que não arranca, abortada antes da comutação
+  # post-switch-rollback: falha controlada depois da troca -> regresso imediato à cor anterior quente
+  for cenario in success dark-validation-failure not-ready post-switch-rollback; do
+    ./campaigns/rollout-release/blue-green/run-blue-green.sh "$cenario" "$CANDIDATE" "$rep"
+  done
+done
 
 # Limpar o stack no fim
 ./infra/rollout/blue-green/stack-up.sh down
 ```
+
+O *script* termina com `0` quando o cenário deu o resultado esperado. Resultados oficiais e análise: [`blue-green-rollout.md`, secção 5.3](../../../docs/ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen).
 
 ## Execução com servidor Docker remoto (`ISSUE-16` / `#45`)
 
