@@ -65,5 +65,5 @@ Os dados são os da campanha oficial `C-ELAST` de ODSOFT (`2026-12-31`, protocol
 Respondido na [revisão das decisões](add-review.md#21-tm-07--escala-horizontal-por-serviço). Ficam por fazer:
 
 - Limitar os *logins* em espera no `lms-authnusers`.
-- Condição de CPU livre na política e `cooldown` contado a partir da decisão (`#57`): feitos na política `1.0`, por medir.
+- Condição de CPU livre na política e `cooldown` contado a partir da decisão (`#57`): feitos na política `1.0`. O primeiro está [a rever](../../ODSOFT/measurement/scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou), o segundo por medir.
 - Repetir com vários nós ou com o k6 noutra máquina (`#45`), para medir o ganho com as réplicas quentes.

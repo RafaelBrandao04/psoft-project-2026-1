@@ -52,7 +52,7 @@ Os números da carga (`#54`) e da elasticidade (`#55`) vêm de medições oficia
 |---|---|---|---|
 | Contar as amostras de CPU baixa durante o *cooldown* | Tira a espera no fim do *cooldown*, cerca de 21 s | Uma alteração ao laço de escala | **Feita** (`#57`) e confirmada na campanha oficial; não chega para os 120 s |
 | Contar o *cooldown* da descida a partir da decisão de subir | Pelos registos, descida em cerca de 47 · 90 · 89 s, dentro dos 120 | Menos proteção contra a oscilação; mantêm-se as 3 amostras seguidas | **Feita** na política `1.0` (`#57`), por medir |
-| Não escalar sem CPU livre no *host* | Evita o caso em que escalar piorou o serviço | Ler a CPU do nó antes de decidir | **Feita** na política `1.0` (`#57`): [limite de 75 %](../../ODSOFT/measurement/scaling-scripts.md#21-de-onde-vem-cada-valor), por medir |
+| Não escalar sem CPU livre no *host* | Evita o caso em que escalar piorou o serviço | Ler a CPU do nó antes de decidir | **Feita** na política `1.0` (`#57`) e **a rever:** na `C-SCALE` oficial recusou uma subida que baixou o `p95` de 25,3 s para 0,9 s ([análise](../../ODSOFT/measurement/scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou)) |
 | Limite global de réplicas | Impede dois serviços no máximo ao mesmo tempo num *host* de 8 GB | Uma regra na política | **Feita**, com a anterior: 2 réplicas acima do mínimo no total |
 | Terceira réplica permanente do `lms-authnusers` | Adia a saturação; não acelera a escala | Cerca de 420 MiB sempre ocupados | **Não fazer:** paga todos os dias um pico raro, contra o `ASR-ELAST` |
 | Arranque mais curto (CDS ou imagem nativa) | Único caminho para os 60 s, mas ainda exige decidir mais depressa: a deteção gasta cerca de 40 s | Muda o *build* dos 4 serviços | **Adiar:** medir primeiro num servidor com folga (`#45`) |
@@ -84,7 +84,7 @@ Os números da carga (`#54`) e da elasticidade (`#55`) vêm de medições oficia
 | 1 | Alertas para as DLQ e para a Outbox `FAILED` | Coerência dos dados | Gonçalo: script feito e ensaiado; falta a execução contínua no servidor (`#45`) |
 | 2 | Devolução que chega antes do empréstimo, no `lms-books` | Coerência do inventário | Rafael: feito em `2026-12-30`, com testes de todas as ordens possíveis |
 | 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | Feito nos quatro serviços em `2026-12-30`: `lms-lendings` (Gonçalo), `lms-books` (Rafael), `lms-readers` e `lms-authnusers` (Daniel) |
-| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`): amostras no *cooldown* feitas e medidas; condição de CPU, limite global e *cooldown* desde a decisão feitos na política `1.0`, por medir |
+| 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`): amostras no *cooldown* feitas e medidas; limite global e *cooldown* desde a decisão feitos, por medir; condição de CPU feita, medida e a rever |
 | 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
 | 6 | Limitar os *logins* em espera pela BD | O `lms-authnusers` em sobrecarga: evita a fila de 30 s e a falta de memória | Daniel (proposta) |
 | 7 | Uma fila por canal de notificação no `lms-readers` | `QA-AVAIL-03`: um canal lento não atrasa os outros | Daniel; o [ensaio](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo) está pronto a repetir |

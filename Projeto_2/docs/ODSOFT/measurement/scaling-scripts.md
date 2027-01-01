@@ -5,7 +5,7 @@
 > **Protocolo:** [`measurement-protocol.md`](measurement-protocol.md) (`v1.0-frozen`, `2026-12-30`)  
 > **Ligação direta:** [`load-testing-staging.md`](load-testing-staging.md) (`ISSUE-25` / `#54`) · [`environments.md`](../provisioning/environments.md) (`ISSUE-14` / `#43`) · `ISSUE-26` (`#55` — Elasticidade, Gonçalo)  
 > **Artefactos executáveis:** [`Projeto_2/infra/scaling/`](../../../infra/scaling/README.md) · [`Projeto_2/campaigns/scaling/`](../../../campaigns/scaling/README.md)  
-> **Estado (`2027-01-01`):** 🟡 **Política calibrada (`1.0`), campanha oficial por correr.** Os limiares foram confirmados com os [números oficiais da `#54`](load-testing-staging.md#4-ligação-direta-à-issue-28-57--escalabilidade-por-scripts-odsoft-35), e a campanha de elasticidade da `#55` acrescentou três regras (secção 2.1). As 6 fases da `C-SCALE` já correram no Staging local com uma repetição (secção 4.1).
+> **Estado (`2027-01-01`):** 🟢 **Campanha oficial feita** com 3 repetições e a `v1.0-frozen` (secção 4.2). A 60 req/s, 2 réplicas chegam. A 140 req/s, passar de 2 para 4 baixou o `p95` de 25,3 s para 0,9 s e acabou com os erros. **A política acertou no serviço, mas recusou a subida que o teria salvado:** a regra da CPU do *host* tem de ser revista (secção 4.3).
 
 ---
 
@@ -70,7 +70,7 @@ Aplicada às três execuções oficiais de pico da `#54`, a política `1.0` deci
 
 Recusaria as duas subidas que levaram o *host* à saturação. A r3 passa o limite por 0,2 pontos, por isso estes três casos não o provam: o valor vem do cálculo acima.
 
-**Consequência a aceitar:** neste portátil, com o `k6` na mesma máquina, a política vai recusar muitas subidas. A `140 req/s`, a única medição feita com 2 réplicas tinha o *host* a 82 % (secção 4.1). É a resposta certa num nó sem folga: a solução é mais uma máquina, e não mais réplicas. Sem registo da CPU do *host*, a política decide como antes e deixa um aviso na decisão.
+**O risco desta regra** é recusar uma subida útil. A campanha oficial mostrou que isso acontece ([secção 4.3](#43-a-regra-da-cpu-do-host-falhou)). Sem registo da CPU do *host*, a política decide como antes e deixa um aviso na decisão.
 
 ---
 
@@ -152,20 +152,61 @@ O que **não** se repetiu foi o `p95` global: 4 réplicas perderam numa ordem e 
 
 **Defeito encontrado sob saturação:** as 17 respostas com erro na medição de 2 réplicas foram *logins* com credenciais válidas que receberam `401` ao fim de `30 s`. Os registos do serviço mostram o *pool* HikariCP esgotado nesse período, e o [`AuthApi`](../../../services/lms-authnusers/src/main/java/pt/psoft/g1/psoftg1/auth/api/AuthApi.java) convertia qualquer `AuthenticationException` em `401`, incluindo falhas internas. A disponibilidade `M4` ficou em 100%, porque só conta `5xx` e falhas de transporte; a `M4u` detetou-o (99,90%). Corrigido depois destas medições: quando as credenciais não chegam a ser verificadas, o *login* responde `503` ([`LoginStatusTest`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/auth/api/LoginStatusTest.java)), confirmado no Staging com a `postgres-users` parada. A espera de `30 s` por uma ligação mantém-se.
 
-### 4.2 Execuções oficiais (`v1.0-frozen`) — *por correr*
+### 4.2 Execuções oficiais (`v1.0-frozen`, `n = 3`, `2027-01-01`)
 
-1. **60 req/s:** registar a decisão, que se espera `hold`.
-2. **140 req/s,** a menor taxa da escada da `#54` que passa um limiar: 3 repetições com 2 réplicas, decisão, escala e 3 repetições com 4.
-3. Se a política recusar a subida por falta de folga no *host*, a recusa fica em `scaling-decision.json` e a nova medição faz-se com `--target-replicas 4`. Mede-se assim o efeito de escalar contra a recomendação, que é a forma de a pôr à prova.
+Staging em Swarm local, *commit* `e911225`, sem alterações por gravar, com a política `1.0`. O `k6` correu na mesma máquina.
 
-| Métrica | Baseline (`2` répl., med. mín–máx) | Pós-scaling (`4` répl., med. mín–máx) | Variação `%` | Leitura (`summarize-run.py`) |
-|---|---:|---:|---:|---|
-| Débito (`M2`, req/s) | *pendente* | *pendente* | *pendente* | *pendente* |
-| Latência `p50` (`M1`, ms) | *pendente* | *pendente* | *pendente* | *pendente* |
-| Latência `p95` (`M1`, ms) | *pendente* | *pendente* | *pendente* | *pendente* |
-| Latência `p99` (`M1`, ms) | *pendente* | *pendente* | *pendente* | *pendente* |
-| Taxa de erro (`M3`, %) | *pendente* | *pendente* | *pendente* | *pendente* |
-| Disponibilidade útil (`M4u`, %) | *pendente* | *pendente* | *pendente* | *pendente* |
+**Decisões:**
+
+| Carga | Gargalo | CPU méd. | `p95` | CPU do *host* | Decisão | Evidência |
+|---|---|---:|---:|---:|---|---|
+| `60 req/s` (pico; dados oficiais da `#54`) | `authnusers` | 32,5 % | 117 ms | sem registo | `hold`: 2 réplicas chegam | [decisão](../../../campaigns/scaling/results/20270101-182422_c-scale_staging/scaling-decision.md) |
+| `140 req/s` | `authnusers` | 99,9 % | 25,3 s | 92,1 % | `hold`: passa os quatro limiares, mas a subida é recusada por falta de folga no *host* | [decisão](../../../campaigns/scaling/results/20270101-182453_c-scale_staging/scaling-decision.md) |
+
+A escala foi feita na mesma, com `--target-replicas 4`, para pôr a recusa à prova.
+
+**Antes e depois, a 140 req/s** ([comparação](../../../campaigns/scaling/results/20270101-182453_c-scale_staging/compare-before-after-scaling.md)):
+
+| Métrica | Baseline (`2` répl., med. mín–máx) | Pós-scaling (`4` répl., med. mín–máx) | Variação | Controlo (`2` répl., no fim, `n = 1`) |
+|---|---:|---:|---:|---:|
+| Débito (`M2`, req/s) | 110,0 (105,8–110,4) | 138,7 (138,5–138,8) | +26 % | 110,9 |
+| Latência `p50` (`M1`, ms) | 67 (29–525) | 65 (63–67) | sobreposto | 29 |
+| Latência `p95` (`M1`, ms) | 25 274 (19 856–30 089) | 931 (775–1 128) | −96 % | 17 598 |
+| Latência `p99` (`M1`, ms) | 32 457 (31 928–33 813) | 2 916 (2 809–4 272) | −91 % | 31 600 |
+| Taxa de erro (`M3`, %) | 1,17 (0,66–2,31) | 0 | −100 % | 0,40 |
+| Disponibilidade útil (`M4u`, %) | 98,83 (97,69–99,34) | 100 | +1,2 % | 99,60 |
+| Pedidos por lançar | 213 (199–886) | 8 (5–10) | −96 % | 141 |
+| `p95` do *login* (s) | 33,1 (32,6–35,2) | 4,0 (3,6–5,4) | −88 % | 32,3 |
+| `p95` de `GET /api/books/{isbn}` (ms) | 400 (214–6 105) | 321 (310–366) | sobreposto | 118 |
+| CPU por réplica do `authnusers` (%) | 99,9 (95,4–102,1) | 77,4 (74,5–80,8) | −23 % | 100,1 |
+| RAM por réplica do `authnusers` (MiB) | 443 (403–464) | 405 (398–407) | −9 % | 485 |
+| CPU do *host* (%) | 92,1 (88,5–96,2) | 98,0 (97,8–98,1) | +6 pontos | 91,7 |
+
+**Tempos:** subida `2 → 4` em 71 s e descida `4 → 2` em 16 s, com as réplicas validadas nos dois sentidos e o `verify.sh` final sem falhas. Contam desde o comando, sem a deteção, que foi medida na [`#55`](elasticity-campaign.md#31-para-onde-vai-o-tempo-da-subida).
+
+**O que se conclui:**
+
+- **Escalar resolveu a saturação.** Os intervalos do débito, do `p95`, do `p99` e dos erros não se tocam. Com 2 réplicas, cada uma estava encostada ao limite de 1 CPU, e todos os erros foram *logins* com `503` ao fim de 30 s à espera de uma ligação à BD.
+- **Não é efeito da ordem.** As repetições com 2 réplicas correram todas antes, com o sistema acabado de instalar, e foram melhorando. Por isso repetiu-se uma vez com 2 réplicas [no fim](../../../campaigns/scaling/results/20270101-182453_c-scale_staging/control-2r-after/summary.md): voltou a saturar.
+- **4 réplicas acabam com a falha, mas não cumprem o critério nominal.** O `p95` de 931 ms fica acima dos 300 ms. Esse critério é para 20 req/s, e 140 é mais do que o dobro do pico previsto (60).
+- **As leituras pagam uma parte.** No controlo, com 2 réplicas e o sistema quente, `GET /api/books/{isbn}` teve 118 ms; com 4, 321 ms. O *login* deixa de ser travado e disputa a CPU do *host* com o catálogo.
+
+### 4.3 A regra da CPU do *host* falhou
+
+A política recusou a subida com o *host* a 92 %. O raciocínio era que, sem 25 pontos livres, as réplicas novas só tirariam CPU às atuais. **A medição desmente-o:** com o *host* a passar de 92 para 98 %, o serviço deixou de falhar. O limite que contava era o de 1 CPU por réplica, e não o da máquina.
+
+**Não contradiz a `#55`; mede outra situação:**
+
+| | `#55` | `#57` |
+|---|---|---|
+| Quando se escala | A meio do pico, com a fila já formada | Antes da carga |
+| Quem paga o arranque das JVM | Os pedidos em curso | Ninguém |
+| Tempo de pico com as 4 réplicas prontas | 50 s na r1, 13 s na r3, nenhum na r2 | 120 s, mais o *warm-up* |
+| Resultado | Pior do que 2 réplicas | Muito melhor do que 2 réplicas |
+
+A `#55` deixava em aberto se 4 réplicas já quentes serviam melhor do que 2. Servem.
+
+**O que muda na decisão:** a CPU do *host* diz quanto custa arrancar réplicas, e não se vale a pena tê-las. Num pico curto, a recusa evita um mal maior; num pico de vários minutos, deixa o serviço a falhar sem necessidade. Como a política não sabe quanto vai durar o pico, **o *host* cheio não deve impedir a subida quando o serviço já está a falhar ou encostado ao seu limite de CPU** (secção 5.3).
 
 ---
 
@@ -195,6 +236,8 @@ O que **não** se repetiu foi o `p95` global: 4 réplicas perderam numa ordem e 
 
 **Propostas:**
 
+- **Rever a condição de CPU do *host*** (prioritária, secção 4.3): manter a recusa só enquanto o serviço responde bem, e deixar subir quando há erros, pedidos por lançar ou CPU perto do limite da réplica. Fica por fazer, porque uma política nova exige medição nova.
+- **Escalar antes do pico** quando ele é previsível: é a situação medida na secção 4.2, em que o ganho foi maior.
 - **Calcular o limite de CPU do *host*** a partir do número de CPU, do passo e do limite por réplica, em vez de o fixar na política.
 - **Métrica por operação como gatilho:** avaliar também o `operations-summary.json` (ex.: `p95` do *login*), porque o `p95` global mistura operações que reagem ao contrário (secção 4.1).
 - **Passo de 1 réplica:** metade do CPU gasto em arranques simultâneos, e mais hipóteses de caber num *host* com pouca folga. Já é possível com `--step 1`; falta medir.

@@ -5,7 +5,7 @@ Política declarativa, avaliador baseado em métricas, executor seguro de *scali
 > **Autor:** Daniel Silva (`1231046`) · **Critério:** `ODSOFT 3.5` (`20/150` de C3 = 6% global)  
 > **Documentação:** [`docs/ODSOFT/measurement/scaling-scripts.md`](../../docs/ODSOFT/measurement/scaling-scripts.md)  
 > **Campanha `C-SCALE`:** [`campaigns/scaling/README.md`](../../campaigns/scaling/README.md)  
-> **Estado (`2027-01-01`):** 🟡 **Política `1.0` calibrada** com a carga oficial da `#54` e a elasticidade da `#55` ([valores e justificação](../../docs/ODSOFT/measurement/scaling-scripts.md)); falta a `C-SCALE` oficial.
+> **Estado (`2027-01-01`):** 🟢 **Política `1.0` calibrada e medida** na `C-SCALE` oficial. A condição de CPU do *host* recusou uma subida que era útil: [rever antes de a usar](../../docs/ODSOFT/measurement/scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou).
 
 ## Ficheiros
 

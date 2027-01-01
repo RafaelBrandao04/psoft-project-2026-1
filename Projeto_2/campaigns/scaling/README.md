@@ -2,7 +2,7 @@
 
 Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadeando os resultados de carga da [`ISSUE-25`](../load/README.md) (`#54`), a política declarativa em [`infra/scaling/`](../../infra/scaling/README.md) e o comparador estatístico [`summarize-run.py`](../common/summarize-run.py).
 
-> **Estado (`2027-01-01`):** 🟡 **Pronta para as execuções oficiais** (`v1.0-frozen`): a política está calibrada (`1.0`). Ensaiada com uma repetição em `2026-12-29` ([resultados](../../docs/ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)).
+> **Estado (`2027-01-01`):** 🟢 **Campanha oficial feita** (`v1.0-frozen`, 3 repetições): [resultados e análise](../../docs/ODSOFT/measurement/scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01). Os `k6-timeseries.csv` ficam comprimidos (`.gz`).
 
 ## Fluxo das 6 fases (`run-scaling-campaign.sh`)
 

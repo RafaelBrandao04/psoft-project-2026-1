@@ -4,7 +4,7 @@
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critério ODSOFT:** `3.5` (`20/150` de C3 = **6%** global) · **Desbloqueia:** `ISSUE-26` (`#55`, Elasticidade — Gonçalo)  
 > **Data de atualização:** `2027-01-01`  
-> **Progresso atual:** 🟡 **Política `1.0` calibrada, campanha oficial por correr** — limiares confirmados com os [números oficiais da `#54`](../../ODSOFT/measurement/load-testing-staging.md#4-ligação-direta-à-issue-28-57--escalabilidade-por-scripts-odsoft-35) e três regras novas vindas da elasticidade (`#55`). As 6 fases da `C-SCALE` já correram no Staging local com 1 repetição.
+> **Progresso atual:** 🟢 **Campanha oficial feita** (`v1.0-frozen`, `n = 3`): a 140 req/s, passar de 2 para 4 réplicas baixou o `p95` de 25,3 s para 0,9 s e os erros de 1,2 % para 0. A política recusou essa subida, e a [regra da CPU do *host* fica a rever](../../ODSOFT/measurement/scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou).
 
 ---
 
@@ -73,26 +73,12 @@
 |---|---|---|
 | Scripts versionados, limites e decisão reproduzível | ✅ Pronto | `infra/scaling/policy.json`, `evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh` |
 | Decisão diretamente ligada aos testes de carga (`#54`) | ✅ Pronto | Cada limiar tem o número da `#54` que o justifica; aplicada às 3 execuções oficiais de pico, a política decide `hold` a 60 req/s |
-| Logs antes/depois, tempos `M8` e nova medição comparada (`C-SCALE`) | 🟡 Ensaiado (`n = 1`) | `2 → 4` réplicas em 61 s e retorno em 10 s. O *login* melhorou, mas o `p95` global não: o *host* não tinha folga de CPU. Falta a execução oficial |
-| Análise de alternativas, efeitos adversos, limites e melhorias | ✅ Base redigida | Secção 5 de [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md); refinar com os números oficiais |
+| Logs antes/depois, tempos `M8` e nova medição comparada (`C-SCALE`) | ✅ Feito (`n = 3`) | `2 → 4` em 71 s e retorno em 16 s; comparação com intervalos que não se tocam e uma repetição de controlo |
+| Análise de alternativas, efeitos adversos, limites e melhorias | ✅ Feito | Secções 4.3 e 5 de [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md), incluindo uma regra própria desmentida pela medição |
 
 ---
 
-## 5. Tudo o que falta para concluir a `ISSUE-28` a 100% (Fase B)
+## 5. O que fica em aberto
 
-| # | Bloqueio / Ação | Issue | Responsável |
-|---:|---|---|---|
-| 1 | ✅ Limiares fechados como pressupostos do grupo (`Y`, `p95`/`p99`, mix leitura/escrita) | `ISSUE-02` (`#31`) | **Gonçalo** |
-| 2 | ✅ *Host* das campanhas fixado: Staging em Swarm local | `ISSUE-18` (`#47`) | **Daniel** |
-| 3 | ✅ Protocolo congelado em `v1.0-frozen` (`2026-12-30`) **antes** das execuções oficiais (`C1`) | `ISSUE-18` (`#47`) | **Daniel** |
-| 4 | ✅ Executar `C-LOAD-STG` (`n = 3`) e identificar gargalo real + curva `p95`/CPU | `ISSUE-25` (`#54`) | **Daniel** |
-| 5 | ✅ Calibrar [`policy.json`](../../../infra/scaling/policy.json) com os números da `#54` (`policy_version: 1.0`) | `ISSUE-28` (`#57`) | **Daniel** |
-| 6 | Executar `run-scaling-campaign.sh` (`n = 3`, `v1.0-frozen`) | `ISSUE-28` (`#57`) | **Daniel** |
-| 7 | Preencher tabelas e análise final em [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md), passar `3.5` para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e confirmar integração com `ISSUE-26` (`#55`, Gonçalo) | `ISSUE-28` (`#57`) | **Daniel** |
-
-### Passos exatos de fecho
-
-1. ✅ Fluxo completo validado em Swarm com `run-scaling-campaign.sh` e a `v0.11-pre-freeze` (`2026-12-29`); serve de apoio ao Gonçalo em `#55`.
-2. Gravar as alterações, para o `run-meta.json` ficar com `dirty: false`, e instalar o Staging com o `stack.yml` atual.
-3. Correr a `C-SCALE` como no [README da campanha](../../../campaigns/scaling/README.md): decisão a 60 req/s com as pastas da `#54` e, a 140 req/s, 3 repetições antes e 3 depois.
-4. Preencher a Secção 4 e rever a Secção 5 de [`scaling-scripts.md`](../../ODSOFT/measurement/scaling-scripts.md) com os resultados reais (`T_scale_up`, `T_scale_down`, delta `p95`/débito/CPU/RAM e limites observados), atualizar [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) para `🟢` e fechar a issue `#57`.
+- **Rever a condição de CPU do *host*** na política. Não impede fechar a issue: está documentada como melhoria, com os dados que a justificam.
+- **Medir a descida com o `cooldown` contado desde a decisão.** Para já é um cálculo sobre os registos da `#55`.
