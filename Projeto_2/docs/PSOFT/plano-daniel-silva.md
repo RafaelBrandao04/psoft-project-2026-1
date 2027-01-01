@@ -110,14 +110,14 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 
 > **Primeira ação de 5 minutos antes de começar:** ~~enviar ao Rafael a lista dos bugs de infra/Dockerfiles~~ *(✅ a `ISSUE-01` já os corrigiu — falta apenas comentar na `#30` os pontos "ainda em aberto" da Secção 0)*, e enviar ao Gonçalo os pontos críticos para incluir na `ISSUE-02` (serviço/feature-alvo para `ISSUE-23`, decisão local vs. remoto `ISSUE-16`, e valores de `ASR-AVAIL`/`ASR-COMPAT`).
 
-#### Passo 1: Avançar `ISSUE-04` (`#33`) — ADD Iteração 2 `[ARQSOFT]` — 🟢 ~98% feita (falta só sincronizar `#31`)
+#### Passo 1: Avançar `ISSUE-04` (`#33`) — ADD Iteração 2 `[ARQSOFT]` — ✅ feita
 - **Alvo:** Nível 5 (18–20) em `ARQSOFT 1.1, 1.2, 1.3`.
 - [x] Analisar propagação de falhas no monólito P1 vs. microserviços e justificar o âmbito de `lms-readers` + `lms-authnusers` (preservando Notificações P1).
 - [x] Redigir **technical memos** no formato das aulas (`TM-04`, `TM-05`, `TM-06`) para `ASR-AVAIL` e `ASR-COMPAT`, incluindo os cenários transitados da Iteração 1 (disponibilidade do Traefik e MongoDB + compatibilidade dos eventos de catálogo).
 - [x] Em `ASR-COMPAT`, justificar compatibilidade REST P1 (`reader_lendings` CQRS + novos endpoints `202 Accepted` para Sagas).
 - [x] Documentar e justificar rigorosamente **Database-per-Service**, **Transactional Outbox** e **Domain Events** ([domain-events-catalog.md](../ARQSOFT/system-to-be/domain-events-catalog.md)).
 - [x] Produzir vistas **Nível 3 (`VA_N3`, `VI_N3`, `VA_to_VI_N3`)** de `lms-readers` e `lms-authnusers` e fluxo de eventos (**`VA_N2_EventFlow`** com `Publish API`/`Notify API`) na notação UML das aulas (`drawio/` + PNG).
-- **O que falta para 100%:** substituir `[PROVISÓRIO #31]` após `ISSUE-02` e confirmar nomes finais de eventos com Gonçalo (`ISSUE-05`).
+- **Fechado:** cenários com os valores da `#31` e nomes dos eventos confirmados com a `#34`.
 
 #### Passo 2: Redigir Protocolo de Medição na `ISSUE-18` (`#47`) `[AMBOS]` *(Lead: Daniel — colegas revisam)* — ✅ congelado em `2026-12-30` (`v1.0-frozen`)
 - **Regra obrigatória de C1:** o protocolo tem de ficar **versionado, revisto e datado ANTES de executar qualquer campanha!**

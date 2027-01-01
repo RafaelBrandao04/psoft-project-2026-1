@@ -86,7 +86,7 @@ Todos os contratos da tabela foram verificados pela etapa `Contracts` do Jenkins
 
 ### 2.1 Topologia RabbitMQ em uso
 
-Lida em `2026-12-29` do *broker* do Staging (`rabbitmqctl list_exchanges`, `list_bindings` e `list_queues`), com 2 réplicas de cada serviço, e comparada com o `RabbitmqProperties` dos 4 serviços. As três filas marcadas com ¹ são posteriores: foram verificadas no ambiente local.
+Confirmada no código (`RabbitmqProperties` dos 4 serviços) e num *broker* real: primeiro em `2026-12-29` no Staging (`rabbitmqctl list_exchanges`, `list_bindings` e `list_queues`, com 2 réplicas por serviço) e, depois de acrescentadas as 3 filas das estatísticas (marcadas com ¹), em `2027-01-01` na Produção — **15 filas, 35 *routing keys* e 51 ligações, sem diferenças** (ver [add-review.md, secção 3](../evaluation/add-review.md#3-coerência-entre-diagramas-decisões-e-código)).
 
 | *Exchange* | Tipo | Função |
 |---|---|---|
@@ -175,9 +175,9 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 
 ### 3.2 Eventos de Notificação a Leitores (Migrados de `Projeto_1`)
 
-Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent` e `LendingOverdueEvent` do monólito P1, preservando todos os campos necessários a `LendingNotificationListener` em `lms-readers`. Os mesmos eventos alimentam a cópia local que responde a `top5`, `top5ByGenre` e `{year}/{seq}/lendings` (`TM-05`), por qualquer ordem de chegada:
+Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent` e `LendingOverdueEvent` do monólito P1, preservando todos os campos necessários a `LendingNotificationEventConsumer` em `lms-readers` (que substitui `LendingNotificationListener` do P1). Os mesmos eventos alimentam a cópia local que responde a `top5`, `top5ByGenre` e `{year}/{seq}/lendings` (`TM-05`), por qualquer ordem de chegada:
 
-#### `LendingCreated` (`lms-lendings` → `lms-readers`)
+#### `LendingCreated` (`lms-lendings` → `lms-readers`, `lms-books` *command*/*query*)
 
 ```json
 {
@@ -193,14 +193,15 @@ Substituem os eventos *in-process* `LendingCreatedEvent`, `LendingReturnedEvent`
     "bookTitle": "Os Maias",
     "isbn": "9789720706386",
     "genre": "Romance",
+    "copyId": "COPY-9789720706386-01",
     "startDate": "2026-12-22",
     "limitDate": "2027-01-06",
-    "finePerDayInCents": 50
+    "policyName": "STANDARD"
   }
 }
 ```
 
-Campo opcional `copyId` (`COPY-<isbn>-<nn>`): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda (*Tolerant Reader*). O `lms-books` lê também o `occurredAt` do `LendingCreated`, para saber qual de dois empréstimos do mesmo exemplar é o mais recente. O `genre` é exigido pelo *pact* `lms-readers` → `lms-lendings`: sem ele, o empréstimo não conta em `top5ByGenre`. Campos opcionais para as consultas de leitores: sem `startDate`, usa-se a data de `occurredAt`; sem `finePerDayInCents`, a multa só aparece depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
+Campo `copyId` (`COPY-<isbn>-<nn>`, opcional para *Tolerant Reader*): com ele, o `lms-books` marca o exemplar como `LENT` (e `AVAILABLE` no `LendingReturned`); sem ele, o inventário não muda. O `lms-books` lê também o `occurredAt` do `LendingCreated`, para saber qual de dois empréstimos do mesmo exemplar é o mais recente. O `genre` é exigido pelo *pact* `lms-readers` → `lms-lendings`: sem ele, o empréstimo não conta em `top5ByGenre`. `policyName` identifica a política aplicada pelo `lms-lendings`. Campos opcionais lidos pelo `lms-readers`: sem `startDate`, usa-se a data de `occurredAt`; `finePerDayInCents` (não emitido pelo `lms-lendings`, suportado de forma opcional) faz com que a multa só apareça na cópia local depois do primeiro `LendingOverdue` ou `LendingReturned` com multa.
 
 #### `LendingRenewed` (`lms-lendings` → `lms-readers`)
 
@@ -217,12 +218,15 @@ Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Ro
   "payload": {
     "lendingNumber": "2026/15",
     "readerNumber": "2026/4",
-    "limitDate": "2027-01-20"
+    "isbn": "9789720706386",
+    "copyId": "COPY-9789720706386-01",
+    "limitDate": "2027-01-20",
+    "renewalCount": 1
   }
 }
 ```
 
-#### `LendingReturned` (`lms-lendings` → `lms-readers`)
+#### `LendingReturned` (`lms-lendings` → `lms-readers`, `lms-books` *command*/*query*)
 
 ```json
 {
@@ -236,6 +240,8 @@ Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Ro
     "lendingNumber": "2026/15",
     "readerNumber": "2026/4",
     "bookTitle": "Os Maias",
+    "isbn": "9789720706386",
+    "copyId": "COPY-9789720706386-01",
     "returnedDate": "2027-01-09",
     "daysDelayed": 3,
     "fineValueInCents": 150
@@ -257,6 +263,7 @@ Atualiza a data limite na cópia local. Não gera notificação, como no P1. *Ro
     "lendingNumber": "2026/15",
     "readerNumber": "2026/4",
     "bookTitle": "Os Maias",
+    "isbn": "9789720706386",
     "limitDate": "2027-01-06",
     "daysOverdue": 2,
     "fineValueInCents": 100
@@ -489,7 +496,7 @@ Mantém sincronizados `email`/`fullName` replicados em `lms-readers` para notifi
 }
 ```
 
-4. **`GenreConsolidated`** (`lms-books`, *routing key* `books.genre.consolidated`): publicado quando a Saga termina em `COMPLETED`, com `sagaId`, `sourceGenre`, `targetGenre`, `booksReclassified` e `readersUpdated`. Serve a futura projeção do lado *query* (`TM-01`).
+4. **`GenreConsolidated`** (`lms-books`, *routing key* `books.genre.consolidated`): publicado quando a Saga termina em `COMPLETED`, com `sagaId`, `sourceGenre`, `targetGenre`, `booksReclassified` e `readersUpdated`. Consumido pela projeção de atividades do lado *query* (`lms.books.query.activity.queue`, `TM-01`) para atualizar os interesses dos leitores nas sugestões.
 
 > **Implementação (`ISSUE-07`):** `lms-books` publica `Requested`, `Cancelled` e `GenreConsolidated` pela Outbox e consome `ReadersUpdated`/`ReadersFailed` na fila durável `lms.books.sagas.queue` (DLQ `lms.books.sagas.queue.dlq`). Os motivos de cancelamento usados são `SAGA_TIMEOUT`, `LATE_CONFIRMATION_AFTER_SAGA_TIMEOUT` e `TARGET_GENRE_NOT_FOUND`. Detalhe em [rf1-consolidacao-genero.md](functional-requirements/rf1-consolidacao-genero.md).
 
@@ -583,37 +590,41 @@ No `lms-books` (`BookInventoryEventsConsumer`, fila `lms.books.inventory.queue`)
 
 ## 4. Alinhamento com os Contratos CDC / Pact (`ISSUE-12`)
 
-Cada linha marcada como **Obrigatório** na Secção 2 origina um par de testes **Pact Message (Asynchronous CDC)**:
+Cada evento ativo da Secção 2 origina contratos **Pact Message (Asynchronous CDC)** entre os seus consumidores e o respetivo produtor (e a única interação HTTP entre serviços, `TM-06`, acrescenta 9 interações **Pact HTTP** ao *pact* `lms-readers → lms-authnusers`, perfazendo **15 *pacts* e 60 interações** no total):
 1. **Lado Consumidor (ex.: `lms-readers`):** define a interação esperada (campos mínimos consumidos com *matchers* Pact — *Tolerant Reader*), gera o ficheiro `.json` e publica no **Pact Broker** com versão ligada ao Git SHA.
 2. **Lado Produtor (ex.: `lms-lendings`, `lms-authnusers`, `lms-books`):** executa a verificação do fornecedor na sua pipeline CI independente sem levantar os restantes microserviços e valida `can-i-deploy`.
-3. **Já implementado — contratos dos 4 serviços** (`ISSUE-12`). Matriz completa, resultados de verificação no Pact Broker, ensaios de `can-i-deploy`, falhas *breaking* e análise crítica em [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md). Na tabela, "A → B" quer dizer "A consome, B fornece".
+3. **Implementado e verificado nos 4 serviços (`ISSUE-12`, `#41`):** matriz completa (15 *pacts*, 60 interações = 51 de eventos + 9 REST), resultados no Pact Broker e na CI Jenkins, `can-i-deploy`, falhas *breaking* e análise crítica em [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md). Na tabela, "A → B" quer dizer "A consome, B fornece":
 
    | *Pact* | Interações | Teste do consumidor (gera o *pact*) | Verificação do fornecedor |
    |---|---|---|---|
-   | `lms-books-query` → `lms-books` | 7 eventos de catálogo e `FeatureReleaseChanged` | `lms-books`: `BooksCDCDefinitionTest` / `BooksCDCConsumerIT` | `lms-books`: `BooksProducerCDCIT` e `BooksProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-books-query` → `lms-books` | 7 eventos de catálogo, `FeatureReleaseChanged` e `GenreConsolidated` | `lms-books`: `BooksCDCDefinitionTest`, `LibraryActivityCDCDefinitionTest` / `BooksCDCConsumerIT` | `lms-books`: `BooksProducerCDCIT` e `BooksProducerFromPactBrokerCDCIT` ✅ |
    | `lms-books` → `lms-books-query` | `CatalogSnapshotRequested` | `lms-books`: `SnapshotRequestCDCDefinitionTest` | `lms-books`: `QueryProducerCDCIT` e `QueryProducerFromPactBrokerCDCIT` ✅ |
    | `lms-books` → `lms-readers` | `GenreConsolidationReadersUpdated`, `GenreConsolidationReadersFailed` | `lms-books`: `ReadersRepliesCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
    | `lms-readers` → `lms-books` | `GenreConsolidationRequested`, `GenreConsolidationCancelled` | `lms-readers`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` ✅ |
-   | `lms-readers` → `lms-authnusers` | `UserUpdated`, `UserAccountDisabled`, `UserAccountDisableFailed` | `lms-readers`: `UsersEventsCDCDefinitionTest` | `lms-authnusers`: `UsersProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-readers` → `lms-authnusers` | `UserUpdated`, `UserAccountDisabled`, `UserAccountDisableFailed` + **9 interações HTTP REST (`TM-06`)** | `lms-readers`: `UsersEventsCDCDefinitionTest`, `UsersAccountsCDCDefinitionTest` | `lms-authnusers`: `UsersProducerFromPactBrokerCDCIT` ✅ |
    | `lms-authnusers` → `lms-readers` | `ReaderClosureCancelled` | `lms-authnusers`: `ReadersSagaEventsCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
    | `lms-books` → `lms-lendings` | `BookCopyLossReported`, `BookCopyLossCancelled`, `LendingCreated`, `LendingReturned` | `lms-books`: `LendingsEventsCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` ✅ |
    | `lms-readers` → `lms-lendings` | `LendingCreated`, `LendingRenewed`, `LendingReturned`, `LendingOverdue`, `ReaderLoansVerified`, `ReaderHasActiveLoans`, `BookCopyLossReported`, `BookCopyLossCancelled` | `lms-readers`: `LendingsEventsCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` ✅ |
    | `lms-authnusers` → `lms-lendings` | `ReaderLoansVerified` | `lms-authnusers`: `LendingsSagaEventsCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` ✅ |
    | `lms-lendings` → `lms-books` | `BOOK_CREATED`, `BOOK_UPDATED`, `BookCopyAdded`, `BookCopyStatusChanged`, `BookCopyMarkedLost`, `BookCopyMarkLostFailed` | `lms-lendings`: `BooksEventsCDCDefinitionTest` | `lms-books`: `BooksProducerFromPactBrokerCDCIT` ✅ |
    | `lms-lendings` → `lms-readers` | `ReaderRegistered`, `ReaderUpdated`, `ReaderBlocked`, `ReaderBlockFailed`, `ReaderClosureRequested`, `ReaderMembershipClosed`, `ReaderClosureCancelled` | `lms-lendings`: `ReadersEventsCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-books-query` → `lms-lendings` | `LendingCreated`, `LendingReturned`, `LendingHistorySnapshot` | `lms-books`: `LibraryActivityCDCDefinitionTest` | `lms-lendings`: `LendingsProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-books-query` → `lms-readers` | `ReaderRegistered`, `ReaderUpdated` (com `interests` e `version`) | `lms-books`: `LibraryActivityCDCDefinitionTest` | `lms-readers`: `ReadersProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-lendings` → `lms-books-query` | `LibrarySnapshotRequested` | `lms-lendings`: `LibrarySnapshotCDCDefinitionTest` | `lms-books`: `QueryProducerFromPactBrokerCDCIT` ✅ |
+   | `lms-readers` → `lms-books-query` | `LibrarySnapshotRequested` | `lms-readers`: `LibrarySnapshotCDCDefinitionTest` | `lms-books`: `QueryProducerFromPactBrokerCDCIT` ✅ |
 
-   As interações das estatísticas (`#35`, eventos 25 e 26 e novos consumidores dos eventos 4, 5, 7, 8 e 24) estão na secção 3.1 de [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md#31-contratos-das-estatísticas-e-sugestões).
+   Detalhe das interações das estatísticas e do contrato REST em [cdc-contracts.md, secções 3.1 e 3.2](../../ODSOFT/pipelines/cdc-contracts.md#31-contratos-das-estatísticas-e-sugestões).
 
    - **Como se verifica cada lado:**
-     - Os testes do consumidor passam cada mensagem do *pact* pelo *listener* real, com os serviços simulados, e confirmam o efeito (por exemplo, `markLost(...)`, `consolidateGenreInterests(...)`, `syncUserIdentity(...)`, `disableAccountByUsername(...)`, `onUserAccountDisabled(...)`, `onLoansVerified(...)`).
-     - As verificações do fornecedor constroem as mensagens com o código que as produz (`CatalogEventPublisher`, `GenreConsolidationService`, `ReadModelBootstrap`, `ReaderDomainEventsConsumer`, `ReaderServiceImpl`, `ReaderClosureSagaService`, `UserService`, `UserSagaEventConsumer`), passando pela Outbox (`OutboxCapture`).
-   - **Convenções** (os outros serviços seguem-nas nos seus *pacts* com o `lms-books`):
+     - Os testes do consumidor passam cada mensagem do *pact* pelo *listener* real, com os serviços simulados, e confirmam o efeito (por exemplo, `markLost(...)`, `consolidateGenreInterests(...)`, `syncUserIdentity(...)`, `disableAccountByUsername(...)`, `onUserAccountDisabled(...)`, `onLoansVerified(...)`); no contrato REST (`TM-06`), o `AuthnUsersAccountClient` real executa os pedidos contra o servidor de *mock* do Pact.
+     - As verificações do fornecedor constroem as mensagens com o código que as produz (`CatalogEventPublisher`, `GenreConsolidationService`, `ReadModelBootstrap`, `ReaderDomainEventsConsumer`, `ReaderServiceImpl`, `ReaderClosureSagaService`, `UserService`, `UserSagaEventConsumer`), passando pela Outbox (`OutboxCapture`); no contrato REST, `UsersProducerFromPactBrokerCDCIT` repete os pedidos contra a aplicação `lms-authnusers`.
+   - **Convenções** (seguidas pelos 4 serviços):
      - A descrição da interação é exatamente `a <eventType> event`, ou `an …` antes de vogal. O fornecedor procura a mensagem por esse texto.
      - Os metadados levam `contentType` e **`routingKey`**. As filas ligam-se por *routing key*, por isso mudá-la corta a entrega tal como renomear um campo. O fornecedor devolve a *routing key* da linha da Outbox.
      - O consumidor só exige o que lê (*Tolerant Reader*): `eventId`, `eventType` e os campos do *payload* que usa.
-   - **Na CI** (etapa *Contracts* de [`ci-pipelines.md`](../../ODSOFT/pipelines/ci-pipelines.md#contratos-pact-broker)):
+   - **Na CI e CD** (etapa *Contracts* de [`ci-pipelines.md`](../../ODSOFT/pipelines/ci-pipelines.md#contratos-pact-broker) e [`promotion.md`](../../ODSOFT/pipelines/promotion.md)):
      - Os *pacts* são publicados com a versão do *commit*.
      - A verificação contra o Broker publica o resultado, e um contrato partido pára o *build* antes da imagem.
-     - O `can-i-deploy` fica para os *pipelines* de *deploy* (`#44`).
+     - O `can-i-deploy` e o `record-deployment` correm nos *pipelines* de promoção (`#44`), tendo inclusivamente recusado em uso real os *builds* `lms-books-cd` #6 e #7 até o fornecedor `lms-lendings` ser atualizado ([cdc-contracts.md, secção 4.6](../../ODSOFT/pipelines/cdc-contracts.md#46-recusa-verdadeira-do-can-i-deploy-na-promoção-2026-12-30)).
 
-4. **Caso de incompatibilidade demonstrável (`ARQSOFT 2.3` e `ODSOFT 1.4`):** validado em `2026-12-27` com duas falhas controladas contra contratos já verificados no Broker — renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` (`lms-readers`) e alterar a `routingKey` de `UserUpdated` (`lms-authnusers`), ambos resultando em `BUILD FAILURE` na etapa `Contracts` (detalhe e logs em [cdc-contracts.md](../../ODSOFT/pipelines/cdc-contracts.md#44-demonstração-de-incompatibilidades-breaking-a-bloquear-a-ci)).
+4. **Casos de incompatibilidade demonstrados (`ARQSOFT 2.3` e `ODSOFT 1.4`):** validados em `2026-12-27` localmente (alterar `updatedReadersCount` em `GenreConsolidationReadersUpdated` no `lms-readers` e alterar a `routingKey` de `UserUpdated` no `lms-authnusers`) e em `2026-12-30` no *pipeline* Jenkins completo (`lms-readers-ci` #2 na *branch* `demo/cdc-breaking`, *commit* `fbcbd72`, bloqueando a etapa `Contracts` antes de construir imagem), além de uma falha REST, ensaiada localmente em `2026-12-30`: mudar no `AuthApi` o nome do cabeçalho `Authorization`, que leva o *token* (detalhe e logs em [cdc-contracts.md, secções 3.2, 4.4 e 4.5](../../ODSOFT/pipelines/cdc-contracts.md#44-demonstração-de-incompatibilidades-breaking-a-bloquear-a-ci)).

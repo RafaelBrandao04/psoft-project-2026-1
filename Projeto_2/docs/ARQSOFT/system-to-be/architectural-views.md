@@ -19,7 +19,7 @@ O critério 1.2 pede diagramas C4/UML da decomposição em serviços, dos evento
 | VP_N1–N3 RF1 e estados | Como decorre a Saga, o que acontece em falha e em *timeout* | 1.3 Saga, Outbox; RF1 | Sagas coreografadas de *Something about Microservices* (p. 110–123: `202 Accepted`, `PENDING → CONFIRMED`, compensação a laranja); Outbox p. 89 |
 | VP_N2_SagaPattern | O que as três Sagas têm em comum: papéis, prazo, compensação e confirmação tardia | 1.3 Saga | As mesmas Sagas coreografadas, com papéis genéricos |
 | VP_EventDelivery_States | O que acontece a um evento quando algo falha, da Outbox à DLQ | 1.3 Messaging, Outbox | Diagrama de estados UML |
-| ALT_TM01, ALT_TM03, ALT_TM04, ALT_TM07, ALT_TM09 | O que se comparou antes de decidir, com prós e contras | 1.2 alternativas | Passo 4 do *ADD Case Study LMS* (alternativas e avaliação) |
+| ALT_TM01, ALT_TM03, ALT_TM04, ALT_TM05, ALT_TM07, ALT_TM09 | O que se comparou antes de decidir, com prós e contras | 1.2 alternativas | Passo 4 do *ADD Case Study LMS* (alternativas e avaliação) |
 
 Não há vista física a N1 (um só nó lógico não diz nada) nem diagramas de casos de uso: os três RF já estão descritos no enunciado e o N1 da Vista de Processos mostra a interação com o sistema. As vistas N3 cobrem os quatro serviços. Não há N4 (código): o exemplo das aulas para na N3 e as classes de cada componente estão nas tabelas da secção 3.3 e da [ADD Iteração 2](ADD/add-iteracao-2-avail-compat.md#5-modelos-visuais--vistas-nível-3-lms-readers-lms-authnusers-e-fluxo-de-eventos-arqsoft-12).
 
@@ -259,10 +259,14 @@ Os diagramas comparam, para os *technical memos* com maior impacto na estrutura,
 
 ![ALT_TM04_Outbox.png](Alternativas/ALT_TM04_Outbox.png)
 
-### 7.4 `TM-07` — Ajustar a capacidade à procura (Iteração 3)
+### 7.4 `TM-05` — Compatibilidade de contratos e evolução independente (Iteração 2)
+
+![ALT_TM05_CDC.png](Alternativas/ALT_TM05_CDC.png)
+
+### 7.5 `TM-07` — Ajustar a capacidade à procura (Iteração 3)
 
 ![ALT_TM07_Elasticity.png](Alternativas/ALT_TM07_Elasticity.png)
 
-### 7.5 `TM-09` — Operações que atravessam serviços (Iteração 3)
+### 7.6 `TM-09` — Operações que atravessam serviços (Iteração 3)
 
 ![ALT_TM09_Saga.png](Alternativas/ALT_TM09_Saga.png)

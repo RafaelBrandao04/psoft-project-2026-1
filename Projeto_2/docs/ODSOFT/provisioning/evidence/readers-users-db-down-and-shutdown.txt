@@ -1,0 +1,24 @@
+# Evidencia local: EventConsumption (BD em baixo ~201 s) e ShutdownDrain (LMS_SHUTDOWN_DRAIN_DELAY=5s)
+# Data: 2027-01-01 (UTC) | Commit: 5bf5ed6 | Docker: 29.1.2 (Docker Desktop, Windows 11)
+# Imagens: lms-readers:local, lms-authnusers:local, postgres:16.6, rabbitmq:3.13.7-management
+# 1 replica por servico, sem outro trafego; 3 eventos validos publicados em cada fila com o PostgreSQL parado.
+
+[setup] 21:09:50.243Z servicos prontos: lms-authnusers (20.7 s), lms-readers (1.6 s)
+# Nota: a API HTTP de gestao do RabbitMQ atualiza contadores de consumidores de 5 em 5 s; os listeners estavam ativos ao publicar (confirmado pela tentativa imediata que atingiu o timeout de 30 s do HikariCP aos 36.2 s).
+
+## 1. Consumo com o PostgreSQL parado (EventConsumption)
+[db-down] 21:09:50.827Z PostgreSQL parado
+[db-down] 21:09:50.948Z publicados 3 eventos em lms.readers.users.queue e 3 em lms.authnusers.sagas.queue
+[db-down] 21:10:27.195Z lms-readers pausou consumo e devolveu 3 eventos a fila em 36.2 s
+[db-down] 21:10:27.195Z lms-authnusers pausou consumo e devolveu 3 eventos a fila em 36.2 s
+[db-down] 21:13:11.532Z fim da paragem (201.2 s):
+  lms-readers    : ready=3 unacked=0 consumers=0 dlq=0
+  lms-authnusers : ready=3 unacked=0 consumers=0 dlq=0
+[db-down] 21:13:12.655Z PostgreSQL pronto (1.1 s apos docker start)
+[db-down] 21:13:17.912Z lms-authnusers tratou 3/3 eventos em 5.3 s apos BD pronta
+[db-down] 21:13:18.557Z lms-readers tratou 3/3 eventos em 5.9 s apos BD pronta
+[db-down] DLQ no fim: lms-readers=0, lms-authnusers=0
+
+## 2. Paragem ordenada apos SIGTERM (ShutdownDrain, LMS_SHUTDOWN_DRAIN_DELAY=5s)
+[shutdown] lms-readers: antes readiness=200 info=200 | readiness 503 aos 0.20 s | ultimo 200 em /actuator/info aos 5.78 s | porta fechada aos 5.95 s
+[shutdown] lms-authnusers: antes readiness=200 info=200 | readiness 503 aos 0.20 s | ultimo 200 em /actuator/info aos 5.84 s | porta fechada aos 5.97 s

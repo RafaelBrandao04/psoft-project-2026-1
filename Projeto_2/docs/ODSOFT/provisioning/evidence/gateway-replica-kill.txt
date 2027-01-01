@@ -16,3 +16,49 @@ ensaio 2: kill a8bdddc82c97 as 00:39:35.874
 2 replicas saudaveis outra vez em 12160 ms
 porta do host: 900 pedidos {"200":851,"ECONNRESET":1,"ETIMEDOUT":48} falhas=49 (5.44 %) p95=254 ms max=260 ms falhas enviadas de 00:39:36.184 a 00:40:03.233, a mais longa 260 ms
 rede do stack: 900 pedidos {"200":899,"ECONNREFUSED":1} falhas=1 (0.11 %) p95=19 ms max=129 ms falhas enviadas de 00:39:36.271 a 00:39:36.271, a mais longa 2 ms
+
+## Gerador de reproducao (Node 24; correr 2 instancias em paralelo: TARGET=http://gateway:80/api/books/9789720706386 e TARGET=http://host.docker.internal:8300/api/books/9789720706386)
+## Para repetir no servidor Linux da #45, usar DURATION_S=135 e AUTO_SELECT_FAMILY=false para isolar o limite de 250 ms do Node.
+const http = require('node:http');
+const target = new URL(process.env.TARGET || 'http://gateway:80/api/books/9789720706386');
+const rate = Number(process.env.RATE || 20);
+const durationS = Number(process.env.DURATION_S || 45);
+const autoSelectFamily = process.env.AUTO_SELECT_FAMILY !== 'false';
+const timeoutMs = Number(process.env.TIMEOUT_MS || 5000);
+const total = rate * durationS;
+const counts = {};
+const latencies = [];
+const failTimes = [];
+let maxFailMs = 0;
+let done = 0;
+
+function fire() {
+  const sentAt = new Date().toISOString().slice(11, 23);
+  const t0 = performance.now();
+  const req = http.request({
+    hostname: target.hostname, port: target.port || 80, path: target.pathname,
+    method: 'GET', agent: false, timeout: timeoutMs, autoSelectFamily,
+  }, (res) => {
+    res.resume();
+    res.on('end', () => finish(String(res.statusCode), performance.now() - t0, sentAt, res.statusCode >= 400));
+  });
+  req.on('timeout', () => req.destroy(Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' })));
+  req.on('error', (err) => finish(err.code || 'ERR', performance.now() - t0, sentAt, true));
+  req.end();
+}
+
+function finish(key, ms, sentAt, failed) {
+  counts[key] = (counts[key] || 0) + 1;
+  latencies.push(ms);
+  if (failed) { failTimes.push(sentAt); maxFailMs = Math.max(maxFailMs, ms); }
+  if (++done === total) {
+    latencies.sort((a, b) => a - b);
+    const p95 = latencies[Math.floor(latencies.length * 0.95)] || 0;
+    const max = latencies[latencies.length - 1] || 0;
+    const fails = failTimes.length;
+    console.log(`${total} pedidos ${JSON.stringify(counts)} falhas=${fails} (${(fails * 100 / total).toFixed(2)} %) p95=${p95.toFixed(0)} ms max=${max.toFixed(0)} ms` +
+      (fails ? ` falhas enviadas de ${failTimes[0]} a ${failTimes[fails - 1]}, a mais longa ${maxFailMs.toFixed(0)} ms` : ''));
+  }
+}
+
+for (let i = 0; i < total; i++) setTimeout(fire, Math.round(i * (1000 / rate)));
