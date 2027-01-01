@@ -15,8 +15,9 @@ Scripts reproduzíveis de teste de carga em malha aberta (`k6`), sonda de propag
 | [`run-load.sh`](run-load.sh) | Runner portável (Linux / Windows Git Bash) de 1 repetição: health check → `replica-probe.sh` (Swarm) → `collect-meta.sh` → *warm-up* separado → `collect-metrics.sh` (`--mode compose\|swarm`) + sonda opcional → `k6 run` → redação JWT + compactação de `k6-timeseries.csv` → `summarize-run.py` + `extract_operations_summary.py`. Com `--stages 60:20,180:180,180:20` a carga é em patamares (`segundos:req/s`), como na [`C-ELAST`](../elasticity/README.md). |
 | [`run-campaign.sh`](run-campaign.sh) | Orquestra os 3 blocos (`p1`, `staging`, `p2-1replica`) com `n = 3` repetições, *cool-down* e agregações `--compare` e `--baseline/--candidate`. |
 | [`summarize_stages.py`](summarize_stages.py) | Resumo por patamar de uma execução com `--stages` (`stages-summary.md`), para encontrar o ponto de saturação. |
+| [`plot_load.py`](plot_load.py) | Gera os gráficos dos relatórios (`results/charts/*.svg`) a partir dos resumos oficiais, só com a biblioteca padrão. `--check` confirma que os guardados correspondem aos dados. |
 | [`run-catalog.sh`](run-catalog.sh), [`catalog_search.py`](catalog_search.py) | `C-CATALOG` (protocolo, secção 4.4): cria 5 000 livros pela API e mede a mesma pesquisa no MongoDB e no PostgreSQL do `lms-books`. |
-| [`test_load_scripts.py`](test_load_scripts.py), [`test_catalog_search.py`](test_catalog_search.py), [`test_summarize_stages.py`](test_summarize_stages.py) | Testes unitários e de contrato (Python 3 `unittest` *stdlib*). |
+| [`test_load_scripts.py`](test_load_scripts.py), [`test_catalog_search.py`](test_catalog_search.py), [`test_summarize_stages.py`](test_summarize_stages.py), [`test_plot_load.py`](test_plot_load.py) | Testes unitários e de contrato (Python 3 `unittest` *stdlib*). |
 
 ## Pré-requisitos e credenciais
 
@@ -96,6 +97,12 @@ Só vale se, a 60 pedidos/s, o CPU do serviço for parecido com o das execuçõe
 
 # Execução real com pass/fail pelos thresholds do k6
 ./Projeto_2/campaigns/load/run-load.sh --target staging --profile nominal --ci-gate
+```
+
+### Gerar os gráficos
+
+```bash
+python3 Projeto_2/campaigns/load/plot_load.py
 ```
 
 ### Comparar resultados já gerados
