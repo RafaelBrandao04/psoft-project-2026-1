@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * RabbitMQ event consumer replacing the P1 in-process LendingNotificationListener (ISSUE-04 / ISSUE-08).
+ * RabbitMQ event consumer replacing the P1 in-process LendingNotificationListener (TM-04 / ASR-AVAIL).
  * Consumes LendingCreated, LendingReturned, and LendingOverdue idempotently via processed_events
  * and resolves reader contact info locally from readers_1 (Database-per-Service). The same events, plus LendingRenewed,
  * keep the local copy of the lendings that answers top5, top5ByGenre and {year}/{seq}/lendings (TM-05).

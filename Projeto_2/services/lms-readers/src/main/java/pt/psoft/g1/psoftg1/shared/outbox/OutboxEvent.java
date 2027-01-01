@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Transactional Outbox entity (TM-04 / ISSUE-04).
+ * Transactional Outbox entity (TM-04).
  * Uses backend-generated UUID primary keys (Saga Rule #9).
  */
 @Entity

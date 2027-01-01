@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * External non-critical quote service with short timeout and graceful fallback (ASR-AVAIL / ISSUE-04).
+ * External non-critical quote service with short timeout and graceful fallback (TM-04 / ASR-AVAIL).
  * Never propagates HTTP 500 to /api/readers/{year}/{seq} when API Ninjas is unavailable or slow.
  */
 @Service

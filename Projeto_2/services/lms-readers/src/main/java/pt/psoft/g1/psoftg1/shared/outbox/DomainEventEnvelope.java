@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Canonical Domain Event envelope (ISSUE-04 / domain-events-catalog.md).
+ * Canonical Domain Event envelope (TM-05 / domain-events-catalog.md).
  * Configured with @JsonIgnoreProperties(ignoreUnknown = true) to enforce Tolerant Reader (ASR-COMPAT).
  */
 @Data

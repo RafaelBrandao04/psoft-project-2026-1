@@ -20,7 +20,7 @@ import org.springframework.retry.policy.SimpleRetryPolicy;
 import java.util.Map;
 
 /**
- * Durable RabbitMQ queues + Dead-Letter Queues (DLQ) for lms-readers (TM-04 / ISSUE-04).
+ * Durable RabbitMQ queues + Dead-Letter Queues (DLQ) for lms-readers (TM-04).
  * Replaces non-durable AnonymousQueue from legacy starter code.
  * The names in use are listed in domain-events-catalog.md, section 2.1 (the same in the four services).
  */

@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Decoupled ReaderDetails aggregate for lms-readers (Database-per-Service / ISSUE-04 & ISSUE-08).
+ * Decoupled ReaderDetails aggregate for lms-readers (Database-per-Service / TM-04).
  * - Uses backend-generated UUID as primary key (Saga Rule #9).
  * - Replicates email (username) and fullName locally so notifications and queries never join lms-authnusers.
  * - Stores genre interests as business names (reader_interests) instead of JPA @ManyToMany Genre.
