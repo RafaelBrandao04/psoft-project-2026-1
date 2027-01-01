@@ -1,0 +1,19 @@
+timestamp_utc,stage,criterion,value,limit,kind,met
+2027-01-01T14:42:57Z,INTERNAL,leaks (exposed outside the audience),0,0,guardrail,yes
+2027-01-01T14:42:57Z,INTERNAL,misses (hidden inside the audience),0,0,guardrail,yes
+2027-01-01T14:42:57Z,INTERNAL,error rate,0.0000,0.01,guardrail,yes
+2027-01-01T14:42:57Z,INTERNAL,p95 ms (bucket bound),5,300,guardrail,yes
+2027-01-01T14:42:57Z,INTERNAL,requests of the internal cohort,124,40,sample,yes
+2027-01-01T14:42:57Z,INTERNAL,feedback of the internal cohort,36,8,sample,yes
+2027-01-01T14:42:57Z,INTERNAL,useful ratio of the internal cohort,0.78,0.6,usefulness,yes
+2027-01-01T14:44:39Z,BETA,leaks (exposed outside the audience),0,0,guardrail,yes
+2027-01-01T14:44:39Z,BETA,misses (hidden inside the audience),0,0,guardrail,yes
+2027-01-01T14:44:39Z,BETA,error rate,0.0000,0.01,guardrail,yes
+2027-01-01T14:44:39Z,BETA,p95 ms (bucket bound),5,300,guardrail,yes
+2027-01-01T14:44:39Z,BETA,requests of the beta cohort,276,40,sample,yes
+2027-01-01T14:44:39Z,BETA,feedback of the beta cohort,83,8,sample,yes
+2027-01-01T14:44:39Z,BETA,useful ratio of the beta cohort,0.80,0.6,usefulness,yes
+2027-01-01T14:45:36Z,GENERAL,leaks (exposed outside the audience),0,0,guardrail,yes
+2027-01-01T14:45:36Z,GENERAL,misses (hidden inside the audience),0,0,guardrail,yes
+2027-01-01T14:45:36Z,GENERAL,error rate,0.0000,0.01,guardrail,yes
+2027-01-01T14:45:36Z,GENERAL,p95 ms (bucket bound),5,300,guardrail,yes

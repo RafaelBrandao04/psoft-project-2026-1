@@ -1,0 +1,204 @@
+{
+  "run_id": "20270101-142029_canary-not-ready_r1",
+  "campaign": "rollout-release",
+  "scenario": "canary-not-ready",
+  "environment": "canary-swarm-local",
+  "repetition": 1,
+  "timestamp_utc": "2027-01-01T14:20:29Z",
+  "protocol_version": "v1.0-frozen",
+  "author": "Rafael Brandão",
+  "notes": "",
+  "git": {
+    "commit": "f76d771f2ca6e7450487d2cbe574cb0d4d806b48",
+    "branch": "main",
+    "dirty": false
+  },
+  "orchestrator": "swarm",
+  "host": {
+    "hostname": "Rafael",
+    "os": "Windows 11",
+    "arch": "AMD64",
+    "cpu_cores": 16,
+    "ram_mb": 14188.1
+  },
+  "tools": {
+    "k6_version": null,
+    "python_version": "3.13.14"
+  },
+  "docker": {
+    "available": true,
+    "server_version": "29.10.1",
+    "swarm_state": "active"
+  },
+  "targets": {
+    "filter": "lmscanary",
+    "containers_count": 9,
+    "containers": [
+      {
+        "name": "lmscanary_books-query-blue.1.qg509ix0onjbtpvtutb2uexbe",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-fe3eee9",
+        "image_id": "sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74",
+        "repo_digests": [
+          "ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74"
+        ],
+        "container_id": "68b3ecac2939",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      },
+      {
+        "name": "lmscanary_books-query-blue.2.zkblzcubiird1bwt5t4jjr2bt",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-fe3eee9",
+        "image_id": "sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74",
+        "repo_digests": [
+          "ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74"
+        ],
+        "container_id": "63837dba3889",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      },
+      {
+        "name": "lmscanary_books-command-blue.1.sqatbrrlhlefwib9snkcjf26d",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-fe3eee9",
+        "image_id": "sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74",
+        "repo_digests": [
+          "ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74"
+        ],
+        "container_id": "cce967123978",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      },
+      {
+        "name": "lmscanary_books-command-blue.2.ym9ryusl3apje44e0x017vhvj",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-fe3eee9",
+        "image_id": "sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74",
+        "repo_digests": [
+          "ghcr.io/rafaelbrandao04/lms-books@sha256:582208001a0ac46ac760f2fdc7372fc57ddf9f0171c27cb6b6b9875430459b74"
+        ],
+        "container_id": "00846ce98a5b",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      },
+      {
+        "name": "lmscanary_mongo.1.nujcra0o3wjcssf6w5c9p086g",
+        "image": "mongo:7.0.14",
+        "image_id": "sha256:0032d2ca20db5fa34926f196c8a43b74e34ed239a7f2453ff1505b6f12ba8ea6",
+        "repo_digests": [
+          "mongo@sha256:0032d2ca20db5fa34926f196c8a43b74e34ed239a7f2453ff1505b6f12ba8ea6"
+        ],
+        "container_id": "81bf04ede9af",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "27017/tcp"
+      },
+      {
+        "name": "lmscanary_traefik.1.utdl5vc7kl32l060zg7di91rw",
+        "image": "traefik:v3.6.2",
+        "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+        "repo_digests": [
+          "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+        ],
+        "container_id": "59854410a35b",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "80/tcp"
+      },
+      {
+        "name": "lmscanary_postgres.1.ddt5b82cayefqe20v5zi12gvi",
+        "image": "postgres:16.6",
+        "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+        "repo_digests": [
+          "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+        ],
+        "container_id": "d8479bd8d73b",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "5432/tcp"
+      },
+      {
+        "name": "lmscanary_rabbitmq.1.w9etmtdejhfif2wb6kuhkzwpx",
+        "image": "rabbitmq:3.13.7-management",
+        "image_id": "sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+        "repo_digests": [
+          "rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69"
+        ],
+        "container_id": "6cb8e20cef5e",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp"
+      },
+      {
+        "name": "lmscanary_authnusers.1.shqn30vj2rnrz6zaao1klc4xi",
+        "image": "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+        "image_id": "sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+        "repo_digests": [
+          "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042"
+        ],
+        "container_id": "7dfc30cb5581",
+        "status": "Up 4 minutes (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      }
+    ],
+    "swarm_services_count": 9,
+    "swarm_services": [
+      {
+        "name": "lmscanary_authnusers",
+        "image": "ghcr.io/rafaelbrandao04/lms-authnusers@sha256:44bc1792add8624cc8d97fe8da469aa8484ed0d19848af94833d555aa2854042",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_books-command-blue",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-fe3eee9",
+        "replicas": "2/2",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_books-command-green",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-2976eaf",
+        "replicas": "0/0",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_books-query-blue",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-fe3eee9",
+        "replicas": "2/2",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_books-query-green",
+        "image": "ghcr.io/rafaelbrandao04/lms-books:2.0.2-2976eaf",
+        "replicas": "0/0",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_mongo",
+        "image": "mongo:7.0.14",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_postgres",
+        "image": "postgres:16.6",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_rabbitmq",
+        "image": "rabbitmq:3.13.7-management",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmscanary_traefik",
+        "image": "traefik:v3.6.2",
+        "replicas": "1/1",
+        "mode": "replicated"
+      }
+    ]
+  }
+}

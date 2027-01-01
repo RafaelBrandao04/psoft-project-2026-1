@@ -1,0 +1,7 @@
+[canary] 2027-01-01T14:52:08Z Canary of 2.0.2-2976eaf on slot green; live slot blue (2.0.2-fe3eee9); steps 10 25 50 100 %
+[canary] 2027-01-01T14:52:08Z event canary_started: 2.0.2-2976eaf on green, live 2.0.2-fe3eee9
+[canary] 2027-01-01T14:52:08Z Extra environment of the candidate: SPRING_DATASOURCE_USERNAME
+[canary] 2027-01-01T14:52:09Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2027-01-01T14:54:11Z event candidate_not_ready: no exposure: not ready in 120 s
+[canary] 2027-01-01T14:54:11Z The candidate did not become ready in 120 s: aborted before any exposure
+[canary] 2027-01-01T14:54:13Z Candidate scaled back to 0 (slot green idle); blue still serves 100 %

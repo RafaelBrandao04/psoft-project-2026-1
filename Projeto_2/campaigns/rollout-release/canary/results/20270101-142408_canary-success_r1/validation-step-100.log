@@ -1,0 +1,16 @@
+
+=== post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+  [PASS] lms-authnusers :: auth_login_librarian (100.3 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (70.2 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-books :: release_query (14.9 ms) - release=2.0.2-2976eaf
+  [PASS] lms-books :: release_command (11.5 ms) - release=2.0.2-2976eaf
+  [PASS] lms-books :: books_unauthenticated_401 (13.5 ms) - OK (2 probe(s), http=401, max=6.7 ms)
+  [PASS] lms-books :: books_list_contract (24.3 ms) - OK (2 probe(s), http=200, max=13.1 ms)
+  [PASS] lms-books :: books_detail_etag (34.2 ms) - OK (2 probe(s), http=200, max=24.9 ms)
+  [PASS] lms-books :: books_search_query (33.6 ms) - OK (2 probe(s), http=200, max=16.8 ms)
+  [PASS] lms-books :: books_copies_librarian_200 (39.8 ms) - OK (2 probe(s), http=200, max=30.3 ms)
+  [PASS] lms-books :: authors_list_contract (31.6 ms) - OK (2 probe(s), http=200, max=22.9 ms)
+  [PASS] lms-books :: books_command_add_copy_201 (14.1 ms) - OK (1 probe(s), http=201, max=14.1 ms)
+  [PASS] lms-books :: books_command_reader_403 (15.3 ms) - OK (2 probe(s), http=403, max=7.9 ms)
+  [PASS] lms-books :: books_copies_reader_403 (37.2 ms) - OK (2 probe(s), http=403, max=30.3 ms)
+--- Verdict: PASSED (13/13 passed, 0 failed, 443.2 ms total) ---

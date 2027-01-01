@@ -1,0 +1,16 @@
+
+=== post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+  [PASS] lms-authnusers :: auth_login_librarian (105.8 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (76.5 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-books :: release_query (25.9 ms) - release=2.0.2-2976eaf
+  [PASS] lms-books :: release_command (27.7 ms) - release=2.0.2-2976eaf
+  [PASS] lms-books :: books_unauthenticated_401 (37.5 ms) - OK (2 probe(s), http=401, max=19.0 ms)
+  [FAIL] lms-books :: books_list_contract (6.2 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+  [FAIL] lms-books :: books_detail_etag (29.2 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+  [FAIL] lms-books :: books_search_query (9.6 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+  [FAIL] lms-books :: books_copies_librarian_200 (5.3 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+  [FAIL] lms-books :: authors_list_contract (4.8 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+  [FAIL] lms-books :: books_command_add_copy_201 (11.1 ms) - Probe 1/1 failed: expected HTTP 201, got HTTP 400
+  [FAIL] lms-books :: books_command_reader_403 (11.1 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+  [FAIL] lms-books :: books_copies_reader_403 (4.8 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+--- Verdict: FAILED (5/13 passed, 8 failed, 357.0 ms total) ---

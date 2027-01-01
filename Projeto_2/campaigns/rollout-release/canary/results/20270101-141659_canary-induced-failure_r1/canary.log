@@ -1,0 +1,46 @@
+[canary] 2027-01-01T14:18:04Z Canary of 2.0.2-2976eaf on slot green; live slot blue (2.0.2-fe3eee9); steps 10 25 50 100 %
+[canary] 2027-01-01T14:18:04Z event canary_started: 2.0.2-2976eaf on green, live 2.0.2-fe3eee9
+[canary] 2027-01-01T14:18:05Z Extra environment of the candidate: SERVER_MAXHTTPREQUESTHEADERSIZE
+[canary] 2027-01-01T14:18:05Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2027-01-01T14:18:38Z event candidate_ready: 2 replicas per role UP in Traefik
+[canary] 2027-01-01T14:18:38Z Step 10 %: blue 90 % / green 10 %
+[canary] 2027-01-01T14:18:41Z event fault_injected: candidate with SERVER_MAXHTTPREQUESTHEADERSIZE exposed to 10 %
+[canary] 2027-01-01T14:18:41Z event step_10: 10 % of the requests on green
+[canary] 2027-01-01T14:18:41Z Validating the candidate at 10 %
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (125.8 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (75.4 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: release_query (28.3 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: release_command (74.9 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: books_unauthenticated_401 (49.7 ms) - OK (2 probe(s), http=401, max=30.5 ms)
+      [FAIL] lms-books :: books_list_contract (15.5 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+      [FAIL] lms-books :: books_detail_etag (21.1 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+      [FAIL] lms-books :: books_search_query (5.2 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+      [FAIL] lms-books :: books_copies_librarian_200 (6.0 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+      [FAIL] lms-books :: authors_list_contract (5.7 ms) - Probe 1/2 failed: expected HTTP 200, got HTTP 400
+      [FAIL] lms-books :: books_command_add_copy_201 (20.3 ms) - Probe 1/1 failed: expected HTTP 201, got HTTP 400
+      [FAIL] lms-books :: books_command_reader_403 (20.0 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+      [FAIL] lms-books :: books_copies_reader_403 (8.0 ms) - Probe 1/2 failed: expected HTTP 403, got HTTP 400
+    --- Verdict: FAILED (5/13 passed, 8 failed, 458.4 ms total) ---
+[canary] 2027-01-01T14:18:43Z event fault_detected: release validation failed at 10 %
+[canary] 2027-01-01T14:18:43Z REVOKING release 2.0.2-2976eaf: release validation failed at 10 %
+[canary] 2027-01-01T14:18:43Z event exposure_withdrawn: weights 100 % blue (2.0.2-fe3eee9)
+[canary] 2027-01-01T14:18:51Z Exposure withdrawn: last request on the candidate 4 s after the detection; 5 s without requests on it while blue served 51
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (106.8 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (71.5 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: books_unauthenticated_401 (26.6 ms) - OK (2 probe(s), http=401, max=18.4 ms)
+      [PASS] lms-books :: books_list_contract (20.2 ms) - OK (2 probe(s), http=200, max=10.2 ms)
+      [PASS] lms-books :: books_detail_etag (57.7 ms) - OK (2 probe(s), http=200, max=31.9 ms)
+      [PASS] lms-books :: books_search_query (17.0 ms) - OK (2 probe(s), http=200, max=8.8 ms)
+      [PASS] lms-books :: books_copies_librarian_200 (36.7 ms) - OK (2 probe(s), http=200, max=24.7 ms)
+      [PASS] lms-books :: authors_list_contract (34.1 ms) - OK (2 probe(s), http=200, max=18.5 ms)
+      [PASS] lms-books :: books_command_rf1_route_404 (111.5 ms) - OK (2 probe(s), http=404, max=59.4 ms)
+      [PASS] lms-books :: books_command_add_copy_201 (24.4 ms) - OK (1 probe(s), http=201, max=24.4 ms)
+      [PASS] lms-books :: books_command_reader_403 (38.8 ms) - OK (2 probe(s), http=403, max=25.7 ms)
+      [PASS] lms-books :: books_copies_reader_403 (32.5 ms) - OK (2 probe(s), http=403, max=21.5 ms)
+    --- Verdict: PASSED (12/12 passed, 0 failed, 581.4 ms total) ---
+[canary] 2027-01-01T14:18:53Z event recovered: 100 % on blue: no requests on the candidate since +4 s, live release validated
+[canary] 2027-01-01T14:18:53Z Release 2.0.2-2976eaf revoked. Exposure until detection: 1 s; detection -> weights withdrawn: 1 s; -> last request on the candidate: 4 s; -> safe state verified: 10 s

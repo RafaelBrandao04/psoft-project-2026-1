@@ -1,0 +1,20 @@
+[beta] 2027-01-01T15:12:46Z Users of audience.env ready (0 registered now)
+[beta] 2027-01-01T15:12:46Z event stage_set: OFF v10: start of the progression
+[beta] 2027-01-01T15:12:48Z event stage_applied: OFF v10 on 2 query replicas in 1836 ms
+[beta] 2027-01-01T15:12:51Z event audience_checked: OFF: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T15:12:51Z event stage_set: INTERNAL v11: progression OFF -> INTERNAL (criteria.env)
+[beta] 2027-01-01T15:12:53Z event stage_applied: INTERNAL v11 on 2 query replicas in 1786 ms
+[beta] 2027-01-01T15:12:56Z event audience_checked: INTERNAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T15:12:58Z event observation_started: INTERNAL: 60 s
+[beta] 2027-01-01T15:14:01Z event criteria_met: INTERNAL: 124 requests and 37 answers (0.81 useful) of the internal cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2027-01-01T15:14:01Z event stage_set: BETA v12: progression INTERNAL -> BETA (criteria.env)
+[beta] 2027-01-01T15:14:05Z event stage_applied: BETA v12 on 2 query replicas in 3576 ms
+[beta] 2027-01-01T15:14:08Z event audience_checked: BETA: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T15:14:10Z event observation_started: BETA: 90 s
+[beta] 2027-01-01T15:15:42Z event criteria_met: BETA: 276 requests and 83 answers (0.81 useful) of the beta cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2027-01-01T15:15:43Z event stage_set: GENERAL v13: progression BETA -> GENERAL (criteria.env)
+[beta] 2027-01-01T15:15:47Z event stage_applied: GENERAL v13 on 2 query replicas in 3863 ms
+[beta] 2027-01-01T15:15:50Z event audience_checked: GENERAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T15:15:52Z event observation_started: GENERAL: 45 s
+[beta] 2027-01-01T15:16:39Z event criteria_met: GENERAL: 141 requests and 43 answers (0.84 useful) of the public cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2027-01-01T15:16:39Z event released: GENERAL: every user sees related-books

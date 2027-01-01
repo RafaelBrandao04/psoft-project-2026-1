@@ -1,0 +1,14 @@
+[beta] 2027-01-01T14:30:48Z Users of audience.env ready (0 registered now)
+[beta] 2027-01-01T14:30:49Z event stage_set: OFF v1: start of the progression
+[beta] 2027-01-01T14:30:51Z event stage_applied: OFF v1 on 2 query replicas in 1903 ms
+[beta] 2027-01-01T14:30:54Z event audience_checked: OFF: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T14:30:54Z event stage_set: INTERNAL v2: progression OFF -> INTERNAL (criteria.env)
+[beta] 2027-01-01T14:30:58Z event stage_applied: INTERNAL v2 on 2 query replicas in 3967 ms
+[beta] 2027-01-01T14:31:01Z event audience_checked: INTERNAL: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T14:31:03Z event observation_started: INTERNAL: 60 s
+[beta] 2027-01-01T14:32:06Z event criteria_met: INTERNAL: 124 requests and 36 answers (0.78 useful) of the internal cohort, p95 5 ms, error rate 0.0000, no leaks
+[beta] 2027-01-01T14:32:06Z event stage_set: BETA v3: progression INTERNAL -> BETA (criteria.env)
+[beta] 2027-01-01T14:32:10Z event stage_applied: BETA v3 on 2 query replicas in 3772 ms
+[beta] 2027-01-01T14:32:13Z event audience_checked: BETA: 26 answers as expected (inclusion and exclusion)
+[beta] 2027-01-01T14:32:15Z event observation_started: BETA: 90 s
+[beta] 2027-01-01T14:33:48Z event held: BETA kept: 10 requests of the beta cohort < 40;3 feedback answers of the beta cohort < 8;useful ratio 0.33 < 0.6

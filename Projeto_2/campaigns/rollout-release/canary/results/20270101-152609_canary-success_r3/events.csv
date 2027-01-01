@@ -1,0 +1,8 @@
+timestamp_utc,event,detail
+2027-01-01T15:27:14.485Z,canary_started,"2.0.2-2976eaf on green, live 2.0.2-fe3eee9"
+2027-01-01T15:27:44.433Z,candidate_ready,"2 replicas per role UP in Traefik"
+2027-01-01T15:27:47.413Z,step_10,"10 % of the requests on green"
+2027-01-01T15:28:23.795Z,step_25,"25 % of the requests on green"
+2027-01-01T15:28:59.858Z,step_50,"50 % of the requests on green"
+2027-01-01T15:29:33.206Z,step_100,"100 % of the requests on green"
+2027-01-01T15:30:19.006Z,promoted,"2.0.2-2976eaf live on green; 2.0.2-fe3eee9 scaled to 0"

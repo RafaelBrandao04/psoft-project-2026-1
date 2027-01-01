@@ -1,0 +1,4 @@
+timestamp_utc,stage,version,propagation_ms,requests_internal,requests_beta,requests_public,errors,p95_ms,feedback_new,useful_ratio_new,leaks,misses,decision
+2027-01-01T15:14:00Z,INTERNAL,11,1786,124,0,0,0,5,37,0.81,0,0,progress
+2027-01-01T15:15:42Z,BETA,12,3576,183,276,0,0,5,83,0.81,0,0,progress
+2027-01-01T15:16:39Z,GENERAL,13,3863,94,140,141,0,5,43,0.84,0,0,progress

@@ -1,0 +1,111 @@
+[canary] 2027-01-01T15:27:14Z Canary of 2.0.2-2976eaf on slot green; live slot blue (2.0.2-fe3eee9); steps 10 25 50 100 %
+[canary] 2027-01-01T15:27:14Z event canary_started: 2.0.2-2976eaf on green, live 2.0.2-fe3eee9
+[canary] 2027-01-01T15:27:15Z Waiting for 2 ready replicas per role of the candidate (no exposure yet)
+[canary] 2027-01-01T15:27:44Z event candidate_ready: 2 replicas per role UP in Traefik
+[canary] 2027-01-01T15:27:44Z Step 10 %: blue 90 % / green 10 %
+[canary] 2027-01-01T15:27:47Z event step_10: 10 % of the requests on green
+[canary] 2027-01-01T15:27:47Z Validating the candidate at 10 %
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (104.8 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (87.3 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: release_query (39.3 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: release_command (38.2 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: books_unauthenticated_401 (49.0 ms) - OK (2 probe(s), http=401, max=33.1 ms)
+      [PASS] lms-books :: books_list_contract (169.7 ms) - OK (2 probe(s), http=200, max=139.1 ms)
+      [PASS] lms-books :: books_detail_etag (82.9 ms) - OK (2 probe(s), http=200, max=42.6 ms)
+      [PASS] lms-books :: books_search_query (245.0 ms) - OK (2 probe(s), http=200, max=129.3 ms)
+      [PASS] lms-books :: books_copies_librarian_200 (60.7 ms) - OK (2 probe(s), http=200, max=41.0 ms)
+      [PASS] lms-books :: authors_list_contract (43.6 ms) - OK (2 probe(s), http=200, max=22.7 ms)
+      [PASS] lms-books :: books_command_add_copy_201 (257.2 ms) - OK (1 probe(s), http=201, max=257.2 ms)
+      [PASS] lms-books :: books_command_reader_403 (89.3 ms) - OK (2 probe(s), http=403, max=74.1 ms)
+      [PASS] lms-books :: books_copies_reader_403 (62.9 ms) - OK (2 probe(s), http=403, max=31.8 ms)
+    --- Verdict: PASSED (13/13 passed, 0 failed, 1333.4 ms total) ---
+[canary] 2027-01-01T15:28:19Z Guardrails after 30 s at 10 %
+[canary] 2027-01-01T15:28:20Z   query: live 243 req (5xx 0.0000, 4xx 0.0000, 3.7 ms) | candidate 28 req (5xx 0.0000, 4xx 0.0000, 10.9 ms) -> PASS
+[canary] 2027-01-01T15:28:20Z   command: candidate got 3 requests (< 5): not judged
+[canary] 2027-01-01T15:28:20Z Step 25 %: blue 75 % / green 25 %
+[canary] 2027-01-01T15:28:23Z event step_25: 25 % of the requests on green
+[canary] 2027-01-01T15:28:23Z Validating the candidate at 25 %
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (115.5 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (92.5 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: release_query (23.2 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: release_command (29.2 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: books_unauthenticated_401 (14.2 ms) - OK (2 probe(s), http=401, max=7.2 ms)
+      [PASS] lms-books :: books_list_contract (41.8 ms) - OK (2 probe(s), http=200, max=21.6 ms)
+      [PASS] lms-books :: books_detail_etag (25.6 ms) - OK (2 probe(s), http=200, max=13.9 ms)
+      [PASS] lms-books :: books_search_query (49.9 ms) - OK (2 probe(s), http=200, max=32.5 ms)
+      [PASS] lms-books :: books_copies_librarian_200 (40.6 ms) - OK (2 probe(s), http=200, max=27.0 ms)
+      [PASS] lms-books :: authors_list_contract (48.1 ms) - OK (2 probe(s), http=200, max=33.3 ms)
+      [PASS] lms-books :: books_command_add_copy_201 (37.0 ms) - OK (1 probe(s), http=201, max=37.0 ms)
+      [PASS] lms-books :: books_command_reader_403 (36.0 ms) - OK (2 probe(s), http=403, max=24.3 ms)
+      [PASS] lms-books :: books_copies_reader_403 (46.9 ms) - OK (2 probe(s), http=403, max=32.0 ms)
+    --- Verdict: PASSED (13/13 passed, 0 failed, 603.5 ms total) ---
+[canary] 2027-01-01T15:28:55Z Guardrails after 30 s at 25 %
+[canary] 2027-01-01T15:28:55Z   query: live 204 req (5xx 0.0000, 4xx 0.0000, 3.5 ms) | candidate 67 req (5xx 0.0000, 4xx 0.0000, 8.5 ms) -> PASS
+[canary] 2027-01-01T15:28:56Z   command: live 22 req (5xx 0.0000, 4xx 0.0000, 12.4 ms) | candidate 8 req (5xx 0.0000, 4xx 0.0000, 23.0 ms) -> PASS
+[canary] 2027-01-01T15:28:56Z Step 50 %: blue 50 % / green 50 %
+[canary] 2027-01-01T15:28:59Z event step_50: 50 % of the requests on green
+[canary] 2027-01-01T15:28:59Z Validating the candidate at 50 %
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (98.1 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (68.7 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: release_query (8.5 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: release_command (11.2 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: books_unauthenticated_401 (15.8 ms) - OK (2 probe(s), http=401, max=8.3 ms)
+      [PASS] lms-books :: books_list_contract (26.0 ms) - OK (2 probe(s), http=200, max=13.4 ms)
+      [PASS] lms-books :: books_detail_etag (20.4 ms) - OK (2 probe(s), http=200, max=10.7 ms)
+      [PASS] lms-books :: books_search_query (48.7 ms) - OK (2 probe(s), http=200, max=35.5 ms)
+      [PASS] lms-books :: books_copies_librarian_200 (26.0 ms) - OK (2 probe(s), http=200, max=13.2 ms)
+      [PASS] lms-books :: authors_list_contract (44.6 ms) - OK (2 probe(s), http=200, max=31.8 ms)
+      [PASS] lms-books :: books_command_add_copy_201 (49.1 ms) - OK (1 probe(s), http=201, max=49.1 ms)
+      [PASS] lms-books :: books_command_reader_403 (15.5 ms) - OK (2 probe(s), http=403, max=8.1 ms)
+      [PASS] lms-books :: books_copies_reader_403 (43.1 ms) - OK (2 probe(s), http=403, max=25.9 ms)
+    --- Verdict: PASSED (13/13 passed, 0 failed, 478.6 ms total) ---
+[canary] 2027-01-01T15:29:30Z Guardrails after 30 s at 50 %
+[canary] 2027-01-01T15:29:31Z   query: live 136 req (5xx 0.0000, 4xx 0.0000, 3.6 ms) | candidate 135 req (5xx 0.0000, 4xx 0.0000, 7.2 ms) -> PASS
+[canary] 2027-01-01T15:29:32Z   command: live 15 req (5xx 0.0000, 4xx 0.0000, 13.5 ms) | candidate 15 req (5xx 0.0000, 4xx 0.0000, 17.1 ms) -> PASS
+[canary] 2027-01-01T15:29:32Z Step 100 %: blue 0 % / green 100 %
+[canary] 2027-01-01T15:29:33Z event step_100: 100 % of the requests on green
+[canary] 2027-01-01T15:29:33Z Validating the candidate at 100 %
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (100.8 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (74.2 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: release_query (7.7 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: release_command (23.4 ms) - release=2.0.2-2976eaf
+      [PASS] lms-books :: books_unauthenticated_401 (28.0 ms) - OK (2 probe(s), http=401, max=20.4 ms)
+      [PASS] lms-books :: books_list_contract (29.5 ms) - OK (2 probe(s), http=200, max=15.3 ms)
+      [PASS] lms-books :: books_detail_etag (19.5 ms) - OK (2 probe(s), http=200, max=10.0 ms)
+      [PASS] lms-books :: books_search_query (25.8 ms) - OK (2 probe(s), http=200, max=13.5 ms)
+      [PASS] lms-books :: books_copies_librarian_200 (28.2 ms) - OK (2 probe(s), http=200, max=15.9 ms)
+      [PASS] lms-books :: authors_list_contract (22.0 ms) - OK (2 probe(s), http=200, max=11.6 ms)
+      [PASS] lms-books :: books_command_add_copy_201 (16.7 ms) - OK (1 probe(s), http=201, max=16.7 ms)
+      [PASS] lms-books :: books_command_reader_403 (18.9 ms) - OK (2 probe(s), http=403, max=9.9 ms)
+      [PASS] lms-books :: books_copies_reader_403 (29.9 ms) - OK (2 probe(s), http=403, max=22.8 ms)
+    --- Verdict: PASSED (13/13 passed, 0 failed, 427.7 ms total) ---
+[canary] 2027-01-01T15:30:04Z Guardrails after 30 s at 100 %
+[canary] 2027-01-01T15:30:05Z   query: live (previous step) 136 req (5xx 0.0000, 4xx 0.0000, 3.6 ms) | candidate 271 req (5xx 0.0000, 4xx 0.0000, 6.1 ms) -> PASS
+[canary] 2027-01-01T15:30:05Z   command: live (previous step) 15 req (5xx 0.0000, 4xx 0.0000, 13.5 ms) | candidate 30 req (5xx 0.0000, 4xx 0.0000, 16.2 ms) -> PASS
+[canary] 2027-01-01T15:30:05Z Promoting 2.0.2-2976eaf: slot green becomes live
+    
+    === post-deploy-validation | env=canary | service=lms-books | gateway=http://localhost:8100 ===
+      [PASS] lms-authnusers :: auth_login_librarian (108.4 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (73.7 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-books :: books_unauthenticated_401 (14.2 ms) - OK (2 probe(s), http=401, max=7.1 ms)
+      [PASS] lms-books :: books_list_contract (25.2 ms) - OK (2 probe(s), http=200, max=14.4 ms)
+      [PASS] lms-books :: books_detail_etag (21.2 ms) - OK (2 probe(s), http=200, max=12.1 ms)
+      [PASS] lms-books :: books_search_query (42.1 ms) - OK (2 probe(s), http=200, max=32.6 ms)
+      [PASS] lms-books :: books_copies_librarian_200 (25.6 ms) - OK (2 probe(s), http=200, max=12.8 ms)
+      [PASS] lms-books :: authors_list_contract (35.7 ms) - OK (2 probe(s), http=200, max=24.5 ms)
+      [PASS] lms-books :: books_command_rf1_route_404 (93.1 ms) - OK (2 probe(s), http=404, max=56.5 ms)
+      [PASS] lms-books :: books_command_add_copy_201 (21.2 ms) - OK (1 probe(s), http=201, max=21.2 ms)
+      [PASS] lms-books :: books_command_reader_403 (15.5 ms) - OK (2 probe(s), http=403, max=8.2 ms)
+      [PASS] lms-books :: books_copies_reader_403 (11.9 ms) - OK (2 probe(s), http=403, max=6.0 ms)
+    --- Verdict: PASSED (12/12 passed, 0 failed, 490.9 ms total) ---
+[canary] 2027-01-01T15:30:08Z Draining blue (2.0.2-fe3eee9) for 10 s
+[canary] 2027-01-01T15:30:19Z event promoted: 2.0.2-2976eaf live on green; 2.0.2-fe3eee9 scaled to 0
+[canary] 2027-01-01T15:30:19Z Release 2.0.2-2976eaf live on slot green

@@ -1,0 +1,8 @@
+timestamp_utc,event,detail
+2027-01-01T14:49:13.383Z,canary_started,"2.0.2-2976eaf on green, live 2.0.2-fe3eee9"
+2027-01-01T14:49:46.754Z,candidate_ready,"2 replicas per role UP in Traefik"
+2027-01-01T14:49:49.717Z,fault_injected,"candidate with SERVER_MAXHTTPREQUESTHEADERSIZE exposed to 10 %"
+2027-01-01T14:49:49.805Z,step_10,"10 % of the requests on green"
+2027-01-01T14:49:50.696Z,fault_detected,"release validation failed at 10 %"
+2027-01-01T14:49:51.470Z,exposure_withdrawn,"weights 100 % blue (2.0.2-fe3eee9)"
+2027-01-01T14:49:59.166Z,recovered,"100 % on blue: no requests on the candidate since +3 s, live release validated"
