@@ -11,7 +11,7 @@
 #                     product and the infrastructure are unchanged); expected: reduced to INTERNAL (exit 1)
 # The image (with the feature) must be the live release of the canary stack; the stack is recreated when another one
 # is live, so each run starts from the same dataset with the release OFF.
-# Env:   PRE_SECONDS (30), POST_SECONDS (30), RPM_INTERNAL / RPM_BETA / RPM_PUBLIC, K6_IMAGE, the variables of beta.sh
+# Env:   WARMUP_SECONDS (30), PRE_SECONDS (30), POST_SECONDS (30), COOL_DOWN_SECONDS (30), RPM_INTERNAL / RPM_BETA / RPM_PUBLIC, K6_IMAGE, the variables of beta.sh
 #        and criteria.env, OUTCOME_FILE (written at the end: run_dir, scenario, expected, outcome, reason).
 # Exit:  0 when the outcome is the expected one.
 set -euo pipefail
@@ -56,6 +56,21 @@ if ! reset_log="$(RUN_DIR="" "$BETA/beta.sh" set OFF "reset before run $RUN_ID" 
   log "ERROR: the release could not be reset to OFF; run not started"
   exit 2
 fi
+
+# Traffic users: the librarian is only the operator of the release
+internal_traffic=""; for u in $INTERNAL_USERS; do [[ "$u" == "${LMS_LIBRARIAN_USER:-maria@gmail.com}" ]] || internal_traffic+="$u "; done
+docker rm -f "${STACK}-k6-beta" >/dev/null 2>&1 || true
+k6_container=(--name "${STACK}-k6-beta" --add-host host.docker.internal:host-gateway -v "$(host_path "$P2/campaigns"):/scripts"
+  -e "BASE_URL=http://host.docker.internal:${CANARY_GATEWAY_PORT:-8100}"
+  -e "PASSWORD=${TEST_USER_PASSWORD:-Beta-Release!2026}" -e "INTERNAL_USERS=$internal_traffic"
+  -e "BETA_USERS=$BETA_USERS" -e "PUBLIC_USERS=$PUBLIC_USERS"
+  -e "RPM_INTERNAL=$RPM_INTERNAL" -e "RPM_BETA=$RPM_BETA" -e "RPM_PUBLIC=$RPM_PUBLIC")
+# Warm-up in its own process, so that its requests stay out of the results (protocol, section 4.3)
+if (( ${WARMUP_SECONDS:=30} > 0 )); then
+  docker run --rm "${k6_container[@]}" -e "DURATION=${WARMUP_SECONDS}s" "$K6_IMAGE" run --quiet \
+    /scripts/rollout-release/beta/beta-traffic.js >/dev/null 2>&1 \
+    || { log "ERROR: the warm-up failed: the live release does not serve the traffic; run not started"; exit 2; }
+fi
 mkdir -p "$RUN_DIR"
 
 if [[ -n "$PY" ]]; then
@@ -69,16 +84,8 @@ else
   log "WARNING: no Python, so no run-meta.json, container-metrics.csv or summary.md"
 fi
 
-# Traffic users: the librarian is only the operator of the release
-internal_traffic=""; for u in $INTERNAL_USERS; do [[ "$u" == "${LMS_LIBRARIAN_USER:-maria@gmail.com}" ]] || internal_traffic+="$u "; done
 results="/scripts/rollout-release/beta/results/$RUN_ID"
-docker rm -f "${STACK}-k6-beta" >/dev/null 2>&1 || true
-docker run -d --name "${STACK}-k6-beta" --add-host host.docker.internal:host-gateway \
-  -v "$(host_path "$P2/campaigns"):/scripts" \
-  -e "BASE_URL=http://host.docker.internal:${CANARY_GATEWAY_PORT:-8100}" -e DURATION=30m \
-  -e "PASSWORD=${TEST_USER_PASSWORD:-Beta-Release!2026}" -e "INTERNAL_USERS=$internal_traffic" \
-  -e "BETA_USERS=$BETA_USERS" -e "PUBLIC_USERS=$PUBLIC_USERS" \
-  -e "RPM_INTERNAL=$RPM_INTERNAL" -e "RPM_BETA=$RPM_BETA" -e "RPM_PUBLIC=$RPM_PUBLIC" \
+docker run -d "${k6_container[@]}" -e DURATION=30m \
   "$K6_IMAGE" run --quiet --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" \
   --summary-export="$results/k6-summary.json" --out "csv=$results/k6-timeseries.csv" \
   /scripts/rollout-release/beta/beta-traffic.js >/dev/null
@@ -124,6 +131,7 @@ if [[ -n "${OUTCOME_FILE:-}" ]]; then
     "$([[ $rc -eq $expected ]] && echo yes || echo no)" "$outcome" "$reason" > "$OUTCOME_FILE"
 fi
 
+sleep "${COOL_DOWN_SECONDS:-30}"                             # protocol, section 4.3
 if [[ "$rc" -eq "$expected" ]]; then
   log "Outcome as expected ($outcome); evidence in $RUN_DIR"
   exit 0

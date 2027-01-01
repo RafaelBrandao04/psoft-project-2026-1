@@ -10,7 +10,7 @@
 #   not-ready        the command side of the candidate logs in to PostgreSQL with a user that does not exist, so it
 #                    never gets ready; expected: aborted before any exposure (exit 1, READY_TIMEOUT 120 s by default)
 # Env:   STABLE_IMAGE (release live before each run; the stack is recreated when another one is live),
-#        RATE (10 req/s), PRE_SECONDS (30), POST_SECONDS (30), FAULT_ENV, K6_IMAGE, the variables of canary.sh,
+#        RATE (10 req/s), WARMUP_SECONDS (30), PRE_SECONDS (30), POST_SECONDS (30), COOL_DOWN_SECONDS (30), FAULT_ENV, K6_IMAGE, the variables of canary.sh,
 #        OUTCOME_FILE (written at the end: run_dir, scenario, expected, outcome, reason; used by the Jenkinsfile).
 # Exit:  0 when the outcome is the expected one.
 set -euo pipefail
@@ -50,6 +50,17 @@ RUN_DIR="$HERE/results/$RUN_ID"
 mkdir -p "$RUN_DIR"
 log "Run $RUN_ID ($SCENARIO, candidate $IMAGE${fault:+, fault $fault})"
 
+# k6 runs in a container and reaches the gateway as an outside client would
+docker rm -f "${STACK}-k6" >/dev/null 2>&1 || true
+k6_container=(--name "${STACK}-k6" --add-host host.docker.internal:host-gateway -v "$(host_path "$P2/campaigns"):/scripts"
+  -e "BASE_URL=http://host.docker.internal:${CANARY_GATEWAY_PORT:-8100}" -e "RATE=$RATE")
+# Warm-up in its own process, so that its requests stay out of the results (protocol, section 4.3)
+if (( ${WARMUP_SECONDS:=30} > 0 )); then
+  docker run --rm "${k6_container[@]}" -e "DURATION=${WARMUP_SECONDS}s" "$K6_IMAGE" run --quiet \
+    /scripts/rollout-release/canary/canary-traffic.js >/dev/null 2>&1 \
+    || { log "ERROR: the warm-up failed: the live release does not serve the traffic; run not started"; rmdir "$RUN_DIR"; exit 2; }
+fi
+
 if [[ -n "$PY" ]]; then
   "$COMMON/collect-meta.sh" --campaign rollout-release --scenario "canary-$SCENARIO" --env canary-swarm-local \
     --repetition "$REP" --filter "$STACK" --author "Rafael Brandão" --output "$RUN_DIR/run-meta.json" >/dev/null \
@@ -61,12 +72,8 @@ else
   log "WARNING: no Python, so no run-meta.json, container-metrics.csv or summary.md"
 fi
 
-# k6 runs in a container and reaches the gateway as an outside client would
 results="/scripts/rollout-release/canary/results/$RUN_ID"
-docker rm -f "${STACK}-k6" >/dev/null 2>&1 || true
-docker run -d --name "${STACK}-k6" --add-host host.docker.internal:host-gateway \
-  -v "$(host_path "$P2/campaigns"):/scripts" \
-  -e "BASE_URL=http://host.docker.internal:${CANARY_GATEWAY_PORT:-8100}" -e "RATE=$RATE" -e DURATION=30m \
+docker run -d "${k6_container[@]}" -e DURATION=30m \
   "$K6_IMAGE" run --quiet --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" \
   --summary-export="$results/k6-summary.json" --out "csv=$results/k6-timeseries.csv" \
   /scripts/rollout-release/canary/canary-traffic.js >/dev/null
@@ -111,6 +118,7 @@ if [[ -n "${OUTCOME_FILE:-}" ]]; then
     "$([[ $rc -eq $expected ]] && echo yes || echo no)" "$outcome" "$reason" > "$OUTCOME_FILE"
 fi
 
+sleep "${COOL_DOWN_SECONDS:-30}"                             # protocol, section 4.3
 if [[ "$rc" -eq "$expected" ]]; then
   log "Outcome as expected ($([[ $rc -eq 0 ]] && echo promoted || echo "not promoted")); evidence in $RUN_DIR"
   exit 0
