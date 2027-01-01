@@ -99,6 +99,10 @@ O `authnusers` é o único que cresce com a carga de forma relevante. O RabbitMQ
 | 180 | 171,1 | 1 057 | 16 137 | 19 | 98 % |
 | 220 | 107,9 | 30 344 | 35 594 | 4 107 | 100 % |
 
+![Respostas por segundo e p95 do Staging, de 60 a 220 pedidos/s](../../../campaigns/load/results/charts/staging-saturation.svg)
+
+*Gráfico gerado a partir dos dados com o [`plot_load.py`](../../../campaigns/load/plot_load.py).*
+
 A partir de 180 pedidos/s o `authnusers` fica sem CPU e forma-se fila, sem respostas de erro. Repetiu-se a escada duas vezes com mais aquecimento, mas o portátil já estava muito mais lento: a 60 pedidos/s, o `authnusers` gastou 49 % e 54 % do CPU, em vez dos 32,5 % oficiais. Aí a latência disparou logo aos 100 pedidos/s ([1.ª](../../../campaigns/load/results/20261231-005003_staging-staircase-warm_r1/stages-summary.md), [2.ª](../../../campaigns/load/results/20261231-015151_staging-staircase-warm_r2/stages-summary.md)). **O intervalo de 140 a 180 vale para a máquina à velocidade das medições oficiais.**
 
 **No pipeline:** o mesmo comando serve de *gate* (`run-load.sh --target staging --profile nominal --ci-gate`, `#44`). Com estes valores, há folga de quase três vezes até ao limite de 300 ms.

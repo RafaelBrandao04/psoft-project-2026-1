@@ -4,7 +4,7 @@
 > **Lead:** Daniel Silva (`1231046`) · **Revisão:** Rafael Brandão (`1220879`), nas decisões `TM-01` e `TM-02`; Gonçalo Neto (`1260529`), na revisão cruzada da `#58`  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
 > **Data de atualização:** `2027-01-01`  
-> **Progresso atual:** 🟢 **Campanha oficial feita** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. O Rafael já reviu com estes dados as decisões de que é autor (`TM-01` e `TM-02`).
+> **Progresso atual:** ✅ **Concluída (100%), pronta a fechar** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. O Rafael já reviu com estes dados as decisões de que é autor (`TM-01` e `TM-02`). Os [gráficos](../../../campaigns/load/results/charts/) geram-se com o [`plot_load.py`](../../../campaigns/load/plot_load.py).
 
 ---
 

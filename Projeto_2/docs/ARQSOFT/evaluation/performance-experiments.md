@@ -44,6 +44,8 @@ Todas as configurações correm no **mesmo *hardware***, com os mesmos limites p
 | **P2, 1 réplica por serviço** | Pico | 59,93 | 5,59 | 94,53 (93,31–98,21) | 154,62 | [resumo](../../../campaigns/load/results/p2-1replica-peak-summary.md) |
 | **P2, 2 réplicas por serviço** | Pico | 59,92 | 6,93 | 116,95 (110,89–123,63) | 189,01 | [resumo](../../../campaigns/load/results/staging-peak-summary.md) |
 
+![p95 do P1 e do P2 com 1 e 2 réplicas, em carga nominal e no pico](../../../campaigns/load/results/charts/p1-vs-p2-p95.svg)
+
 | `p95` por operação (ms) | Perfil | Livro por ISBN | Pesquisa | Autores | *Login* | Escrita (`QA-PERF-02`) |
 |---|---|---:|---:|---:|---:|---:|
 | Monólito P1 | Nominal | 7,4 | 8,6 | 7,4 | 123,6 | 10,3 |
@@ -52,6 +54,10 @@ Todas as configurações correm no **mesmo *hardware***, com os mesmos limites p
 | Monólito P1 | Pico | 9,4 | 12,6 | 6,3 | 222,3 | 23,9 |
 | P2, 1 réplica | Pico | 11,4 | 12,8 | 11,8 | 180,9 | 36,8 |
 | P2, 2 réplicas | Pico | 18,8 | 19,0 | 17,5 | 240,1 | 61,5 |
+
+![p95 por operação no pico, para as três configurações](../../../campaigns/load/results/charts/p95-by-operation-peak.svg)
+
+O traço vai do mínimo ao máximo das 3 repetições. O *login* do P1 foi o que mais variou (198 a 455 ms), por isso a diferença entre o *login* do P1 e o do P2 não é conclusiva. Os dois gráficos geram-se a partir dos dados com o [`plot_load.py`](../../../campaigns/load/plot_load.py).
 
 | Recursos no pico | CPU do serviço mais carregado | Memória de todos os contentores |
 |---|---:|---:|
