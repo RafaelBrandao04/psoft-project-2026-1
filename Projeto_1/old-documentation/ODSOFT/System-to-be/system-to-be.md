@@ -235,7 +235,7 @@ The following matrix formally specifies and compares configuration parameters ac
 The analysis in *system-as-is* (Section 1.1 and 4.1) revealed high-risk security anti-patterns:
 1. **Committed Asymmetric RSA Keys:** `rsa.private.key` and `rsa.public.key` were committed as plain-text files inside `src/main/resources`, allowing anyone with repository read access to forge valid JWT authentication tokens and impersonate administrators.
 2. **Hardcoded Database Credentials:** Default database credentials (`mysqluser`/`mysqlpass`) were hardcoded in `application.properties`.
-3. **Exposed Third-Party API Keys:** The API Ninjas secret key (`my.ninjas-key=a5nSlaa4JxIubY09H+NYuQ==cY9FegnFmAvYi6fN`) was stored directly in source control.
+3. **Exposed Third-Party API Keys:** The API Ninjas secret key (`my.ninjas-key=<removed>`) was stored directly in source control.
 
 To address these vulnerabilities and comply with **Twelve-Factor App (Factor III: Store config in the environment)** and OWASP security standards:
 * All sensitive credentials and cryptographic keys are **completely extracted from version control**.

@@ -9756,7 +9756,7 @@
                         "header": [
                             {
                                 "key": "X-Api-Key",
-                                "value": "a5nSlaa4JxIubY09H+NYuQ==cY9FegnFmAvYi6fN"
+                                "value": "<api-ninjas-key>"
                             }
                         ],
                         "url": {
@@ -9792,7 +9792,7 @@
                         "header": [
                             {
                                 "key": "X-Api-Key",
-                                "value": "a5nSlaa4JxIubY09H+NYuQ==cY9FegnFmAvYi6fN"
+                                "value": "<api-ninjas-key>"
                             }
                         ],
                         "url": {
