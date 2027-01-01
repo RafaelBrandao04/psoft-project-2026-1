@@ -1,0 +1,10 @@
+timestamp_utc,event,detail
+2027-01-01T19:15:20.212Z,blue_green_started,"candidate=local dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8)"
+2027-01-01T19:15:46.912Z,dark_ready,"slot green (local) healthy with 2/2 replicas"
+2027-01-01T19:15:54.207Z,dark_validation_passed,"post-deploy validation (#46) passed on dark slot green (local)"
+2027-01-01T19:15:54.378Z,switch_started,"atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8) -> green (local)"
+2027-01-01T19:15:58.737Z,switched_to_candidate,"100% public traffic routed to green (local) in 4s; blue warm in standby"
+2027-01-01T19:16:09.710Z,fault_injected,"induced post-switch fault (functional-mismatch) on green (local)"
+2027-01-01T19:16:12.457Z,fault_detected,"post-switch validation failed on green (local)"
+2027-01-01T19:16:16.871Z,switchback_completed,"traffic switched atomically back to blue (0.0.1-SNAPSHOT-5a4deb8) in 4 s"
+2027-01-01T19:16:24.396Z,recovered,"100% on blue (0.0.1-SNAPSHOT-5a4deb8); switch=4s; verified=12s"

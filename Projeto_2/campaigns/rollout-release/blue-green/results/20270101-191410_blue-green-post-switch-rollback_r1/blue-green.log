@@ -1,0 +1,59 @@
+[blue-green] 2027-01-01T19:15:20Z Blue/Green deploy: candidate=local -> dark slot=green | live=blue (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T19:15:20Z event blue_green_started: candidate=local dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T19:15:21Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2027-01-01T19:15:46Z event dark_ready: slot green (local) healthy with 2/2 replicas
+[blue-green] 2027-01-01T19:15:50Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (844.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (1031.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (47.0 ms) - release=local
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (344.0 ms) - OK (2 probe(s), http=401, max=188.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (15.0 ms) - OK (2 probe(s), http=401, max=15.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (47.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (47.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (78.0 ms) - OK (2 probe(s), http=200, max=47.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (47.0 ms) - OK (2 probe(s), http=403, max=32.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2500.0 ms total) ---
+[blue-green] 2027-01-01T19:15:54Z event dark_validation_passed: post-deploy validation (#46) passed on dark slot green (local)
+[blue-green] 2027-01-01T19:15:54Z event switch_started: atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8) -> green (local)
+[blue-green] 2027-01-01T19:15:58Z event switched_to_candidate: 100% public traffic routed to green (local) in 4s; blue warm in standby
+[blue-green] 2027-01-01T19:16:04Z Cutover verified: last request on blue at +5 s; 5s quiet while green served 52 reqs
+[blue-green] 2027-01-01T19:16:04Z Post-switch observation window (5s) before induced post-switch check (functional-mismatch)
+[blue-green] 2027-01-01T19:16:09Z event fault_injected: induced post-switch fault (functional-mismatch) on green (local)
+[blue-green] 2027-01-01T19:16:09Z Running post-switch public validation (#46) on active slot green (local)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (390.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (235.0 ms) - READER JWT issued (HTTP 200)
+      [FAIL] lms-authnusers :: injected_functional_mismatch (0.0 ms) - Injected failure: simulated post-deploy functional mismatch
+      [PASS] lms-authnusers :: release_authnusers (46.0 ms) - release=local
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (235.0 ms) - OK (2 probe(s), http=401, max=125.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (15.0 ms) - OK (2 probe(s), http=401, max=15.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (16.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (31.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (32.0 ms) - OK (2 probe(s), http=200, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (78.0 ms) - OK (2 probe(s), http=403, max=47.0 ms)
+    --- Verdict: FAILED (10/11 passed, 1 failed, 1078.0 ms total) ---
+[blue-green] 2027-01-01T19:16:12Z event fault_detected: post-switch validation failed on green (local)
+[blue-green] 2027-01-01T19:16:12Z SWITCH-BACK initiated: green (local) -> warm blue (0.0.1-SNAPSHOT-5a4deb8) | reason: post-switch validation failed on green (local)
+[blue-green] 2027-01-01T19:16:16Z event switchback_completed: traffic switched atomically back to blue (0.0.1-SNAPSHOT-5a4deb8) in 4 s
+[blue-green] 2027-01-01T19:16:22Z Switch-back verified: last request on green at +5 s; 5s quiet while blue served 51 reqs
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (282.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (187.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (31.0 ms) - release=0.0.1-SNAPSHOT-5a4deb8
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (219.0 ms) - OK (2 probe(s), http=401, max=110.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (16.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (16.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (31.0 ms) - OK (2 probe(s), http=200, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (16.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 844.0 ms total) ---
+[blue-green] 2027-01-01T19:16:24Z event recovered: 100% on blue (0.0.1-SNAPSHOT-5a4deb8); switch=4s; verified=12s
+[blue-green] 2027-01-01T19:16:24Z Draining faulty slot green for 10 s before scaling to 0
+[blue-green] 2027-01-01T19:16:35Z Switch-back finished: live=blue (0.0.1-SNAPSHOT-5a4deb8); green scaled to 0

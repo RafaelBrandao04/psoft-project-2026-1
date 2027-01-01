@@ -1,0 +1,13 @@
+
+=== post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+  [PASS] lms-authnusers :: auth_login_librarian (297.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (281.0 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: release_authnusers (31.0 ms) - release=local
+  [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+  [PASS] lms-authnusers :: auth_reject_invalid_password (375.0 ms) - OK (2 probe(s), http=401, max=235.0 ms)
+  [PASS] lms-authnusers :: admin_search_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+  [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (16.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+  [PASS] lms-authnusers :: admin_search_librarian_403 (47.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+  [PASS] lms-authnusers :: own_account_get_reader_200 (47.0 ms) - OK (2 probe(s), http=200, max=31.0 ms)
+  [PASS] lms-authnusers :: admin_search_reader_403 (47.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+--- Verdict: PASSED (10/10 passed, 0 failed, 1172.0 ms total) ---

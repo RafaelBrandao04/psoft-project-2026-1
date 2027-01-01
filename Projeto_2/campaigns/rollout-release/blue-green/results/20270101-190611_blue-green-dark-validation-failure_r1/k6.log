@@ -1,0 +1,31 @@
+
+     ✓ status 200
+     ✓ X-Served-By identifies slot
+     ✓ login status 200
+     ✓ login returned Authorization
+
+     checks.........................: 100.00% 2096 out of 2096
+     data_received..................: 829 kB  7.8 kB/s
+     data_sent......................: 882 kB  8.3 kB/s
+     http_req_blocked...............: avg=69.9µs   min=4.38µs  med=8.37µs   max=4.59ms p(90)=11.42µs  p(95)=14.31µs  p(99)=2.81ms  
+     http_req_connecting............: avg=57.58µs  min=0s      med=0s       max=4.45ms p(90)=0s       p(95)=0s       p(99)=2.68ms  
+     http_req_duration..............: avg=68.11ms  min=6.08ms  med=13.59ms  max=1.5s   p(90)=235.4ms  p(95)=303.91ms p(99)=522.89ms
+       { expected_response:true }...: avg=68.11ms  min=6.08ms  med=13.59ms  max=1.5s   p(90)=235.4ms  p(95)=303.91ms p(99)=522.89ms
+     ✓ { phase:measure }............: avg=67.37ms  min=6.08ms  med=13.58ms  max=1.5s   p(90)=233.75ms p(95)=301.8ms  p(99)=513.15ms
+     http_req_failed................: 0.00%   0 out of 1050
+     ✓ { phase:measure }............: 0.00%   0 out of 1048
+     http_req_receiving.............: avg=151.39µs min=42.37µs med=130.19µs max=1.46ms p(90)=208.52µs p(95)=271.37µs p(99)=612.12µs
+     http_req_sending...............: avg=63.63µs  min=15.37µs med=50.27µs  max=3.74ms p(90)=90.97µs  p(95)=115.47µs p(99)=200.82µs
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s     p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=67.89ms  min=5.96ms  med=13.37ms  max=1.5s   p(90)=235.25ms p(95)=302.7ms  p(99)=522.65ms
+     http_reqs......................: 1050    9.9329/s
+     ✓ { phase:measure }............: 1048    9.913981/s
+     http_status_2xx................: 1048    9.913981/s
+     http_status_unexpected_4xx.....: 0       0/s
+     iteration_duration.............: avg=67.89ms  min=6.33ms  med=14.1ms   max=1.5s   p(90)=234.21ms p(95)=302.26ms p(99)=513.62ms
+     iterations.....................: 1048    9.913981/s
+     slot_blue_requests.............: 839     7.93686/s
+     vus............................: 1       min=0            max=4 
+     vus_max........................: 20      min=20           max=20
+
+time="2027-01-01T19:09:43Z" level=error msg="test run was aborted because k6 received a 'terminated' signal"

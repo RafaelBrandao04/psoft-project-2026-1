@@ -1,0 +1,204 @@
+{
+    "metrics": {
+        "http_req_duration": {
+            "avg": 65.97486566327271,
+            "min": 6.564903,
+            "med": 14.679011,
+            "max": 1122.101962,
+            "p(90)": 225.87277020000005,
+            "p(95)": 321.33052139999995,
+            "p(99)": 451.45702122
+        },
+        "http_req_failed{phase:measure}": {
+            "passes": 0,
+            "fails": 1373,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "http_req_blocked": {
+            "med": 0.007968,
+            "max": 8.221735,
+            "p(90)": 0.0109218,
+            "p(95)": 0.013009699999999999,
+            "p(99)": 2.2149602399999986,
+            "avg": 0.05158648800000002,
+            "min": 0.003996
+        },
+        "http_req_waiting": {
+            "med": 14.484553,
+            "max": 1121.884729,
+            "p(90)": 225.67789240000005,
+            "p(95)": 321.18129569999996,
+            "p(99)": 451.23178871999994,
+            "avg": 65.7544116014546,
+            "min": 6.425832
+        },
+        "data_sent": {
+            "count": 1155322,
+            "rate": 8381.307165033688
+        },
+        "slot_blue_requests": {
+            "rate": 3.946459167035966,
+            "count": 544
+        },
+        "http_status_unexpected_4xx": {
+            "rate": 0,
+            "count": 0
+        },
+        "vus": {
+            "value": 0,
+            "min": 0,
+            "max": 2
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 14.679011,
+            "max": 1122.101962,
+            "p(90)": 225.87277020000005,
+            "p(95)": 321.33052139999995,
+            "p(99)": 451.45702122,
+            "avg": 65.97486566327271,
+            "min": 6.564903
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1375,
+            "value": 0
+        },
+        "http_req_sending": {
+            "min": 0.014822,
+            "med": 0.050398,
+            "max": 0.851327,
+            "p(90)": 0.0863746,
+            "p(95)": 0.098149,
+            "p(99)": 0.16488165999999993,
+            "avg": 0.05828736436363646
+        },
+        "iteration_duration": {
+            "min": 6.871731,
+            "med": 15.136068,
+            "max": 1122.611423,
+            "p(90)": 225.86813999999995,
+            "p(95)": 321.36521139999996,
+            "p(99)": 451.91153971999995,
+            "avg": 66.09762287108514
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "checks": {
+            "passes": 2746,
+            "fails": 0,
+            "value": 1
+        },
+        "http_reqs": {
+            "count": 1375,
+            "rate": 9.974965725504509
+        },
+        "http_req_receiving": {
+            "avg": 0.16216669745454543,
+            "min": 0.058139,
+            "med": 0.1317,
+            "max": 7.975714,
+            "p(90)": 0.20273660000000016,
+            "p(95)": 0.2621422999999999,
+            "p(99)": 0.63090824
+        },
+        "data_received": {
+            "count": 1086066,
+            "rate": 7878.888091371477
+        },
+        "slot_green_requests": {
+            "count": 555,
+            "rate": 4.026258892840002
+        },
+        "iterations": {
+            "count": 1373,
+            "rate": 9.96045668444923
+        },
+        "http_reqs{phase:measure}": {
+            "count": 1373,
+            "rate": 9.96045668444923,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 7.659502,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 2.081325899999998,
+            "avg": 0.040796663999999996
+        },
+        "http_status_2xx": {
+            "count": 1373,
+            "rate": 9.96045668444923
+        },
+        "vus_max": {
+            "min": 20,
+            "max": 20,
+            "value": 20
+        },
+        "http_req_duration{phase:measure}": {
+            "p(95)": 320.9896872,
+            "p(99)": 451.50770315999995,
+            "avg": 65.61943277785869,
+            "min": 6.564903,
+            "med": 14.669811,
+            "max": 1122.101962,
+            "p(90)": 225.49024559999995,
+            "thresholds": {
+                "max>=0": false
+            }
+        }
+    },
+    "setup_data": {
+        "librarianToken": "[redacted]",
+        "readerToken": "[redacted]"
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "status 200": {
+                    "passes": 1099,
+                    "fails": 0,
+                    "name": "status 200",
+                    "path": "::status 200",
+                    "id": "fad9fa412b86fcb03bee97c80dcd61f1"
+                },
+                "X-Served-By identifies slot": {
+                    "id": "83dcf6640e0942408a703ef124f8d700",
+                    "passes": 1099,
+                    "fails": 0,
+                    "name": "X-Served-By identifies slot",
+                    "path": "::X-Served-By identifies slot"
+                },
+                "login status 200": {
+                    "name": "login status 200",
+                    "path": "::login status 200",
+                    "id": "a9f04e9f501317c68a9f824e04811bea",
+                    "passes": 274,
+                    "fails": 0
+                },
+                "login returned Authorization": {
+                    "name": "login returned Authorization",
+                    "path": "::login returned Authorization",
+                    "id": "e2cd8f3525722ef197bc2900e12a82c9",
+                    "passes": 274,
+                    "fails": 0
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

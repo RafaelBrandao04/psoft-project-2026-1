@@ -1,0 +1,41 @@
+[blue-green] 2027-01-01T19:03:51Z Blue/Green deploy: candidate=local -> dark slot=green | live=blue (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T19:03:51Z event blue_green_started: candidate=local dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T19:03:52Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2027-01-01T19:04:18Z event dark_ready: slot green (local) healthy with 2/2 replicas
+[blue-green] 2027-01-01T19:04:22Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (797.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (578.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (78.0 ms) - release=local
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (359.0 ms) - OK (2 probe(s), http=401, max=187.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (47.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (16.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (78.0 ms) - OK (2 probe(s), http=403, max=46.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (188.0 ms) - OK (2 probe(s), http=200, max=94.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (62.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2234.0 ms total) ---
+[blue-green] 2027-01-01T19:04:25Z event dark_validation_passed: post-deploy validation (#46) passed on dark slot green (local)
+[blue-green] 2027-01-01T19:04:25Z event switch_started: atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8) -> green (local)
+[blue-green] 2027-01-01T19:04:30Z event switched_to_candidate: 100% public traffic routed to green (local) in 4s; blue warm in standby
+[blue-green] 2027-01-01T19:04:35Z Cutover verified: last request on blue at +5 s; 5s quiet while green served 54 reqs
+[blue-green] 2027-01-01T19:04:35Z Running post-switch public validation (#46) on active slot green (local)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (390.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (235.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (31.0 ms) - release=local
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (359.0 ms) - OK (2 probe(s), http=401, max=219.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (16.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (16.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (31.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (47.0 ms) - OK (2 probe(s), http=200, max=31.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (15.0 ms) - OK (2 probe(s), http=403, max=15.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 1156.0 ms total) ---
+[blue-green] 2027-01-01T19:04:38Z event post_switch_validated: public route validated on green (local)
+[blue-green] 2027-01-01T19:04:38Z Keeping previous slot blue warm in standby for 15 s
+[blue-green] 2027-01-01T19:04:56Z Draining previous slot blue for 10 s before scaling to 0
+[blue-green] 2027-01-01T19:05:07Z event promoted: local live on green; previous slot blue (0.0.1-SNAPSHOT-5a4deb8) drained and scaled to 0
+[blue-green] 2027-01-01T19:05:07Z Blue/Green promotion complete: live=green (local)

@@ -1,0 +1,14 @@
+
+=== post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+  [PASS] lms-authnusers :: auth_login_librarian (219.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (250.0 ms) - READER JWT issued (HTTP 200)
+  [FAIL] lms-authnusers :: injected_functional_mismatch (0.0 ms) - Injected failure: simulated post-deploy functional mismatch
+  [PASS] lms-authnusers :: release_authnusers (16.0 ms) - release=local
+  [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+  [PASS] lms-authnusers :: auth_reject_invalid_password (250.0 ms) - OK (2 probe(s), http=401, max=141.0 ms)
+  [PASS] lms-authnusers :: admin_search_unauthenticated_401 (62.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+  [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+  [PASS] lms-authnusers :: admin_search_librarian_403 (15.0 ms) - OK (2 probe(s), http=403, max=15.0 ms)
+  [PASS] lms-authnusers :: own_account_get_reader_200 (47.0 ms) - OK (2 probe(s), http=200, max=31.0 ms)
+  [PASS] lms-authnusers :: admin_search_reader_403 (31.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+--- Verdict: FAILED (10/11 passed, 1 failed, 922.0 ms total) ---

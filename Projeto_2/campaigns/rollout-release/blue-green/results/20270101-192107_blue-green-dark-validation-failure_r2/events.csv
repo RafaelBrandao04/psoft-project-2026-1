@@ -1,0 +1,4 @@
+timestamp_utc,event,detail
+2027-01-01T19:23:20.281Z,blue_green_started,"candidate=local dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8)"
+2027-01-01T19:23:46.981Z,dark_ready,"slot green (local) healthy with 2/2 replicas"
+2027-01-01T19:23:54.220Z,dark_validation_failed,"post-deploy validation (#46) rejected local on dark slot green"

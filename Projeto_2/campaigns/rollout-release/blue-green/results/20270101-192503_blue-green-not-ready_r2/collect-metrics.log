@@ -1,0 +1,2 @@
+[collect-metrics] Início: output=C:\Users\danie\Documents\UNI\Mestrado\1º Ano\1º Semestre\psoft-project-2026-1\Projeto_2\campaigns\rollout-release\blue-green\results\20270101-192503_blue-green-not-ready_r2\container-metrics.csv mode=swarm interval=1.0s duration=0.0s probes=1
+[collect-metrics] Concluído: 1023 linhas gravadas em C:\Users\danie\Documents\UNI\Mestrado\1º Ano\1º Semestre\psoft-project-2026-1\Projeto_2\campaigns\rollout-release\blue-green\results\20270101-192503_blue-green-not-ready_r2\container-metrics.csv
