@@ -1,0 +1,7 @@
+timestamp_utc,event,detail
+2027-01-01T19:58:21.385Z,stage_changed,"pct=0"
+2027-01-01T19:58:52.122Z,stage_changed,"pct=10"
+2027-01-01T19:59:23.505Z,stage_changed,"pct=25"
+2027-01-01T19:59:54.367Z,rollback_triggered,"gate_breach_at_25"
+2027-01-01T19:59:54.991Z,rollback_applied,"enabled=false pct=0"
+2027-01-01T19:59:57.989Z,rollback_verified,"cohort=100"

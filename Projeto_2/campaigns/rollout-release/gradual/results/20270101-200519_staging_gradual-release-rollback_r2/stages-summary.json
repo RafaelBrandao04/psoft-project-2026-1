@@ -1,0 +1,233 @@
+{
+  "run_dir": "20270101-200519_staging_gradual-release-rollback_r2",
+  "max_p95_ms": 300.0,
+  "overall_pass": true,
+  "stage_windows": [
+    {
+      "index": 1,
+      "event": "stage_changed",
+      "detail": "pct=0",
+      "start_utc": "2027-01-01T20:06:18.288Z",
+      "total_requests": 310,
+      "status_2xx": 310,
+      "status_4xx": 0,
+      "status_5xx": 0,
+      "status_transport": 0,
+      "availability_pct": 100.0,
+      "latency_p50_ms": 6.73,
+      "latency_p95_ms": 11.43,
+      "latency_p99_ms": 16.44,
+      "gate_verdict": "PASS",
+      "gate_reasons": []
+    },
+    {
+      "index": 2,
+      "event": "stage_changed",
+      "detail": "pct=10",
+      "start_utc": "2027-01-01T20:06:49.241Z",
+      "total_requests": 310,
+      "status_2xx": 310,
+      "status_4xx": 0,
+      "status_5xx": 0,
+      "status_transport": 0,
+      "availability_pct": 100.0,
+      "latency_p50_ms": 6.54,
+      "latency_p95_ms": 12.15,
+      "latency_p99_ms": 19.85,
+      "gate_verdict": "PASS",
+      "gate_reasons": []
+    },
+    {
+      "index": 3,
+      "event": "stage_changed",
+      "detail": "pct=25",
+      "start_utc": "2027-01-01T20:07:20.399Z",
+      "total_requests": 310,
+      "status_2xx": 310,
+      "status_4xx": 0,
+      "status_5xx": 0,
+      "status_transport": 0,
+      "availability_pct": 100.0,
+      "latency_p50_ms": 6.58,
+      "latency_p95_ms": 13.47,
+      "latency_p99_ms": 26.33,
+      "gate_verdict": "PASS",
+      "gate_reasons": []
+    },
+    {
+      "index": 4,
+      "event": "rollback_triggered",
+      "detail": "gate_breach_at_25",
+      "start_utc": "2027-01-01T20:07:51.636Z",
+      "total_requests": 372,
+      "status_2xx": 372,
+      "status_4xx": 0,
+      "status_5xx": 0,
+      "status_transport": 0,
+      "availability_pct": 100.0,
+      "latency_p50_ms": 6.3,
+      "latency_p95_ms": 11.27,
+      "latency_p99_ms": 14.99,
+      "gate_verdict": "PASS",
+      "gate_reasons": []
+    }
+  ],
+  "audience_reports": [
+    {
+      "timestamp_utc": "2027-01-01T20:06:21.056987+00:00",
+      "flagKey": "enhanced-account-profile",
+      "enabled": true,
+      "targetPercentage": 0,
+      "cohortSize": 100,
+      "expectedIncludedCount": 0,
+      "actualIncludedCount": 0,
+      "actualExcludedCount": 100,
+      "adoptionPercentage": 0.0,
+      "mismatchCount": 0,
+      "mismatches": [],
+      "httpStatusCounts": {
+        "200": 100
+      },
+      "servedByDistribution": {
+        "811bb9bc6c33": 52,
+        "9ce50277cca1": 48
+      },
+      "includedSample": [],
+      "excludedSample": [
+        "52",
+        "53",
+        "102",
+        "103",
+        "54",
+        "55",
+        "104",
+        "105",
+        "56",
+        "57"
+      ],
+      "passed": true
+    },
+    {
+      "timestamp_utc": "2027-01-01T20:06:52.162573+00:00",
+      "flagKey": "enhanced-account-profile",
+      "enabled": true,
+      "targetPercentage": 10,
+      "cohortSize": 100,
+      "expectedIncludedCount": 8,
+      "actualIncludedCount": 8,
+      "actualExcludedCount": 92,
+      "adoptionPercentage": 8.0,
+      "mismatchCount": 0,
+      "mismatches": [],
+      "httpStatusCounts": {
+        "200": 100
+      },
+      "servedByDistribution": {
+        "811bb9bc6c33": 51,
+        "9ce50277cca1": 49
+      },
+      "includedSample": [
+        "56",
+        "58",
+        "109",
+        "117",
+        "129",
+        "87",
+        "137",
+        "149"
+      ],
+      "excludedSample": [
+        "52",
+        "53",
+        "102",
+        "103",
+        "54",
+        "55",
+        "104",
+        "105",
+        "57",
+        "106"
+      ],
+      "passed": true
+    },
+    {
+      "timestamp_utc": "2027-01-01T20:07:23.081704+00:00",
+      "flagKey": "enhanced-account-profile",
+      "enabled": true,
+      "targetPercentage": 25,
+      "cohortSize": 100,
+      "expectedIncludedCount": 26,
+      "actualIncludedCount": 26,
+      "actualExcludedCount": 74,
+      "adoptionPercentage": 26.0,
+      "mismatchCount": 0,
+      "mismatches": [],
+      "httpStatusCounts": {
+        "200": 100
+      },
+      "servedByDistribution": {
+        "811bb9bc6c33": 50,
+        "9ce50277cca1": 50
+      },
+      "includedSample": [
+        "52",
+        "102",
+        "103",
+        "56",
+        "106",
+        "58",
+        "109",
+        "111",
+        "116",
+        "117"
+      ],
+      "excludedSample": [
+        "53",
+        "54",
+        "55",
+        "104",
+        "105",
+        "57",
+        "107",
+        "59",
+        "108",
+        "60"
+      ],
+      "passed": true
+    },
+    {
+      "timestamp_utc": "2027-01-01T20:07:55.278139+00:00",
+      "flagKey": "enhanced-account-profile",
+      "enabled": false,
+      "targetPercentage": 0,
+      "cohortSize": 100,
+      "expectedIncludedCount": 0,
+      "actualIncludedCount": 0,
+      "actualExcludedCount": 100,
+      "adoptionPercentage": 0.0,
+      "mismatchCount": 0,
+      "mismatches": [],
+      "httpStatusCounts": {
+        "200": 100
+      },
+      "servedByDistribution": {
+        "811bb9bc6c33": 50,
+        "9ce50277cca1": 50
+      },
+      "includedSample": [],
+      "excludedSample": [
+        "52",
+        "53",
+        "102",
+        "103",
+        "54",
+        "55",
+        "104",
+        "105",
+        "56",
+        "57"
+      ],
+      "passed": true
+    }
+  ]
+}
