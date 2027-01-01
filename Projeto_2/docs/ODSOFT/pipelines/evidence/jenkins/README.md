@@ -8,6 +8,15 @@ Cópia dos *builds* citados na [tabela de evidências](../../../evidence-and-int
 - **Email:** [`approval-email.txt`](approval-email.txt) é o pedido de aprovação do `lms-authnusers-cd` #1, sem os endereços.
 - ***Commit*** é o do código que o Jenkins leu. Nos `-cd`, a versão promovida está no `promotion.md`.
 
+**No Jenkins do Daniel** (numeração própria), com as mesmas regras de limpeza, mas copiados à parte, porque o `export.py` só lê o Jenkins do grupo:
+
+| *Build* | Critérios | Resultado | Início (UTC) | Duração | *Commit* | O que mostra |
+|---|---|---|---|---:|---|---|
+| [`lms-authnusers-blue-green` #1](lms-authnusers-blue-green-1/) | 3.8 | `SUCCESS` | 2027-01-01 20:29 | 5 min | `61286c7` | Versão nova promovida, com 0 erros |
+| [`lms-authnusers-blue-green` #2](lms-authnusers-blue-green-2/) | 3.8 | `UNSTABLE` | 2027-01-01 20:34 | 5 min | `61286c7` | Falha depois da troca: versão anterior reposta, com 0 erros |
+
+**No Jenkins do grupo:**
+
 <!-- builds -->
 | *Build* | Critérios | Resultado | Início (UTC) | Duração | *Commit* | O que mostra |
 |---|---|---|---|---:|---|---|

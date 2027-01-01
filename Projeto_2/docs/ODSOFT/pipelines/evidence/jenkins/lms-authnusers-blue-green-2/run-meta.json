@@ -1,0 +1,132 @@
+{
+  "run_id": "20270101-203610_blue-green-post-switch-rollback_r2",
+  "campaign": "rollout-release",
+  "scenario": "blue-green-post-switch-rollback",
+  "environment": "blue-green-swarm-local",
+  "repetition": 2,
+  "timestamp_utc": "2027-01-01T20:36:10Z",
+  "protocol_version": "v1.0-frozen",
+  "author": "Daniel Silva",
+  "notes": "",
+  "git": {
+    "commit": "61286c7bab7496901dd81ca59a23293ead9ca25d",
+    "branch": "HEAD",
+    "dirty": true
+  },
+  "orchestrator": "swarm",
+  "host": {
+    "hostname": "LAPTOP-DNOG4F6T",
+    "os": "Windows 11",
+    "arch": "AMD64",
+    "cpu_cores": 8,
+    "ram_mb": 20259.3
+  },
+  "tools": {
+    "k6_version": "grafana/k6:0.54.0 (Docker)",
+    "python_version": "3.12.10"
+  },
+  "docker": {
+    "available": true,
+    "server_version": "29.1.2",
+    "swarm_state": "active"
+  },
+  "targets": {
+    "filter": "lmsbg",
+    "containers_count": 5,
+    "containers": [
+      {
+        "name": "lmsbg_authnusers-blue.2.bcu0g8wvzdhhhesuwvmya1urf",
+        "image": "ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8",
+        "image_id": "sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4",
+        "repo_digests": [
+          "ghcr.io/daniel41silva05/lms-authnusers@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4"
+        ],
+        "container_id": "adfeb9b18ff4",
+        "status": "Up About a minute (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      },
+      {
+        "name": "lmsbg_authnusers-blue.1.rkbiz35szlrfvjjz528550l8v",
+        "image": "ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8",
+        "image_id": "sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4",
+        "repo_digests": [
+          "ghcr.io/daniel41silva05/lms-authnusers@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4"
+        ],
+        "container_id": "afacd4d2bbcd",
+        "status": "Up About a minute (healthy)",
+        "health": "healthy",
+        "ports": "8080/tcp"
+      },
+      {
+        "name": "lmsbg_postgres.1.j6o3mkdg4nl3x091veb10e140",
+        "image": "postgres:16.6",
+        "image_id": "sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36",
+        "repo_digests": [
+          "postgres@sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36"
+        ],
+        "container_id": "c32fe31e81b9",
+        "status": "Up About a minute (healthy)",
+        "health": "healthy",
+        "ports": "5432/tcp"
+      },
+      {
+        "name": "lmsbg_rabbitmq.1.b6oi8aa9guxgku5r8gh6q1qiw",
+        "image": "rabbitmq:3.13.7-management",
+        "image_id": "sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+        "repo_digests": [
+          "rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69"
+        ],
+        "container_id": "3953a6cf89c5",
+        "status": "Up About a minute (healthy)",
+        "health": "healthy",
+        "ports": "4369/tcp, 5671-5672/tcp, 15671-15672/tcp, 15691-15692/tcp, 25672/tcp"
+      },
+      {
+        "name": "lmsbg_traefik.1.qd0lyd1nx3nf0qaju9ckhtfmd",
+        "image": "traefik:v3.6.2",
+        "image_id": "sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea",
+        "repo_digests": [
+          "traefik@sha256:aaf0f6185419a50c74651448c1a5bf4606bd2d2ddb7b8749eed505d55bf8b8ea"
+        ],
+        "container_id": "c1a6d230bdb7",
+        "status": "Up About a minute (healthy)",
+        "health": "healthy",
+        "ports": "80/tcp"
+      }
+    ],
+    "swarm_services_count": 5,
+    "swarm_services": [
+      {
+        "name": "lmsbg_authnusers-blue",
+        "image": "ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8",
+        "replicas": "2/2",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsbg_authnusers-green",
+        "image": "ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8",
+        "replicas": "0/0",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsbg_postgres",
+        "image": "postgres:16.6",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsbg_rabbitmq",
+        "image": "rabbitmq:3.13.7-management",
+        "replicas": "1/1",
+        "mode": "replicated"
+      },
+      {
+        "name": "lmsbg_traefik",
+        "image": "traefik:v3.6.2",
+        "replicas": "1/1",
+        "mode": "replicated"
+      }
+    ]
+  }
+}

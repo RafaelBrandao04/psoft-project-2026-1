@@ -1,0 +1,154 @@
+Started by user unknown or anonymous
+Obtained Projeto_2/infra/rollout/blue-green/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe init C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.45.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+ > git.exe config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 61286c7bab7496901dd81ca59a23293ead9ca25d (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 61286c7bab7496901dd81ca59a23293ead9ca25d # timeout=10
+Commit message: "docs(p2): resultados oficiais do blue/green e da release gradual - refs #48 #52 #59"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Candidate)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] echo
+>>> Blue/Green candidate=lms-authnusers:local scenario=success stable=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Blue/Green rollout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green\Projeto_2
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green\Projeto_2>"C:\Program Files\Git\bin\bash.exe" -c "STABLE_IMAGE='ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8' OUTCOME_FILE='.blue-green/outcome-1.properties' ./campaigns/rollout-release/blue-green/run-blue-green.sh 'success' 'lms-authnusers:local' '1'"
+[blue-green] 2027-01-01T20:29:23Z Recreating Blue/Green stack with ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8 live in blue slot (2 replicas, green 0)
+[blue-green] 2027-01-01T20:29:25Z Deploying stack lmsbg (blue/green slots at 0 replicas)
+[blue-green] 2027-01-01T20:29:39Z Infrastructure (PostgreSQL, RabbitMQ, Traefik) running
+[blue-green] 2027-01-01T20:29:39Z Seeding users_1 bootstrap dataset (one-off container)
+[blue-green] 2027-01-01T20:29:54Z users_1 seeded (maria@gmail.com LIBRARIAN, manuel@gmail.com READER)
+[blue-green] 2027-01-01T20:29:55Z Waiting for 2 healthy replicas in blue slot (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T20:30:15Z Blue slot live behind Traefik (http://localhost:8130)
+[blue-green] 2027-01-01T20:30:15Z Validating live blue slot via post-deploy suite (#46)
+=== post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+  [PASS] lms-authnusers :: auth_login_librarian (547.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (437.0 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: release_authnusers (47.0 ms) - release=0.0.1-SNAPSHOT-5a4deb8
+  [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+  [PASS] lms-authnusers :: auth_reject_invalid_password (188.0 ms) - OK (2 probe(s), http=401, max=94.0 ms)
+  [PASS] lms-authnusers :: admin_search_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+  [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+  [PASS] lms-authnusers :: admin_search_librarian_403 (47.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+  [PASS] lms-authnusers :: own_account_get_reader_200 (94.0 ms) - OK (2 probe(s), http=200, max=47.0 ms)
+  [PASS] lms-authnusers :: admin_search_reader_403 (31.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+--- Verdict: PASSED (10/10 passed, 0 failed, 1453.0 ms total) ---
+[blue-green] 2027-01-01T20:30:17Z Stack lmsbg ready: live=blue release=0.0.1-SNAPSHOT-5a4deb8 replicas=2 gateway=http://localhost:8130 traefik=http://localhost:8192
+[blue-green] 2027-01-01T20:30:17Z Run 20270101-202922_blue-green-success_r1 (scenario=success, stable=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8, candidate=lms-authnusers:local)
+[blue-green] 2027-01-01T20:30:17Z Running separate 30s warm-up (mode=docker, excluded from k6-summary.json)
+[blue-green] 2027-01-01T20:30:54Z k6 measurement started (10 req/s, mode=docker); waiting 30s pre-transition window
+[blue-green] 2027-01-01T20:31:25Z Blue/Green deploy: candidate=local -> dark slot=green | live=blue (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T20:31:25Z event blue_green_started: candidate=local dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8)
+[blue-green] 2027-01-01T20:31:26Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2027-01-01T20:31:52Z event dark_ready: slot green (local) healthy with 2/2 replicas
+[blue-green] 2027-01-01T20:31:56Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (890.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (813.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (62.0 ms) - release=local
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (360.0 ms) - OK (2 probe(s), http=401, max=188.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (15.0 ms) - OK (2 probe(s), http=401, max=15.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (47.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (110.0 ms) - OK (2 probe(s), http=200, max=63.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (47.0 ms) - OK (2 probe(s), http=403, max=32.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2375.0 ms total) ---
+[blue-green] 2027-01-01T20:32:00Z event dark_validation_passed: post-deploy validation (#46) passed on dark slot green (local)
+[blue-green] 2027-01-01T20:32:00Z event switch_started: atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8) -> green (local)
+[blue-green] 2027-01-01T20:32:05Z event switched_to_candidate: 100% public traffic routed to green (local) in 5s; blue warm in standby
+[blue-green] 2027-01-01T20:32:11Z Cutover verified: last request on blue at +5 s; 5s quiet while green served 55 reqs
+[blue-green] 2027-01-01T20:32:11Z Running post-switch public validation (#46) on active slot green (local)
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (829.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (703.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (109.0 ms) - release=local
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (406.0 ms) - OK (2 probe(s), http=401, max=281.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (31.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (47.0 ms) - OK (2 probe(s), http=200, max=31.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (62.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2250.0 ms total) ---
+[blue-green] 2027-01-01T20:32:14Z event post_switch_validated: public route validated on green (local)
+[blue-green] 2027-01-01T20:32:14Z Keeping previous slot blue warm in standby for 15 s
+[blue-green] 2027-01-01T20:32:33Z Draining previous slot blue for 10 s before scaling to 0
+[blue-green] 2027-01-01T20:32:45Z event promoted: local live on green; previous slot blue (0.0.1-SNAPSHOT-5a4deb8) drained and scaled to 0
+[blue-green] 2027-01-01T20:32:45Z Blue/Green promotion complete: live=green (local)
+[blue-green] 2027-01-01T20:32:45Z Blue/Green rollout finished (exit 0); waiting 30s post-transition window
+[blue-green] 2027-01-01T20:33:48Z Outcome matched expectation (exit 0); evidence saved in /c/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-blue-green/Projeto_2/campaigns/rollout-release/blue-green/results/20270101-202922_blue-green-success_r1
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
