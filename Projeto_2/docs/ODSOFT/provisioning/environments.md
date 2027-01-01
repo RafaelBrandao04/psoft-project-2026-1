@@ -190,7 +190,7 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 - **Bases de dados e *broker* com uma instância.** São pontos únicos de falha, a considerar nas campanhas de disponibilidade (`#56`).
 - **Contas iniciais.** Os três ambientes arrancam com os dados e as contas de demonstração, cujas palavras-passe estão no código. Num sistema real, a conta de bibliotecário de produção teria de ser criada de outra forma.
 - **Chave de desenvolvimento no repositório.** O par RSA dos serviços fornecidos continua em `src/main/resources` e `src/test/resources`, para correr sem Docker. É público desde o P1, e o `verify.sh` confirma que nenhum ambiente o aceita.
-- **Chave da API Ninjas exposta.** Saiu do `lms-books` e do `lms-authnusers`, mas continua no `Projeto_1` e no histórico do Git. Só fica sem efeito quando for revogada na conta da API Ninjas.
+- **Chave da API Ninjas exposta.** Já não está em nenhum ficheiro versionado do `Projeto_1` nem do `Projeto_2`, mas continua no histórico do Git. Só fica sem efeito quando for revogada na conta da API Ninjas.
 - **Compose locais com `password`.** Só servem para desenvolvimento na máquina de cada um; os três ambientes não os usam.
 - **`secrets-check.sh`:** só vê os logs dos contentores que ainda existem, e não percorre o histórico do Git. Ainda não correu no Jenkins.
 - **`messaging-check.sh`:** um reinício do *broker* pode dar um alerta de alguns segundos, até os serviços voltarem a ligar-se. Não vê o conteúdo das mensagens, e não há ferramenta para reenviar as da DLQ.

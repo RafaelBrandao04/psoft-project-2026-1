@@ -1,6 +1,6 @@
 # Requisitos do *Product Owner* e cenários de qualidade
 
-**Autor:** Gonçalo Neto, com Rafael Brandão (`ASR-PERF`, `ASR-API-LED`) e Daniel Silva (`ASR-AVAIL`, `ASR-COMPAT`) · **Issue:** [`#31`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/31) (`ISSUE-02`) · **Critério:** ARQSOFT `1.1` · **Data:** 30/12/2026
+**Autor:** Gonçalo Neto, com Rafael Brandão (`ASR-PERF`, `ASR-API-LED`) e Daniel Silva (`ASR-AVAIL`, `ASR-COMPAT`) · **Issue:** [`#31`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/31) (`ISSUE-02`) · **Critério:** ARQSOFT `1.1` · **Data:** 30/12/2026, revisto a 01/01/2027
 
 O [`C2`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) pede que os cenários sejam obtidos junto do PO, e que se distingam expectativas de negócio, condições experimentais e escolhas de implementação. **Não há respostas do PO registadas.** Os valores deste documento são, por isso, **pressupostos do grupo**, com a razão de cada um. A secção 1 diz o que muda se o PO responder outra coisa.
 
@@ -22,8 +22,11 @@ As condições dos ensaios estão nos [cenários de avaliação operacional](../
 | Q10 | Qual é o "serviço A" e qual é o "serviço B"? | P10: A = `lms-books`, automático; B = `lms-authnusers`, com aprovação | Trocam os dois *pipelines* de promoção |
 | Q11 | Como se desbloqueia um leitor depois de resolvida a perda, e o exemplar é cobrado? | P11: fora do âmbito; o bloqueio mantém-se | Falta uma operação nova no `lms-readers` |
 | Q12 | Os dados de um leitor com filiação encerrada podem ser apagados? | P12: não; o enunciado pede que o histórico se mantenha | Muda a RF2 |
+| Q13 | Num pico, quanto tempo pode o sistema demorar a ter mais capacidade, e a libertá-la depois? | 60 s para acrescentar réplicas e 120 s para as retirar (`QA-ELAST-01` e `02`) | Muda o critério, não a medição. A [revisão da ADD](../evaluation/add-review.md) propõe 180 s para acrescentar |
+| Q14 | Num A/B, que diferença de conversão justifica mudar para a variante nova? | 15 pontos percentuais ([`#53`](../../ODSOFT/rollout-release/ab-testing.md)) | Muda o tamanho da amostra. A regra de hoje só exige que B seja melhor, não que o seja em 15 pontos |
+| Q15 | A ordem de prioridades da secção 3 está certa? | Desempenho, disponibilidade, compatibilidade e API-led primeiro; elasticidade depois | Muda a secção 3 e a ordem de resolução dos conflitos |
 
-**Q10.** O enunciado de ODSOFT só fala no serviço A e diz que é ele que pede aprovação. O planeamento do grupo separa um serviço automático (critério `3.1`) de um com aprovação (critério `3.2`) e chama B ao segundo. Os dois comportamentos existem; o que está por confirmar é só o nome.
+**Q10.** O enunciado de ODSOFT só fala no serviço A e diz que é ele que pede aprovação. A grelha de avaliação chama A ao serviço automático (critério `3.1`) e B ao que pede aprovação (critério `3.2`), e o grupo segue a grelha. Os dois comportamentos existem; o que está por confirmar é só o nome.
 
 ## 2. Pressupostos de negócio
 
@@ -81,7 +84,19 @@ As condições dos ensaios estão nos [cenários de avaliação operacional](../
 
 **Alteração ao `QA-AVAIL-04`.** O limite de 15 s para reconstruir o catálogo passa a valer para o catálogo de referência (10 livros). O tempo cresce com o número de livros, como mostrou a [`#56`](../evaluation/availability-experiments.md): acima disso, regista-se o tempo e o tamanho, sem aprovar nem reprovar. É a única condição alterada depois de haver resultados. As execuções já feitas mantêm a classificação que tinham.
 
-## 6. O que falta
+## 6. Registo das respostas
 
-- Respostas do PO às perguntas da secção 1. Quando chegarem, registam-se aqui com a data, e o que mudar passa para o protocolo.
+| Perguntas | Enviadas | Resposta | O que mudou |
+|---|---|---|---|
+| Q1 a Q15 | Por enviar | — | — |
+
+**Como se regista.** Cada resposta fica com a data, quem respondeu e por que meio. O valor passa de pressuposto a expectativa confirmada na secção 2, e a diferença para o que foi medido fica escrita.
+
+**Se chegar depois das campanhas,** os resultados oficiais não se alteram: compara-se o que já foi medido com o valor novo e diz-se o que passaria a cumprir ou a falhar. Repetir uma campanha só faz sentido se mudarem as condições do ensaio, e pede uma nova versão do protocolo.
+
+**Se não chegar até à entrega** (03/01/2027), os valores ficam como pressupostos do grupo.
+
+## 7. O que falta
+
+- Enviar as perguntas ao PO e registar as respostas na secção 6.
 - A revisão do Rafael e do Daniel fez-se pelo acompanhamento dos *commits*. O protocolo está congelado desde 30/12/2026 (`v1.0-frozen`, `#47`).
