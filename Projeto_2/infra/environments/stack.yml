@@ -368,6 +368,14 @@ services:
                 traefik.http.routers.readers.entrypoints: web
                 traefik.http.routers.readers.priority: "100"
                 traefik.http.routers.readers.service: readers
+                # A read that the dead replica does not answer is repeated. With 2 attempts the second could still fall on it
+                traefik.http.routers.readers-reads.rule: PathPrefix(`/api/readers`) && Method(`GET`)
+                traefik.http.routers.readers-reads.entrypoints: web
+                traefik.http.routers.readers-reads.priority: "200"
+                traefik.http.routers.readers-reads.middlewares: readers-retry
+                traefik.http.routers.readers-reads.service: readers
+                traefik.http.middlewares.readers-retry.retry.attempts: "4"
+                traefik.http.middlewares.readers-retry.retry.initialinterval: 50ms
         networks:
             - edge
             - messaging
@@ -418,7 +426,7 @@ services:
                 traefik.http.routers.lendings-reads.priority: "200"
                 traefik.http.routers.lendings-reads.middlewares: lendings-retry
                 traefik.http.routers.lendings-reads.service: lendings
-                traefik.http.middlewares.lendings-retry.retry.attempts: "2"
+                traefik.http.middlewares.lendings-retry.retry.attempts: "4"
                 traefik.http.middlewares.lendings-retry.retry.initialinterval: 50ms
         networks:
             - edge
