@@ -2,8 +2,8 @@
 
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) — `[ARQSOFT] ADD Iteração 2: Disponibilidade, Compatibilidade, Database-per-Service, Outbox e Domain Events`  
 > **Responsável:** Daniel Silva (`1231046`)  
-> **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** **~98% concluído** *(falta apenas a sincronização dos cenários com a `#31` do Gonçalo; os nomes de eventos, filas e *routing keys* foram confirmados no código e no *broker* em `2026-12-29`)*
+> **Data de atualização:** `2027-01-01`  
+> **Progresso atual:** ✅ **Concluído (100%)** — cenários com os valores fechados na `#31` e decisões revistas com os resultados oficiais. A issue `#33` pode ser fechada.
 
 ---
 
@@ -24,7 +24,7 @@
    - Diagnóstico dos 5 vetores reais de propagação de falhas e acoplamento encontrados no código de `Projeto_1/` e `Projeto_2/services/` (`ReaderDetails` com `@OneToOne Reader` e `@ManyToMany Genre`; `ReaderController` com `UserService`, `LendingService` e `ApiNinjasService`; `LendingNotificationListener` *in-process* sem durabilidade; *dual-write* e `AnonymousQueue` em `lms-books`; falta de AMQP/Actuator/Outbox em `lms-authnusers`).
    - Delimitação justificada do âmbito de `lms-readers` (preservando Notificações P1 em *setup time* com replicação local de `email`/`fullName` e *timeout* + *graceful fallback* em `ApiNinjasService`) e `lms-authnusers` (JWT *stateless* via RSA `rsa.public.key`).
 2. **Processo ADD 3.0 completo (Passos 2 a 7) e Alternativas (`ARQSOFT 1.2`):**
-   - Proposta estruturada em formato 6-partes dos cenários de qualidade provisórios `QA-AVAIL-01..04` e `QA-COMPAT-01..02`.
+   - Proposta estruturada em formato 6-partes dos cenários de qualidade `QA-AVAIL-01..04` e `QA-COMPAT-01..02`.
    - Mapeamento explícito das **Táticas SEI** para `ASR-AVAIL` e `ASR-COMPAT`.
    - **Technical Memo `TM-04` (`ASR-AVAIL`):** comparação fundamentada de 4 alternativas (`A4.1` HTTP+2PC, `A4.2` *dual-write* direto, `A4.3` Debezium/CDC vs. **`A4.4` selecionada:** `Database-per-Service` + RabbitMQ durável + Transactional Outbox com `FOR UPDATE SKIP LOCKED` e *retry* limitado + consumidores idempotentes), com compromissos e limites.
    - **Technical Memo `TM-05` (`ASR-COMPAT`):** comparação fundamentada de 4 alternativas (`A5.1` reescrita *breaking*, `A5.2` apenas E2E, `A5.3` Schema Registry isolado vs. **`A5.4` selecionada:** API REST P1 preservada + novos endpoints `202 Accepted` para Sagas + *Expand-and-Contract* + *Tolerant Reader* + CDC Pact Broker), com compromissos e limites.
@@ -46,19 +46,11 @@
 
 ---
 
-## 2. Tudo o que falta para concluir a `ISSUE-04` a 100%
+## 2. Dependências resolvidas
 
-A `ISSUE-04` (`#33`) **não pode ser fechada a 100% agora** porque depende de **1 sincronização com uma issue ainda aberta do Gonçalo**:
-
-| # | Marcador nos Docs | Issue Bloqueante | Responsável | O que falta exatamente | Motivo do bloqueio |
-|---:|---|---|---|---|---|
-| 1 | `TODO(#31)` | **`ISSUE-02` (`#31`)** — PO & Cenários *(dependência formal)* | **Gonçalo** *(Lead)* | Substituir os valores `[PROVISÓRIO]` dos cenários `QA-AVAIL-01..04` e `QA-COMPAT-01..02` na Secção 2 de `add-iteracao-2-avail-compat.md` pelos IDs e métricas oficiais acordados com o PO / equipa. | `C2` e o critério `1.2` de ARQSOFT exigem rastreabilidade das decisões ADD aos cenários de qualidade oficiais fechados na `ISSUE-02`. |
-| 2 | ~~`TODO(#34)`~~ ✅ | **`ISSUE-05` (`#34`)** — RabbitMQ & Padrão Saga | **Gonçalo** | **Feito sem esperar pela `#34` (`2026-12-29`):** as 33 *routing keys* dessa data eram iguais nos 4 serviços e foram comparadas com as ligações do *broker* do Staging; com os eventos 25 e 26 são agora 35 ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). A justificação da escolha continua a pertencer à `#34`; se ela mudar algum nome, o catálogo tem de acompanhar. | — |
-| 3 | ~~`TODO(#32)`~~ ✅ | **`ISSUE-03` (`#32`)** — ADD Iteração 1 / Vistas | **Rafael** | **Concluído (2026-12-27):** nomes de contentores, rotas do *gateway*, cenários transitados (Traefik/MongoDB/catálogo), formato dos *technical memos* e vistas UML N3 + `VA_N2_EventFlow` + `ALT_TM04_Outbox` alinhados com a Iteração 1. | — |
-
----
-
-## 3. Como fechar assim que a `#31` avançar
-
-1. Atualizar a tabela da Secção 2 em [`add-iteracao-2-avail-compat.md`](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) com os cenários definitivos da `ISSUE-02` e remover os marcadores `TODO(#31)`.
-2. Marcar o estado dos documentos como `✅ Concluído (100%)` e fechar a issue `#33`.
+| Issue | Responsável | O que faltava | Como ficou |
+|---|---|---|---|
+| **`ISSUE-02` (`#31`)** — PO e cenários | Gonçalo | Trocar os valores provisórios de `QA-AVAIL-01..04` e `QA-COMPAT-01..02` pelos da equipa | Feito: a Iteração 2 já não tem `TODO(#31)` nem `[PROVISÓRIO]`. Os valores são pressupostos do grupo, porque não há respostas do PO registadas |
+| **`ISSUE-05` (`#34`)** — RabbitMQ e Saga | Gonçalo | Confirmar nomes de eventos e filas | Feito: as 35 *routing keys* iguais nos 4 serviços e no *broker* do Staging ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). Se algum nome mudar, o catálogo tem de acompanhar |
+| **`ISSUE-03` (`#32`)** — ADD Iteração 1 | Rafael | Alinhar contentores, rotas, formato dos *technical memos* e vistas | Feito em `2026-12-27` |
+| **`ISSUE-27` (`#56`)** — campanha de disponibilidade | Rafael | Confrontar o `TM-04` com medições | Feito: a [secção 3.6 da Iteração 2](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md) usa a campanha oficial (`v1.0-frozen`) |

@@ -142,3 +142,7 @@ Um `ReaderUpdated` atrasado, entregue depois do fecho, já não reabre a cópia 
 | Leitor com 1 empréstimo ativo | `REJECTED` em 1,0 s, com o número de empréstimos no motivo |
 
 No fim, nenhuma fila nem DLQ tinha mensagens. A falha na conta e o *timeout* não foram repetidos aqui.
+
+**Com o `lms-lendings` todo em baixo (campanha oficial de disponibilidade, cenário `lendings-down`, 2 execuções):** a RF2 foi pedida já sem ele, esperou na fila e terminou 0,3 a 0,8 s depois de ele voltar, aplicada em todos os serviços ([análise](../../evaluation/availability-experiments.md)). A falta durou 40 s, menos do que os 60 s do *timeout*.
+
+**Para repetir ao vivo:** `python infra/environments/saga-demo.py staging rf2` mostra o estado em cada serviço, do pedido ao fim; `--refuse` mostra a recusa por empréstimo ativo e `--timeout` o cancelamento com um participante parado.

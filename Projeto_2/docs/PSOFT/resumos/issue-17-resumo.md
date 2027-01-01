@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46)) — `[ODSOFT] Smoke Tests (Dev/Staging) e Suite de Testes de Validação Pós-Deploy`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (`#44`), `3.8` (`#48`) e `4.2` (`#49`)  
-> **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** **~85% concluído** *(suites concluídas, executadas em Dev e Staging e ligadas à promoção da `#44`, ao Blue/Green e ao Canary; faltam os builds no Jenkins do grupo)*
+> **Data de atualização:** `2027-01-01`  
+> **Progresso atual:** ✅ **Concluído (100%)** — suites executadas em Dev, *Staging* e produção pelo Jenkins do grupo, com duas falhas a bloquear a promoção, e reutilizadas em três fluxos. A issue `#46` pode ser fechada.
 
 ---
 
@@ -21,8 +21,8 @@
 | [`../../../ci/validation/canary-validation.sh`](../../../ci/validation/canary-validation.sh) | Adaptador que o `canary.sh` (`#49`) chama por omissão: traduz as suas variáveis para argumentos da suite pós-deploy. Sem Python 3.8+ corre o `validate-release.sh`. |
 | [`../../../ci/service-pipeline.groovy`](../../../ci/service-pipeline.groovy) | Adicionados os helpers `pythonCmd()`, `withValidationCredentials()`, `_sanitizeReportName()`, `_validateInjectFailure()`, `smokeTest(Map)` e `postDeployValidation(Map)` com `hostHeader`, limpeza de relatórios antigos antes da execução e `junit` + `archiveArtifacts` dentro de `finally` (preserva evidências mesmo quando a falha bloqueia o pipeline). Nenhuma função de CI existente foi alterada. |
 | [`../../../ci/README.md`](../../../ci/README.md) | Documentada a pasta `ci/validation/` e os novos helpers Groovy. |
-| [`../../ODSOFT/pipelines/smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) | Documentação técnica completa: âmbito, separação `--gateway-url` vs. `--service-url` multi-réplica, contrato CLI/Groovy, resultados reais locais, **análise crítica** (falsos positivos/negativos, múltiplas réplicas, alternativas avaliadas, custo/manutenção) e pendência `TODO(#44)`. |
-| [`../../ODSOFT/odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) | Atualizado o mapa de artefactos, a linha `3.6` (`🟡`) e os pendentes imediatos. |
+| [`../../ODSOFT/pipelines/smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) | Documentação técnica completa: âmbito, separação `--gateway-url` vs. `--service-url` multi-réplica, contrato CLI/Groovy, resultados reais locais, **análise crítica** (falsos positivos/negativos, múltiplas réplicas, alternativas avaliadas, custo/manutenção). |
+| [`../../ODSOFT/odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) | Atualizado o mapa de artefactos, a linha `3.6` (`🟢`) e os pendentes imediatos. |
 
 ### Problemas identificados e corrigidos na revisão da Parte A
 
@@ -57,25 +57,19 @@
 | Requisito da rubrica `3.6` | Estado | Evidência / Bloqueio |
 |---|---|---|
 | Verificações essenciais automatizadas e reproduzíveis | ✅ Feito | `ci/validation/` + `21/21` auto-testes + execução real local |
-| Execução nos dois ambientes separados (**Dev** e **Staging**) | 🟡 Feita à mão ✅ / Jenkins 🔴 | Todas as réplicas dos *stacks* da `#43`, com o *commit* esperado; o pipeline da `#44` já as corre, faltam os builds no Jenkins do grupo |
-| Logs/relatórios associados à versão/commit no pipeline | 🟡 Preparado | `actuator_info` valida commit + `junit`/`archiveArtifacts` em `finally`; ligado na `#44` (Rafael), aguarda os builds no Jenkins do grupo |
-| Demonstração de falha detetada antes da progressão | 🟡 Local ✅ / CI 🔴 | Falhas controladas em `dev-up.sh`, Dev e Staging (`exit 1`) e no [ensaio da `#44`](../../ODSOFT/pipelines/evidence/promotion-rehearsal.md); falta um build bloqueado no Jenkins do grupo |
+| Execução nos dois ambientes separados (**Dev** e **Staging**) | ✅ Feito | No Jenkins do grupo, em cada promoção: `lms-books-cd` #1 com 9/9 e 13/13, `lms-authnusers-cd` #1 com 6/6 e 8/8 |
+| Logs/relatórios associados à versão/commit no pipeline | ✅ Feito | `actuator_info` valida o *commit* em cada réplica; relatórios de cada *build* em [`evidence/jenkins/`](../../ODSOFT/pipelines/evidence/jenkins/README.md) |
+| Demonstração de falha detetada antes da progressão | ✅ Feito | `lms-books-cd` #2 e #5: 13/14 em *Staging*, produção intacta; no #5, *Staging* voltou à versão anterior com 13/13 |
 | Avaliação de alternativas, limites de cobertura, fiabilidade e custo | ✅ Feito | [`smoke-and-validation.md` Secção 5](../../ODSOFT/pipelines/smoke-and-validation.md#5-análise-crítica-cobertura-riscos-alternativas-e-manutenção) |
-| Reutilização da suite pós-deploy em ≥2 fluxos (`3.1`, `3.8`, `4.2`) | ✅ **2 de 2** | Ligada ao Canary (`#49`, `canary-validation.sh`) e ao Blue/Green (`#48`, `blue-green-validation.sh` + `--expected-release` em `lms-authnusers`, `21/21` auto-testes); usada também na promoção da `#44`. Os três fluxos já foram executados: a promoção num Jenkins temporário, o Canary e o Blue/Green em Swarm local |
+| Reutilização da suite pós-deploy em ≥2 fluxos (`3.1`, `3.8`, `4.2`) | ✅ **2 de 2** | Ligada ao Canary (`#49`, `canary-validation.sh`) e ao Blue/Green (`#48`, `blue-green-validation.sh` + `--expected-release` em `lms-authnusers`, `21/21` auto-testes); usada também na promoção da `#44`. Executada nos três: a promoção no Jenkins do grupo, a campanha oficial do Canary e os ensaios do Blue/Green em Swarm local |
 
 ---
 
-## 3. O que falta para concluir a `ISSUE-17` a 100% (Parte B)
+## 3. Dependências resolvidas
 
-| # | Issue bloqueante | Responsável | O que falta |
-|---:|---|---|---|
-| 1 | ✅ **`ISSUE-14` (`#43`)** — IaC Dev/Staging/Prod (≥2 réplicas) | **Gonçalo** | Feito em `2026-12-29`: suites executadas em Dev e Staging. |
-| 2 | **`ISSUE-15` (`#44`)** — Promoção CD (Serviços A e B) | **Rafael** | ✅ `ci.smokeTest(...)` em Dev e Staging e `ci.postDeployValidation(...)` em produção [ligados](../../ODSOFT/pipelines/promotion.md) e ensaiados num Jenkins temporário. Falta arquivar no Jenkins do grupo builds de **sucesso** e de **falha induzida a bloquear progressão**. |
-| 3 | ✅ **`ISSUE-19` (`#48`) / `ISSUE-20` (`#49`)** — Blue/Green / Canary | **Daniel / Rafael** | Reutilização ligada nos 2 fluxos (`canary-validation.sh` e `blue-green-validation.sh`); as corridas do `#48` em Swarm local estão [registadas](../../ODSOFT/rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze). Falta repetir o job `lms-books-canary` (`#49`) com esta suite. |
-
----
-
-## 4. Como fechar os últimos ~15%
-
-1. Assim que os jobs da `#44` correrem no Jenkins do grupo, registar em [`smoke-and-validation.md`](../../ODSOFT/pipelines/smoke-and-validation.md) os números dos builds Jenkins (sucesso Dev+Staging e falha controlada bloqueando a progressão).
-2. Registar as corridas oficiais dos fluxos `#48`/`#49`, passar `3.6` para `🟢` em [`odsoft-documentation.md`](../../ODSOFT/odsoft-documentation.md) e marcar este resumo como `✅ Concluído (100%)`.
+| Issue | Responsável | Como ficou |
+|---|---|---|
+| **`ISSUE-14` (`#43`)** — ambientes | Gonçalo | Suites executadas em Dev e Staging, em todas as réplicas (`2026-12-29`) |
+| **`ISSUE-15` (`#44`)** — promoção | Rafael | *Builds* de sucesso e de falha no Jenkins do grupo, com os relatórios no repositório ([smoke-and-validation, secção 6](../../ODSOFT/pipelines/smoke-and-validation.md#6-execução-no-pipeline-jenkins-do-grupo)) |
+| **`ISSUE-20` (`#49`)** — Canary | Rafael | As 9 execuções oficiais (`v1.0-frozen`) usaram esta suite |
+| **`ISSUE-19` (`#48`)** — Blue/Green | Daniel | Usada nos ensaios em Swarm local. O *build* no Jenkins e a campanha oficial são trabalho da `#48` |

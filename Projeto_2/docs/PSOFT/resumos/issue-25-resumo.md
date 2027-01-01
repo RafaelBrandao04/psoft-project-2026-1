@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) — `[AMBOS] Campanha de Carga em Staging e Avaliação Comparativa Monólito (P1) vs. Microserviços (P2)`  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
-> **Data de atualização:** `2026-12-31`  
-> **Progresso atual:** 🟢 **Campanha oficial feita** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. Falta a revisão do Rafael e do Gonçalo.
+> **Data de atualização:** `2027-01-01`  
+> **Progresso atual:** 🟢 **Campanha oficial feita** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. O Rafael já reviu com estes dados as decisões de que é autor (`TM-01` e `TM-02`); falta a revisão do Gonçalo.
 
 ---
 

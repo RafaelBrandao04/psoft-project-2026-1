@@ -205,6 +205,27 @@ O bloqueio funciona num *branch* novo porque o *pact* já tinha sido verificado 
 
 **Ordem num Broker vazio:** o único consumidor do `lms-authnusers` é o `lms-readers`. Enquanto este não publicar, a etapa `Contracts` do `lms-authnusers` falha com `NoPactsFoundException`, como aconteceu na primeira tentativa. A ordem que resulta é `lms-books`, `lms-lendings`, `lms-readers`, `lms-authnusers` e, de novo, `lms-books` e `lms-lendings`, para verificarem os *pacts* publicados depois deles.
 
+### 4.6 Recusa Verdadeira do `can-i-deploy` na Promoção (`2026-12-30`)
+
+As falhas das secções 4.4 e 4.5 foram provocadas. Esta não: aconteceu na promoção automática do `lms-books`, no Jenkins do Rafael ([promotion](promotion.md#4-resultados), *builds* do `lms-books-cd`).
+
+| Passo | O que aconteceu | Registo |
+|---|---|---|
+| Causa | O `lms-books` `2976eaf` passou a exigir o `occurredAt` do `LendingCreated`. O `lms-lendings` instalado (`37c7cdf`) já o envia, mas nunca tinha verificado esse contrato | — |
+| Recusa | O CI passou, e o `lms-books-cd` #6 parou em Dev antes de instalar: `lms-books → lms-lendings` sem resultado, as outras 9 relações verificadas. O #7, igual, deu o mesmo | [#6](evidence/jenkins/lms-books-cd-6/promotion.md) |
+| Correção | Atualizar primeiro o fornecedor: `lms-lendings` novo em produção | [`lms-environments` #3](evidence/jenkins/lms-environments-3/console.txt) |
+| Repetição | A mesma imagem do `lms-books` foi aceite nos três ambientes (`lms-books-cd` #8) | [#8](evidence/jenkins/lms-books-cd-8/promotion.md) |
+
+```text
+Computer says no ¯\_(ツ)_/¯
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+lms-books       | 2976eaf... | lms-lendings    | ???        | ???      |
+```
+
+- **O *gate* recusa o que não está provado, e não só o que está errado.** As duas versões eram de facto compatíveis. O custo foi uma promoção adiada; o erro contrário teria chegado a produção.
+- **Publicar um fornecedor novo no CI não chega:** a comparação é com a versão instalada em cada ambiente.
+- **Regra de ordem:** quando um consumidor passa a exigir mais, o fornecedor é instalado primeiro.
+
 ---
 
 ## 5. Análise Crítica (Abrangência, Evolução, Limitações e Melhorias)
@@ -220,7 +241,7 @@ O bloqueio funciona num *branch* novo porque o *pact* já tinha sido verificado 
 3. **Acoplamento ao texto da descrição da interação:** a correspondência por `"a(n) <eventType> event"` exige disciplina entre equipas; um erro tipográfico na descrição faz o consumidor publicar um *pact* que nunca casa com o método `@PactVerifyProvider`.
 
 ### 5.3 Melhorias Fundamentadas
-1. **Webhooks no Pact Broker:** configurar um *webhook* `contract_requiring_verification_published` para disparar automaticamente o job CI do fornecedor quando um consumidor altera um *pact*, reduzindo o tempo até à atualização da matriz de `can-i-deploy`.
-2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** feito em [promotion](promotion.md), antes e depois de cada *deploy* em `development → staging → production`. No ensaio, o *gate* recusou o `lms-authnusers` `c0c29b8` porque nenhuma versão publicada do `lms-readers` emitia ainda `ReaderClosureCancelled`; os *builds* de CI com a RF2 (`#38`) resolvem-no.
+1. **Webhooks no Pact Broker:** configurar um *webhook* `contract_requiring_verification_published` para disparar automaticamente o job CI do fornecedor quando um consumidor altera um *pact*, reduzindo o tempo até à atualização da matriz de `can-i-deploy`. Podia ter evitado a recusa da secção 4.6: o evento pede a verificação também às versões instaladas, e não só à `main`.
+2. **Ligar `can-i-deploy` e `record-deployment` aos pipelines de CD (`#44`):** feito em [promotion](promotion.md), antes e depois de cada *deploy* em `development → staging → production`. No ensaio, o *gate* recusou o `lms-authnusers` `c0c29b8` porque nenhuma versão publicada do `lms-readers` emitia ainda `ReaderClosureCancelled`; os *builds* de CI com a RF2 (`#38`) resolveram-no. Em uso real já recusou uma versão do `lms-books` ([secção 4.6](#46-recusa-verdadeira-do-can-i-deploy-na-promoção-2026-12-30)).
 3. **Contrato para o conteúdo do JWT:** o *pact* REST garante que o login devolve um *token* com a forma de um JWT, mas não que traz o *claim* `roles` que o `lms-readers` lê, porque o conteúdo vai codificado. Hoje só os testes de cada serviço o cobrem.
-4. **Esvaziar `PACT_CAN_I_DEPLOY_IGNORE`:** os contratos do `lms-lendings` já estão verificados na CI (secção 4.5); a lista fica vazia assim que ele estiver instalado no ambiente de destino.
+4. **Esvaziar `PACT_CAN_I_DEPLOY_IGNORE`:** feito. Com os quatro serviços instalados, a promoção corre o `can-i-deploy` sem ignorar nenhum (`lms-books-cd` #6 e #8).

@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46))  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (*Deployment automático Serviço A*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
-> **Estado atual:** 🟡 **Suites concluídas e executadas nos ambientes separados Dev e Staging** da `#43`, com falhas controladas a bloquear (secção 4). Usadas pelo Canary (`#49`), pelo Blue/Green (`#48`) e pela [promoção](promotion.md) da `#44`, no Jenkins do grupo (`lms-books-cd` #1 e `lms-authnusers-cd` #1). No `lms-books-cd` #2, um teste falhado em *Staging* bloqueou a produção.
+> **Estado atual:** 🟢 **Concluído (`2027-01-01`).** As suites correm no Jenkins do grupo em cada [promoção](promotion.md) (`#44`), em Dev, *Staging* e produção, e já bloquearam duas versões em *Staging* (secção 6). São usadas também pelo Canary (`#49`) e pelo Blue/Green (`#48`).
 
 ---
 
@@ -216,7 +216,7 @@ Depois destas execuções, o `replica-probe.sh` passou a falhar se alguma répli
 
 Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer eyJ` nos ficheiros XML/JSON → **0 ocorrências** (`NO_SECRETS_IN_REPORTS`).
 
-*(Estas execuções foram lançadas à mão. **Não substituem** a execução no pipeline exigida pela rubrica `3.6`, em que a falha tem de travar a promoção: pendente abaixo.)*
+*(Estas execuções foram lançadas à mão. As do pipeline, em que a falha trava a promoção, estão na secção 6.)*
 
 ---
 
@@ -256,8 +256,17 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 
 ---
 
-## 6. Pendências para fechar a `ISSUE-17` a 100% (Parte B)
+## 6. Execução no Pipeline (Jenkins do grupo)
 
-- ✅ **`#43` (`ISSUE-14`, Gonçalo):** `smoke_test.py` e `post_deploy_validation.py` executados nos ambientes Dev e Staging, em todas as réplicas (secção 4).
-- **`#44` (`ISSUE-15`, Rafael):** `ci.smokeTest` em Dev e *Staging* e `ci.postDeployValidation` em produção já estão ligados à [promoção](promotion.md), com falha induzida a bloquear a progressão, num Jenkins temporário. No Jenkins do grupo, o `lms-books-cd` #1 passou 9/9 em Dev, 13/13 em *Staging* e 19/19 em produção, e o `lms-authnusers-cd` #1 6/6, 8/8 e 13/13. No `lms-books-cd` #2, a falha controlada (13/14 em *Staging*) bloqueou a produção.
-- **`TODO(#48/#49)`:** a suite já foi usada em três fluxos executados: a promoção (`#44`), o Canary (`#49`) e o [Blue/Green](../rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze) (`#48`), os dois últimos em Swarm local. No Jenkins, falta correr o job do Blue/Green e repetir o do Canary, porque os *builds* #1 a #4 correram com o `validate-release.sh`.
+| *Build* | Dev | *Staging* | Produção | Resultado |
+|---|---:|---:|---:|---|
+| [`lms-books-cd` #1](evidence/jenkins/lms-books-cd-1/) | 9/9 | 13/13 | 19/19 | Promovido |
+| [`lms-authnusers-cd` #1](evidence/jenkins/lms-authnusers-cd-1/) | 6/6 | 8/8 | 13/13 | Promovido, com aprovação manual |
+| [`lms-books-cd` #2](evidence/jenkins/lms-books-cd-2/) | 9/9 | **13/14** | — | Falha induzida: produção bloqueada |
+| [`lms-books-cd` #5](evidence/jenkins/lms-books-cd-5/) | 9/9 | **13/14** | — | Falha induzida: produção bloqueada, e *Staging* reposto na versão anterior e validado com 13/13 |
+
+A validação pós-deploy é usada em três fluxos:
+
+- **Promoção (`#44`):** verifica a produção depois de cada *deploy*.
+- **Canary (`#49`):** decidiu as 9 execuções oficiais da [campanha](../rollout-release/canary-rollout.md#3-resultados), com a `v1.0-frozen`: as 3 falhas induzidas foram revogadas a 10 %. Os *builds* #1 a #4 do `lms-books-canary` são anteriores e usaram o `validate-release.sh`.
+- **Blue/Green (`#48`):** valida a cor nova antes da troca, em [Swarm local](../rollout-release/blue-green-rollout.md#52-execuções-medidas-em-docker-swarm-preliminares-v010-pre-freeze). O *build* no Jenkins e a campanha oficial pertencem à `#48`.
