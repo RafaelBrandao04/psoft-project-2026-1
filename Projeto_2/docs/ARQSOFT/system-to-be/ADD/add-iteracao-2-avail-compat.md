@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-04` ([#33](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/33)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Daniel Silva (`1231046`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Database-per-Service**, **Transactional Outbox**, **Domain Events**)  
-> **Estado:** 🟡 **Desenho fechado e alinhado com a Iteração 1 (`#32`) e com a notação das vistas das aulas** — valores dos cenários fechados na [`#31`](../quality-scenarios.md) como pressupostos do grupo.
+> **Estado:** 🟢 **Implementada (`#37`, `#38`) e revista com as medições oficiais** ([secção 3.6](#36-o-que-as-medições-da-56-disseram-destas-decisões)) — valores dos cenários fechados na [`#31`](../quality-scenarios.md) como pressupostos do grupo.
 
 ---
 

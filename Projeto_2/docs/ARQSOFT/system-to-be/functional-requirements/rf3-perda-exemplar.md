@@ -90,7 +90,7 @@ Mesmo estilo da [RF1](rf1-consolidacao-genero.md). Fontes PlantUML em [`Vista Pr
 
 O serviço completo passa com 103 testes unitários e 36 de integração, 215 de 220 mutantes mortos (98%) no PIT e zero avisos do SpotBugs.
 
-**Contratos CDC** (2026-12-28): os *pacts* que `lms-books` e `lms-readers` têm com `lms-lendings` (incluindo `BookCopyLossReported` e `BookCopyLossCancelled`) e os que `lms-lendings` tem com eles (`BookCopyMarkedLost`, `BookCopyMarkLostFailed`, `ReaderBlocked`, `ReaderBlockFailed`) foram verificados nos dois sentidos a partir dos ficheiros gerados pelos testes. Falta a verificação pelo Pact Broker na etapa `Contracts` do Jenkins.
+**Contratos CDC** (2026-12-28): os *pacts* que `lms-books` e `lms-readers` têm com `lms-lendings` (incluindo `BookCopyLossReported` e `BookCopyLossCancelled`) e os que `lms-lendings` tem com eles (`BookCopyMarkedLost`, `BookCopyMarkLostFailed`, `ReaderBlocked`, `ReaderBlockFailed`) foram verificados nos dois sentidos a partir dos ficheiros gerados pelos testes. Desde `2026-12-30` são verificados pelo Pact Broker na etapa `Contracts` do Jenkins ([cdc-contracts](../../../ODSOFT/pipelines/cdc-contracts.md)).
 
 **Execução real** (2026-12-28: 2 réplicas `lms-lendings` na mesma BD, `lms-books`, `lms-readers`, `lms-authnusers`, RabbitMQ, PostgreSQL; sem *gateway*, monólito nem lado *query*):
 

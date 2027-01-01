@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-03` ([#32](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/32)) · **Cadeira:** ARQSOFT (Projeto 2)  
 > **Autor:** Rafael Brandão (`1220879`)  
 > **Critérios da Grelha P2:** `1.1` Alinhamento de Negócio & Migração · `1.2` ADD, Modelos Visuais & Alternativas · `1.3` Adoção de Padrões de Microserviços (**Strangler Fig**, **CQRS**, **Polyglot Persistence**)  
-> **Estado:** 🟡 Implementada (`#35`, `#36`) e revista com as medições preliminares ([secção 3.7](#37-o-que-as-medições-disseram-destas-decisões)). Falta a medição oficial de carga (`#54`). Os valores dos cenários são pressupostos do grupo, justificados na [`#31`](../quality-scenarios.md).
+> **Estado:** 🟢 Implementada (`#35`, `#36`) e revista com as medições oficiais ([secção 3.7](#37-o-que-as-medições-disseram-destas-decisões)). Os valores dos cenários são pressupostos do grupo, justificados na [`#31`](../quality-scenarios.md).
 
 Esta iteração é a primeira das três do P2: decompõe o sistema e fixa a fronteira externa. A [Iteração 2](add-iteracao-2-avail-compat.md) (Daniel) trata disponibilidade e compatibilidade; a Iteração 3 (`ISSUE-05`, Gonçalo) trata elasticidade, messaging e o padrão comum das Sagas.
 

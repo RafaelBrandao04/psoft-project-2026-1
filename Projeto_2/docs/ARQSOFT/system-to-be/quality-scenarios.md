@@ -74,7 +74,7 @@ As condições dos ensaios estão nos [cenários de avaliação operacional](../
 | ASR | Cenários | Especificação | Avaliação |
 |---|---|---|---|
 | `ASR-PERF` | `QA-PERF-01..03` | [Iteração 1](ADD/add-iteracao-1-perf-apiled.md#2-drivers-e-cenários-de-qualidade-asr-perf-e-asr-api-led) | `EXP-PERF-01` (`#54`) |
-| `ASR-API-LED` | `QA-API-01..03` | [Iteração 1](ADD/add-iteracao-1-perf-apiled.md#2-drivers-e-cenários-de-qualidade-asr-perf-e-asr-api-led) | Inspeção das rotas e das Sagas |
+| `ASR-API-LED` | `QA-API-01..03` | [Iteração 1](ADD/add-iteracao-1-perf-apiled.md#2-drivers-e-cenários-de-qualidade-asr-perf-e-asr-api-led) | [Coleção Postman do P1](../../../campaigns/compatibility/results/20261230-192520_p1-collection/summary.md) nos dois sistemas; inspeção das rotas e das Sagas |
 | `ASR-AVAIL` | `QA-AVAIL-01..04` | [Iteração 2](ADD/add-iteracao-2-avail-compat.md#2-drivers-arquiteturais-e-cenários-de-qualidade-asr-avail-e-asr-compat) | `EXP-AVAIL-01..03` (`#56`) |
 | `ASR-COMPAT` | `QA-COMPAT-01..02` | [Iteração 2](ADD/add-iteracao-2-avail-compat.md#2-drivers-arquiteturais-e-cenários-de-qualidade-asr-avail-e-asr-compat) | `EXP-COMPAT-01` (`#41`) |
 | `ASR-ELAST` | `QA-ELAST-01..03` | Secção 4 | `EXP-ELAST-01` (`#55`) |

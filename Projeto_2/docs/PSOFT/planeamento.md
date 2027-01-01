@@ -696,10 +696,10 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Critérios / ASRs:** `ARQSOFT 1.1–1.3, 2.1–2.4` + `C1`
 - **Dependências:** `ISSUE-03` a `ISSUE-12`, `ISSUE-25` a `ISSUE-27`
 - **Tarefas:**
-  - [ ] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais). *(índice e [matriz](../ARQSOFT/arqsoft-documentation.md#4-matriz-de-rastreabilidade) completos; atualizar com as medições oficiais)*
-  - [ ] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(Iterações 1 e 3 [revistas](../ARQSOFT/evaluation/add-review.md); a disponibilidade foi revista na `#56`, com o `QA-AVAIL-03` medido a `2026-12-30`; `TM-01` e `TM-02` revistos com a carga oficial a `2026-12-31` e confirmados pelo Rafael; falta voltar à disponibilidade com a campanha oficial da `#56`)*
-  - [x] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT. *([registo](../ARQSOFT/evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1); a atualizar com o protocolo congelado)*
-  - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT.
+  - [x] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais). *(índice e [matriz](../ARQSOFT/arqsoft-documentation.md#4-matriz-de-rastreabilidade) completos e atualizados com as medições oficiais a `2027-01-01`)*
+  - [x] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(as três iterações [revistas](../ARQSOFT/evaluation/add-review.md) com as campanhas oficiais da `#54`, `#55` e `#56`)*
+  - [x] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT. *([registo](../ARQSOFT/evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1))*
+  - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT. *([guião](ensaio-defesa-arqsoft.md) pronto; falta o ensaio com os três)*
 - **Critérios de Aceitação (Nível 5):** Documentação coerente 100% alinhada com o código e resultados; zero contradições entre diagramas, ADRs e implementação.
 
 #### `ISSUE-30` ([#59](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/59)) `[ODSOFT]` — Consolidação da Documentação ODSOFT, Índice de Evidências da Grelha P2 e Interpretação Operacional

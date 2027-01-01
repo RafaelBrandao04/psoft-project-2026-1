@@ -1,6 +1,6 @@
 # Ensaio da defesa ODSOFT
 
-**Para:** Daniel, Rafael e Gonçalo · **Issue:** [`#59`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/59) (`ISSUE-30`) · **Duração:** cerca de 1 h 15 min
+**Para:** Daniel, Rafael e Gonçalo · **Issue:** [`#59`](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/59) (`ISSUE-30`) · **Duração:** cerca de 1 h 15 min · **Ver também:** [ensaio de ARQSOFT](ensaio-defesa-arqsoft.md)
 
 A grelha avalia cada um pelo que demonstra, e um bom artefacto não compensa uma explicação que falte. O ensaio serve para confirmar que cada um mostra e explica os seus fluxos **sem ajuda dos outros**.
 

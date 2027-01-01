@@ -13,6 +13,7 @@ Cada ambiente é um *stack* Docker Swarm criado do zero com um comando, a partir
 | [`verify.sh`](../../../infra/environments/verify.sh) | Compara um ambiente em execução com o que o código declara |
 | [`secrets-check.sh`](../../../infra/environments/secrets-check.sh) | Procura segredos no repositório, nas definições dos contentores e nos logs |
 | [`messaging-check.sh`](../../../infra/environments/messaging-check.sh) | Avisa quando há eventos presos nas filas ou na Outbox ([secção 4.1](#41-alertas-de-eventos-presos)) |
+| [`saga-demo.py`](../../../infra/environments/saga-demo.py) | Mostra uma Saga (RF1, RF2 ou RF3) ao vivo, com o estado em cada serviço. Cria dados, por isso recusa a produção |
 | [`replica-probe.sh`](../../../infra/environments/replica-probe.sh) | Dá a cada réplica uma porta em `127.0.0.1`, para as suites de validação (`#46`) e a telemetria das campanhas (`#47`, `#52`) |
 | [`gateway-fallback.yml`](../../../infra/environments/gateway-fallback.yml) | Um serviço sem nenhuma réplica responde `503`, e não `404` |
 | [`stack.staging.yml`](../../../infra/environments/stack.staging.yml) | Só em *staging*: rota do Swagger do `lms-authnusers`, que o aprovador abre na [promoção](../pipelines/promotion.md) |

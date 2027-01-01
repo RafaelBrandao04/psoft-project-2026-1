@@ -73,8 +73,8 @@ Diagramas de sequência por nível e de estados, no estilo das Sagas coreografad
 
 - **Janela visível em `lms-readers`:** os interesses mudam no passo 2, antes de a Saga terminar. Se a Saga for cancelada, ficam mudados até à compensação (segundos). Torná-los também `PENDING` exigiria alterar o modelo de leitores do `#37`.
 - **Granularidade do *timeout*:** o cancelamento acontece até 5 s depois do prazo (intervalo do *scheduler*).
-- **Catálogo do lado *query* (`TM-01`):** o evento `GenreConsolidated` já é publicado para a futura projeção (`#35`); até ela existir, as leituras vêm do lado *command*.
-- **Réplicas com BD própria:** o `lms-books` fornecido usava uma BD por instância (B6 da [ADD Iteração 1](../ADD/add-iteracao-1-perf-apiled.md)). Com BD separadas, a resposta de `lms-readers` podia chegar a uma réplica que não conhecia a Saga. O ambiente local passou a usar a mesma BD nas duas réplicas.
+- **Catálogo do lado *query* (`TM-01`):** muda com o evento `GenreConsolidated`, depois de a Saga terminar. Até o MongoDB o aplicar, uma leitura ainda pode devolver o género antigo.
+- **Réplicas com BD própria:** o `lms-books` fornecido usava uma BD por instância (B6 da [ADD Iteração 1](../ADD/add-iteracao-1-perf-apiled.md)). Com BD separadas, a resposta de `lms-readers` podia chegar a uma réplica que não conhecia a Saga. Resolvido: em todos os ambientes, as réplicas do serviço partilham a BD dele.
 
 ## 7. Evidência
 
