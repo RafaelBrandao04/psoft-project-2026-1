@@ -1,0 +1,82 @@
+{
+  "timestamp_utc": "2027-01-01T18:24:23Z",
+  "policy_version": "1.0",
+  "protocol_version": "v1.0-frozen",
+  "environment": "staging",
+  "stack": "lms-staging",
+  "service": "authnusers",
+  "service_selection_reason": "gargalo selecionado por maior CPU média (authnusers: 32.46%)",
+  "input_mode": "run_dir",
+  "sources": [
+    "campaigns\\load\\results\\20261230-234758_staging-peak_r1",
+    "campaigns\\load\\results\\20261230-234758_staging-peak_r2",
+    "campaigns\\load\\results\\20261230-234758_staging-peak_r3"
+  ],
+  "window_s": null,
+  "samples_in_window": 3,
+  "action": "hold",
+  "candidate_action": "hold",
+  "current_replicas": 2,
+  "replicas_source": "telemetry",
+  "target_replicas": 2,
+  "min_replicas": 2,
+  "max_replicas": 4,
+  "max_extra_replicas": 2,
+  "clamped": false,
+  "blocked_by": null,
+  "cooldown_active": false,
+  "cooldown_remaining_s": 0.0,
+  "observed_metrics": {
+    "latency_p95_ms": 116.95,
+    "latency_p99_ms": 189.006,
+    "throughput_rps": 59.919,
+    "error_rate_pct": 0.0,
+    "dropped_iterations": 0,
+    "service_cpu_avg_pct": 32.459,
+    "service_cpu_p95_pct": 49.389,
+    "service_mem_avg_mib": 333.67,
+    "host_cpu_avg_pct": null
+  },
+  "all_service_cpu_avg_pct": {
+    "authnusers": 32.459,
+    "books-command": 4.456,
+    "books-query": 13.148,
+    "gateway": 8.844,
+    "lendings": 3.346,
+    "readers": 2.14
+  },
+  "operation_p95_ms": {
+    "op_get_author_ms": 17.47,
+    "op_get_book_ms": 18.79,
+    "op_login_ms": 240.05,
+    "op_search_books_ms": 19.02,
+    "op_write_book_ms": 61.45
+  },
+  "thresholds": {
+    "scale_up": {
+      "logic": "OR",
+      "step": 2,
+      "cooldown_s": 60,
+      "cooldown_from": "ready",
+      "consecutive_breaches": 2,
+      "latency_p95_ms_gt": 300.0,
+      "cpu_avg_pct_gt": 70.0,
+      "error_rate_pct_gt": 1.0,
+      "dropped_iterations_gt": 0,
+      "host_cpu_avg_pct_max": 75.0
+    },
+    "scale_down": {
+      "logic": "AND",
+      "step": 2,
+      "cooldown_s": 120,
+      "cooldown_from": "decision",
+      "consecutive_breaches": 3,
+      "latency_p95_ms_lt": 180.0,
+      "cpu_avg_pct_lt": 30.0,
+      "error_rate_pct_lte": 0.2,
+      "dropped_iterations_eq": 0
+    }
+  },
+  "reason": "hold: métricas dentro da banda morta de histerese",
+  "warnings": []
+}

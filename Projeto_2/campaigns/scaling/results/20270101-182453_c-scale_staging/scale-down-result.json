@@ -1,0 +1,29 @@
+{
+  "status": "applied",
+  "dry_run": false,
+  "environment": "staging",
+  "stack": "lms-staging",
+  "service": "authnusers",
+  "swarm_service": "lms-staging_authnusers",
+  "microservice": "lms-authnusers",
+  "direction": "scale_down",
+  "decision_action": "manual",
+  "reason": "pedido explícito via CLI",
+  "bounds": {
+    "min_replicas": 2,
+    "max_replicas": 4
+  },
+  "target_replicas": 2,
+  "replicas_before": {
+    "running": 4,
+    "desired": 4
+  },
+  "replicas_after": {
+    "running": 2,
+    "desired": 2
+  },
+  "duration_s": 16,
+  "started_utc": "2027-01-01T18:49:51Z",
+  "finished_utc": "2027-01-01T18:50:15Z",
+  "probes_status": "passed"
+}
