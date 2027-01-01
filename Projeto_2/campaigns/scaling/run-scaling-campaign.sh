@@ -60,7 +60,7 @@ Opções:
   --service <nome|auto>         Serviço escalável ou 'auto' [default: auto]
   --baseline-dirs <d1,d2,...>   Pastas existentes da ISSUE-25 (opcional; se omitido corre run-load.sh)
   --policy <path>               Caminho para policy.json [default: infra/scaling/policy.json]
-  --target-replicas <N>         Override opcional do número alvo de réplicas no scale-up
+  --target-replicas <N>         Mede com N réplicas mesmo que a política decida hold (a decisão fica registada)
   --repetitions <n>             Número de repetições por configuração [default: 3]
   --cooldown <seg>              Pausa sem tráfego entre repetições [default: 30]
   --rate <rps>                  Taxa de carga de pico (>Y) [default: 60]
@@ -142,9 +142,28 @@ fi
 RESOLVED_TARGET="${TARGET_REPLICAS_OVERRIDE:-$MAX_REPLICAS}"
 RESOLVED_SERVICE="$([[ "$SERVICE" == "auto" ]] && echo "$DEFAULT_SVC" || echo "$SERVICE")"
 SCALED_UP_PENDING_RESTORE=false
+HOST_PID=""
+HOST_STOP_FILE=""
+
+# CPU total da máquina durante cada medição: a política só deixa subir com folga no host
+start_host_cpu() {
+  HOST_STOP_FILE="$1/.stop-host-cpu"
+  rm -f "$HOST_STOP_FILE"
+  "${PYTHON_CMD[@]}" "$CAMPAIGNS_DIR/elasticity/host_cpu.py" "$1/host-cpu.csv" "$HOST_STOP_FILE" &
+  HOST_PID=$!
+}
+
+stop_host_cpu() {
+  [[ -n "$HOST_PID" ]] || return 0
+  touch "$HOST_STOP_FILE"
+  wait "$HOST_PID" || echo "Aviso: o registo da CPU do host terminou com erro." >&2
+  rm -f "$HOST_STOP_FILE"
+  HOST_PID=""
+}
 
 on_exit() {
   local rc=$?
+  stop_host_cpu
   if (( rc != 0 )) && [[ "$SCALED_UP_PENDING_RESTORE" == true ]]; then
     echo "AVISO: campanha terminou com erro (exit=$rc) após scale-up. Repor manualmente:" >&2
     echo "  $SCALING_DIR/scale-service.sh --env $ENV_NAME --service $RESOLVED_SERVICE --replicas $MIN_REPLICAS --policy $POLICY_PATH" >&2
@@ -174,6 +193,10 @@ run_load_group() {
     run_dir="$CAMPAIGN_DIR/${out_prefix}_r${r}"
     out_arr_ref+=("$run_dir")
     echo "=== [C-SCALE] Fase=${label} | Repetição=${r}/${REPETITIONS} ==="
+    if [[ "$DRY_RUN" == false ]]; then
+      mkdir -p "$run_dir"
+      start_host_cpu "$run_dir"
+    fi
     "$LOAD_DIR/run-load.sh" \
       --target staging \
       --env "$ENV_NAME" \
@@ -190,6 +213,7 @@ run_load_group() {
       --author "$AUTHOR" \
       --output-dir "$run_dir" \
       ${LOAD_EXTRA[@]+"${LOAD_EXTRA[@]}"}
+    stop_host_cpu
 
     if [[ "$DRY_RUN" == false && "$COOLDOWN_S" -gt 0 ]]; then
       echo "    Cool-down ${COOLDOWN_S}s..."
@@ -239,6 +263,7 @@ d = json.loads(open(sys.argv[1], encoding="utf-8").read())
 print(d.get("service", ""))
 print(d.get("target_replicas", ""))
 print(d.get("action", ""))
+print((d.get("reason", "") or "").replace("\n", " "))
 PY
 )"
   mapfile -t dec_lines <<< "$PARSED_DEC"
@@ -250,10 +275,12 @@ PY
   else
     RESOLVED_TARGET="$DEC_TARGET"
   fi
-  echo "[C-SCALE] Decisão: action=$DEC_ACTION service=$RESOLVED_SERVICE target=$RESOLVED_TARGET"
+  echo "[C-SCALE] Decisão: action=$DEC_ACTION service=$RESOLVED_SERVICE target=$DEC_TARGET | ${dec_lines[3]:-}"
   if [[ "$DEC_ACTION" != "scale_up" && -z "$TARGET_REPLICAS_OVERRIDE" ]]; then
     echo "[C-SCALE] Aviso: política devolveu '$DEC_ACTION' (sem --target-replicas override). A campanha regista hold e termina sem escalar."
     exit 0
+  elif [[ "$DEC_ACTION" != "scale_up" ]]; then
+    echo "[C-SCALE] Escala pedida por --target-replicas ($RESOLVED_TARGET) contra a decisão '$DEC_ACTION' da política, que fica registada em scaling-decision.json."
   fi
 fi
 

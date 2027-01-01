@@ -8,6 +8,9 @@ Suporta dois modos de entrada:
   2) Janela deslizante (`--metrics-csv <csv> --window-s 30`): analisa as amostras mais
      recentes de `container-metrics.csv` para integração com `autoscale-loop.sh` (`ISSUE-26`).
 
+Nos dois modos, um `host-cpu.csv` na mesma pasta (campaigns/elasticity/host_cpu.py) dá a CPU total da máquina, que
+pode recusar a subida: num só nó, réplicas novas num host sem folga tiram CPU às que já lá estão.
+
 Nunca grava nem imprime segredos, credenciais ou tokens JWT.
 """
 
@@ -19,7 +22,7 @@ import json
 import statistics
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -102,6 +105,38 @@ def _match_service_for_container(container_name: str, stack: str, scalable: list
     return None
 
 
+def _instant(text: Any) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(text).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _host_cpu_avg(host_csv: Path, start: datetime | None, end: datetime | None) -> float | None:
+    """CPU média do host entre dois instantes. None se não houver amostras: um coletor parado não conta como folga."""
+    if not host_csv.is_file():
+        return None
+    values: list[float] = []
+    with host_csv.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            when, value = _instant(row.get("timestamp_utc")), _safe_float(row.get("host_cpu_pct"))
+            if when is None or value is None:
+                continue
+            if (start is None or when >= start) and (end is None or when <= end):
+                values.append(value)
+    return round(float(statistics.fmean(values)), 3) if values else None
+
+
+def _measured_interval(run_dir: Path) -> tuple[datetime | None, datetime | None]:
+    """Primeira e última amostra de container-metrics.csv: a janela de medição, sem o warm-up."""
+    metrics = run_dir / "container-metrics.csv"
+    if not metrics.is_file():
+        return None, None
+    with metrics.open("r", encoding="utf-8", newline="") as fh:
+        instants = [t for row in csv.DictReader(fh) if (t := _instant(row.get("timestamp_utc"))) is not None]
+    return (min(instants), max(instants)) if instants else (None, None)
+
+
 def _extract_from_run_dirs(
     run_dirs: list[Path],
     stack: str,
@@ -119,6 +154,7 @@ def _extract_from_run_dirs(
     service_mem_samples: dict[str, list[float]] = {}
     service_replicas: dict[str, list[float]] = {}
     op_p95_samples: dict[str, list[float]] = {}
+    host_cpu_vals: list[float] = []
     sources_used: list[str] = []
 
     for rdir in run_dirs:
@@ -186,6 +222,10 @@ def _extract_from_run_dirs(
                 if svc and des is not None:
                     service_replicas.setdefault(svc, []).append(des)
 
+        host_cpu = _host_cpu_avg(rdir / "host-cpu.csv", *_measured_interval(rdir))
+        if host_cpu is not None:
+            host_cpu_vals.append(host_cpu)
+
         ops_path = rdir / "operations-summary.json"
         if ops_path.is_file():
             ops_payload = json.loads(ops_path.read_text(encoding="utf-8"))
@@ -218,6 +258,7 @@ def _extract_from_run_dirs(
         "service_cpu_p95_pct": service_cpu_p95,
         "service_mem_avg_mib": service_mem_avg,
         "operation_p95_ms": op_p95_medians,
+        "host_cpu_avg_pct": _median_or_none(host_cpu_vals),
         "inferred_replicas": inferred_replicas,
     }
 
@@ -227,6 +268,7 @@ def _extract_from_metrics_csv(
     stack: str,
     scalable: list[str],
     window_s: float,
+    host_cpu_csv: Path | None = None,
 ) -> dict[str, Any]:
     if not csv_path.is_file():
         raise FileNotFoundError(f"Ficheiro container-metrics.csv não encontrado: {csv_path}")
@@ -306,6 +348,14 @@ def _extract_from_metrics_csv(
     if probe_total > 0:
         error_rate_pct = round(probe_errors / probe_total * 100.0, 3)
 
+    instants = [t for r in rows if (t := _instant(r.get("timestamp_utc"))) is not None]
+    host_cpu = None
+    if instants:
+        end = max(instants)
+        host_cpu = _host_cpu_avg(
+            host_cpu_csv or csv_path.parent / "host-cpu.csv", end - timedelta(seconds=max(0.0, window_s)), end
+        )
+
     return {
         "mode": "metrics_csv",
         "sources": [str(csv_path)],
@@ -322,6 +372,7 @@ def _extract_from_metrics_csv(
         "service_cpu_p95_pct": service_cpu_p95,
         "service_mem_avg_mib": service_mem_avg,
         "operation_p95_ms": {},
+        "host_cpu_avg_pct": host_cpu,
         "inferred_replicas": inferred_replicas,
     }
 
@@ -344,6 +395,30 @@ def _scale_up_reasons(service: str, extracted: dict[str, Any], up_rule: dict[str
     return reasons
 
 
+def _extra_replicas(replicas: dict[str, Any], min_replicas: int) -> int:
+    """Réplicas acima do mínimo, somadas por todos os serviços escaláveis."""
+    return sum(max(0, int(n) - min_replicas) for n in replicas.values() if n is not None)
+
+
+def _scale_up_block(
+    service: str, current_replicas: int, extracted: dict[str, Any], policy: dict[str, Any], env_cfg: dict[str, Any]
+) -> tuple[str | None, str, int | None]:
+    """O que impede reforçar o serviço: (regra, explicação, réplicas que ainda cabem no ambiente)."""
+    host_cpu = extracted.get("host_cpu_avg_pct")
+    host_max = _safe_float(policy["rules"]["scale_up"].get("host_cpu_avg_pct_max"))
+    if host_cpu is not None and host_max is not None and host_cpu > host_max:
+        return "host_cpu", f"CPU do host={host_cpu:.2f}% > {host_max:.2f}%; réplicas novas tirariam CPU às atuais", None
+    limit = env_cfg.get("max_extra_replicas")
+    if limit is None:
+        return None, "", None
+    replicas = {**(extracted.get("inferred_replicas") or {}), service: current_replicas}
+    extra = _extra_replicas(replicas, int(env_cfg["min_replicas"]))
+    room = int(limit) - extra
+    if room <= 0:
+        return "max_extra_replicas", f"o ambiente já tem {extra} réplicas acima do mínimo (máximo {int(limit)})", 0
+    return None, "", room
+
+
 def _select_target_service(
     requested_service: str,
     extracted: dict[str, Any],
@@ -360,14 +435,18 @@ def _select_target_service(
         best_svc, best_cpu = max(valid_cpus, key=lambda item: (item[1], item[0] == env_cfg["default_target_service"]))
         # O serviço com mais CPU só interessa para subir. Se não há nada a reforçar, procura o que tem réplicas a mais;
         # caso contrário, um serviço já escalado que não fosse o mais carregado nunca voltaria ao mínimo.
+        # Faz o mesmo quando o gargalo precisa de reforço mas não há lugar para ele: retirar as réplicas a mais abre-o.
         # A ordem não depende da CPU, para o candidato não mudar a cada amostra e reiniciar o consecutive_breaches.
-        if find_idle and not _scale_up_reasons(best_svc, extracted, policy["rules"]["scale_up"]):
-            replicas = extracted.get("inferred_replicas") or {}
+        replicas = extracted.get("inferred_replicas") or {}
+        needs_more = bool(_scale_up_reasons(best_svc, extracted, policy["rules"]["scale_up"]))
+        best_replicas = int(replicas.get(best_svc) or env_cfg["min_replicas"])
+        blocked = needs_more and _scale_up_block(best_svc, best_replicas, extracted, policy, env_cfg)[0] is not None
+        if find_idle and (not needs_more or blocked):
             max_cpu = float(policy["rules"]["scale_down"]["cpu_avg_pct_lt"])
             excess = {
                 svc: int(replicas[svc]) - int(env_cfg["min_replicas"])
                 for svc, val in valid_cpus
-                if val < max_cpu and replicas.get(svc) is not None
+                if val < max_cpu and replicas.get(svc) is not None and not (blocked and svc == best_svc)
             }
             idle = [(extra, svc) for svc, extra in excess.items() if extra > 0]
             if idle:
@@ -375,6 +454,7 @@ def _select_target_service(
                 return idle_svc, (
                     f"réplicas acima do mínimo com CPU baixa ({idle_svc}: {int(replicas[idle_svc])} réplicas, "
                     f"{cpu_map[idle_svc]:.2f}%)"
+                    + (f"; abre lugar para reforçar {best_svc}" if blocked else "")
                 )
         return best_svc, f"gargalo selecionado por maior CPU média ({best_svc}: {best_cpu:.2f}%)"
 
@@ -401,6 +481,8 @@ def evaluate_decision(
     last_scale_epoch: float | None = None,
     now_epoch: float | None = None,
     step_override: int | None = None,
+    last_decision_epoch: float | None = None,
+    host_cpu_csv: Path | None = None,
 ) -> dict[str, Any]:
     envs = policy.get("environments", {})
     if env_name not in envs:
@@ -425,7 +507,7 @@ def evaluate_decision(
         extracted = _extract_from_run_dirs(run_dirs, stack, scalable, op_to_svc)
     else:
         assert metrics_csv is not None
-        extracted = _extract_from_metrics_csv(metrics_csv, stack, scalable, window_s)
+        extracted = _extract_from_metrics_csv(metrics_csv, stack, scalable, window_s, host_cpu_csv)
 
     # Com --current-replicas a contagem já se refere a um serviço: não se troca de candidato
     service, selection_reason = _select_target_service(
@@ -467,6 +549,7 @@ def evaluate_decision(
         "service_cpu_avg_pct": svc_cpu,
         "service_cpu_p95_pct": svc_cpu_p95,
         "service_mem_avg_mib": svc_mem_avg,
+        "host_cpu_avg_pct": extracted.get("host_cpu_avg_pct"),
     }
 
     rules = policy.get("rules", {})
@@ -512,15 +595,19 @@ def evaluate_decision(
     else:
         decision_reason = "hold: métricas dentro da banda morta de histerese"
 
-    # 3) Verificar cooldown anti-flapping
+    # 3) Verificar cooldown anti-flapping. Conta desde que as réplicas ficaram prontas ("ready") ou desde a decisão
+    # ("decision"): na descida, contar desde que ficaram prontas somava-lhe o tempo de arranque da subida (#55).
     cooldown_active = False
     cooldown_remaining_s = 0.0
     effective_now = time.time() if now_epoch is None else float(now_epoch)
     action = candidate_action
 
-    if action in ("scale_up", "scale_down") and last_scale_epoch is not None:
+    cooldown_start = last_scale_epoch
+    if action in rules and rules[action].get("cooldown_from") == "decision" and last_decision_epoch is not None:
+        cooldown_start = last_decision_epoch
+    if action in ("scale_up", "scale_down") and cooldown_start is not None:
         required_cd = float(rules[action].get("cooldown_s", 0))
-        elapsed = max(0.0, effective_now - float(last_scale_epoch))
+        elapsed = max(0.0, effective_now - float(cooldown_start))
         if elapsed < required_cd:
             cooldown_active = True
             cooldown_remaining_s = round(required_cd - elapsed, 2)
@@ -541,8 +628,10 @@ def evaluate_decision(
             f"hold: limite máximo atingido (max_replicas={max_replicas} em {env_name}; "
             f"motivo original: {'; '.join(up_reasons)})"
         )
-    elif action == "scale_down" and target_replicas == current_replicas:
+    elif action == "scale_down" and target_replicas >= current_replicas:
+        # Também quando há menos réplicas do que o mínimo: descer nunca pode resultar em subir
         action = "hold"
+        target_replicas = current_replicas
         clamped = True
         decision_reason = (
             f"hold: limite mínimo atingido (min_replicas={min_replicas} em {env_name}; "
@@ -550,6 +639,20 @@ def evaluate_decision(
         )
     elif action == "hold":
         target_replicas = current_replicas
+
+    # 5) Uma subida ainda precisa de folga no host e de lugar no limite global do ambiente
+    blocked_by = None
+    if candidate_action == "scale_up" and observed["host_cpu_avg_pct"] is None and "host_cpu_avg_pct_max" in up_rule:
+        warnings.append("Sem amostras de CPU do host (host-cpu.csv): a folga da máquina não foi verificada.")
+    if action == "scale_up":
+        blocked_by, block_reason, room = _scale_up_block(service, current_replicas, extracted, policy, env_cfg)
+        if blocked_by:
+            action = "hold"
+            target_replicas = current_replicas
+            decision_reason = f"hold: subida recusada ({block_reason}); motivo original: {'; '.join(up_reasons)}"
+        elif room is not None and target_replicas > current_replicas + room:
+            target_replicas = current_replicas + room
+            clamped = True
 
     timestamp_utc = datetime.fromtimestamp(effective_now, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -572,7 +675,9 @@ def evaluate_decision(
         "target_replicas": target_replicas,
         "min_replicas": min_replicas,
         "max_replicas": max_replicas,
+        "max_extra_replicas": env_cfg.get("max_extra_replicas"),
         "clamped": clamped,
+        "blocked_by": blocked_by,
         "cooldown_active": cooldown_active,
         "cooldown_remaining_s": cooldown_remaining_s,
         "observed_metrics": observed,
@@ -604,7 +709,7 @@ def render_markdown(decision: dict[str, Any]) -> str:
         "",
         f"- **Data (UTC):** `{decision['timestamp_utc']}`",
         f"- **Política:** `{decision['policy_version']}` · **Protocolo:** `{decision['protocol_version']}`",
-        f"- **Ambiente:** `{decision['environment']}` (`min={decision['min_replicas']}`, `max={decision['max_replicas']}`)",
+        f"- **Ambiente:** `{decision['environment']}` (`min={decision['min_replicas']}`, `max={decision['max_replicas']}`, no máximo `{decision['max_extra_replicas']}` acima do mínimo no total)",
         f"- **Seleção do serviço:** {decision['service_selection_reason']}",
         f"- **Ação:** **`{decision['action']}`** (`{decision['current_replicas']}` → **`{decision['target_replicas']}`** réplicas)",
         f"- **Justificação:** {decision['reason']}",
@@ -617,6 +722,7 @@ def render_markdown(decision: dict[str, Any]) -> str:
         f"| CPU média `{decision['service']}` (`M5`) | {_fmt(obs.get('service_cpu_avg_pct'), '%')} | `> {up.get('cpu_avg_pct_gt')}%` | `< {down.get('cpu_avg_pct_lt')}%` |",
         f"| Taxa de erro (`M3`) | {_fmt(obs.get('error_rate_pct'), '%')} | `> {up.get('error_rate_pct_gt')}%` | `<= {down.get('error_rate_pct_lte')}%` |",
         f"| `dropped_iterations` (`k6`) | {_fmt(obs.get('dropped_iterations'))} | `> {up.get('dropped_iterations_gt')}` | `== {down.get('dropped_iterations_eq')}` |",
+        f"| CPU média do *host* | {_fmt(obs.get('host_cpu_avg_pct'), '%')} | `<= {up.get('host_cpu_avg_pct_max', 'n/a')}%` (condição para subir) | — |",
         f"| Débito (`M2`, informativo) | {_fmt(obs.get('throughput_rps'), ' req/s')} | — | — |",
         f"| Latência p99 (`M1`, informativo) | {_fmt(obs.get('latency_p99_ms'), ' ms')} | — | — |",
         f"| CPU p95 `{decision['service']}` (`M5`, informativo) | {_fmt(obs.get('service_cpu_p95_pct'), '%')} | — | — |",
@@ -643,7 +749,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--run-dir", action="append", default=[], help="Pasta de execução ISSUE-25 (repetível)")
     parser.add_argument("--metrics-csv", default=None, help="Ficheiro container-metrics.csv (modo janela deslizante)")
     parser.add_argument("--window-s", type=float, default=30.0, help="Janela deslizante em segundos [default: 30]")
-    parser.add_argument("--last-scale-epoch", type=float, default=None, help="Epoch UTC do último scaling")
+    parser.add_argument("--last-scale-epoch", type=float, default=None, help="Epoch UTC em que o último scaling ficou pronto")
+    parser.add_argument("--last-decision-epoch", type=float, default=None, help="Epoch UTC em que o último scaling foi decidido")
+    parser.add_argument("--host-cpu-csv", default=None, help="CPU do host para --metrics-csv [default: host-cpu.csv na mesma pasta]")
     parser.add_argument("--now-epoch", type=float, default=None, help="Epoch UTC atual (para testes determinísticos)")
     parser.add_argument("--step", type=int, default=None, help="Override do passo de scaling")
     parser.add_argument("--out-json", default=None, help="Guardar decisão JSON neste ficheiro")
@@ -668,6 +776,8 @@ def main(argv: list[str] | None = None) -> int:
             last_scale_epoch=args.last_scale_epoch,
             now_epoch=args.now_epoch,
             step_override=args.step,
+            last_decision_epoch=args.last_decision_epoch,
+            host_cpu_csv=Path(args.host_cpu_csv) if args.host_cpu_csv else None,
         )
     except PolicyValidationError as exc:
         print(f"Erro de política/validação: {exc}", file=sys.stderr)

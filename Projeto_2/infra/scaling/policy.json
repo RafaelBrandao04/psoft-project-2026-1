@@ -1,9 +1,9 @@
 {
-  "policy_version": "0.1-provisional",
-  "protocol_version": "v0.11-pre-freeze",
+  "policy_version": "1.0",
+  "protocol_version": "v1.0-frozen",
   "author": "Daniel Silva (1231046)",
   "issue": "ISSUE-28 (#57)",
-  "derived_from": "ISSUE-25 (#54) — [PROVISÓRIO #31/#54] aguarda calibração final com C-LOAD-STG",
+  "derived_from": "C-LOAD-STG (#54): gargalo e limiares de p95 e CPU; C-ELAST (#55): CPU do host, limite global e contagem do cooldown",
   "scalable_services": [
     "books-query",
     "books-command",
@@ -40,19 +40,22 @@
       "stack": "lms-dev",
       "min_replicas": 1,
       "max_replicas": 2,
-      "default_target_service": "books-query"
+      "max_extra_replicas": 1,
+      "default_target_service": "authnusers"
     },
     "staging": {
       "stack": "lms-staging",
       "min_replicas": 2,
       "max_replicas": 4,
-      "default_target_service": "books-query"
+      "max_extra_replicas": 2,
+      "default_target_service": "authnusers"
     },
     "production": {
       "stack": "lms-production",
       "min_replicas": 2,
       "max_replicas": 4,
-      "default_target_service": "books-query"
+      "max_extra_replicas": 2,
+      "default_target_service": "authnusers"
     }
   },
   "rules": {
@@ -60,16 +63,19 @@
       "logic": "OR",
       "step": 2,
       "cooldown_s": 60,
+      "cooldown_from": "ready",
       "consecutive_breaches": 2,
       "latency_p95_ms_gt": 300.0,
       "cpu_avg_pct_gt": 70.0,
       "error_rate_pct_gt": 1.0,
-      "dropped_iterations_gt": 0
+      "dropped_iterations_gt": 0,
+      "host_cpu_avg_pct_max": 75.0
     },
     "scale_down": {
       "logic": "AND",
       "step": 2,
       "cooldown_s": 120,
+      "cooldown_from": "decision",
       "consecutive_breaches": 3,
       "latency_p95_ms_lt": 180.0,
       "cpu_avg_pct_lt": 30.0,

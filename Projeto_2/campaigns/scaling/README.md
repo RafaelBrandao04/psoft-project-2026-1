@@ -2,13 +2,13 @@
 
 Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadeando os resultados de carga da [`ISSUE-25`](../load/README.md) (`#54`), a política declarativa em [`infra/scaling/`](../../infra/scaling/README.md) e o comparador estatístico [`summarize-run.py`](../common/summarize-run.py).
 
-> **Estado (`2026-12-29`):** 🟡 **Ensaiada com uma repetição** (`v0.11-pre-freeze`, [resultados](../../docs/ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)); o protocolo está congelado (`v1.0-frozen`) e as execuções oficiais dependem só dos resultados da `#54`.
+> **Estado (`2027-01-01`):** 🟡 **Pronta para as execuções oficiais** (`v1.0-frozen`): a política está calibrada (`1.0`). Ensaiada com uma repetição em `2026-12-29` ([resultados](../../docs/ODSOFT/measurement/scaling-scripts.md#4-resultados-c-scale)).
 
 ## Fluxo das 6 fases (`run-scaling-campaign.sh`)
 
-1. **Baseline (`2` réplicas):** reutiliza pastas `--baseline-dirs` da `ISSUE-25` ou executa `n` repetições com [`run-load.sh`](../load/run-load.sh).
+1. **Baseline (`2` réplicas):** reutiliza pastas `--baseline-dirs` da `ISSUE-25` ou executa `n` repetições com [`run-load.sh`](../load/run-load.sh), com a CPU do *host* em `host-cpu.csv`.
 2. **Decisão fundamentada:** executa [`evaluate-scaling.py`](../../infra/scaling/evaluate-scaling.py) e grava `scaling-decision.{json,md}`.
-3. **Scale-up controlado:** executa [`scale-service.sh`](../../infra/scaling/scale-service.sh) (ex.: `books-query` `2 → 4`), mede `T_scale_up` (`M8`) e valida cada réplica com [`replica-probe.sh`](../../infra/environments/replica-probe.sh).
+3. **Scale-up controlado:** executa [`scale-service.sh`](../../infra/scaling/scale-service.sh) (ex.: `authnusers` `2 → 4`), mede `T_scale_up` (`M8`) e valida cada réplica com [`replica-probe.sh`](../../infra/environments/replica-probe.sh).
 4. **Nova medição pós-scaling:** repete exatamente o mesmo perfil de carga (`n = 3`) com as novas réplicas.
 5. **Comparação antes vs. depois:** executa [`summarize-run.py`](../common/summarize-run.py) (`--baseline ... --candidate ...`) gerando `compare-before-after-scaling.{md,json}`.
 6. **Scale-down e verificação:** repõe `min_replicas` (`2`), mede `T_scale_down` e valida o *stack* com [`verify.sh`](../../infra/environments/verify.sh).
@@ -24,29 +24,32 @@ Orquestrador reproduzível de escalabilidade por scripts (`ODSOFT 3.5`), encadea
   --dry-run
 ```
 
-### Reutilizando os resultados oficiais da `ISSUE-25` como baseline
+### 1. Decisão a 60 req/s, com os resultados oficiais da `#54`
 
 ```bash
 export LMS_USERNAME="maria@gmail.com"
 export LMS_PASSWORD="<password-de-bootstrap>"
 
+R=Projeto_2/campaigns/load/results/20261230-234758_staging-peak
 ./Projeto_2/campaigns/scaling/run-scaling-campaign.sh \
   --env staging \
   --service auto \
-  --baseline-dirs "Projeto_2/campaigns/load/results/<ts>_staging-peak_r1,Projeto_2/campaigns/load/results/<ts>_staging-peak_r2,Projeto_2/campaigns/load/results/<ts>_staging-peak_r3" \
-  --propagation-lag
+  --baseline-dirs "${R}_r1,${R}_r2,${R}_r3"
 ```
 
-### Execução oficial (`v1.0-frozen`) — após calibração de `policy.json` com a `#54`
+Espera-se `hold`: a campanha regista a decisão e termina sem escalar. Estas pastas não têm `host-cpu.csv`, por isso a decisão traz um aviso.
+
+### 2. Medição antes e depois, a 140 req/s
 
 ```bash
 ./Projeto_2/campaigns/scaling/run-scaling-campaign.sh \
   --env staging \
   --service auto \
   --repetitions 3 \
-  --rate 60 \
-  --protocol-version v1.0-frozen \
-  --propagation-lag
+  --rate 140 \
+  --target-replicas 4
 ```
 
-> **Nota:** se a política devolver `hold` durante o ensaio baseline (ex.: o gargalo ainda não ultrapassou os limiares provisórios), regista-se a decisão e repete-se com `--rate` na menor taxa que ultrapassa um limiar ([protocolo, secção 5](../../docs/ODSOFT/measurement/measurement-protocol.md#5-critérios-de-aceitação-por-campanha)). Forçar a escala com `--target-replicas 4` serve só para diagnóstico.
+- **A taxa** é a menor da escada da `#54` que passa um limiar ([protocolo, secção 5](../../docs/ODSOFT/measurement/measurement-protocol.md#5-critérios-de-aceitação-por-campanha)).
+- **O `--target-replicas 4`** garante a nova medição. A decisão da política fica na mesma em `scaling-decision.{json,md}`, incluindo uma recusa por falta de CPU no *host*. Sem ele, um `hold` termina a campanha antes de medir com 4 réplicas.
+- **Antes e depois têm de vir da mesma versão do sistema e do mesmo `stack.yml`** (protocolo, secção 1.3).

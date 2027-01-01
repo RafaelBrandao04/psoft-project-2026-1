@@ -160,12 +160,16 @@ ms_map = policy.get("service_to_microservice", {})
 print(min_r)
 print(max_r)
 print(ms_map.get(service, service))
+print(env_cfg.get("max_extra_replicas", ""))
+print(" ".join(sorted(scalable)))
 PY
 )"
 mapfile -t plines <<< "$POLICY_CHECK"
 MIN_REPLICAS="${plines[0]}"
 MAX_REPLICAS="${plines[1]}"
 PARENT_MS="${plines[2]}"
+MAX_EXTRA="${plines[3]:-}"
+SCALABLE_SERVICES="${plines[4]:-}"
 
 SWARM_SERVICE="${STACK}_${SERVICE}"
 
@@ -264,6 +268,20 @@ else
   FINISHED_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   write_result_json "noop" "$BEFORE_RUNNING" "$BEFORE_DESIRED" "$BEFORE_RUNNING" "$BEFORE_DESIRED" "0" "$STARTED_UTC" "$FINISHED_UTC" "hold" "skipped"
   exit 0
+fi
+
+# Limite global: réplicas acima do mínimo, somadas por todos os serviços. Lido do Swarm e não da telemetria, para valer
+# também num pedido manual.
+if [[ "$DIRECTION" == "scale_up" && -n "$MAX_EXTRA" ]]; then
+  EXTRA_AFTER="$(docker service ls --filter "label=com.docker.stack.namespace=$STACK" --format '{{.Name}} {{.Replicas}}' \
+    | awk -v stack="${STACK}_" -v names="$SCALABLE_SERVICES" -v target="$SWARM_SERVICE" -v want="$TARGET_REPLICAS" -v min="$MIN_REPLICAS" '
+        BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) scalable[stack list[i]] = 1 }
+        $1 in scalable { split($2, r, "/"); n = ($1 == target) ? want : r[2]; if (n + 0 > min + 0) extra += n - min }
+        END { print extra + 0 }')"
+  if (( EXTRA_AFTER > MAX_EXTRA )); then
+    echo "Erro: ${SWARM_SERVICE}=${TARGET_REPLICAS} deixaria '$ENV_NAME' com ${EXTRA_AFTER} réplicas acima do mínimo (máximo ${MAX_EXTRA})." >&2
+    exit 2
+  fi
 fi
 
 log_msg "A iniciar ${DIRECTION}: ${SWARM_SERVICE} ${BEFORE_RUNNING}/${BEFORE_DESIRED} -> ${TARGET_REPLICAS} (${DECISION_REASON})"

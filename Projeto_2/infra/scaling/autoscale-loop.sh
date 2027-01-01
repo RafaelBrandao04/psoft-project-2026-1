@@ -26,6 +26,7 @@ ENV_NAME="staging"
 SERVICE="auto"
 POLICY_PATH="$SCRIPT_DIR/policy.json"
 METRICS_CSV=""
+HOST_CPU_CSV=""
 INTERVAL_S=10
 WINDOW_S=30
 DURATION_S=0
@@ -44,6 +45,7 @@ Opções:
   --service <nome|auto>   Serviço escalável ou 'auto' [default: auto]
   --policy <path>         Caminho para policy.json [default: infra/scaling/policy.json]
   --metrics-csv <path>    CSV contínuo de collect-metrics.sh (obrigatório fora de --dry-run)
+  --host-cpu-csv <path>   CPU do host [default: host-cpu.csv na pasta do --metrics-csv, se existir]
   --interval <seg>        Intervalo entre avaliações [default: 10]
   --window-s <seg>        Janela deslizante de métricas em segundos [default: 30]
   --duration <seg>        Duração total (0 = até --stop-file ou SIGINT) [default: 0]
@@ -62,6 +64,7 @@ while [[ $# -gt 0 ]]; do
     --service) SERVICE="$2"; shift 2 ;;
     --policy) POLICY_PATH="$2"; shift 2 ;;
     --metrics-csv) METRICS_CSV="$2"; shift 2 ;;
+    --host-cpu-csv) HOST_CPU_CSV="$2"; shift 2 ;;
     --interval) INTERVAL_S="$2"; shift 2 ;;
     --window-s) WINDOW_S="$2"; shift 2 ;;
     --duration) DURATION_S="$2"; shift 2 ;;
@@ -112,7 +115,8 @@ if [[ "$DRY_RUN" == false && -n "$LOG_DIR" ]]; then
 fi
 
 START_EPOCH="$(date +%s)"
-LAST_SCALE_EPOCH=""
+LAST_SCALE_EPOCH=""     # quando a última mudança ficou pronta
+LAST_DECISION_EPOCH=""  # quando foi decidida; a política diz de qual dos dois conta o cooldown de cada regra
 LAST_CANDIDATE_SVC=""
 UP_STREAK=0
 DOWN_STREAK=0
@@ -151,7 +155,10 @@ while true; do
     EVAL_ARGS+=(--step "$STEP_OVERRIDE")
   fi
   if [[ -n "$LAST_SCALE_EPOCH" ]]; then
-    EVAL_ARGS+=(--last-scale-epoch "$LAST_SCALE_EPOCH")
+    EVAL_ARGS+=(--last-scale-epoch "$LAST_SCALE_EPOCH" --last-decision-epoch "$LAST_DECISION_EPOCH")
+  fi
+  if [[ -n "$HOST_CPU_CSV" ]]; then
+    EVAL_ARGS+=(--host-cpu-csv "$HOST_CPU_CSV")
   fi
 
   DECISION_RAW="$("${PYTHON_CMD[@]}" "$SCRIPT_DIR/evaluate-scaling.py" "${EVAL_ARGS[@]+"${EVAL_ARGS[@]}"}")"
@@ -167,7 +174,8 @@ print(d.get("service", ""))
 print(d.get("current_replicas", ""))
 print(d.get("target_replicas", ""))
 print((d.get("reason", "") or "").replace("\n", " "))
-# O que a amostra pede: em cooldown a ação é hold, mas a amostra conta na mesma
+# O que a amostra pede: em cooldown a ação é hold, mas a amostra conta na mesma. Uma subida recusada por falta de
+# folga no host ou de lugar no ambiente não conta: para subir são precisas amostras seguidas em que era possível
 print(d.get("candidate_action" if d.get("cooldown_active") else "action", "hold"))
 ' <<< "$DECISION_RAW" | tr -d '\r')"
   mapfile -t dlines <<< "$PARSED"
@@ -238,6 +246,7 @@ print(d.get("candidate_action" if d.get("cooldown_active") else "action", "hold"
     LAST_CANDIDATE_SVC=""
     if [[ "$DRY_RUN" == false ]]; then
       LAST_SCALE_EPOCH="$(date +%s)"
+      LAST_DECISION_EPOCH="$NOW_EPOCH"
     fi
   fi
 

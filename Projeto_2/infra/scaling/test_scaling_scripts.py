@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -103,6 +104,11 @@ def _write_metrics_csv(path: Path, rows: list[tuple[float, str, str, str, str, s
     path.write_text("".join(lines), encoding="utf-8")
 
 
+def _write_host_cpu(path: Path, samples: list[tuple[str, float]]) -> None:
+    lines = ["timestamp_utc,host_cpu_pct\n"] + [f"2026-12-29T{when}Z,{cpu}\n" for when, cpu in samples]
+    path.write_text("".join(lines), encoding="utf-8")
+
+
 class PolicySchemaTests(unittest.TestCase):
     def setUp(self) -> None:
         self.policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
@@ -121,6 +127,12 @@ class PolicySchemaTests(unittest.TestCase):
             env_cfg = self.policy["environments"][env_name]
             self.assertGreaterEqual(env_cfg["min_replicas"], 2)
             self.assertGreater(env_cfg["max_replicas"], env_cfg["min_replicas"])
+
+    def test_global_limit_allows_only_one_service_at_maximum(self) -> None:
+        for env_name, env_cfg in self.policy["environments"].items():
+            with self.subTest(env=env_name):
+                one_at_max = env_cfg["max_replicas"] - env_cfg["min_replicas"]
+                self.assertEqual(env_cfg["max_extra_replicas"], one_at_max)
 
     def test_hysteresis_deadband(self) -> None:
         up = self.policy["rules"]["scale_up"]
@@ -189,9 +201,13 @@ class EvaluatorTests(unittest.TestCase):
 
         idle = decide((12.0, 4), (45.0, 2))
         self.assertEqual((idle["service"], idle["action"], idle["target_replicas"]), ("books-query", "scale_down", 2))
-        # Reforçar o gargalo vem antes de retirar réplicas a outro serviço
+        # Com o gargalo a precisar de reforço e o limite global atingido, retira primeiro as réplicas a mais...
         busy = decide((12.0, 4), (85.0, 2))
-        self.assertEqual((busy["service"], busy["action"]), ("authnusers", "scale_up"))
+        self.assertEqual((busy["service"], busy["action"], busy["target_replicas"]), ("books-query", "scale_down", 2))
+        self.assertIn("abre lugar para reforçar authnusers", busy["service_selection_reason"])
+        # ...e, com o lugar livre, reforça o gargalo
+        freed = decide((12.0, 2), (85.0, 2))
+        self.assertEqual((freed["service"], freed["action"], freed["target_replicas"]), ("authnusers", "scale_up", 4))
         # No mínimo de réplicas, ou com CPU acima do limiar de descida, não há nada a retirar
         self.assertEqual(decide((12.0, 2), (45.0, 2))["action"], "hold")
         self.assertEqual(decide((35.0, 4), (45.0, 2))["action"], "hold")
@@ -241,6 +257,96 @@ class EvaluatorTests(unittest.TestCase):
             self.assertEqual(dec_min["action"], "hold")
             self.assertTrue(dec_min["clamped"])
             self.assertEqual(dec_min["target_replicas"], 2)
+
+    def test_scale_down_never_raises_a_service_below_the_minimum(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = _write_run_dir(Path(tmp), "r1", p95=90.0, cpus={"readers": 10.0}, replicas={"readers": 1})
+            dec = self.ev.evaluate_decision(self.policy, "staging", "readers", run_dirs=[d])
+            self.assertEqual((dec["action"], dec["current_replicas"], dec["target_replicas"]), ("hold", 1, 1))
+
+    def test_global_limit_blocks_or_shortens_scale_up(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for books, action, target, blocked_by in ((4, "hold", 2, "max_extra_replicas"), (3, "scale_up", 3, None), (2, "scale_up", 4, None)):
+                with self.subTest(books_query=books):
+                    d = _write_run_dir(
+                        root, f"b{books}", p95=420.0, cpus={"authnusers": 90.0, "books-query": 60.0},
+                        replicas={"authnusers": 2, "books-query": books},
+                    )
+                    dec = self.ev.evaluate_decision(self.policy, "staging", "authnusers", run_dirs=[d])
+                    self.assertEqual((dec["action"], dec["target_replicas"], dec["blocked_by"]), (action, target, blocked_by))
+
+    def test_scale_up_needs_free_host_cpu_in_run_dirs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def decide(name: str, host: float | None, **kwargs: Any) -> dict[str, Any]:
+                run = {"p95": 420.0, "cpus": {"authnusers": 90.0}, "replicas": {"authnusers": 2}, **kwargs}
+                d = _write_run_dir(root, name, **run)
+                # A medição é às 10:00:00; a amostra das 09:59 é do warm-up e não conta
+                _write_metrics_csv(d / "container-metrics.csv", [(0.0, "swarm_service", "lms-staging_authnusers", "2", "2", "")])
+                if host is not None:
+                    _write_host_cpu(d / "host-cpu.csv", [("09:59:00", 5.0), ("10:00:00", host)])
+                return self.ev.evaluate_decision(self.policy, "staging", "authnusers", run_dirs=[d])
+
+            full = decide("full", 82.0)
+            self.assertEqual((full["action"], full["candidate_action"], full["blocked_by"]), ("hold", "scale_up", "host_cpu"))
+            self.assertEqual(full["target_replicas"], 2)
+            self.assertEqual(full["observed_metrics"]["host_cpu_avg_pct"], 82.0)
+            self.assertIn("82.00%", self.ev.render_markdown(full))
+
+            free = decide("free", 60.0)
+            self.assertEqual((free["action"], free["target_replicas"], free["warnings"]), ("scale_up", 4, []))
+
+            # Sem registo da CPU do host decide como antes, mas avisa
+            unknown = decide("unknown", None)
+            self.assertEqual(unknown["action"], "scale_up")
+            self.assertTrue(any("host-cpu.csv" in w for w in unknown["warnings"]))
+
+            # O host cheio só impede subir
+            idle = decide("idle", 95.0, p95=90.0, cpus={"authnusers": 10.0}, replicas={"authnusers": 4})
+            self.assertEqual((idle["action"], idle["target_replicas"]), ("scale_down", 2))
+
+    def test_scale_up_needs_free_host_cpu_in_rolling_window(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "container-metrics.csv"
+            _write_metrics_csv(csv_path, [
+                (100.0, "docker_stats", "lms-staging_authnusers.1.aaa", "1", "1", "90.0"),
+                (100.0, "swarm_service", "lms-staging_authnusers", "2", "2", ""),
+            ])
+
+            def decide(samples: list[tuple[str, float]]) -> dict[str, Any]:
+                # Ao lado do CSV das métricas, é encontrado sem ser indicado
+                _write_host_cpu(Path(tmp) / "host-cpu.csv", samples)
+                return self.ev.evaluate_decision(self.policy, "staging", "authnusers", metrics_csv=csv_path)
+
+            # Só contam os 30 s antes da última amostra (10:00:00)
+            self.assertEqual(decide([("09:59:00", 20.0), ("09:59:40", 88.0), ("09:59:55", 92.0)])["blocked_by"], "host_cpu")
+            self.assertEqual(decide([("09:59:00", 99.0), ("09:59:55", 60.0)])["action"], "scale_up")
+            # Um coletor que parou não é prova de folga
+            stale = decide([("09:50:00", 10.0)])
+            self.assertIsNone(stale["observed_metrics"]["host_cpu_avg_pct"])
+            self.assertTrue(stale["warnings"])
+
+            other = Path(tmp) / "other.csv"
+            _write_host_cpu(other, [("09:59:55", 90.0)])
+            dec = self.ev.evaluate_decision(self.policy, "staging", "authnusers", metrics_csv=csv_path, host_cpu_csv=other)
+            self.assertEqual(dec["blocked_by"], "host_cpu")
+
+    def test_scale_down_cooldown_counts_from_the_decision(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            low = _write_run_dir(root, "low", p95=90.0, cpus={"books-query": 10.0}, replicas={"books-query": 4})
+            high = _write_run_dir(root, "high", p95=420.0, cpus={"books-query": 90.0}, replicas={"books-query": 2})
+            # Decidida aos 1000 s, pronta aos 1100 s
+            times = {"last_decision_epoch": 1000.0, "last_scale_epoch": 1100.0}
+            early = self.ev.evaluate_decision(self.policy, "staging", "books-query", run_dirs=[low], now_epoch=1110.0, **times)
+            self.assertEqual((early["action"], early["cooldown_remaining_s"]), ("hold", 10.0))
+            down = self.ev.evaluate_decision(self.policy, "staging", "books-query", run_dirs=[low], now_epoch=1121.0, **times)
+            self.assertEqual(down["action"], "scale_down")
+            # A subida continua a contar desde que as réplicas ficaram prontas
+            up = self.ev.evaluate_decision(self.policy, "staging", "books-query", run_dirs=[high], now_epoch=1121.0, **times)
+            self.assertEqual((up["action"], up["cooldown_remaining_s"]), ("hold", 39.0))
 
     def test_cooldown_blocks_scaling(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -398,15 +504,18 @@ class ShellScriptTests(unittest.TestCase):
         if not existed_before:
             self.assertFalse(CAMPAIGN_RESULTS_DIR.exists(), "run-scaling-campaign.sh --dry-run não pode criar results/.")
 
-    def test_autoscale_loop_counts_samples_during_cooldown_without_acting(self) -> None:
-        # O laço real, com uma política de cooldown curto e um scale-service.sh que só regista o que lhe pedem
+    def _run_loop(self, down_cooldown_s: int, scale_up_takes_s: int) -> tuple[list[dict[str, Any]], list[str]]:
+        """O laço real, com cooldowns curtos e um scale-service.sh que só regista o que lhe pedem.
+
+        A carga é alta até à subida e baixa depois dela. Devolve as decisões e as chamadas ao scale-service.sh.
+        """
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copy(LOOP_SH, root / "autoscale-loop.sh")
             shutil.copy(EVALUATOR_PATH, root / "evaluate-scaling.py")
             policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
             policy["rules"]["scale_up"].update(cooldown_s=1)
-            policy["rules"]["scale_down"].update(cooldown_s=8, consecutive_breaches=2)
+            policy["rules"]["scale_down"].update(cooldown_s=down_cooldown_s, consecutive_breaches=2)
             (root / "policy.json").write_text(json.dumps(policy), encoding="utf-8")
 
             def metrics(name: str, cpu: str, replicas: str) -> None:
@@ -422,7 +531,7 @@ class ShellScriptTests(unittest.TestCase):
                 b"#!/usr/bin/env bash\n"
                 b'cd "$(dirname "$0")"\n'
                 b'echo "$*" >> calls.txt\n'
-                b"if [[ -f idle.csv ]]; then mv -f idle.csv metrics.csv; else touch stop; fi\n"
+                b"if [[ -f idle.csv ]]; then sleep %d; mv -f idle.csv metrics.csv; else touch stop; fi\n" % scale_up_takes_s
             )
             stub.chmod(0o755)
 
@@ -436,17 +545,48 @@ class ShellScriptTests(unittest.TestCase):
                 capture_output=True, text=True, encoding="utf-8", check=False,
             )
             self.assertEqual(res.returncode, 0, res.stderr)
+            log = (root / "log" / "autoscale-decisions.jsonl").read_text(encoding="utf-8")
+            return [json.loads(line) for line in log.splitlines()], (root / "calls.txt").read_text(encoding="utf-8").splitlines()
 
-            decisions = [json.loads(line) for line in (root / "log" / "autoscale-decisions.jsonl").read_text(encoding="utf-8").splitlines()]
-            in_cooldown = [d for d in decisions if d["cooldown_active"] and d["candidate_action"] == "scale_down"]
-            self.assertGreaterEqual(len(in_cooldown), 2, "O teste precisa de amostras durante o cooldown")
-            self.assertEqual({d["action"] for d in in_cooldown}, {"hold"})
-            # 2 amostras para subir, as do cooldown sem agir, e a primeira avaliação depois dele já desce
-            self.assertEqual([d["action"] for d in decisions], ["scale_up"] * 2 + ["hold"] * len(in_cooldown) + ["scale_down"])
-            calls = (root / "calls.txt").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(calls), 2)
-            self.assertIn("--replicas 4", calls[0])
-            self.assertIn("--replicas 2", calls[1])
+    def test_autoscale_loop_counts_samples_during_cooldown_without_acting(self) -> None:
+        decisions, calls = self._run_loop(down_cooldown_s=8, scale_up_takes_s=0)
+        in_cooldown = [d for d in decisions if d["cooldown_active"] and d["candidate_action"] == "scale_down"]
+        self.assertGreaterEqual(len(in_cooldown), 2, "O teste precisa de amostras durante o cooldown")
+        self.assertEqual({d["action"] for d in in_cooldown}, {"hold"})
+        # 2 amostras para subir, as do cooldown sem agir, e a primeira avaliação depois dele já desce
+        self.assertEqual([d["action"] for d in decisions], ["scale_up"] * 2 + ["hold"] * len(in_cooldown) + ["scale_down"])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("--replicas 4", calls[0])
+        self.assertIn("--replicas 2", calls[1])
+
+    def test_autoscale_loop_counts_the_start_of_replicas_as_cooldown(self) -> None:
+        # As réplicas demoram mais a ficar prontas do que o cooldown: a descida só espera pelas amostras seguidas
+        decisions, calls = self._run_loop(down_cooldown_s=5, scale_up_takes_s=6)
+        self.assertEqual([d["action"] for d in decisions], ["scale_up"] * 2 + ["scale_down"] * 2)
+        self.assertEqual(len(calls), 2)
+
+    def test_scale_service_enforces_global_limit_with_swarm_replicas(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stub = root / "docker"
+            stub.write_bytes(
+                b"#!/usr/bin/env bash\n"
+                b'echo "$*" >> "$(dirname "$0")/docker-calls.txt"\n'
+                b'case "$1 $2" in\n'
+                b'  "stack ls") echo lms-staging ;;\n'
+                b'  "service ls") printf "%s\\n" "lms-staging_books-query 4/4" "lms-staging_authnusers 2/2" "lms-staging_readers 1/1" "lms-staging_rabbitmq 1/1" ;;\n'
+                b"  *) exit 1 ;;\n"
+                b"esac\n"
+            )
+            stub.chmod(0o755)
+            env = {**os.environ, "PATH": str(root) + os.pathsep + os.environ["PATH"]}
+            res = subprocess.run(
+                [BASH, str(SCALE_SH), "--env", "staging", "--service", "authnusers", "--replicas", "3"],
+                capture_output=True, text=True, encoding="utf-8", check=False, env=env,
+            )
+            self.assertEqual(res.returncode, 2, res.stdout + res.stderr)
+            self.assertIn("3 réplicas acima do mínimo (máximo 2)", res.stderr)
+            self.assertNotIn("service scale", (root / "docker-calls.txt").read_text(encoding="utf-8"))
 
     def test_campaign_production_and_baseline_dirs_dry_run(self) -> None:
         existed_before = CAMPAIGN_RESULTS_DIR.exists()
