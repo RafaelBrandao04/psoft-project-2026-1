@@ -86,7 +86,7 @@ Os números da carga (`#54`) e da elasticidade (`#55`) vêm de medições oficia
 | 3 | "Só consome quem consegue tratar" nos serviços com PostgreSQL | Eventos fora da DLQ | Feito nos quatro serviços em `2026-12-30`: `lms-lendings` (Gonçalo), `lms-books` (Rafael), `lms-readers` e `lms-authnusers` (Daniel) |
 | 4 | Condição de CPU livre, limite global e amostras no *cooldown* | Serviço no pico; `QA-ELAST-02` | Daniel (`#57`): amostras no *cooldown* feitas e medidas; limite global e *cooldown* desde a decisão feitos, por medir; condição de CPU feita, medida e a rever |
 | 5 | Repetir a elasticidade num servidor com folga | Conclusões da secção 2.1 | Gonçalo (`#45`, `#55`) |
-| 6 | Limitar os *logins* em espera pela BD | O `lms-authnusers` em sobrecarga: evita a fila de 30 s e a falta de memória | Daniel (proposta) |
+| 6 | Limitar os *logins* em espera pela BD | O `lms-authnusers` em sobrecarga: evita a fila de 30 s e a falta de memória | Daniel: o *login* já não ocupa a ligação à BD durante o bcrypt (`#37`, `2027-01-01`), por medir; o limite de *logins* continua como proposta |
 | 7 | Uma fila por canal de notificação no `lms-readers` | `QA-AVAIL-03`: um canal lento não atrasa os outros | Daniel; o [ensaio](../../ODSOFT/measurement/availability-campaign.md#34-um-canal-de-notificação-em-baixo) está pronto a repetir |
 
 ## 3. Coerência entre diagramas, decisões e código

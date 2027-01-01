@@ -84,7 +84,7 @@ A regra só permite descer 120 s depois de as réplicas novas ficarem prontas. S
 
 1. **As réplicas novas gastam o CPU que faltava.** Na r1, o `p95` passou de 97 para 235 ms nos 10 s a seguir à ordem de escala e chegou a 2,0 s durante o arranque, com o *host* a passar de 66 para 94 %. A fixa manteve-se nos 100 ms.
 2. **Depois de prontas, ajudaram.** Ainda na r1, a CPU por réplica desceu de 90 para 43 % e o `p95` para 170 ms. É o único sinal do ganho de ter 4 réplicas, e só se viu porque houve 50 s de pico para o ver. Mesmo assim, ficou acima dos 102 ms da fixa.
-3. **Com a máquina saturada, a fila já não se desfez.** Na r2 e na r3 todos os erros foram *logins*: `503` ao fim de 30 s à espera de uma ligação à BD, com o *host* a 99 %. A elástica falhou 2,6 e 3,0 vezes mais pedidos do que a fixa.
+3. **Com a máquina saturada, a fila já não se desfez.** Na r2 e na r3 todos os erros foram *logins*: `503` ao fim de 30 s à espera de uma ligação à BD, com o *host* a 99 %. A elástica falhou 2,6 e 3,0 vezes mais pedidos do que a fixa. Foi medido com o `open-in-view` ativo no `lms-authnusers`, desligado desde `2027-01-01` ([o que mudou](scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01)).
 
 Isto confirma, com três repetições, o que o ensaio preliminar da [`#57`](scaling-scripts.md#4-resultados-c-scale) já tinha indicado. **Não prova que 4 réplicas quentes sirvam pior do que 2:** na campanha oficial da `#57`, com as 4 prontas antes da carga, serviram [muito melhor](scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01).
 
@@ -125,7 +125,7 @@ As conclusões são as mesmas. O que a oficial corrige é a ideia de que os temp
 
 | # | Mudança | Efeito esperado | Onde |
 |---|---|---|---|
-| 1 | Limitar os *logins* em espera e baixar o *timeout* do HikariCP (30 s) | Recusa rápida em vez de uma fila que gasta memória e derruba réplicas | `lms-authnusers` |
+| 1 | Limitar os *logins* em espera e baixar o *timeout* do HikariCP (30 s) | Recusa rápida em vez de uma fila que gasta memória e derruba réplicas | `lms-authnusers`, por fazer. Desde `2027-01-01` o *login* já não ocupa a ligação à BD durante o bcrypt (`#37`), por medir |
 | 2 | Contar o `cooldown` da descida a partir da decisão | Descida em cerca de 47 a 90 s, dentro do objetivo | **Feito** na política `1.0` (`#57`), por medir |
 | 3 | Não escalar com o *host* acima de um limite de CPU | Evita o agravamento medido | **Feito** na política `1.0` (`#57`), e a rever: com a escala feita antes do pico, [4 réplicas serviram muito melhor](scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou) |
 | 4 | Passo de 1 réplica | Metade do CPU gasto em arranques simultâneos | `--step 1`, a ensaiar |

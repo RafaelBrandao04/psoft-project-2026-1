@@ -187,6 +187,7 @@ A escala foi feita na mesma, com `--target-replicas 4`, para pôr a recusa à pr
 **O que se conclui:**
 
 - **Escalar resolveu a saturação.** Os intervalos do débito, do `p95`, do `p99` e dos erros não se tocam. Com 2 réplicas, cada uma estava encostada ao limite de 1 CPU, e todos os erros foram *logins* com `503` ao fim de 30 s à espera de uma ligação à BD.
+- **O *login* mudou depois destas medições.** Foram feitas com o `open-in-view` ativo no `lms-authnusers`, em que cada *login* ocupava uma ligação à BD também durante o bcrypt. Desde `2027-01-01` está desligado (`#37`) e a ligação é devolvida antes desse cálculo. O efeito sob carga não foi medido; o custo de CPU do bcrypt é o mesmo.
 - **Não é efeito da ordem.** As repetições com 2 réplicas correram todas antes, com o sistema acabado de instalar, e foram melhorando. Por isso repetiu-se uma vez com 2 réplicas [no fim](../../../campaigns/scaling/results/20270101-182453_c-scale_staging/control-2r-after/summary.md): voltou a saturar.
 - **4 réplicas acabam com a falha, mas não cumprem o critério nominal.** O `p95` de 931 ms fica acima dos 300 ms. Esse critério é para 20 req/s, e 140 é mais do que o dobro do pico previsto (60).
 - **As leituras pagam uma parte.** No controlo, com 2 réplicas e o sistema quente, `GET /api/books/{isbn}` teve 118 ms; com 4, 321 ms. O *login* deixa de ser travado e disputa a CPU do *host* com o catálogo.
