@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the post-deploy suite (ISSUE-17 / #46) as the release validation of canary.sh (ISSUE-20 / #49): translates the
+# Runs the post-deploy validation suite as the release validation of canary.sh (ODSOFT 3.8 / 4.2): translates the
 # variables that canary.sh sets into arguments of post_deploy_validation.py.
 #
 # Usage: canary-validation.sh           env: TARGET_URL, CANARY_HEADER ("Name: value"), EXPECTED_RELEASE,

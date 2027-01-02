@@ -1,4 +1,4 @@
-"""Shared helpers for P2 smoke tests and post-deploy validation suites (ISSUE-17 / #46).
+"""Shared helpers for P2 smoke tests and post-deploy validation suites.
 
 Uses Python 3 standard library only so the exact same scripts run on Jenkins Windows (bat),
 Linux (sh), and developer machines without extra runtime dependencies.

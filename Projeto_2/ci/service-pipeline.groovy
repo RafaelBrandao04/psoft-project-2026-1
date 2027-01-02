@@ -305,8 +305,9 @@ def recordDeployment(String environment) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage: Smoke Tests & Post-Deploy Validation (ODSOFT 3.6, base for 3.1 / 4.2)
-// Reusable by CD pipelines, Blue/Green dark checks and Canary auto-revoke.
+// Stage: Smoke Tests & Post-Deploy Validation (ODSOFT 3.6, base for 3.1 / 3.2)
+// Used by the promotion pipelines (promotion.groovy); Blue/Green and Canary call the same
+// Python suite through their bash adapters (blue-green-validation.sh, canary-validation.sh).
 // Runs stdlib-only Python 3 scripts on both Windows (bat) and Linux (sh) agents and always
 // publishes JUnit XML + JSON reports (even when a check fails and blocks progression).
 //

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast smoke test suite for Dev and Staging pipelines (ISSUE-17 / #46 — ODSOFT 3.6).
+"""Fast smoke test suite for Dev and Staging pipelines (ODSOFT 3.6).
 
 Checks:
   1. Direct Actuator readiness (/actuator/health/readiness) and /actuator/info (optional commit match).
@@ -278,11 +278,19 @@ def run_smoke_tests(args: argparse.Namespace) -> SuiteReport:
         )
 
     if args.inject_failure == "functional-404":
+        injected_paths = {
+            "lms-authnusers": "/api/public/__injected_missing_endpoint__",
+            "lms-readers": "/api/readers/__injected_missing_endpoint__",
+            "lms-lendings": "/api/lendings/__injected_missing_endpoint__",
+        }
+        injected_path = injected_paths.get(
+            args.service, "/api/books/__injected_missing_endpoint__"
+        )
         report.add(
             _check_expect_status(
                 service=args.service if args.service != "all" else "gateway",
                 name="injected_functional_probe",
-                url=join_url(args.gateway_url, "/api/books/__injected_missing_endpoint__"),
+                url=join_url(args.gateway_url, injected_path),
                 expected_status=200,
                 headers=auth_headers(token) if token else None,
                 timeout=args.timeout,

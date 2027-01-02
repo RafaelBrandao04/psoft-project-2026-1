@@ -274,6 +274,10 @@ def _build_handler(state: _MockState) -> type[BaseHTTPRequestHandler]:
             self._send_json(404, {})
 
         def do_PATCH(self) -> None:  # noqa: N802
+            self._record()
+            length = int(self.headers.get("Content-Length", "0"))
+            if length:
+                self.rfile.read(length)
             if self.path == "/api/users/me" and not self._auth_role():
                 self._send_json(401, {})
                 return
@@ -359,6 +363,7 @@ class ValidationScriptsTest(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_smoke_fails_on_injected_failure(self) -> None:
+        json_all = Path(self.tmpdir.name) / "injected-all.json"
         code = smoke_test.main(
             [
                 "--env", "dev",
@@ -368,9 +373,37 @@ class ValidationScriptsTest(unittest.TestCase):
                 "--inject-failure", "functional-404",
                 "--retries", "1",
                 "--retry-interval", "0.05",
+                "--json-report", str(json_all),
             ]
         )
         self.assertEqual(code, 1)
+        checks_all = {c["name"]: c for c in json.loads(json_all.read_text(encoding="utf-8"))["checks"]}
+        self.assertTrue(
+            checks_all["injected_functional_probe"]["details"]["url"].endswith(
+                "/api/books/__injected_missing_endpoint__"
+            )
+        )
+
+        json_auth = Path(self.tmpdir.name) / "injected-auth.json"
+        code_auth = smoke_test.main(
+            [
+                "--env", "staging",
+                "--service", "lms-authnusers",
+                "--gateway-url", self.base_url,
+                "--service-url", f"lms-authnusers={self.base_url}",
+                "--inject-failure", "functional-404",
+                "--retries", "1",
+                "--retry-interval", "0.05",
+                "--json-report", str(json_auth),
+            ]
+        )
+        self.assertEqual(code_auth, 1)
+        checks_auth = {c["name"]: c for c in json.loads(json_auth.read_text(encoding="utf-8"))["checks"]}
+        self.assertTrue(
+            checks_auth["injected_functional_probe"]["details"]["url"].endswith(
+                "/api/public/__injected_missing_endpoint__"
+            )
+        )
 
     def test_post_deploy_pass_with_probes_and_latency(self) -> None:
         junit_path = Path(self.tmpdir.name) / "post.xml"

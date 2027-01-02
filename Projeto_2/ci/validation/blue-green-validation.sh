@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the post-deploy suite (ISSUE-17 / #46) as the dark and post-switch validation of blue-green.sh
-# (ISSUE-19 / #48, ODSOFT 3.8): translates the variables set by blue-green.sh into arguments of
+# Runs the post-deploy validation suite as the dark and post-switch validation of blue-green.sh
+# (ODSOFT 3.8): translates the variables set by blue-green.sh into arguments of
 # post_deploy_validation.py for lms-authnusers.
 #
 # Usage: blue-green-validation.sh

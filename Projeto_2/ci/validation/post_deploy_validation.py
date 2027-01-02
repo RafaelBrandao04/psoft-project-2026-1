@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Post-deploy / post-exposure validation suite (ISSUE-17 / #46).
+"""Post-deploy / post-exposure validation suite.
 
 Designed to be reused by:
-  - Service A automatic production deployment checks (ISSUE-15 / #44, ODSOFT 3.1)
-  - Blue/Green dark environment validation before traffic switch (ISSUE-19 / #48, ODSOFT 3.8)
-  - Canary step validation and automatic revocation trigger (ISSUE-20 / #49, ODSOFT 4.2)
+  - Service A and Service B production promotion checks (ODSOFT 3.1 / 3.2)
+  - Blue/Green dark and post-switch validation (ODSOFT 3.8)
+  - Canary step validation and automatic revocation trigger (ODSOFT 3.8 / 4.2)
 
 Exit codes: 0 when all checks pass, 1 when any check fails, 2 when the suite could not run (the test users could not
 log in, although logins are not under test, or the arguments are invalid). canary.sh only retries on 2.
@@ -85,7 +85,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--max-latency-ms",
         type=float,
         default=None,
-        help="Optional per-request latency SLA threshold in ms (useful for auto-revoke in #49).",
+        help="Optional per-request latency SLA threshold in ms (useful for canary auto-revocation gates).",
     )
     parser.add_argument(
         "--probe-count",
