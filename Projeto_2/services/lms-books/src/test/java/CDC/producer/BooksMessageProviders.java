@@ -43,7 +43,7 @@ public class BooksMessageProviders {
         return CatalogEventMessages.copyStatusChanged();
     }
 
-    // Beta release (#51): the stage and audiences of a feature, applied by every query replica
+    // Beta release: the stage and audiences of a feature, applied by every query replica
 
     @PactVerifyProvider("a FeatureReleaseChanged event")
     public MessageAndMetadata featureReleaseChanged() {

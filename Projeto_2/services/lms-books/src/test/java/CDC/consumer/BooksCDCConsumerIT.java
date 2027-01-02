@@ -21,8 +21,8 @@ import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.verify;
 
 /**
- * Replays every message of the pact file through the query side's listener, as a broker would deliver it. In the
- * pact-consumer-tests profile the file comes from the Pact Broker, so this checks the published version of the contract.
+ * Replays every message of the pact file generated in {@code target/pacts} through the query side's listeners, as a
+ * broker would deliver it, confirming that the contract covers both catalogue projections and statistics updates.
  */
 class BooksCDCConsumerIT {
 

@@ -280,7 +280,7 @@ def verifyContractsWithBroker(List tests) {
     }
 }
 
-// For the deployment pipelines (#44): is this commit of every pacticipant of the service compatible
+// For the deployment pipelines: is this commit of every pacticipant of the service compatible
 // with what is deployed in <environment>? Waits up to 1 min for verification results still running.
 // PACT_CAN_I_DEPLOY_IGNORE (comma list) skips providers that are not deployed anywhere yet.
 def canIDeploy(String environment) {
@@ -305,8 +305,8 @@ def recordDeployment(String environment) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage: Smoke Tests & Post-Deploy Validation (ISSUE-17 / #46 — ODSOFT 3.6, base for 3.1 / 4.2)
-// Reusable by CD pipelines (#44), Blue/Green dark checks (#48) and Canary auto-revoke (#49).
+// Stage: Smoke Tests & Post-Deploy Validation (ODSOFT 3.6, base for 3.1 / 4.2)
+// Reusable by CD pipelines, Blue/Green dark checks and Canary auto-revoke.
 // Runs stdlib-only Python 3 scripts on both Windows (bat) and Linux (sh) agents and always
 // publishes JUnit XML + JSON reports (even when a check fails and blocks progression).
 //

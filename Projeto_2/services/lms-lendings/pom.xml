@@ -127,7 +127,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Consumer-Driven Contract testing (Pact) — ISSUE-12 (#41) -->
+        <!-- Consumer-Driven Contract testing (Pact — TM-05 / ASR-COMPAT) -->
         <dependency>
             <groupId>au.com.dius.pact.consumer</groupId>
             <artifactId>junit5</artifactId>

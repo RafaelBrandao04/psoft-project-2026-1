@@ -17,7 +17,7 @@ pipeline {
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '30'))
         timeout(time: 40, unit: 'MINUTES')
-        // CD jobs (#44) copy image/image.properties from this job
+        // CD jobs copy image/image.properties from this job
         copyArtifactPermission('*')
     }
 
