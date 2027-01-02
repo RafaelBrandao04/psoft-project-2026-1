@@ -126,6 +126,9 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | O `autoscale-loop.sh`, sem `--step`, usava passo 1 e não o 2 da política. | O passo vem do `policy.json`. |
 | As amostras avaliadas durante o `cooldown` não contavam, e a descida atrasava-se cerca de 21 s. | Contam, mas a escala só muda depois do `cooldown`. |
 | No Windows, o `autoscale-decisions.jsonl` ficava em cp1252. | Sempre UTF-8. |
+| Uma falha do `scale-service.sh` terminava o `autoscale-loop.sh`. | O laço regista a falha, espera pelo `cooldown`, continua e no fim sai com erro. |
+| Com o coletor parado, o laço continuava a decidir sobre a última janela gravada. | Com a última amostra há mais de 30 s, não muda a escala. |
+| A regra da CPU do *host* recusava também as subidas planeadas. | Só trava o laço automático (política `1.1`). |
 
 ## Promoção entre ambientes ([#44](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/44))
 

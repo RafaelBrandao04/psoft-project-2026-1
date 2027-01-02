@@ -1,0 +1,88 @@
+{
+  "timestamp_utc": "2027-01-02T16:36:30Z",
+  "policy_version": "1.1",
+  "protocol_version": "v1.0-frozen",
+  "environment": "staging",
+  "stack": "lms-staging",
+  "service": "authnusers",
+  "service_selection_reason": "gargalo selecionado por maior CPU média (authnusers: 99.85%)",
+  "input_mode": "run_dir",
+  "sources": [
+    "campaigns\\scaling\\results\\20270101-182453_c-scale_staging\\baseline-2r_r1",
+    "campaigns\\scaling\\results\\20270101-182453_c-scale_staging\\baseline-2r_r2",
+    "campaigns\\scaling\\results\\20270101-182453_c-scale_staging\\baseline-2r_r3"
+  ],
+  "window_s": null,
+  "samples_in_window": 3,
+  "action": "scale_up",
+  "candidate_action": "scale_up",
+  "current_replicas": 2,
+  "replicas_source": "telemetry",
+  "target_replicas": 4,
+  "min_replicas": 2,
+  "max_replicas": 4,
+  "max_extra_replicas": 2,
+  "clamped": false,
+  "blocked_by": null,
+  "host_cpu_rule_applies": false,
+  "cooldown_active": false,
+  "cooldown_remaining_s": 0.0,
+  "observed_metrics": {
+    "latency_p95_ms": 25274.017,
+    "latency_p99_ms": 32457.293,
+    "throughput_rps": 110.023,
+    "error_rate_pct": 1.171,
+    "dropped_iterations": 213,
+    "service_cpu_avg_pct": 99.848,
+    "service_cpu_p95_pct": 110.106,
+    "service_mem_avg_mib": 442.95,
+    "host_cpu_avg_pct": 92.057
+  },
+  "all_service_cpu_avg_pct": {
+    "authnusers": 99.848,
+    "books-command": 13.189,
+    "books-query": 54.263,
+    "gateway": 18.133,
+    "lendings": 8.376,
+    "readers": 6.734
+  },
+  "operation_p95_ms": {
+    "op_get_author_ms": 405.79,
+    "op_get_book_ms": 399.84,
+    "op_login_ms": 33069.46,
+    "op_search_books_ms": 440.69,
+    "op_write_book_ms": 269.28
+  },
+  "thresholds": {
+    "scale_up": {
+      "logic": "OR",
+      "step": 2,
+      "cooldown_s": 60,
+      "cooldown_from": "ready",
+      "consecutive_breaches": 2,
+      "latency_p95_ms_gt": 300.0,
+      "cpu_avg_pct_gt": 70.0,
+      "error_rate_pct_gt": 1.0,
+      "dropped_iterations_gt": 0,
+      "host_cpu_avg_pct_max": 75.0,
+      "host_cpu_modes": [
+        "metrics_csv"
+      ]
+    },
+    "scale_down": {
+      "logic": "AND",
+      "step": 2,
+      "cooldown_s": 120,
+      "cooldown_from": "decision",
+      "consecutive_breaches": 3,
+      "latency_p95_ms_lt": 180.0,
+      "cpu_avg_pct_lt": 30.0,
+      "error_rate_pct_lte": 0.2,
+      "dropped_iterations_eq": 0
+    }
+  },
+  "reason": "scale_up acionado (regra OR): p95=25274.02 ms > 300.00 ms; cpu_avg(authnusers)=99.85% > 70.00%; error_rate=1.17% > 1.00%; dropped_iterations=213 > 0",
+  "warnings": [
+    "CPU do host=92.06% > 75.00%: não impede uma subida planeada, mas as réplicas novas devem ficar prontas antes do pico."
+  ]
+}

@@ -77,7 +77,7 @@ Responder em menos de 1 min, com um número e uma limitação.
 | Porquê *blue/green* e não *rolling* no `lms-authnusers`? | Regresso cerca de 7 s depois da falha, contra minutos; custa o dobro das réplicas |
 | O que falha se a base de dados mudar entre as duas cores? | Só mudanças aditivas: o regresso repõe a imagem, não os dados |
 | Onde satura o sistema e porquê? | Entre 140 e 180 pedidos por segundo, por causa do *login* |
-| A política recusou uma subida que resolvia o problema. Porquê? | A regra dos 75 % de CPU do *host* quis evitar o caso da elasticidade, em que o arranque das réplicas piorou o pico. A medição mostrou que é rígida demais: fica por rever, com medição nova |
+| A política recusou uma subida que resolvia o problema. Porquê? | A regra dos 75 % de CPU do *host* quis evitar o caso da elasticidade, em que o arranque das réplicas piorou o pico. A medição mostrou que é rígida demais quando a escala é feita antes do pico. A versão `1.1` só a aplica ao laço automático e, sobre os mesmos dados, decide subir. Mudou depois de vermos os resultados: falta prová-la com uma carga nova |
 | Os 0 erros provam que nunca há interrupção? | Não: em 9004 pedidos, são compatíveis com uma taxa até cerca de 0,03 % |
 
 **Rafael**

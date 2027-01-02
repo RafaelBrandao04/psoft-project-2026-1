@@ -61,7 +61,7 @@ Projeto_2/docs/
 │       ├── elasticity-experiments.md           EXP-ELAST-01: resultados e revisão do TM-07 (Gonçalo, #55)
 │       └── add-review.md                       Revisão das decisões com os resultados; diagramas vs. código (#58)
 ├── ODSOFT/                             Ver odsoft-documentation.md
-└── PSOFT/                              Planeamento, resumos de trabalho por issue e guião da defesa (ensaio-defesa-arqsoft.md)
+└── PSOFT/                              Planeamento e guião da defesa (ensaio-defesa-arqsoft.md)
 ```
 
 ## 3. Síntese por critério da grelha

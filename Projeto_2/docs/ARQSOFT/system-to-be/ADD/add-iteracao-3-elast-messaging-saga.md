@@ -381,7 +381,7 @@ A última linha é a conclusão mais importante. Acrescentar réplicas só aumen
 1. **Cumprir os 60 s:** manter uma terceira réplica preparada nas horas de maior procura, ou reduzir o arranque (imagem nativa, *CDS*). A primeira gasta memória; a segunda muda o processo de *build*. A `#55` mostrou que afinar os limiares não chega.
    - **Cumprir os 120 s:** contar as amostras de CPU baixa durante o *cooldown*. Feito em `2026-12-30` e confirmado na campanha oficial, mas não chega: era preciso contar o *cooldown* a partir da decisão, e não de as réplicas ficarem prontas. Feito na política `1.0` (`#57`), por medir.
    - **Limitar os *logins* em espera**, para a sobrecarga acabar em recusas rápidas e não em falta de memória.
-   - **Não escalar sem CPU livre** no *host*. Feito na política `1.0` (`#57`), e [a rever](../../../ODSOFT/measurement/scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou): recusou uma subida útil.
+   - **Não escalar sem CPU livre** no *host*. Feito na política `1.0` (`#57`) e [limitado ao laço automático na `1.1`](../../../ODSOFT/measurement/scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou): numa escala feita antes do pico, recusou uma subida útil.
 2. **Usar a profundidade das filas como gatilho** para os serviços cujo trabalho chega por eventos.
 3. **Um limite global de réplicas** no *host*, em vez de um por serviço. Feito na política `1.0` (`#57`).
 4. **Alertas para as DLQ e para a Outbox `FAILED`**, que são o risco indicado na secção 4.3. Feito em `2026-12-30`; falta a execução contínua no servidor (`#45`).

@@ -2,6 +2,7 @@
 # Laço de autoscaling baseado em janela deslizante de container-metrics.csv (ISSUE-28 / #57 -> ponte para ISSUE-26 / #55).
 # Exige K amostras consecutivas (consecutive_breaches de policy.json) e cooldown antes de invocar scale-service.sh.
 # As amostras contam também durante o cooldown, sem agir: a primeira avaliação depois dele já pode mudar a escala.
+# Uma escala que falha não termina o laço: conta como mudança para o cooldown e, no fim, o laço sai com erro.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -121,6 +122,7 @@ LAST_CANDIDATE_SVC=""
 UP_STREAK=0
 DOWN_STREAK=0
 ITER=0
+FAILED_SCALES=0
 
 echo "[autoscale-loop] A iniciar env=$ENV_NAME service=$SERVICE csv=$METRICS_CSV interval=${INTERVAL_S}s window=${WINDOW_S}s step=$STEP_LABEL up_req=$UP_STREAK_REQ down_req=$DOWN_STREAK_REQ dry_run=$DRY_RUN"
 
@@ -240,7 +242,13 @@ print(d.get("candidate_action" if d.get("cooldown_active") else "action", "hold"
       SCALE_ARGS+=(--dry-run)
     fi
 
-    "$SCRIPT_DIR/scale-service.sh" "${SCALE_ARGS[@]+"${SCALE_ARGS[@]}"}"
+    if "$SCRIPT_DIR/scale-service.sh" "${SCALE_ARGS[@]+"${SCALE_ARGS[@]}"}"; then
+      :
+    else
+      RC=$?
+      FAILED_SCALES=$(( FAILED_SCALES + 1 ))
+      echo "[autoscale-loop] Aviso: scale-service.sh falhou (exit=$RC) em $RES_SVC ${CUR_R}->${TGT_R}. O laço continua e volta a avaliar depois do cooldown." >&2
+    fi
     UP_STREAK=0
     DOWN_STREAK=0
     LAST_CANDIDATE_SVC=""
@@ -255,3 +263,8 @@ print(d.get("candidate_action" if d.get("cooldown_active") else "action", "hold"
   fi
   sleep "$INTERVAL_S"
 done
+
+if (( FAILED_SCALES > 0 )); then
+  echo "[autoscale-loop] Terminado com $FAILED_SCALES operação(ões) de escala falhada(s)." >&2
+  exit 1
+fi
