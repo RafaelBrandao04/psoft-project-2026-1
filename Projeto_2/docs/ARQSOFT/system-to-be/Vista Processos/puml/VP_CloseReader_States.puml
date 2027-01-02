@@ -14,9 +14,9 @@ state PENDING {
 }
 
 PENDING --> COMPLETED : both confirmed /\nreader → CLOSED,\npublish ReaderMembershipClosed
-PENDING --> REJECTED : ReaderHasActiveLoans /\nreader → ACTIVE\n(no cancellation event)
-PENDING --> FAILED : UserAccountDisableFailed /\nreader → ACTIVE,\npublish ReaderClosureCancelled
-PENDING --> CANCELLED : deadline passed /\nreader → ACTIVE,\npublish ReaderClosureCancelled
+PENDING --> REJECTED : ReaderHasActiveLoans /\nreader → ACTIVE,\npublish ReaderUpdated\n(no cancellation event)
+PENDING --> FAILED : UserAccountDisableFailed /\nreader → ACTIVE,\npublish ReaderUpdated +\nReaderClosureCancelled
+PENDING --> CANCELLED : deadline passed /\nreader → ACTIVE,\npublish ReaderUpdated +\nReaderClosureCancelled
 
 FAILED --> FAILED : late confirmation /\nre-publish ReaderClosureCancelled
 CANCELLED --> CANCELLED : late confirmation /\nre-publish ReaderClosureCancelled
@@ -29,7 +29,8 @@ CANCELLED --> [*]
 note right of PENDING
   PATCH /api/readers is refused (409)
   while membershipStatus == PENDING_CLOSURE
-  so username cannot diverge mid-Saga.
+  so a profile edit cannot change
+  the username mid-Saga.
 end note
 
 @enduml

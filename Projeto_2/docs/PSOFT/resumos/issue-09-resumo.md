@@ -3,8 +3,8 @@
 > **Issue:** `ISSUE-09` ([#38](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/38)) — `[ARQSOFT] Implementação do RF2 (Student B*): Encerramento de Filiação de Leitor e Desativação de Conta via Saga`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (+ fecho dos contratos RF2 de `ISSUE-12` / `#41`, `ASR-AVAIL`, `ASR-COMPAT`)  
-> **Data de atualização:** `2026-12-29`  
-> **Progresso atual:** ✅ **Concluído: implementado nos 3 serviços e ensaiado com serviços reais** *(toda a parte autónoma em `lms-readers` e `lms-authnusers`, revisão técnica com correções de concorrência/fronteira/segurança, testes unitários/PITest/integração, contratos Pact mútuos `lms-readers ↔ lms-authnusers` com `can-i-deploy` verde, diagramas UML `.puml` + `.png`, especificação `rf2-encerramento-leitor.md` e decisão JWT **D5** concluídos; nomes RabbitMQ verificados no *broker* e RF2 repetida no Staging com 2 réplicas a `2026-12-29`; falta só o registo formal da gralha *Student A/B* em `#31`, que não bloqueia)*
+> **Data de atualização:** `2027-01-02`  
+> **Progresso atual:** ✅ **Concluído: implementado nos 3 serviços, validado na CI e ensaiado em Staging (2 réplicas por serviço)** *(iniciador em `lms-readers`, participantes em `lms-authnusers` e `lms-lendings`, testes unitários/PITest/integração, 15 pacts / 60 interações verificados na etapa `Contracts` do Jenkins, diagramas UML `.puml` + `.png` alinhados com o código, especificação [`rf2-encerramento-leitor.md`](../../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md), decisão JWT **D5** e registo dos 4 cenários reais arquivado em [`evidence/rf2-staging-run.txt`](../../ARQSOFT/system-to-be/functional-requirements/evidence/rf2-staging-run.txt))*
 
 ---
 
@@ -14,7 +14,7 @@
 
 | Área | Ficheiros principais | O que garante (`ARQSOFT 2.1 / 2.2` + 10 regras das Sagas) |
 |---|---|---|
-| **Domínio & Persistência (`lms-readers`)** | `ReaderClosureSagaStatus.java`, `ReaderClosureSaga.java`, `ReaderClosureSagaRepository.java`, `ReaderDetails.java`, `ReaderRepository.java` | Tabela `reader_closure_sagas` com `sagaId` **UUID gerado no backend** (Regra #9), rastreio *fan-in* (`loansVerified`, `accountDisabled`), bloqueio pessimista no arranque (`findByReaderNumberForUpdate`) e nas respostas (`findBySagaIdForUpdate`, evitando corridas e *deadlocks*), `FOR UPDATE SKIP LOCKED` com fronteira estrita `deadline < :now` para *timeouts* multi-réplica, e guarda `PENDING_CLOSURE` em `ReaderDetails.applyPatch` (impede alteração de `username` a meio da Saga). |
+| **Domínio & Persistência (`lms-readers`)** | `ReaderClosureSagaStatus.java`, `ReaderClosureSaga.java`, `ReaderClosureSagaRepository.java`, `ReaderDetails.java`, `ReaderRepository.java` | Tabela `reader_closure_sagas` com `sagaId` **UUID gerado no backend** (Regra #9), rastreio *fan-in* (`loansVerified`, `accountDisabled`), bloqueio pessimista no arranque (`findByReaderNumberForUpdate`) e nas respostas (`findBySagaIdForUpdate`, evitando corridas e *deadlocks*), `FOR UPDATE SKIP LOCKED` com fronteira estrita `deadline < :now` para *timeouts* multi-réplica, e guarda `PENDING_CLOSURE` em `ReaderDetails.applyPatch` (impede que a edição do perfil mude o `username` a meio da Saga). |
 | **Serviço, Consumidor, Scheduler & Topologia RabbitMQ** | `ReaderClosureSagaService.java`, `ReaderClosureTimeoutScheduler.java`, `ReaderDomainEventsConsumer.java`, `RabbitmqProperties.java`, `RabbitmqConfig.java`, `application.properties`, `test/resources/application.properties` | **Coreografia *fan-out/fan-in* sem orquestrador** (Regras #1 e #4): `ReaderClosureRequested`, `ReaderMembershipClosed` e `ReaderClosureCancelled` publicados via **Transactional Outbox** (Regra #7); 4 *bindings* RF2 (`ReaderLoansVerified`, `ReaderHasActiveLoans`, `UserAccountDisabled`, `UserAccountDisableFailed`) na fila durável `lms.readers.sagas.queue` com DLQ e **consumidores idempotentes** (Regra #8); rejeição `REJECTED` sem evento de cancelamento (Regra #5); falha parcial `FAILED` com cancelamento; *timeout* `CANCELLED` (`SAGA_TIMEOUT`) tratado pelo serviço que espera (Regra #6); confirmações tardias reenviam `ReaderClosureCancelled` idempotentemente (Regra #10). |
 | **Process API (`202 Accepted`) & Segurança** | `ReaderClosureController.java`, `ReaderClosureView.java`, `SecurityConfig.java` | `POST /api/readers/{year}/{seq}/closure-requests` devolve **`202 Accepted`**, `Location: /api/readers/closure-requests/{sagaId}` e `Retry-After: 2` (Regra #2); `GET /api/readers/closure-requests/{sagaId}` devolve `200 OK` com estado atual. Regras de segurança posicionadas acima do wildcard `GET /api/readers/{year}/{seq}`, restringindo ambos os endpoints a `LIBRARIAN`/`ADMIN` (`401`/`403`). |
 | **Participante `lms-authnusers` (pronto desde `#37`)** | `User.java`, `UserService.java`, `UserSagaEventConsumer.java` | Desativação lógica (`enabled = false`, `disabledBySagaId = sagaId`) preservando registo histórico em `T_USER`, publicação de `UserAccountDisabled`/`UserAccountDisableFailed` e compensação condicional (`reactivateAccountIfDisabledBySaga` — Regra #5). |
@@ -24,11 +24,11 @@
 
 | Contrato | Direção (Consumidor → Fornecedor) | Eventos cobertos / alterados | Estado no Pact Broker |
 |---|---|---|---|
-| `UsersEventsCDCDefinitionTest.java` | `lms-readers` → `lms-authnusers` | Adicionados `UserAccountDisabled` (`users.account.disabled`) e `UserAccountDisableFailed` (`users.account.disable.failed`) além de `UserUpdated` | ✅ **3/3 OK** |
-| `ReadersMessageProviders.java` | `lms-authnusers` → `lms-readers` | Adicionados `ReaderClosureRequested`, `ReaderMembershipClosed` e `ReaderClosureCancelled` (verificando código real via `OutboxCapture` e `findBySagaIdForUpdate`) | ✅ **`ReaderClosureCancelled` OK** (saiu de `[PENDING]`) |
-| `LendingsEventsCDCDefinitionTest.java` | `lms-readers` → `lms-lendings` | Adicionados `ReaderLoansVerified` (`lendings.reader.loans.verified`) e `ReaderHasActiveLoans` (`lendings.reader.has.active.loans`) | ✅ Verificado com o `lms-lendings` num Broker de ensaio local |
+| `UsersEventsCDCDefinitionTest.java` | `lms-readers` → `lms-authnusers` | `UserAccountDisabled` (`users.account.disabled`) e `UserAccountDisableFailed` (`users.account.disable.failed`) além de `UserUpdated` (+ 9 interações REST de `TM-06`) | ✅ **Verificado no Jenkins (`#41`)** |
+| `ReadersMessageProviders.java` | `lms-authnusers` → `lms-readers` e `lms-lendings` → `lms-readers` | `ReaderClosureRequested`, `ReaderMembershipClosed` e `ReaderClosureCancelled` (verificando código real via `OutboxCapture` e `findBySagaIdForUpdate`) | ✅ **Verificado no Jenkins (`#41`)** |
+| `LendingsEventsCDCDefinitionTest.java` | `lms-readers` → `lms-lendings` | `ReaderLoansVerified` (`lendings.reader.loans.verified`) e `ReaderHasActiveLoans` (`lendings.reader.has.active.loans`) | ✅ **Verificado no Jenkins (`#41`)** |
 
-**Impacto imediato no pipeline da equipa:** o `can-i-deploy --to-environment development --ignore lms-lendings` passou a **`exit 0` (`Computer says yes \o/`)** para `lms-books` (+ `lms-books-query`), `lms-readers` e `lms-authnusers`, **desbloqueando o *gate* do Serviço B na `ISSUE-15` (`#44`, Rafael)**.
+**Impacto no pipeline da equipa:** todos os **15 *pacts* e 60 interações** (51 de eventos + 9 REST) entre os 4 serviços foram verificados na etapa `Contracts` do Jenkins (`2026-12-30`, [`contracts-ci-passing.txt`](../../ODSOFT/pipelines/evidence/contracts-ci-passing.txt) e [`contracts-ci-rest.txt`](../../ODSOFT/pipelines/evidence/contracts-ci-rest.txt)), com `can-i-deploy` ativo sem `--ignore` nos pipelines de promoção (`#44`).
 
 ### 1.3 Documentação e Diagramas UML
 
@@ -48,42 +48,43 @@
 
 6. **`ReaderUpdated` nas reversões (depois da entrada do `lms-lendings`):** se o leitor mudasse a meio da Saga (por exemplo, o nome), o `lms-lendings` guardava `PENDING_CLOSURE` e, cancelada a Saga, continuava a recusar empréstimos. O mesmo acontecia ao cancelar a RF3, com o bloqueio. `ReaderClosureSagaService.revertReaderToActive` e `ReaderServiceImpl.unblockReaderForLossCompensation` passaram a publicar o estado final. Reproduzido antes e confirmado depois com os serviços reais.
 
-### 2.2 Resultados das suites (`2026-12-28`)
-- **`lms-readers` (`./mvnw -B clean verify` → `BUILD SUCCESS`):**
-  - **50/50 testes unitários + CDC consumidor** (`ReaderClosureSagaTest` 5, `ReaderDetailsTest` 9, `ReaderLendingTest` 5, `OutboxRelayTest` 8, `NotificationConfigAndSenderTest` 4, `AuthnUsersAccountClientTest` 6, `BooksEventsCDCDefinitionTest` 2, `LendingsEventsCDCDefinitionTest` 8, `UsersEventsCDCDefinitionTest` 3).
-  - **30/30 testes de integração** (`ReaderClosureSagaIT` 8, `LMSReadersIntegrationIT` 4, `ReaderResilienceIT` 11, `ReaderLendingQueriesIT` 7).
-  - **PITest (classes de domínio):** **182/213 (85% mortos, 97% *test strength*)** — `ReaderClosureSaga` **95.7%** (45/47) e `ReaderDetails` **90.8%** (89/98).
+### 2.2 Resultados das suites e ensaios reais (`2027-01-01` / `2027-01-02`)
+- **`lms-readers` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-01`):**
+  - **158 testes** (`126` unitários/CDC + `32` de integração, incluindo `ReaderClosureSagaTest` 5, `ReaderDetailsTest` 9 e `ReaderClosureSagaIT` 8 — 22 testes RF2/domínio).
+  - **PITest (classes de domínio):** **182/213 (85,4% mortos, 97% *test strength*)** — `ReaderClosureSaga` **95,7%** (45/47) e `ReaderDetails` **90,8%** (89/98).
   - **SpotBugs:** **`0` bugs / `0` warnings** (`failOnError=true`).
-- **`lms-authnusers` (`bash ./mvnw -B clean verify` → `BUILD SUCCESS`):**
-  - **58/58 testes**; **PITest:** **73/79 (92%)**; **SpotBugs:** **`0` bugs / `0` warnings**.
-- **Pact Broker (verificado em ensaio local pré-commit `1e40a89921789e3a56233e09171b44efc4031d21-rf2`):**
-  - `ReadersProducerFromPactBrokerCDCIT` e `UsersProducerFromPactBrokerCDCIT` verdes após a revisão (`findBySagaIdForUpdate`).
-  - Matriz dos 3 serviços então existentes (**6 *pacts* / 16 interações verificadas**), `can-i-deploy --to-environment development --ignore lms-lendings` → **`exit 0`** para `lms-books` (+ `query`), `lms-readers` e `lms-authnusers`.
-- **`lms-lendings` (`./mvnw -B clean verify` → `BUILD SUCCESS`):** **106 unitários/CDC + 38 de integração**; **PITest:** **215/220 (98%)**; **SpotBugs:** **`0`**.
-- **Ensaio com os 4 serviços reais, pelo *gateway*:** sucesso (`COMPLETED` em 0,9 s), rejeição por empréstimos ativos, falha em `lms-authnusers` (`FAILED` em 0,8 s, leitor de volta a `ACTIVE`) e *timeout* com o `lms-lendings` parado, com as confirmações tardias compensadas. Detalhe na secção 7 de [`rf2-encerramento-leitor.md`](../../ARQSOFT/system-to-be/functional-requirements/rf2-encerramento-leitor.md).
+- **`lms-authnusers` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-01`):**
+  - **88 testes** (`86` unitários/CDC + `2` de integração, incluindo `UserDeactivationAndOutboxTest` e contratos Pact RF2); **PITest:** **73/79 (92,4%, 0 sobreviventes)**; **SpotBugs:** **`0` bugs / `0` warnings**.
+- **`lms-lendings` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-02`):** **263 testes** (`187` unitários/CDC + `76` de integração); inclui `LMSLendingsIntegrationIT.CloseMembershipSaga` (8 testes RF2, um deles sobre o histórico preservado depois do encerramento) e contratos Pact `ReadersEventsCDCDefinitionTest` / `LendingsMessageProviders`; **PITest:** **373/392 (95%, 99% *test strength*)**; **SpotBugs:** **`0` bugs / `0` warnings**.
+- **Contratos Pact na CI Jenkins (`2026-12-30`):** **15 *pacts* e 60 interações** verificadas sem falhas (`ae135ab` e `5a4deb8`, registos em [`contracts-ci-passing.txt`](../../ODSOFT/pipelines/evidence/contracts-ci-passing.txt) e [`contracts-ci-rest.txt`](../../ODSOFT/pipelines/evidence/contracts-ci-rest.txt)).
+- **Execução real em Staging (`2027-01-02`, Docker Swarm com 2 réplicas por serviço e 2 *gateways*, `lms-readers` e `lms-authnusers` no *commit* `9a8b65c` — registo arquivado em [`evidence/rf2-staging-run.txt`](../../ARQSOFT/system-to-be/functional-requirements/evidence/rf2-staging-run.txt)):**
+  - Caminho feliz (`2027/4`): `COMPLETED` em `0,60 s`, *login* recusado (`401`) e novo empréstimo recusado (`403`).
+  - Empréstimo ativo (`2027/5`, empréstimo `2027/2`): `REJECTED` em `0,41 s`, leitor e conta preservados em `ACTIVE`.
+  - Falha induzida em `lms-authnusers` (`2027/6`): `UserAccountDisableFailed` → `FAILED` em `0,38 s`, compensação em `lms-readers` e `lms-lendings` (`closure_saga_id = NULL`, `ACTIVE`).
+  - *Timeout* com as 2 réplicas de `lms-lendings` paradas (`2027/7`): `CANCELLED` (`SAGA_TIMEOUT`) aos `61,38 s`; ao voltar, as confirmações tardias foram compensadas e todas as filas/DLQs terminaram com `0` mensagens.
+- **Disponibilidade sob queda total de `lms-lendings` (`#56`, `v1.0-frozen`, `2027-01-01`):** RF2 terminou `COMPLETED` em `0,7 s` (`r1`) e `0,8 s` (`r2`) após o serviço voltar (`55,4–55,9 s` de duração total, consistente nos 3 serviços).
 
-- **Repetição no Staging da `#43` (2 réplicas de cada serviço, `2026-12-29`):** `COMPLETED` em 0,9 s, com *login* e novo empréstimo recusados depois (`401`, `403`), e `REJECTED` em 1,0 s com empréstimo ativo; nenhuma mensagem em fila ou DLQ.
-
-### 2.3 Limites resolvidos no `lms-lendings` e no `lms-readers` (`2026-12-28`)
+### 2.3 Limites resolvidos no `lms-lendings` e no `lms-readers` (`2026-12-28` / `2027-01-02`)
 1. **Leitor encerrado que reabria:** `CLOSED` passou a ser final em `ReaderReplica`; um `ReaderUpdated` atrasado já não volta a permitir empréstimos.
 2. **Leitores desconhecidos:** o `lms-readers` publica todos os leitores ao arrancar (`ReaderSnapshotService`).
-3. **Contrato em falta:** `ReaderClosureRequested`, `ReaderMembershipClosed` e `ReaderClosureCancelled` estão no *pact* do `lms-lendings` (a `2026-12-29`, 15 *pacts* e 51 interações verificadas no total).
+3. **Contratos completos:** os 7 eventos da RF2 estão cobertos nos *pacts* dos 3 serviços (15 *pacts* e 60 interações verificados na CI, [`cdc-contracts.md`](../../ODSOFT/pipelines/cdc-contracts.md)).
+4. **Diagramas alinhados com o código (`2027-01-02`):** `VP_N2_CloseReader`, `VP_N3_CloseReader` e `VP_CloseReader_States` (`.puml` + `.png`) atualizados com `ReaderUpdated` nas 3 reversões e `findBySagaIdForUpdate` nos 4 *handlers* de `ReaderClosureSagaService`.
 
 ---
 
 ## 3. Dependências da `ISSUE-09`
 
-Nenhuma impede o fecho da issue `#38`:
+Todas resolvidas; nenhuma impede o fecho da issue `#38`:
 
-| # | Dependência / Issue | Responsável | O que falta exatamente | Motivo do bloqueio |
+| # | Dependência / Issue | Responsável | Estado final | Motivo do bloqueio |
 |---:|---|---|---|---|
-| 1 | ✅ **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | Já participa na Saga e a rota `/api/lendings` é dele. Não há empréstimos a migrar: o monólito só corre no `dev-up.sh`, com BD em memória e empréstimos de demonstração, e não faz parte dos ambientes da `#43`. | — |
-| 2 | ✅ **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | Nomes verificados no código e no *broker* ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). A `#34` ainda tem de justificar a escolha. | — |
-| 3 | **`ISSUE-02` (`#31`)** — PO / Gralha do enunciado | **Gonçalo** | Confirmar formalmente na ata de elicitação que o segundo *"Student A"* do enunciado ARQSOFT §1.3.2 corresponde a **Student B (Daniel / RF2)**. | Não bloqueia código, apenas rastreabilidade documental da atribuição individual. |
+| 1 | ✅ **`ISSUE-10` (`#39`)** — Novo microserviço `lms-lendings` | **Gonçalo** | Concluído: participa na Saga RF2, verifica empréstimos ativos e preserva histórico. Os ambientes da `#43` não incluem o monólito. | — |
+| 2 | ✅ **`ISSUE-05` (`#34`)** — Topologia RabbitMQ & Padrão Saga | **Gonçalo** | Concluído: Messaging (`TM-08`) e padrão comum das Sagas (`TM-09`) justificados na [Iteração 3](../../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md); nomes confirmados no código e no *broker* ([catálogo, secção 2.1](../../ARQSOFT/system-to-be/domain-events-catalog.md#21-topologia-rabbitmq-em-uso)). | — |
+| 3 | ✅ **`ISSUE-02` (`#31`)** — PO / Gralha do enunciado | **Gonçalo** | Registado formalmente como **Q9 / P9** (e **Q12 / P12**) em [`quality-scenarios.md`](../../ARQSOFT/system-to-be/quality-scenarios.md#1-perguntas-ao-po) — vale como pressuposto do grupo enquanto não houver resposta do PO. | — |
 
 ---
 
 ## 4. Como fechar
 
-1. Fechar a issue `#38` no GitHub. As tarefas em [`planeamento.md`](../planeamento.md) estão todas feitas.
-2. A verificação dos contratos pela etapa `Contracts` do Jenkins foi feita na `#41`, a `2026-12-30` ([registo](../../ODSOFT/pipelines/cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)).
+1. Marcar as tarefas e fechar a issue `#38` no GitHub. As tarefas em [`planeamento.md`](../planeamento.md) estão todas feitas e a evidência real dos 4 cenários está arquivada em [`evidence/rf2-staging-run.txt`](../../ARQSOFT/system-to-be/functional-requirements/evidence/rf2-staging-run.txt).
+2. A verificação dos contratos pela etapa `Contracts` do Jenkins foi fechada na `#41`, a `2026-12-30` ([registo](../../ODSOFT/pipelines/cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)).

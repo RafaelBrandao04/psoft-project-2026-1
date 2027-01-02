@@ -1,0 +1,102 @@
+RF2 (ISSUE-09 / #38) — Execução real no ambiente Staging (2 réplicas por serviço, pelo gateway http://localhost:8300)
+Data UTC: 2027-01-02T00:11:48Z · Commit base: 9a8b65c
+
+=== Serviços ativos em lms-staging ===
+NAME                            REPLICAS   IMAGE
+lms-staging_authnusers          2/2        lms-authnusers:head-9a8b65c
+lms-staging_books-command       2/2        lms-books:local
+lms-staging_books-query         2/2        lms-books:local
+lms-staging_gateway             2/2        traefik:v3.6.2
+lms-staging_lendings            2/2        lms-lendings:local
+lms-staging_mongo-books         1/1        mongo:7.0.14
+lms-staging_postgres-books      1/1        postgres:16.6
+lms-staging_postgres-lendings   1/1        postgres:16.6
+lms-staging_postgres-readers    1/1        postgres:16.6
+lms-staging_postgres-users      1/1        postgres:16.6
+lms-staging_rabbitmq            1/1        rabbitmq:3.13.7-management
+lms-staging_readers             2/2        lms-readers:head-9a8b65c
+
+=== Cenário 1: Caminho feliz (python infra/environments/saga-demo.py staging rf2) ===
+[rf2   2.2 s] before: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2   0.0 s] POST /api/readers/2027/4/closure-requests -> 202, saga 17acbb2b-8ce7-4353-bc8a-d574d2ddd2e7 PENDING
+[rf2   1.0 s] PENDING: PENDING_CLOSURE, account disabled, CLOSED in lms-lendings
+[rf2   1.8 s] COMPLETED: CLOSED, account disabled, CLOSED in lms-lendings
+[rf2   1.8 s] GET /api/readers/closure-requests/... -> COMPLETED
+[rf2   2.5 s] after: CLOSED, account disabled, CLOSED in lms-lendings
+[rf2   2.5 s] consistent: every service applied it
+Verificação pós-fecho (2027/4 / demo-rf2-98848709@example.org): POST /api/public/login -> HTTP 401; POST /api/lendings -> HTTP 403
+Exit code: 0
+
+=== Cenário 2: Rejeição por empréstimo ativo (python infra/environments/saga-demo.py staging rf2 --refuse) ===
+[rf2   3.9 s] lending 2027/2 still active
+[rf2   4.7 s] before: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2   0.0 s] POST /api/readers/2027/5/closure-requests -> 202, saga e9768a1b-85b9-4d06-b14e-e7d2702df679 PENDING
+[rf2   0.9 s] PENDING: PENDING_CLOSURE, account enabled, ACTIVE in lms-lendings
+[rf2   1.8 s] REJECTED: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2   1.8 s] GET /api/readers/closure-requests/... -> REJECTED (Reader 2027/5 has 1 active lending(s))
+[rf2   2.7 s] after: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2   2.7 s] consistent: no service kept it
+Exit code: 0
+
+=== Cenário 3: Falha em lms-authnusers (UserAccountDisableFailed) + compensação ===
+[rf2-fail   1.2 s] created reader 2027/6 (demo-rf2-fail-98848799@example.org)
+[rf2-fail   1.5 s] fault induced: account removed in users_1 (lms-authnusers will emit UserAccountDisableFailed)
+[rf2-fail   0.0 s] POST /api/readers/2027/6/closure-requests -> 202, saga a487bc45-f2e4-4167-9ab3-d38bab9145b7 PENDING
+[rf2-fail   0.5 s] GET /api/readers/closure-requests/a487bc45-f2e4-4167-9ab3-d38bab9145b7 -> FAILED (Entity User with id demo-rf2-fail-98848799@example.org not found)
+[rf2-fail   2.4 s] after compensation: lms-readers=ACTIVE, lms-lendings=ACTIVE (closure_saga_id=NULL)
+[rf2-fail   2.4 s] consistent: lms-readers and lms-lendings reverted to ACTIVE
+Status: OK
+
+=== Cenário 4: Timeout com lms-lendings parado + compensação de confirmações tardias (python infra/environments/saga-demo.py staging rf2 --timeout) ===
+[rf2   2.5 s] before: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2  12.6 s] lms-lendings stopped
+[rf2   0.1 s] POST /api/readers/2027/7/closure-requests -> 202, saga 59144334-fed0-446b-8eb4-defcbc7184a6 PENDING
+[rf2   1.1 s] PENDING: PENDING_CLOSURE, account enabled, ACTIVE in lms-lendings
+[rf2  62.2 s] CANCELLED: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2  62.2 s] GET /api/readers/closure-requests/... -> CANCELLED (SAGA_TIMEOUT)
+[rf2  62.3 s] lms-lendings starting again: it still has the late event of this saga
+[rf2 107.5 s] after: ACTIVE, account enabled, ACTIVE in lms-lendings
+[rf2 107.5 s] consistent: no service kept it
+Exit code: 0
+
+=== Registos em readers_1.reader_closure_sagas (4 cenários, do mais antigo ao mais recente) ===
+saga_id	reader_number	status	loans_verified	account_disabled	requested_at	finished_at	duration_s	failure_reason
+17acbb2b-8ce7-4353-bc8a-d574d2ddd2e7	2027/4	COMPLETED	t	t	2027-01-02T00:11:51.226Z	2027-01-02T00:11:51.828Z	0.60	-
+e9768a1b-85b9-4d06-b14e-e7d2702df679	2027/5	REJECTED	f	f	2027-01-02T00:11:59.444Z	2027-01-02T00:11:59.857Z	0.41	Reader 2027/5 has 1 active lending(s)
+a487bc45-f2e4-4167-9ab3-d38bab9145b7	2027/6	FAILED	t	f	2027-01-02T00:12:03.615Z	2027-01-02T00:12:03.992Z	0.38	Entity User with id demo-rf2-fail-98848799@example.org not found
+59144334-fed0-446b-8eb4-defcbc7184a6	2027/7	CANCELLED	f	f	2027-01-02T00:12:18.882Z	2027-01-02T00:13:20.257Z	61.38	SAGA_TIMEOUT
+
+=== Filas e DLQs no RabbitMQ no fim dos 4 cenários ===
+name	messages
+lms.readers.genres.queue.dlq	0
+lms.books.query.catalog.queue.dlq	0
+lms.readers.lendings.queue.dlq	0
+lms.books.query.activity.queue.dlq	0
+lms.lendings.readers.queue.dlq	0
+spring.gen-suBSud5VSMK1UXC9Ivpkiw	0
+lms.lendings.catalog.queue	0
+lms.lendings.readers.queue	0
+lms.books.sagas.queue.dlq	0
+lms.lendings.sagas.queue.dlq	0
+lms.books.sagas.queue	0
+lms.lendings.sagas.queue	0
+lms.readers.sagas.queue.dlq	0
+lms.readers.genres.queue	0
+lms.readers.snapshots.queue	0
+lms.readers.users.queue	0
+lms.readers.snapshots.queue.dlq	0
+lms.lendings.snapshots.queue.dlq	0
+lms.books.query.activity.queue	0
+lms.books.inventory.queue	0
+lms.authnusers.sagas.queue	0
+lms.books.inventory.queue.dlq	0
+spring.gen-GAPudtHBTnuJ0YUlg_00tQ	0
+lms.lendings.snapshots.queue	0
+lms.authnusers.sagas.queue.dlq	0
+lms.lendings.catalog.queue.dlq	0
+lms.readers.lendings.queue	0
+lms.books.query.catalog.queue	0
+lms.readers.users.queue.dlq	0
+lms.readers.sagas.queue	0
+lms.books.command.catalog.queue	0
+lms.books.command.catalog.queue.dlq	0

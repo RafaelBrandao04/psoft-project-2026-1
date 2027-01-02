@@ -65,7 +65,9 @@ alt ReaderLoansVerified or UserAccountDisabled
         alt isReadyToComplete() (fan-in complete)
             Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
             Service -> Service : reader.completeClosure() (PENDING_CLOSURE → CLOSED)
+            Service -> ReaderRepo : save(reader)
             Service -> Service : saga.complete() (PENDING → COMPLETED)
+            Service -> SagaRepo : save(saga)
             Service -> Writer : enqueue(«event» ReaderMembershipClosed)
         else waiting for the other participant
             Service -> SagaRepo : save(saga)
@@ -77,17 +79,29 @@ alt ReaderLoansVerified or UserAccountDisabled
 else ReaderHasActiveLoans
     Idem -> Service : onReaderHasActiveLoans(sagaId, reason)
     activate Service
-    Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
-    Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
-    Service -> Service : saga.reject(reason) (PENDING → REJECTED)
+    Service -> SagaRepo : findBySagaIdForUpdate(sagaId)
+    opt saga PENDING
+        Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+        Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
+        Service -> ReaderRepo : saveAndFlush(reader)
+        Service -> Writer : enqueue(«event» ReaderUpdated)
+        Service -> Service : saga.reject(reason) (PENDING → REJECTED)
+        Service -> SagaRepo : save(saga)
+    end
     deactivate Service
 else UserAccountDisableFailed
     Idem -> Service : onUserAccountDisableFailed(sagaId, errorReason)
     activate Service
-    Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
-    Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
-    Service -> Service : saga.fail(errorReason) (PENDING → FAILED)
-    Service -> Writer : enqueue(<color:#D35400>«event» ReaderClosureCancelled</color>)
+    Service -> SagaRepo : findBySagaIdForUpdate(sagaId)
+    opt saga PENDING
+        Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
+        Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
+        Service -> ReaderRepo : saveAndFlush(reader)
+        Service -> Writer : enqueue(«event» ReaderUpdated)
+        Service -> Service : saga.fail(errorReason) (PENDING → FAILED)
+        Service -> SagaRepo : save(saga)
+        Service -> Writer : enqueue(<color:#D35400>«event» ReaderClosureCancelled</color>)
+    end
     deactivate Service
 end
 deactivate Idem
@@ -101,7 +115,10 @@ Service -> SagaRepo : findOverdueLocked(now, batchSize) (SKIP LOCKED)
 loop each overdue saga
     Service -> ReaderRepo : findByReaderNumberForUpdate(readerNumber)
     Service -> Service : reader.cancelClosure() (PENDING_CLOSURE → ACTIVE)
+    Service -> ReaderRepo : saveAndFlush(reader)
+    Service -> Writer : enqueue(«event» ReaderUpdated)
     Service -> Service : saga.cancel("SAGA_TIMEOUT") (PENDING → CANCELLED)
+    Service -> SagaRepo : save(saga)
     Service -> Writer : enqueue(<color:#D35400>«event» ReaderClosureCancelled</color>)
 end
 deactivate Service

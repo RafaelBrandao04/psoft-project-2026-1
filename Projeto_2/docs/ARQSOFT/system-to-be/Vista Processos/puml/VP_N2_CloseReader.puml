@@ -63,12 +63,19 @@ alt zero active loans (parallel fan-out / fan-in)
             Broker -> Readers : <color:#D35400>«event» UserAccountDisableFailed</color>
             activate Readers
             Readers -> Readers : Reader(PENDING_CLOSURE → ACTIVE)\nSaga(PENDING → FAILED)
-            Readers -> Broker : <color:#D35400>«event» ReaderClosureCancelled</color>\n<color:#D35400>{sagaId, readerNumber, username, reason}</color>
+            Readers -> Broker : <color:#D35400>«event» ReaderClosureCancelled</color>\n<color:#D35400>{sagaId, readerNumber, username, reason}</color>\n«event» ReaderUpdated {membershipStatus: ACTIVE}
             deactivate Readers
-            Broker -> Lendings : <color:#D35400>«event» ReaderClosureCancelled</color>
-            activate Lendings
-            Lendings -> Lendings : compensate: release PENDING_CLOSURE block
-            deactivate Lendings
+            par idempotent compensation (only participants that changed state)
+                Broker -> Lendings : <color:#D35400>«event» ReaderClosureCancelled</color>\n«event» ReaderUpdated {membershipStatus: ACTIVE}
+                activate Lendings
+                Lendings -> Lendings : compensate: release PENDING_CLOSURE block\nand restore reader replica to ACTIVE
+                deactivate Lendings
+            else
+                Broker -> Users : <color:#D35400>«event» ReaderClosureCancelled</color>
+                activate Users
+                note right of Users : no-op (Saga Rule #5:\naccount was not disabled)
+                deactivate Users
+            end
         end
     end
 else reader has active loans (business rejection)
@@ -79,18 +86,23 @@ else reader has active loans (business rejection)
     activate Readers
     opt Saga is PENDING
         Readers -> Readers : Reader(PENDING_CLOSURE → ACTIVE)\nSaga(PENDING → REJECTED)\n(no cancellation event: nobody else changed state)
+        Readers -> Broker : «event» ReaderUpdated {membershipStatus: ACTIVE}
+        Broker -> Lendings : «event» ReaderUpdated {membershipStatus: ACTIVE}
+        activate Lendings
+        Lendings -> Lendings : refresh reader replica (ACTIVE)
+        deactivate Lendings
     end
     deactivate Readers
 else no complete confirmation before deadline (timeout)
     activate Readers
     Readers -> Readers : timeout: Reader(PENDING_CLOSURE → ACTIVE)\nSaga(PENDING → CANCELLED, SAGA_TIMEOUT)
-    Readers -> Broker : <color:#D35400>«event» ReaderClosureCancelled</color>\n<color:#D35400>{sagaId, readerNumber, username, SAGA_TIMEOUT}</color>
+    Readers -> Broker : <color:#D35400>«event» ReaderClosureCancelled</color>\n<color:#D35400>{sagaId, readerNumber, username, SAGA_TIMEOUT}</color>\n«event» ReaderUpdated {membershipStatus: ACTIVE}
     deactivate Readers
     par idempotent compensation (only participants that changed state)
-        Broker -> Lendings : <color:#D35400>«event» ReaderClosureCancelled</color>
+        Broker -> Lendings : <color:#D35400>«event» ReaderClosureCancelled</color>\n«event» ReaderUpdated {membershipStatus: ACTIVE}
         activate Lendings
         opt replica blocked by this sagaId
-            Lendings -> Lendings : release PENDING_CLOSURE block
+            Lendings -> Lendings : release PENDING_CLOSURE block\nand restore reader replica to ACTIVE
         end
         deactivate Lendings
     else
