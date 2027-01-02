@@ -113,6 +113,12 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 | Com o PostgreSQL em baixo, os eventos gastavam as 5 tentativas e iam para a DLQ. | O evento volta à fila e a réplica só consome quando a BD responde, como nos outros dois serviços ([ensaio](../../ARQSOFT/system-to-be/ADD/add-iteracao-2-avail-compat.md#36-o-que-as-medições-da-56-disseram-destas-decisões)). |
 | Os dois serviços ignoravam o `LMS_SHUTDOWN_DRAIN_DELAY`: a réplica fechava a porta antes de o *gateway* deixar de a usar. | `ShutdownDrain`, como nos outros dois serviços. |
 
+## Pedidos de histórico acumulados no `lms-lendings` e no `lms-readers` ([#56](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/56))
+
+| Problema | Correção |
+|---|---|
+| Com o serviço em baixo, os pedidos de histórico do `lms-books` ficam na fila (243 na Produção). Ao voltar, se cada publicação demorasse mais de 30 s, repetia-se uma por pedido. | O consumidor ignora os pedidos anteriores à última publicação que fez. |
+
 ## Escala por scripts ([#57](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/57))
 
 | Problema | Correção |

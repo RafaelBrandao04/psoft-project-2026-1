@@ -168,7 +168,7 @@ Publicados pelo Outbox na transação da alteração (`CatalogEventPublisher`). 
 - **Pedido:** sai enquanto o histórico completo não tiver chegado, de 5 em 5 min (`lms.read-model.history-retry`), e depois de uma falha do MongoDB.
 - **Resposta do `lms-lendings`:** 100 empréstimos por página (`lms.lending-history.page-size`), uma transação da Outbox por página, sempre pelo menos uma. `returnedDate` fica `null` num empréstimo ativo ou com o exemplar perdido.
 - **Resposta do `lms-readers`:** o *snapshot* de leitores do §3.3.
-- Cada réplica junta os pedidos que lhe chegam até 30 s depois da sua última resposta. Uma página repetida não altera nada, porque há um documento por empréstimo.
+- Cada réplica junta os pedidos que lhe chegam até 30 s depois da sua última resposta e ignora os que foram feitos antes dela (`occurredAt`), que se acumulam quando o serviço está em baixo. Uma página repetida não altera nada, porque há um documento por empréstimo.
 - Decisões e limites em [p1-capacidades.md](functional-requirements/p1-capacidades.md#2-estatísticas-e-sugestões).
 
 ---
