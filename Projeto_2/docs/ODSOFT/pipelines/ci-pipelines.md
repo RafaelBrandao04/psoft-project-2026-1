@@ -30,9 +30,9 @@ O `image.properties` (serviço, imagem, tag, digest, commit, build) é o que os 
 
 O pipeline pára na primeira condição que falhe; nada é publicado.
 
-| Verificação | Condição | Valor atual (28/12) |
+| Verificação | Condição | Valor atual (28–30/12) |
 |---|---|---|
-| Testes unitários e de integração | 0 falhas | books 197 + 26 (+1 desativado, o caso de falha controlada), authnusers 58, readers 50 + 30, lendings 106 + 38 |
+| Testes unitários e de integração | 0 falhas | books 235 + 44 (+1 desativado, o caso de falha controlada), authnusers 67, readers 108 + 30, lendings 127 + 51 ([CI](evidence/contracts-ci-passing.txt), [readers](evidence/contracts-ci-rest.txt), 30/12) |
 | Mutação (PIT, classes de domínio) | *mutation score* ≥ `pit.mutation.threshold`: books 60 %, authnusers 75 %, readers 70 %, lendings 70 % | books 77 %, authnusers 92 %, readers 85 %, lendings 98 % |
 | Análise estática (SpotBugs, esforço máximo) | 0 ocorrências com prioridade ≥ `spotbugs.threshold` (Medium) fora das exclusões | 0 nos quatro |
 | Contratos (Broker) | verificação de todos os *pacts* já verificados antes (`main` e versões em ambientes) sem falhas | 15 *pacts*, 60 interações verificadas no Jenkins (30/12), 9 delas [REST](cdc-contracts.md#32-contrato-rest-entre-lms-readers-e-lms-authnusers), e um *build* bloqueado por um contrato incompatível ([registo](cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)) |
@@ -116,15 +116,11 @@ Os contratos de cada serviço e as convenções estão no [catálogo de eventos,
 
 As credenciais do Broker entram só por `withCredentials` (`PACT_BROKER_USERNAME`/`PACT_BROKER_PASSWORD`). O contentor do CLI e o verificador do Pact leem-nas do ambiente, por isso nunca aparecem numa linha de comando. Um serviço sem *pacts* e sem `*FromPactBrokerCDCIT` salta a etapa sem precisar do Broker.
 
-**Ensaio completo com os 3 serviços (27/12), no Broker de `infra/PactDockerCompose.yml`** (detalhe em [cdc-contracts.md](cdc-contracts.md)):
-1. Publicação dos 9 *pacts* (`lms-books` 4, `lms-readers` 3, `lms-authnusers` 2) com versão ligada ao SHA do *commit*.
-2. Verificação dos 4 fornecedores ativos (`lms-books`, `lms-books-query`, `lms-readers`, `lms-authnusers`), com resultados publicados no Broker (13 interações verificadas com sucesso; `lms-authnusers → lms-readers` RF2 tratado como `[PENDING]` até `#38`).
-3. Após `record-deployment` em `development`:
-   - `can-i-deploy` de `lms-books` + `lms-books-query` para `development` **aceite ignorando apenas `lms-lendings`** (`lms-readers` já não entra em `PACT_CAN_I_DEPLOY_IGNORE`!);
-   - `can-i-deploy` de `lms-readers` e de `lms-authnusers` **recusado** enquanto a expectativa `lms-authnusers → lms-readers` (`ReaderClosureCancelled`, `#38`) estiver falhada.
-4. **Duas falhas *breaking* contra contratos já verificados na `main`:** renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` (`lms-readers`) e alterar a `routingKey` de `UserUpdated` (`lms-authnusers`) fizeram falhar a etapa `Contracts` (`BUILD FAILURE`), antes da construção de imagem.
-
-**O `lms-lendings` já verificou no Broker os *pacts* dos outros três (`lms-lendings-ci` #1).** Só é preciso `PACT_CAN_I_DEPLOY_IGNORE=lms-lendings` enquanto não estiver instalado no ambiente de destino; depois a lista fica vazia. Para o `lms-readers` e o `lms-authnusers` é também preciso que o Broker tenha a verificação de `ReaderClosureCancelled`, implementado na `#38` e verificado pela etapa `Contracts` a `2026-12-30` ([registo](cdc-contracts.md#45-verificação-e-bloqueio-na-ci-jenkins-2026-12-30)); num Broker sem essa verificação, os dois são recusados. Acrescentar `lms-readers` à lista não é solução, porque esconderia também os contratos já verificados com o `lms-books`.
+**Estado consolidado dos 4 serviços (30/12 na CI Jenkins e 02/01 fora de `[PENDING]`)** — detalhe e logs em [cdc-contracts.md](cdc-contracts.md):
+1. Publicação dos **15 *pacts*** (`lms-books` 6, `lms-readers` 4, `lms-authnusers` 2, `lms-lendings` 3) ligados ao SHA do *commit*.
+2. Verificação dos 5 *pacticipants* fornecedores (**60 interações**: 51 assíncronas + 9 REST `TM-06`), na etapa `Contracts` do Jenkins ([`contracts-ci-passing.txt`](evidence/contracts-ci-passing.txt), [`contracts-ci-rest.txt`](evidence/contracts-ci-rest.txt)) e com `enablePending=false` ([`contracts-local-full-and-can-i-deploy.txt`](evidence/contracts-local-full-and-can-i-deploy.txt)).
+3. `can-i-deploy` verde nos 4 serviços **com `PACT_CAN_I_DEPLOY_IGNORE` vazio**, e recusa verdadeira na promoção do `lms-books` ([`lms-books-cd` #6 → #8](cdc-contracts.md#46-recusa-verdadeira-do-can-i-deploy-na-promoção-2026-12-30)) até o fornecedor `lms-lendings` ser atualizado primeiro.
+4. **Três falhas *breaking* demonstradas e arquivadas:** renomear `updatedReadersCount` em `GenreConsolidationReadersUpdated` bloqueou o *build* `lms-readers-ci` #2 na etapa `Contracts` antes de construir imagem ([`contracts-ci-breaking.txt`](evidence/contracts-ci-breaking.txt)); alterar a `routingKey` de `UserUpdated` (`1/12` falhas) e o cabeçalho REST `Authorization` no `AuthApi` (`3/12` falhas) provocaram `BUILD FAILURE` no `UsersProducerFromPactBrokerCDCIT` ([`contracts-breaking-routingkey-and-rest.txt`](evidence/contracts-breaking-routingkey-and-rest.txt)).
 
 ## Registo de contentores
 

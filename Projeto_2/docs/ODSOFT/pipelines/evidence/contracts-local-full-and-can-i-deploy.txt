@@ -1,0 +1,410 @@
+Excerto da execução local contra o Pact Broker (infra/PactDockerCompose.yml) em 2027-01-02.
+Commit de referência: 122399b686743eec6f608d2202709f8f2696ff5d (branch main). Foram retiradas linhas verbosas do Maven/Spring e caminhos locais.
+Contexto: ../cdc-contracts.md, secções 4.2 e 4.3.
+
+===== 1. Publicação dos 15 pacts (commit 122399b, branch main) =====
+--- publish lms-books ---
+Pact successfully published for lms-books version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-books-query.
+Pact successfully published for lms-books version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-lendings.
+Pact successfully published for lms-books version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-readers.
+Pact successfully published for lms-books-query version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-books.
+Pact successfully published for lms-books-query version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-lendings.
+Pact successfully published for lms-books-query version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-readers.
+--- publish lms-readers ---
+Pact successfully published for lms-readers version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-authnusers.
+Pact successfully published for lms-readers version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-books-query.
+Pact successfully published for lms-readers version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-books.
+Pact successfully published for lms-readers version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-lendings.
+--- publish lms-authnusers ---
+Pact successfully published for lms-authnusers version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-lendings.
+Pact successfully published for lms-authnusers version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-readers.
+--- publish lms-lendings ---
+Pact successfully published for lms-lendings version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-books-query.
+Pact successfully published for lms-lendings version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-books.
+Pact successfully published for lms-lendings version 122399b686743eec6f608d2202709f8f2696ff5d and provider lms-readers.
+
+===== 2. Verificação dos 4 fornecedores (60/60 interações, enablePending=false) =====
+
+--- verify lms-books (BooksProducerFromPactBrokerCDCIT,QueryProducerFromPactBrokerCDCIT) ---
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BOOK_CREATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BOOK_UPDATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyAdded event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyMarkedLost event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyStatusChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a FeatureReleaseChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a GenreConsolidated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  an AuthorCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  an AuthorUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BOOK_CREATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BOOK_UPDATED event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyAdded event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyMarkLostFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyMarkedLost event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a BookCopyStatusChanged event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a GenreConsolidationCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books
+  a GenreConsolidationRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.619 s - in CDC.producer.BooksProducerFromPactBrokerCDCIT
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books-query
+  a CatalogSnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books-query
+  a LibrarySnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-books-query
+  a LibrarySnapshotRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.882 s - in CDC.producer.QueryProducerFromPactBrokerCDCIT
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+EXIT_CODE(lms-books)=0
+
+--- verify lms-readers (ReadersProducerFromPactBrokerCDCIT) ---
+Verifying a pact between lms-authnusers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderClosureCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a GenreConsolidationReadersFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a GenreConsolidationReadersUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderRegistered event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderBlockFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderBlocked event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderClosureCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderClosureRequested event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderMembershipClosed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderRegistered event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-lendings (122399b686743eec6f608d2202709f8f2696ff5d) and lms-readers
+  a ReaderUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.518 s -- in CDC.producer.ReadersProducerFromPactBrokerCDCIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+EXIT_CODE(lms-readers)=0
+
+--- verify lms-authnusers (UsersProducerFromPactBrokerCDCIT) ---
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  a UserAccountDisableFailed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  a UserAccountDisabled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  a UserUpdated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  a request to change the own account with an invalid token
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given the username belongs to another account
+  Given there is a reader account
+  a request to change the own username to one that is taken
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is a reader account
+  a login with the credentials of a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is a reader account
+  a login with the wrong password
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is a reader account
+  a request to register a username that already exists
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is a reader account
+  a request to register an existing username with another password
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is no account with the username
+  Given there is a reader account
+  a request to change the own account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is no account with the username
+  a request to register a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Given there is no account with the username
+  a request to register an account with an invalid password
+      has status code 400 (OK)
+      has a matching body (OK)
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.91 s -- in CDC.producer.UsersProducerFromPactBrokerCDCIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+EXIT_CODE(lms-authnusers)=0
+
+--- verify lms-lendings (LendingsProducerFromPactBrokerCDCIT) ---
+Verifying a pact between lms-authnusers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a ReaderLoansVerified event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a BookCopyLossCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a BookCopyLossReported event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingReturned event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingHistorySnapshot event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-books-query (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingReturned event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a BookCopyLossCancelled event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a BookCopyLossReported event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingCreated event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingOverdue event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingRenewed event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a LendingReturned event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a ReaderHasActiveLoans event
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-lendings
+  a ReaderLoansVerified event
+      has a matching body (OK)
+      has matching metadata (OK)
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.40 s -- in CDC.producer.LendingsProducerFromPactBrokerCDCIT
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+EXIT_CODE(lms-lendings)=0
+
+===== 3. Registo de deployment no ambiente development =====
+Recorded deployment of lms-books version 122399b686743eec6f608d2202709f8f2696ff5d to development environment in the Pact Broker.
+Recorded deployment of lms-books-query version 122399b686743eec6f608d2202709f8f2696ff5d to development environment in the Pact Broker.
+Recorded deployment of lms-readers version 122399b686743eec6f608d2202709f8f2696ff5d to development environment in the Pact Broker.
+Recorded deployment of lms-authnusers version 122399b686743eec6f608d2202709f8f2696ff5d to development environment in the Pact Broker.
+Recorded deployment of lms-lendings version 122399b686743eec6f608d2202709f8f2696ff5d to development environment in the Pact Broker.
+
+===== 4. can-i-deploy para development (todos os serviços, sem --ignore) =====
+--- can-i-deploy lms-books + lms-books-query ---
+Computer says yes \o/
+
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+----------------|------------|-----------------|------------|----------|--------
+lms-books       | 122399b... | lms-books-query | 122399b... | true     | 1
+lms-books       | 122399b... | lms-lendings    | 122399b... | true     | 2
+lms-books       | 122399b... | lms-readers     | 122399b... | true     | 3
+lms-books-query | 122399b... | lms-books       | 122399b... | true     | 4
+lms-books-query | 122399b... | lms-lendings    | 122399b... | true     | 5
+lms-books-query | 122399b... | lms-readers     | 122399b... | true     | 6
+lms-lendings    | 122399b... | lms-books       | 122399b... | true     | 7
+lms-lendings    | 122399b... | lms-books-query | 122399b... | true     | 8
+lms-readers     | 122399b... | lms-books       | 122399b... | true     | 9
+lms-readers     | 122399b... | lms-books-query | 122399b... | true     | 10
+
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-books/pact-version/4ab70f2db2a7cea917aeb0c4383ebb9520565609/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/246 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books/pact-version/7a727aa569673bf0e3f037de866749dcbe99cfc2/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/255 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books/pact-version/bc7f0e652e12f81ab764cfaa85b4363a167c7cae/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/250 (success)
+4. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-books-query/pact-version/d5fb84dcebe45bbe6a3feb88a4b404746a6521bf/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/243 (success)
+5. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books-query/pact-version/4bb3301f6a1c6c4c132a2f4a9461e75e6b298b25/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/256 (success)
+6. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books-query/pact-version/44edb529b194d07ad923b69359527385a2d48dcd/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/251 (success)
+7. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/244 (success)
+8. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/247 (success)
+9. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/245 (success)
+10. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/05d6ce5c90c02010000ef070bd8046bb340b00cc/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/248 (success)
+
+All required verification results are published and successful
+EXIT_CODE(books)=0
+--- can-i-deploy lms-readers ---
+Computer says yes \o/
+
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+----------------|------------|-----------------|------------|----------|--------
+lms-authnusers  | 122399b... | lms-readers     | 122399b... | true     | 1
+lms-books       | 122399b... | lms-readers     | 122399b... | true     | 2
+lms-books-query | 122399b... | lms-readers     | 122399b... | true     | 3
+lms-lendings    | 122399b... | lms-readers     | 122399b... | true     | 4
+lms-readers     | 122399b... | lms-authnusers  | 122399b... | true     | 5
+lms-readers     | 122399b... | lms-books       | 122399b... | true     | 6
+lms-readers     | 122399b... | lms-books-query | 122399b... | true     | 7
+lms-readers     | 122399b... | lms-lendings    | 122399b... | true     | 8
+
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-authnusers/pact-version/27643e04b686d58d54f67e4f110fc8187cdcdb00/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/249 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books/pact-version/bc7f0e652e12f81ab764cfaa85b4363a167c7cae/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/250 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-books-query/pact-version/44edb529b194d07ad923b69359527385a2d48dcd/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/251 (success)
+4. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-lendings/pact-version/cc20237196cbb2bb358e8c599a4efe34a59b99d4/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/252 (success)
+5. http://host.docker.internal:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/253 (success)
+6. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-readers/pact-version/0c311ba1bc42e728bcbe7152e569a0db09890f13/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/245 (success)
+7. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-readers/pact-version/05d6ce5c90c02010000ef070bd8046bb340b00cc/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/248 (success)
+8. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-readers/pact-version/988de5b6af505758a2fe6c3a375f9c21388ca0ce/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/257 (success)
+
+All required verification results are published and successful
+EXIT_CODE(lms-readers)=0
+--- can-i-deploy lms-authnusers ---
+Computer says yes \o/
+
+CONSUMER       | C.VERSION  | PROVIDER       | P.VERSION  | SUCCESS? | RESULT#
+---------------|------------|----------------|------------|----------|--------
+lms-authnusers | 122399b... | lms-lendings   | 122399b... | true     | 1
+lms-authnusers | 122399b... | lms-readers    | 122399b... | true     | 2
+lms-readers    | 122399b... | lms-authnusers | 122399b... | true     | 3
+
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-authnusers/pact-version/ade2f94c045f751c737f48d1505568ab827d0d0c/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/254 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-authnusers/pact-version/27643e04b686d58d54f67e4f110fc8187cdcdb00/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/249 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/253 (success)
+
+All required verification results are published and successful
+EXIT_CODE(lms-authnusers)=0
+--- can-i-deploy lms-lendings ---
+Computer says yes \o/
+
+CONSUMER        | C.VERSION  | PROVIDER        | P.VERSION  | SUCCESS? | RESULT#
+----------------|------------|-----------------|------------|----------|--------
+lms-authnusers  | 122399b... | lms-lendings    | 122399b... | true     | 1
+lms-books       | 122399b... | lms-lendings    | 122399b... | true     | 2
+lms-books-query | 122399b... | lms-lendings    | 122399b... | true     | 3
+lms-lendings    | 122399b... | lms-books       | 122399b... | true     | 4
+lms-lendings    | 122399b... | lms-books-query | 122399b... | true     | 5
+lms-lendings    | 122399b... | lms-readers     | 122399b... | true     | 6
+lms-readers     | 122399b... | lms-lendings    | 122399b... | true     | 7
+
+VERIFICATION RESULTS
+--------------------
+1. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-authnusers/pact-version/ade2f94c045f751c737f48d1505568ab827d0d0c/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/254 (success)
+2. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books/pact-version/7a727aa569673bf0e3f037de866749dcbe99cfc2/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/255 (success)
+3. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-books-query/pact-version/4bb3301f6a1c6c4c132a2f4a9461e75e6b298b25/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/256 (success)
+4. http://host.docker.internal:9292/pacts/provider/lms-books/consumer/lms-lendings/pact-version/c498bbf7dd1e1e61733c770de536a4072e96626d/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/244 (success)
+5. http://host.docker.internal:9292/pacts/provider/lms-books-query/consumer/lms-lendings/pact-version/6c77bf2618587d63efdeabc42c7227195720fe59/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/247 (success)
+6. http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-lendings/pact-version/cc20237196cbb2bb358e8c599a4efe34a59b99d4/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/252 (success)
+7. http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-readers/pact-version/988de5b6af505758a2fe6c3a375f9c21388ca0ce/metadata/Y3ZuPTEyMjM5OWI2ODY3NDNlZWM2ZjYwOGQyMjAyNzA5ZjhmMjY5NmZmNWQ/verification-results/257 (success)
+
+All required verification results are published and successful
+EXIT_CODE(lms-lendings)=0

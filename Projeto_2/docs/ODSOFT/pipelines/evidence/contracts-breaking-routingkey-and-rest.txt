@@ -1,0 +1,261 @@
+Excerto dos ensaios locais de incompatibilidade controlada contra o Pact Broker (infra/PactDockerCompose.yml) em 2027-01-02.
+Commit de referência: 122399b686743eec6f608d2202709f8f2696ff5d (branch main, -Dpact.verifier.publishResults=false; alterações revertidas de imediato).
+Foram retiradas linhas verbosas do Maven/Spring e caminhos locais.
+Contexto: ../cdc-contracts.md, secção 4.4 (Casos B e C).
+
+===== CASE B: BREAKING ROUTING KEY (users.user.updated -> users.user.changed) =====
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisableFailed event
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisabled event
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a UserUpdated event
+    generates a message which
+      has a matching body (OK)
+      includes message metadata
+        "routingKey" with value "users.user.changed" (FAILED)
+Failures:
+
+1) a UserUpdated event: generates a message which
+
+    1.1) metadata: Expected 'users.user.changed' (String) to be equal to 'users.user.updated' (String)
+
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a request to change the own account with an invalid token
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given the username belongs to another account
+  Given there is a reader account
+  a request to change the own username to one that is taken
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a login with the credentials of a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a login with the wrong password
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a request to register a username that already exists
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a request to register an existing username with another password
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  Given there is a reader account
+  a request to change the own account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  a request to register a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  a request to register an account with an invalid password
+      has status code 400 (OK)
+      has a matching body (OK)
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 34.13 s <<< FAILURE! -- in CDC.producer.UsersProducerFromPactBrokerCDCIT
+Failures:
+
+1) a UserUpdated event: generates a message which
+
+    1.1) metadata: Expected 'users.user.changed' (String) to be equal to 'users.user.updated' (String)
+
+Failures:
+
+1) a UserUpdated event: generates a message which
+
+    1.1) metadata: Expected 'users.user.changed' (String) to be equal to 'users.user.updated' (String)
+
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+EXIT_CODE(caseB)=1
+
+===== CASE C: BREAKING REST HEADER (Authorization -> X-Auth-Token) =====
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisableFailed event
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a UserAccountDisabled event
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a UserUpdated event
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  a request to change the own account with an invalid token
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given the username belongs to another account
+  Given there is a reader account
+  a request to change the own username to one that is taken
+      has status code 409 (FAILED)
+      has a matching body (OK)
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a request to change the own username to one that is taken: has status code 409
+
+    1.1) status: expected status of 409 but was 401
+
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a login with the credentials of a reader account
+      has status code 200 (OK)
+      includes headers
+        "Authorization" with value "eyJhbGciOiJSUzI1NiJ9.eyJyb2xlcyI6IlJFQURFUiJ9.c2lnbmF0dXJl" (FAILED)
+      has a matching body (OK)
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a login with the credentials of a reader account includes headers "Authorization" with value "[eyJhbGciOiJSUzI1NiJ9.eyJyb2xlcyI6IlJFQURFUiJ9.c2lnbmF0dXJl]"
+
+    1.1) header: Expected a header 'Authorization' but was missing
+
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a login with the wrong password
+      has status code 401 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a request to register a username that already exists
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is a reader account
+  a request to register an existing username with another password
+      has status code 409 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  Given there is a reader account
+  a request to change the own account
+      has status code 200 (FAILED)
+      has a matching body (OK)
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a request to change the own account: has status code 200
+
+    1.1) status: expected Successful response (200-299) but was 401
+
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  a request to register a reader account
+      has status code 200 (OK)
+      has a matching body (OK)
+Verifying a pact between lms-readers (122399b686743eec6f608d2202709f8f2696ff5d) and lms-authnusers
+  Notices:
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  Given there is no account with the username
+  a request to register an account with an invalid password
+      has status code 400 (OK)
+      has a matching body (OK)
+[ERROR] Tests run: 12, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 33.85 s <<< FAILURE! -- in CDC.producer.UsersProducerFromPactBrokerCDCIT
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a request to change the own username to one that is taken: has status code 409
+
+    1.1) status: expected status of 409 but was 401
+
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a login with the credentials of a reader account includes headers "Authorization" with value "[eyJhbGciOiJSUzI1NiJ9.eyJyb2xlcyI6IlJFQURFUiJ9.c2lnbmF0dXJl]"
+
+    1.1) header: Expected a header 'Authorization' but was missing
+
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a request to change the own account: has status code 200
+
+    1.1) status: expected Successful response (200-299) but was 401
+
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a request to change the own account: has status code 200
+
+    1.1) status: expected Successful response (200-299) but was 401
+
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a request to change the own username to one that is taken: has status code 409
+
+    1.1) status: expected status of 409 but was 401
+
+Failures:
+
+1) Verifying a pact between lms-readers and lms-authnusers - a login with the credentials of a reader account includes headers "Authorization" with value "[eyJhbGciOiJSUzI1NiJ9.eyJyb2xlcyI6IlJFQURFUiJ9.c2lnbmF0dXJl]"
+
+    1.1) header: Expected a header 'Authorization' but was missing
+
+[ERROR] Tests run: 12, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+EXIT_CODE(caseC)=1

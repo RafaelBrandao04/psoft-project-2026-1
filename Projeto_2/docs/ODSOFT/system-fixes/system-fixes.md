@@ -49,7 +49,7 @@ Apareceram na primeira execução com a análise estática a bloquear o pipeline
 
 | Problema | Correção |
 |---|---|
-| O `pom.xml` do `lms-books` tinha `skipITs=true`: o `failsafe` nunca corria, incluindo os testes CDC `*IT`. | `skipITs=false`; o IT que precisa do Pact Broker fica de fora do `verify` (corre no perfil `pact-producer-tests`). |
+| O `pom.xml` do `lms-books` tinha `skipITs=true`: o `failsafe` nunca corria, incluindo os testes CDC `*IT`. | `skipITs=false`; os `*FromPactBrokerCDCIT` ficam de fora do `verify` e correm na etapa `Contracts` do pipeline (`failsafe:integration-test -Dit.test=*FromPactBrokerCDCIT`). |
 | Os eventos de livro eram publicados diretamente no RabbitMQ depois do `save` (*dual-write*), sem versão nem estado dos autores, e a remoção da fotografia publicava `BOOK_DELETED`. | Eventos de catálogo pela Outbox, na mesma transação, com o estado completo e a versão do agregado; a remoção da fotografia é um `BOOK_UPDATED`. |
 | O `photo` do `AuthorView` era o `toString()` da entidade `Photo`. | O lado *query* devolve o URL da fotografia. |
 | Cada réplica guardava as fotografias no seu próprio disco: uma fotografia carregada numa réplica não existia na outra. | Volume `books_uploads` partilhado pelas réplicas *command* (`FILE_UPLOAD_DIR=/uploads`). |
