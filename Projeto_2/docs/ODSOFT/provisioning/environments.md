@@ -165,6 +165,7 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 - No Windows, o `openssl` termina as linhas com CRLF e a palavra-passe ficava com um carácter inválido.
 - O Swarm mantém o estado do último *rollback*, o que fazia falhar a atualização seguinte de outro serviço.
 - Depois de um `docker service update`, o `docker stack deploy` ignora em silêncio o pedido para voltar à imagem anterior. O `up` confirma agora que as imagens em execução são as pedidas.
+- Uma *config* do Swarm não se pode alterar: o `up` da produção falhou no Jenkins (`lms-environments` #4) só porque o `gateway-fallback.yml` tinha lá fins de linha CRLF. O nome da *config* leva agora o *hash* do conteúdo, e um ficheiro diferente cria uma nova.
 
 **Segredos (30/12/2026).** No *staging*, o `secrets-check.sh` procurou 7 valores em 878 827 linhas de log de 39 contentores e não encontrou [nenhum](evidence/secrets-staging.txt). Para provar que a verificação falha quando deve:
 
@@ -182,7 +183,7 @@ O `verify.sh` confirma, entre outras coisas, que um *token* assinado com a chave
 | A mesma mensagem, inválida, depois de o `lms-readers` voltar | Alerta na DLQ, código 1 |
 | RabbitMQ parado | `UNKNOWN`, código 2 |
 
-**No Jenkins do grupo:** o `lms-environments` #2 criou produção com as imagens privadas do GHCR, com `SERVICES=supplied`, e passou todas as verificações do `verify.sh`. O #1 só deu a conhecer os parâmetros ao Jenkins e falhou, como previsto. Dev e *Staging* foram criados pela [promoção](../pipelines/promotion.md#4-resultados).
+**No Jenkins do grupo:** o `lms-environments` #2 criou produção com as imagens privadas do GHCR, com `SERVICES=supplied`, e passou todas as verificações do `verify.sh`. O #1 só deu a conhecer os parâmetros ao Jenkins e falhou, como previsto. O #5 (02/01/2027) mudou a versão do `lms-lendings` e do `lms-readers`, sem réplicas, com a produção ligada: o *gateway* foi substituído e respondeu a todos os 707 pedidos feitos durante a atualização. Dev e *Staging* foram criados pela [promoção](../pipelines/promotion.md#4-resultados).
 
 ## 7. Limites
 

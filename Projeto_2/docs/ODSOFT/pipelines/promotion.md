@@ -49,9 +49,9 @@ No fim, cada build arquiva o `promotion.md`: candidata, versão anterior, verifi
 
 ## 4. Resultados
 
-### 4.1 No Jenkins do grupo (30/12/2026)
+### 4.1 No Jenkins do grupo (30/12/2026 a 02/01/2027)
 
-Registos em [`evidence/jenkins/`](evidence/jenkins/README.md), exceto os dos *builds* #4 e #7 do `lms-books-cd`.
+Registos em [`evidence/jenkins/`](evidence/jenkins/README.md), exceto os do `lms-books-cd` #4, #7 e #9 e do `lms-authnusers-cd` #6.
 
 Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e a vigilância real de 120 s por réplica; `lms-readers` e `lms-lendings` sem réplicas, por falta de memória. A produção foi criada pelo `lms-environments` #2 com as imagens do *commit* anterior (`784f355`), para a promoção ser uma atualização verdadeira.
 
@@ -69,6 +69,8 @@ Produção e *Staging* com duas réplicas do `lms-books` e do `lms-authnusers` e
 | `lms-books-cd` #6 (disparado pelo CI) e #7, com um contrato que a versão em produção ainda não tinha verificado | `FAILURE` em Dev, antes de instalar a versão: recusada pelo `can-i-deploy` (ver abaixo) | Intacta |
 | `lms-books-cd` #8, a mesma imagem depois de atualizar o `lms-lendings` | `SUCCESS` em 33 min: contratos aceites nos três ambientes; 9/9, 13/13 e 19/19 | `fe3eee9` → `2976eaf` |
 | `lms-authnusers-cd` #5, imagem do `lms-authnusers-ci` #16 | `SUCCESS`: 8/8 em *Staging*, aprovado pelo Rafael 46 min depois do email, 13/13 em produção | `fe3eee9` → `651c6b2` |
+| `lms-books-cd` #9, imagem do `lms-books-ci` #23 | `SUCCESS` em 34 min: 9/9, 13/13 e 19/19 | `2976eaf` → `5dc57c2` |
+| `lms-authnusers-cd` #6, imagem do `lms-authnusers-ci` #18 | `SUCCESS`: 6/6 e 8/8, aprovado pelo Rafael 37 min depois do email, 13/13 em produção | `651c6b2` → `650703e` |
 
 Quase todo o tempo é vigilância: no serviço A, cerca de 14 dos 41 min foram a atualizar e validar 4 réplicas em produção, uma de cada vez; no B, 7 dos 20 min foram para 2 réplicas.
 
