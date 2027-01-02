@@ -227,7 +227,7 @@ Com 5 012 livros ([`C-CATALOG`](../../evaluation/performance-experiments.md#24-p
 - **O que pesa no `p95` é o *login*** (181 a 240 ms no P2), que nem o CQRS nem o MongoDB tocam. O ganho seguinte está no `lms-authnusers` (`TM-07`), e não em mais réplicas do catálogo.
 - **A segunda réplica paga-se pela disponibilidade, e não pela latência:** acrescenta 22 ms ao `p95`, mas sem ela a queda de uma réplica para as leituras.
 
-**Limites:** uma só máquina, com o gerador de carga ao lado; o P1 usa H2 em memória e o P2 bases de dados em disco; nenhuma carga saturou os sistemas, por isso a capacidade máxima dos dois não foi comparada.
+**Limites:** uma só máquina, com o gerador de carga ao lado; o P1 usa H2 em memória e o P2 bases de dados em disco; nenhuma carga oficial saturou os sistemas, por isso a capacidade máxima dos dois não foi comparada.
 
 **Disponibilidade.** A campanha da `#56` já tinha alterado três pontos destas decisões: o consumo sem MongoDB, o *snapshot* e a configuração do *gateway* ([detalhe](../../evaluation/availability-experiments.md#3-o-que-os-resultados-mudaram-na-arquitetura)).
 

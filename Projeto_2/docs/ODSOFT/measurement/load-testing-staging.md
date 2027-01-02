@@ -49,7 +49,7 @@ Swarm local de um nó (Docker 29.1.2, Windows 11, 8 CPUs, 20 GB), *commit* `5ccb
 
 ### 2.2 Execuções oficiais (`v1.0-frozen`, `n = 3`, noite de `2026-12-30` para `31`)
 
-Staging criado de novo com as imagens do *commit* `55bc040`, 2 réplicas por serviço, repositório sem alterações por submeter e 38 verificações do `verify.sh` sem falhas. Mesma máquina do ensaio, quase parada antes de começar (menos de 2 % de CPU). Valores: mediana das 3 repetições.
+Staging criado de novo com as imagens do *commit* `55bc040`, 2 réplicas por serviço e repositório sem alterações por submeter. Nas 6 execuções, os *probes* das 10 réplicas aplicacionais responderam sempre `200` (`container-metrics.csv`). Mesma máquina do ensaio. Valores: mediana das 3 repetições.
 
 | Perfil | Débito, req/s (IQR) | `p50` (ms) | `p95`, ms (mín.–máx.; IQR) | `p99`, ms (mín.–máx.) | Erros | `M4` / `M4u` | Critério | Evidência |
 |---|---:|---:|---:|---:|---:|---:|---|---|
@@ -76,6 +76,8 @@ O `k6` lançou todos os pedidos previstos (0 `dropped_iterations`), 28 823 no to
 
 **As repetições concordam.** O `p95` varia 2 % entre a melhor e a pior repetição em carga nominal e 11 % no pico. O ensaio preliminar tinha dado 526 e 546 ms; a diferença é compatível com as rajadas de *logins* da `v0.10`, já corrigidas, mas também mudaram as imagens. Os dois conjuntos não se comparam.
 
+**A segunda réplica não baixa a latência a estas cargas.** Com 1 réplica por serviço, o `p95` no pico foi de 95 ms, contra 117 ms com 2 ([comparação](../../ARQSOFT/evaluation/performance-experiments.md#21-resultados-v10-frozen-n--3-noite-de-2026-12-30-para-31)). O ganho de ter mais réplicas só aparece perto da saturação, como se mediu na [`#57`](scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01).
+
 **O gargalo é o *login*, e não o catálogo.** O *login* é 8 % dos pedidos, mas tem um `p95` dez vezes maior do que o das leituras, porque calcula bcrypt. É ele que define o `p95` total.
 
 | CPU média por réplica (limite: 100 %) | Nominal | Pico |
@@ -91,21 +93,25 @@ O `authnusers` é o único que cresce com a carga de forma relevante. O RabbitMQ
 
 **Ponto de saturação: entre 140 e 180 pedidos/s** (exploratório, 1 repetição, patamares de 45 s, [dados](../../../campaigns/load/results/20261231-003400_staging-staircase_r1/stages-summary.md)):
 
-| Pedidos/s | Respostas/s | `p95` (ms) | `p99` (ms) | Por lançar | CPU do `authnusers` |
-|---:|---:|---:|---:|---:|---:|
-| 60 | 59,3 | 131 | 193 | 0 | 35 % |
-| 100 | 99,6 | 148 | 330 | 0 | 62 % |
-| 140 | 138,9 | 268 | 1 890 | 1 | 92 % |
-| 180 | 171,1 | 1 057 | 16 137 | 19 | 98 % |
-| 220 | 107,9 | 30 344 | 35 594 | 4 107 | 100 % |
+| Pedidos/s | Respostas/s | `p95` (ms) | `p99` (ms) | Erros | Por lançar | CPU do `authnusers` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 60 | 59,3 | 131 | 193 | 0 | 0 | 35 % |
+| 100 | 99,6 | 148 | 330 | 0 | 0 | 62 % |
+| 140 | 138,9 | 268 | 1 890 | 0 | 1 | 92 % |
+| 180 | 171,1 | 1 057 | 16 137 | 4 | 19 | 98 % |
+| 220 | 107,9 | 30 344 | 35 594 | 173 | 4 107 | 100 % |
+
+Cada resposta conta no patamar em que chegou. Depois do último chegaram mais 598, 269 delas com erro.
 
 ![Respostas por segundo e p95 do Staging, de 60 a 220 pedidos/s](../../../campaigns/load/results/charts/staging-saturation.svg)
 
 *Gráfico gerado a partir dos dados com o [`plot_load.py`](../../../campaigns/load/plot_load.py).*
 
-A partir de 180 pedidos/s o `authnusers` fica sem CPU e forma-se fila, sem respostas de erro. Repetiu-se a escada duas vezes com mais aquecimento, mas o portátil já estava muito mais lento: a 60 pedidos/s, o `authnusers` gastou 49 % e 54 % do CPU, em vez dos 32,5 % oficiais. Aí a latência disparou logo aos 100 pedidos/s ([1.ª](../../../campaigns/load/results/20261231-005003_staging-staircase-warm_r1/stages-summary.md), [2.ª](../../../campaigns/load/results/20261231-015151_staging-staircase-warm_r2/stages-summary.md)). **O intervalo de 140 a 180 vale para a máquina à velocidade das medições oficiais.**
+A partir de 180 pedidos/s o `authnusers` fica sem CPU e forma-se fila. **Os *logins* passam a falhar, e o catálogo quase não:** dos 446 erros, 442 são *logins*. Metade (226) são `503` ou `504`; os outros 220 ficaram sem resposta, quase todos ao fim dos 60 s de limite do `k6`. A maioria dos `503` chega ao fim de cerca de 30 s, como na [`#57`](scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01), onde a causa foi a espera por uma ligação à BD.
 
-**No pipeline:** o mesmo comando serve de *gate* (`run-load.sh --target staging --profile nominal --ci-gate`, `#44`). Com estes valores, há folga de quase três vezes até ao limite de 300 ms.
+Repetiu-se a escada duas vezes com mais aquecimento, mas o portátil já estava muito mais lento: a 60 pedidos/s, o `authnusers` gastou 49 % e 54 % do CPU, em vez dos 32,5 % oficiais. Aí a latência disparou logo aos 100 pedidos/s e houve 772 e 818 erros, todos em *logins* ([1.ª](../../../campaigns/load/results/20261231-005003_staging-staircase-warm_r1/stages-summary.md), [2.ª](../../../campaigns/load/results/20261231-015151_staging-staircase-warm_r2/stages-summary.md)). **O intervalo de 140 a 180 vale para a máquina à velocidade das medições oficiais.**
+
+**No pipeline:** o mesmo comando pode servir de *gate* (`run-load.sh --target staging --profile nominal --ci-gate`), mas nenhum pipeline o chama: a campanha correu fora do Jenkins. Com estes valores, há folga de quase três vezes até ao limite de 300 ms.
 
 ---
 
@@ -130,10 +136,10 @@ As colunas de 20 e 60 são oficiais; as de 100 e 140 vêm da escada exploratóri
 
 ## 5. Ameaças à Validade e Limitações
 
-1. **Gerador no mesmo host:** quando `k6` e `lms-staging` partilham máquina/VM, registar CPU/RAM em `run-meta.json` e considerar contenção nas latências de cauda (`p99`).
+1. **Gerador na mesma máquina:** o `k6` e o `lms-staging` disputaram os mesmos 8 CPU lógicos, o que pode ter aumentado as latências, sobretudo o `p99`. O CPU total da máquina não foi registado, por isso o efeito não está quantificado.
 2. **Amostragem de `docker stats` (~2 s):** micro-picos `< 1 s` não são capturados; `M4`/`M4u` assentam no fluxo contínuo de pedidos do `k6`.
 3. ***Dataset* sintético reduzido (10 livros):** não representa volume de produção; útil para comparação controlada entre versões/configurações (`2` vs. `4` réplicas na `ISSUE-28`). A pesquisa com 5 000 livros foi medida à parte ([`C-CATALOG`](../../ARQSOFT/evaluation/performance-experiments.md#24-pesquisa-num-catálogo-grande-c-catalog)).
 4. **Limites sem confirmação do PO:** são pressupostos do grupo (`#31`), fixados no protocolo antes das execuções oficiais.
 5. **Três repetições seguidas, na mesma noite:** mostram que o resultado se repete nestas condições, mas não medem a variação entre dias ou máquinas.
 6. **A velocidade do portátil muda sob carga prolongada.** Aconteceu nas escadas exploratórias, e não nas execuções oficiais: aí, o CPU gasto pelo mesmo serviço manteve-se estável entre repetições.
-7. **O *login* mudou depois destas medições.** Foram feitas com o `open-in-view` ativo no `lms-authnusers`, em que cada *login* ocupava uma ligação à BD também durante o bcrypt. Está desligado desde `2027-01-01` (`c12d535`, `#37`). O efeito sob carga não foi medido e pode mudar o ponto de saturação; o custo de CPU do bcrypt é o mesmo.
+7. **O *login* mudou depois destas medições.** Foram feitas com o `open-in-view` ativo no `lms-authnusers`, em que cada *login* ocupava uma ligação à BD também durante o bcrypt. Está desligado desde `2027-01-01` (`c12d535`, `#37`). O efeito sob carga não foi medido e pode mudar o ponto de saturação e os erros acima dele; o custo de CPU do bcrypt é o mesmo.

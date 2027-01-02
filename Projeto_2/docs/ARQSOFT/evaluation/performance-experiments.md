@@ -57,7 +57,7 @@ Todas as configurações correm no **mesmo *hardware***, com os mesmos limites p
 
 ![p95 por operação no pico, para as três configurações](../../../campaigns/load/results/charts/p95-by-operation-peak.svg)
 
-O traço vai do mínimo ao máximo das 3 repetições. O *login* do P1 foi o que mais variou (198 a 455 ms), por isso a diferença entre o *login* do P1 e o do P2 não é conclusiva. Os dois gráficos geram-se a partir dos dados com o [`plot_load.py`](../../../campaigns/load/plot_load.py).
+O traço vai do mínimo ao máximo das 3 repetições. As escritas são 2 % dos pedidos: cerca de 48 por repetição em carga nominal e 145 no pico. O `p95` nominal das escritas depende, por isso, de 2 ou 3 pedidos e é apenas indicativo. O *login* do P1 foi o que mais variou (198 a 455 ms), por isso a diferença entre o *login* do P1 e o do P2 não é conclusiva. Os dois gráficos geram-se a partir dos dados com o [`plot_load.py`](../../../campaigns/load/plot_load.py).
 
 | Recursos no pico | CPU do serviço mais carregado | Memória de todos os contentores |
 |---|---:|---:|
@@ -74,7 +74,7 @@ O traço vai do mínimo ao máximo das 3 repetições. O *login* do P1 foi o que
 
 **O débito máximo do P1 ficou por medir.** Fizeram-se três escadas exploratórias de 60 a 220 pedidos/s no P1, e nenhuma serve para o quantificar. Na [primeira](../../../campaigns/load/results/20261231-004132_p1-staircase_r1/stages-summary.md) a JVM acabara de arrancar. Nas outras duas ([1.ª](../../../campaigns/load/results/20261231-005948_p1-staircase-warm_r1/stages-summary.md), [2.ª](../../../campaigns/load/results/20261231-013044_p1-staircase-warm_r2/stages-summary.md)) o portátil estava muito mais lento: a 60 pedidos/s, o P1 gastou 88 % e 99 % do CPU, em vez dos 57 % da medição oficial.
 
-O que se pode dizer, como indicação: nessas condições mais lentas, o P1 não passou de 59 respostas/s, enquanto o P2 com 2 réplicas chegou a 134 e 135 quando se pediram 140, embora já com um `p95` acima de 1,5 s. **Aponta para que a vantagem do P2 esteja na capacidade, e não na latência, mas não o prova** nem altera o resultado do `QA-PERF-01`. E não seria uma vantagem gratuita: o P1 tem 1 CPU de limite, e o P2 tem 1 por réplica de cada serviço. À velocidade normal, o Staging satura [entre 140 e 180 pedidos/s](../../ODSOFT/measurement/load-testing-staging.md#3-análise-operacional-variabilidade-e-gargalos).
+O que se pode dizer, como indicação: nessas condições mais lentas, o P1 não passou de 59 respostas/s, enquanto o P2 com 2 réplicas chegou a 134 e 135 quando se pediram 140, embora já com um `p95` acima de 1,5 s e, na segunda escada, com 10 *logins* falhados nesse patamar. Acima dele, as duas escadas do P2 tiveram centenas de *logins* com `503`. **Aponta para que a vantagem do P2 esteja na capacidade, e não na latência, mas não o prova** nem altera o resultado do `QA-PERF-01`. E não seria uma vantagem gratuita: o P1 tem 1 CPU de limite, e o P2 tem 1 por réplica de cada serviço. À velocidade normal, o Staging satura [entre 140 e 180 pedidos/s](../../ODSOFT/measurement/load-testing-staging.md#3-análise-operacional-variabilidade-e-gargalos).
 
 ### 2.2 Propagação CQRS (`QA-PERF-03`)
 
@@ -134,10 +134,11 @@ O MongoDB foi escolhido a pensar na pesquisa num catálogo grande, o que 10 livr
 
 ## 3. Validade da Comparação: H2 *in-memory* (P1) vs. PostgreSQL + MongoDB + RabbitMQ + Traefik (P2)
 
-> **Declaração obrigatória (`C1` / `experimental-evaluation-design.md` §3.2):** [`Projeto_1/pom.xml`](../../../../Projeto_1/pom.xml) inclui apenas `com.h2database:h2` (**H2 em memória**). O sistema P2 utiliza **PostgreSQL (durável) + MongoDB (read model) + RabbitMQ (Outbox/eventos) + Traefik (gateway)** com múltiplas saltos de rede e serialização HTTP/JSON.
+> **Diferença declarada** ([desenho experimental, secção 3](experimental-evaluation-design.md#3-regras-de-comparação-justa-monólito-p1-vs-microserviços-p2)): [`Projeto_1/pom.xml`](../../../../Projeto_1/pom.xml) inclui apenas `com.h2database:h2` (**H2 em memória**). O sistema P2 utiliza **PostgreSQL (durável) + MongoDB (read model) + RabbitMQ (Outbox/eventos) + Traefik (gateway)** com múltiplos saltos de rede e serialização HTTP/JSON.
 
 - **Impacto esperado:** com apenas 10 livros de *bootstrap*, o H2 em memória elimina I/O de disco e latência de rede entre aplicação e BD, favorecendo o monólito P1 sobretudo em latências unitárias (`p50`).
 - **Fronteira `C1`:** um ganho inferior a 25% ou uma regressão medida em `P2 (1 inst.)` face ao P1 é admissível e esperada como manifestação do *overhead* de distribuição — o valor da avaliação está em separar esse *overhead* (`P1 → P2 1 inst.`) do efeito da escalabilidade horizontal (`P2 1 inst. → P2 2 répl.`) e em explicar causalmente os números.
+- **O *login* do P2 mudou depois destas medições.** Foram feitas com o `open-in-view` ativo no `lms-authnusers`, em que cada *login* ocupava uma ligação à BD também durante o bcrypt. Está desligado desde `2027-01-01` (`c12d535`, `#37`). O efeito sob carga não foi medido; deve contar sobretudo perto da saturação, e não a 20 e 60 pedidos/s ([desvios do protocolo](../../ODSOFT/measurement/measurement-protocol.md#14-desvios-das-campanhas-oficiais)).
 
 ---
 
@@ -145,7 +146,7 @@ O MongoDB foi escolhido a pensar na pesquisa num catálogo grande, o que 10 livr
 
 | Decisão | O que se esperava | O que se mediu | Revisão |
 |---|---|---|---|
-| **`TM-01` CQRS** | Consultas mais rápidas e escritas protegidas do pico | Consultas iguais ou mais lentas do que no P1. No pico, a escrita fica 2,3 vezes mais lenta no P1 e só 1,1 vezes no P2 com 2 réplicas, mas em valor absoluto o P1 continua mais rápido (24 ms contra 62 ms) | **Mantém-se pelo isolamento e pela disponibilidade, e não pela rapidez.** O atraso de propagação (0,36 s) é aceitável |
+| **`TM-01` CQRS** | Consultas mais rápidas e escritas protegidas do pico | Consultas iguais ou mais lentas do que no P1. No pico, a escrita fica 2,3 vezes mais lenta no P1 e 1,4 e 1,1 vezes no P2 com 1 e 2 réplicas (indicativo: há poucas escritas em carga nominal), mas em valor absoluto o P1 continua mais rápido (24 ms contra 62 ms) | **Mantém-se pelo isolamento e pela disponibilidade, e não pela rapidez.** O atraso de propagação (0,36 s) é aceitável |
 | **`TM-02` MongoDB** | Pesquisa mais rápida num catálogo grande | Empate com o PostgreSQL com índices equivalentes, com 5 000 livros | **O argumento da rapidez cai.** A alternativa A2.1 (PostgreSQL) servia, com menos uma tecnologia para operar. **Mantém-se:** trocar não tinha ganho medido e obrigava a refazer a projeção e a repetir as campanhas de falha que a validaram. Num projeto novo, começava-se pela A2.1 |
 | **`TM-03` *gateway*** | Custo pequeno do salto extra | Até 2 ms na mediana, já com a rede e as bases de dados incluídas | **Mantém-se.** O custo só do *gateway* não foi isolado, mas não pode ser maior do que este total |
 

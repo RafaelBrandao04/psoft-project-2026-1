@@ -3,12 +3,12 @@
 > **Issue:** `ISSUE-25` ([#54](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/54)) — `[AMBOS] Campanha de Carga em Staging e Avaliação Comparativa Monólito (P1) vs. Microserviços (P2)`  
 > **Lead:** Daniel Silva (`1231046`) · **Revisão:** Rafael Brandão (`1220879`), nas decisões `TM-01` e `TM-02`; Gonçalo Neto (`1260529`), na revisão cruzada da `#58`  
 > **Critérios / ASRs:** `ODSOFT 3.4` (`30/150` de C3 = **9%** global) + `ARQSOFT 2.4` (`12,5%` nominal, até **18%** na grelha; `ASR-PERF`, `QA-PERF-01..03`)  
-> **Data de atualização:** `2027-01-01`  
+> **Data de atualização:** `2027-01-02`  
 > **Progresso atual:** ✅ **Concluída (100%), pronta a fechar** — as 3 configurações (P1, P2 com 1 réplica e Staging com 2) correram com 3 repetições e a `v1.0-frozen`, com 0 erros. O `C-CATALOG` também está medido e os dois relatórios estão escritos. O Rafael já reviu com estes dados as decisões de que é autor (`TM-01` e `TM-02`). Os [gráficos](../../../campaigns/load/results/charts/) geram-se com o [`plot_load.py`](../../../campaigns/load/plot_load.py).
 
 ---
 
-## 1. Tudo o que foi feito (Fase A)
+## 1. O que foi feito
 
 ### Ficheiros criados
 
@@ -20,10 +20,13 @@
 | [`campaigns/load/extract_operations_summary.py`](../../../campaigns/load/extract_operations_summary.py) | Utilitário Python 3 *stdlib* cross-platform que **redige JWTs** exportados em `setup_data` de `k6-summary.json` (`[redacted]`) e gera `operations-summary.{json,md}` com `avg/min/p50/p90/p95/p99/max` das 5 operações. |
 | [`campaigns/load/run-load.sh`](../../../campaigns/load/run-load.sh) | Runner portável (Linux / Windows Git Bash) de 1 repetição: health check prévio → `replica-probe.sh` (Swarm) → `collect-meta.sh` → *warm-up* separado → `collect-metrics.sh` (`--mode compose\|swarm`, `--stop-file`) + sonda `QA-PERF-03` opcional → `k6 run` (nativo ou Docker `grafana/k6:0.54.0`) → redação JWT + compactação de `k6-timeseries.csv` → `summarize-run.py` + `extract_operations_summary.py`, com `--ci-gate`. |
 | [`campaigns/load/run-campaign.sh`](../../../campaigns/load/run-campaign.sh) | Orquestrador dos 3 blocos (`p1`, `staging`, `p2-1replica`) com `n = 3` repetições, *cool-down*, agregações `--compare` e comparações `--baseline`/`--candidate`. |
+| [`campaigns/load/run-catalog.sh`](../../../campaigns/load/run-catalog.sh) e [`catalog_search.py`](../../../campaigns/load/catalog_search.py) | `C-CATALOG`: a mesma pesquisa em 5 000 livros, no MongoDB e no PostgreSQL. |
+| [`campaigns/load/summarize_stages.py`](../../../campaigns/load/summarize_stages.py) | Resumo por patamar das escadas que procuram o ponto de saturação. |
+| [`campaigns/load/plot_load.py`](../../../campaigns/load/plot_load.py) | Gráficos dos relatórios, gerados a partir dos resultados arquivados. |
 | [`campaigns/load/test_load_scripts.py`](../../../campaigns/load/test_load_scripts.py) | Testes unitários e de contrato (Python 3 `unittest` *stdlib*) cobrindo ISBN-13, `strip_etag`, sonda end-to-end contra `http.server` mock (atraso e timeout), ausência de segredos, redação de JWT e resumo por operação, paridade `monolith-bench.yml` ↔ `staging.env`, regressão de `handleSummary`, arrays seguros em Bash e `--dry-run` limpo. |
 | [`campaigns/load/README.md`](../../../campaigns/load/README.md) | Guia de reprodução dos 3 blocos, modo `--ci-gate` e notas de validade. |
-| [`docs/ODSOFT/measurement/load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md) | Esqueleto do relatório operacional `ODSOFT 3.4` (ligação direta à `ISSUE-28`). |
-| [`docs/ARQSOFT/evaluation/performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) | Esqueleto da avaliação arquitetural `ARQSOFT 2.4` (`EXP-PERF-01`, `QA-PERF-01..03`, `TM-01..TM-03`, declaração H2 vs. PostgreSQL+MongoDB+RabbitMQ+Traefik). |
+| [`docs/ODSOFT/measurement/load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md) | Relatório operacional `ODSOFT 3.4` (ligação direta à `ISSUE-28`). |
+| [`docs/ARQSOFT/evaluation/performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) | Avaliação arquitetural `ARQSOFT 2.4` (`EXP-PERF-01`, `QA-PERF-01..03`, `TM-01..TM-03`, declaração H2 vs. PostgreSQL+MongoDB+RabbitMQ+Traefik). |
 
 ### Ficheiros atualizados
 
@@ -34,7 +37,7 @@
 
 ---
 
-## 2. Problemas identificados e corrigidos durante a revisão da Fase A
+## 2. Problemas encontrados e corrigidos
 
 1. **`handleSummary()` desativava `--summary-export` no `k6` (crítico):** `load-mix.js` exportava `handleSummary()` devolvendo `{}`, o que no `k6` substitui e suprime a escrita de `--summary-export=k6-summary.json`. **Correção:** removido `handleSummary()` (seguindo `gradual-release.js`) e adicionado teste de regressão em `test_load_scripts.py`.
 2. **JWT exportado em `k6-summary.json` (segurança, crítico):** o `k6` serializa o retorno de `setup()` (`setup_data.token`) dentro de `k6-summary.json`. **Correção:** criada função cross-platform `redact_k6_summary_tokens()` em `extract_operations_summary.py`, invocada logo após o `k6` e no `trap cleanup EXIT` de `run-load.sh` (com teste unitário).
@@ -48,10 +51,11 @@
 10. **Versão do `k6` diferente entre campanhas:** `run-load.sh` usava o `k6` instalado, fosse qual fosse a versão, e as outras campanhas usam a `0.54.0`. **Correção:** só usa o nativo se for a versão de `K6_IMAGE`; caso contrário corre a imagem. O `run-meta.json` regista a versão usada.
 11. **`k6` por Docker não funcionava:** no Git Bash os caminhos dos volumes eram convertidos, `localhost` era o próprio contentor e os resultados iam para um volume só de leitura. **Correção:** `host_path`, `host.docker.internal` e ordem dos volumes; verificado com a imagem real contra um servidor simulado.
 12. **Bloco de 1 réplica falhava:** o [`README`](../../../campaigns/load/README.md) mandava correr o `verify.sh`, que exige 2 réplicas em *Staging*. Passou para depois da reposição.
+13. **Erros por patamar sempre a 0 (`2027-01-02`):** o `summarize_stages.py` lia uma métrica que o `run-load.sh` não guarda, e o relatório dizia que a saturação não dava erros. **Correção:** conta pelo código HTTP de cada pedido; os 6 resumos foram gerados de novo e o relatório corrigido. As medições oficiais não mudaram.
 
 ---
 
-## 3. Validação técnica efetuada (`2026-12-29`)
+## 3. Validação dos scripts antes da campanha (`2026-12-29`)
 
 - `bash -n Projeto_2/campaigns/load/run-load.sh Projeto_2/campaigns/load/run-campaign.sh` → `OK`
 - `python3 -m py_compile Projeto_2/campaigns/load/measure_propagation_lag.py Projeto_2/campaigns/load/extract_operations_summary.py Projeto_2/campaigns/load/test_load_scripts.py` → `OK`
@@ -71,11 +75,11 @@
 | `QA-PERF-01` (P2 25 % melhor do que o P1) | **Não cumprido:** a 60 pedidos/s, `p95` de 86 ms no P1 e de 117 ms no P2 |
 | `QA-PERF-02` e `QA-PERF-03` | Cumpridos |
 | `C-CATALOG`: MongoDB contra PostgreSQL, 5 000 livros | Empate, com índices equivalentes |
-| Ponto de saturação do Staging | Entre 140 e 180 pedidos/s (exploratório); limita o *login* |
+| Ponto de saturação do Staging | Entre 140 e 180 pedidos/s (exploratório); limita o *login*, que passa a falhar com `503` |
 
 **Ficou por medir o débito máximo do P1:** quando se tentou, o portátil já estava muito mais lento do que nas medições oficiais. Não é exigido pelo `QA-PERF-01` a 60 pedidos/s, mas serviria para mostrar se o P2 aguenta mais carga. Para repetir, ver o [`README`](../../../campaigns/load/README.md#ponto-de-saturação-exploratório).
 
-Verificação: 17/17 testes dos scripts e `verify.sh staging` sem falhas, antes e depois da campanha.
+Verificação (`2027-01-02`): 21/21 testes dos scripts, e os gráficos correspondem aos dados (`plot_load.py --check`).
 
 ---
 
@@ -90,7 +94,7 @@ Verificação: 17/17 testes dos scripts e `verify.sh staging` sem falhas, antes 
 
 ---
 
-## 5. Tudo o que falta para concluir a `ISSUE-25` a 100% (Fase B)
+## 5. Condições de fecho
 
 | # | Bloqueio / Ação | Issue | Responsável |
 |---:|---|---|---|
@@ -101,7 +105,7 @@ Verificação: 17/17 testes dos scripts e `verify.sh staging` sem falhas, antes 
 | 5 | *(Opcional)* Ligar `./campaigns/load/run-load.sh --target staging --profile nominal --ci-gate` como etapa de carga no pipeline de *Staging* | `ISSUE-15` (`#44`) | **Rafael** + Daniel |
 | 6 | ✅ Preencher tabelas e análises críticas em [`load-testing-staging.md`](../../ODSOFT/measurement/load-testing-staging.md), [`performance-experiments.md`](../../ARQSOFT/evaluation/performance-experiments.md) e registo de reutilização `C1` em [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md); atualizar índices | `ISSUE-25` (`#54`) | **Daniel** |
 
-### Passos exatos de fecho
+### Passos de fecho
 
 1. ✅ `run-campaign.sh` ensaiado com `v0.10-pre-freeze` contra contentores reais (`2026-12-29`).
 2. ✅ Com o protocolo congelado, executar `run-campaign.sh --block <bloco> --repetitions 3 --protocol-version v1.0-frozen` nos 3 blocos (com `--propagation-lag` em `staging` e `p2-1replica`).
