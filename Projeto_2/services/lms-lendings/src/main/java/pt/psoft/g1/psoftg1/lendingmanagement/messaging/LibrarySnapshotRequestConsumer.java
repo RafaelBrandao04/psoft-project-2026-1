@@ -19,6 +19,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * The query side of lms-books has no lending history: publish it. Its replicas ask at the same time, so the requests
  * that arrive within {@code lms.lending-history.min-interval} of the last one served here are coalesced (repeating the
  * history changes nothing, but costs a full publication).
+ * <p>
+ * While this service is down the requests pile up in its queue. Those made before the last publication started are
+ * already answered by it, however long it took, so a backlog costs one publication per replica.
  */
 @Component
 public class LibrarySnapshotRequestConsumer {
@@ -58,6 +61,11 @@ public class LibrarySnapshotRequestConsumer {
         Instant last = lastServed.get();
         if (last != null && now.isBefore(last.plus(minInterval))) {
             log.info("[LENDINGS] Snapshot request {} coalesced with the one of {}", envelope.getEventId(), last);
+            return;
+        }
+        if (last != null && envelope.getOccurredAt() != null && !envelope.getOccurredAt().isAfter(last)) {
+            log.info("[LENDINGS] Snapshot request {} of {} already answered by the publication of {}",
+                    envelope.getEventId(), envelope.getOccurredAt(), last);
             return;
         }
         if (!lastServed.compareAndSet(last, now)) {

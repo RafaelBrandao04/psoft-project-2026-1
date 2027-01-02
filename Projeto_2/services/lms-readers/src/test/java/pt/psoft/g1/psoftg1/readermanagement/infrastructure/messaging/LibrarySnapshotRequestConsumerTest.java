@@ -55,9 +55,41 @@ class LibrarySnapshotRequestConsumerTest {
     }
 
     @Test
+    void aBacklogOfOldRequestsIsServedOnceEvenWhenThePublicationIsSlow() {
+        Instant start = NOW;
+        requestOf(start.minusSeconds(600));
+        verify(snapshotService, times(1)).republishAll();
+
+        when(clock.instant()).thenReturn(NOW.plusSeconds(86400));
+        requestOf(start.minusSeconds(300));
+        requestOf(start);
+        verify(snapshotService, times(1)).republishAll();
+
+        requestOf(start.plusMillis(1));
+        verify(snapshotService, times(2)).republishAll();
+    }
+
+    @Test
+    void anOldRequestIsStillServedWhenItsPublicationFailed() {
+        Instant start = NOW;
+        when(snapshotService.republishAll()).thenThrow(new IllegalStateException("database down")).thenReturn(1);
+
+        assertThatThrownBy(() -> requestOf(start.minusSeconds(600))).isInstanceOf(IllegalStateException.class);
+        requestOf(start.minusSeconds(600));
+
+        verify(snapshotService, times(2)).republishAll();
+    }
+
+    @Test
     void otherEventsAreIgnored() {
         request("CatalogSnapshotRequested");
         verifyNoInteractions(snapshotService);
+    }
+
+    private void requestOf(Instant occurredAt) {
+        consumer.onSnapshotRequest(String.format("{\"eventId\":\"%s\",\"eventType\":\"LibrarySnapshotRequested\","
+                + "\"occurredAt\":\"%s\",\"payload\":{\"reason\":\"EMPTY_READ_MODEL\"}}",
+                UUID.randomUUID(), occurredAt));
     }
 
     private void request(String eventType) {
