@@ -38,7 +38,7 @@ export LMS_PASSWORD="<password-de-bootstrap>"
 Compilar o JAR de `Projeto_1` (se ainda não existir) e subir o contentor com limites equivalentes a 1 réplica de Staging:
 
 ```bash
-(cd ../Projeto_1 && ./mvnw -B -q package -DskipTests)
+(cd Projeto_1 && ./mvnw -B -q package -DskipTests)
 docker compose -f Projeto_2/campaigns/load/monolith-bench.yml up -d --build
 ./Projeto_2/campaigns/load/run-campaign.sh --block p1 --repetitions 3
 docker compose -f Projeto_2/campaigns/load/monolith-bench.yml down
@@ -119,4 +119,4 @@ python3 Projeto_2/campaigns/common/summarize-run.py \
 
 1. **Form-encoding em `PUT`/`PATCH /api/books/{isbn}`:** tanto `Projeto_1` como `lms-books` recebem `CreateBookRequest`/`UpdateBookRequest` via parâmetros de formulário (sem `@RequestBody` JSON). Ambos `load-mix.js` e `measure_propagation_lag.py` usam `application/x-www-form-urlencoded` e `If-Match`.
 2. **Isolamento de escrita:** `load-mix.js` usa `9789720000019` (VU único) e `measure_propagation_lag.py` usa `9789720000026` para evitar colisões `409 Conflict` e preservar os 10 livros de *bootstrap*.
-3. **H2 *in-memory* vs. PostgreSQL + MongoDB:** `Projeto_1/pom.xml` só inclui `com.h2database:h2`. Essa vantagem de I/O em memória do P1 (com apenas 10 livros) tem de ser explicitamente analisada nos relatórios de `ODSOFT 3.4` e `ARQSOFT 2.4`.
+3. **H2 *in-memory* vs. PostgreSQL + MongoDB:** `Projeto_1/pom.xml` só inclui `com.h2database:h2`. Essa vantagem do P1 está analisada na [comparação com o P1, secção 3](../../docs/ARQSOFT/evaluation/performance-experiments.md#3-validade-da-comparação-h2-in-memory-p1-vs-postgresql--mongodb--rabbitmq--traefik-p2).

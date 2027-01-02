@@ -3,7 +3,8 @@
 
   python summarize_stages.py --stages 45:60,45:100 <pasta da execução>...
 
-Grava stages-summary.md em cada pasta. As respostas contam no patamar em que chegaram.
+Grava stages-summary.md em cada pasta. As respostas contam no patamar em que chegaram; as que chegam depois do último
+ficam numa nota. Erro é qualquer resposta que não seja 2xx, incluindo os pedidos sem resposta (status 0).
 """
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ def service_name(container: str) -> str:
 
 def summarize(run_dir: Path, stages: list[tuple[int, int]]) -> str:
     durations, errors, dropped = defaultdict(list), defaultdict(float), defaultdict(float)
+    late = late_errors = 0
     start = None
     with open(run_dir / "k6-timeseries.csv", encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
@@ -52,12 +54,15 @@ def summarize(run_dir: Path, stages: list[tuple[int, int]]) -> str:
             if start is None:
                 continue
             stage = stage_of(moment - start, stages)
+            # O run-load.sh não guarda o http_req_failed na série: o erro vê-se no status de cada pedido
+            failed = metric == "http_req_duration" and not row["status"].startswith("2")
             if stage is None:                               # respostas depois do último patamar
+                late += metric == "http_req_duration"
+                late_errors += failed
                 continue
             if metric == "http_req_duration":
                 durations[stage].append(float(row["metric_value"]))
-            elif metric == "http_req_failed":
-                errors[stage] += float(row["metric_value"])
+                errors[stage] += failed
             elif metric == "dropped_iterations":
                 dropped[stage] += float(row["metric_value"])
 
@@ -81,6 +86,8 @@ def summarize(run_dir: Path, stages: list[tuple[int, int]]) -> str:
         top = max(((sum(v) / len(v), name) for name, v in cpu[i].items()), default=(0, "—"))
         lines.append(f"| {rate} | {len(values) / seconds:.1f} | {percentile(values, 50):.1f} | {percentile(values, 95):.1f} "
                      f"| {percentile(values, 99):.1f} | {errors[i]:.0f} | {dropped[i]:.0f} | `{top[1]}` {top[0]:.0f} % |")
+    if late:
+        lines += ["", f"Depois do último patamar chegaram mais {late} respostas, {late_errors} com erro: não contam na tabela."]
     return "\n".join(lines) + "\n"
 
 

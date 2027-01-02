@@ -4,8 +4,8 @@
 # para comparação justa P1 vs. P2 (1 instância vs. >=2 réplicas).
 #
 # NOTA DE VALIDADE: Projeto_1 usa H2 em memória (pom.xml só declara com.h2database:h2),
-# enquanto P2 usa PostgreSQL + MongoDB + RabbitMQ + Traefik. Essa diferença de I/O tem
-# de ser declarada e interpretada nos relatórios de avaliação.
+# enquanto P2 usa PostgreSQL + MongoDB + RabbitMQ + Traefik. A diferença está
+# analisada em docs/ARQSOFT/evaluation/performance-experiments.md, secção 3.
 services:
   monolith:
     image: lmsmonolith:${LMSMONOLITH_TAG:-0.0.1-SNAPSHOT}
