@@ -14,6 +14,8 @@ Cópia dos *builds* citados na [tabela de evidências](../../../evidence-and-int
 |---|---|---|---|---:|---|---|
 | [`lms-authnusers-blue-green` #1](lms-authnusers-blue-green-1/) | 3.8 | `SUCCESS` | 2027-01-01 20:29 | 5 min | `61286c7` | Versão nova promovida, com 0 erros |
 | [`lms-authnusers-blue-green` #2](lms-authnusers-blue-green-2/) | 3.8 | `UNSTABLE` | 2027-01-01 20:34 | 5 min | `61286c7` | Falha depois da troca: versão anterior reposta, com 0 erros |
+| [`lms-authnusers-blue-green` #3](lms-authnusers-blue-green-3/) | 3.8 | `SUCCESS` | 2027-01-02 15:05 | 5 min | `11fbb34` | Código atual (`9a8b65c`) promovido, com 0 erros |
+| [`lms-authnusers-blue-green` #4](lms-authnusers-blue-green-4/) | 3.8 | `UNSTABLE` | 2027-01-02 15:14 | 5 min | `11fbb34` | Falha depois da troca com o código atual: versão anterior reposta, com 0 erros |
 
 **No Jenkins do grupo:**
 

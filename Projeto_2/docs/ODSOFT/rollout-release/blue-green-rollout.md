@@ -5,8 +5,8 @@
 > **Critérios ODSOFT:** `3.8` — *Estratégia de rollout individual: Blue/Green Deployment* (**9,0%** global, `30/150` de C3, avaliação estritamente individual) + evidência complementar de continuidade *zero-downtime* para `4.1` / `NFR3` *(a evidência principal de exposição progressiva de `4.1` encontra-se em [`gradual-release.md`](gradual-release.md), `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por cor — Blue e Green)  
 > **Campanha associada:** `C-ROLLOUT-REL` de [`measurement-protocol.md`](../measurement/measurement-protocol.md)  
-> **Data de atualização:** `2027-01-01`  
-> **Estado atual:** 🟢 **Campanha oficial feita em Swarm local:** os 4 cenários, com 3 repetições cada e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([secção 5.3](#53-campanha-oficial-v10-frozen)). O *job* do Jenkins promoveu uma versão e reverteu outra ([secção 5.4](#54-builds-no-jenkins)).
+> **Data de atualização:** `2027-01-02`  
+> **Estado atual:** 🟢 **Campanha oficial feita em Swarm local:** os 4 cenários, com 3 repetições cada e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([secção 5.3](#53-campanha-oficial-v10-frozen)). O *job* do Jenkins promoveu e reverteu versões em 4 *builds*, dois deles com o código atual ([secção 5.4](#54-builds-no-jenkins)).
 
 ---
 
@@ -32,7 +32,7 @@
 
 - **Serviço base de ODSOFT:** é um dos dois microserviços fornecidos no enunciado (`Serviço B`), não dependendo de reengenharia arquitetural nem de outros serviços para validar o ciclo completo de *rollout*.
 - **Independência de equipa e autoria inequívoca:** é mantido por Daniel Silva (`ISSUE-08` / `#37`), eliminando conflitos de *merge* com o trabalho do Rafael em `lms-books` (`#44`, `#49`, `#51`).
-- **Eficiência de recursos na coexistência Blue + Green:** o Blue/Green exige `2×` réplicas durante a transição. Em `lms-authnusers` são **4 JVMs** (`2` Blue + `2` Green, ~1–1,5 GB com `-Xmx256m`), cabendo comodamente nos 7–8 GB de RAM da máquina de ensaio e do servidor remoto (`#45`), ao contrário de `lms-books` que exigiria **8 JVMs** (`2 command + 2 query` por cor).
+- **Eficiência de recursos na coexistência Blue + Green:** o Blue/Green exige `2×` réplicas durante a transição. Em `lms-authnusers` são **4 JVMs** (`2` Blue + `2` Green, cerca de 1,2 GB no total: no máximo 285 MiB por réplica na campanha oficial), que cabem com folga na máquina de ensaio (20 GB), ao contrário de `lms-books` que exigiria **8 JVMs** (`2 command + 2 query` por cor).
 - **Rastreabilidade nativa de *slot* e réplica sem alterações ao código Java:**
   - `GET /api/users/me` devolve `X-Served-By` com o `hostname` da réplica (`authnusers-blue-1`, `authnusers-green-2`, etc.), permitindo ao `k6` contar exatamente que *slot* respondeu a cada pedido;
   - `/actuator/info` (com `MANAGEMENT_INFO_ENV_ENABLED=true`) expõe `lms.slot` e `lms.release`, validados antes e depois da comutação pela suite da `#46`.
@@ -52,20 +52,9 @@ Os scripts iniciais em [`infra/rollout/`](../../../infra/rollout/README.md) (`ru
 
 ## 3. Arquitetura e Mecanismo Blue/Green
 
-```mermaid
-stateDiagram-v2
-    [*] --> Idle
-    Idle --> Dark : blue-green.sh deploy (2 réplicas, 0% público)
-    Dark --> Idle : READY_TIMEOUT (0 pedidos afetados)
-    Dark --> Idle : validação #46 falha (0 pedidos afetados)
-    Dark --> Validated : 2/2 UP (Swarm+Traefik) ∧ validação #46 OK
-    Validated --> Live : rename atómico active-slot.yml (100% candidata)
-    Live --> RolledBack : falha pós-switch ∨ rollback manual
-    Live --> [*] : STANDBY_SECONDS OK → slot anterior drenada a 0
-    RolledBack --> Idle : switch-back atómico para standby quente → candidata a 0
-```
+![Estados de uma slot Blue/Green](diagrams/blue-green-states.png)
 
-*Fonte PlantUML equivalente: [`diagrams/blue-green-states.puml`](diagrams/blue-green-states.puml).*
+Estados de cada *slot*. Fonte: [`diagrams/blue-green-states.puml`](diagrams/blue-green-states.puml).
 
 ### Fluxo detalhado do `blue-green.sh deploy <imagem>`
 
@@ -153,7 +142,7 @@ O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego
 
 **Condições:** `2027-01-01`, Swarm local de um nó (Windows 11, 8 CPUs, 20 GB), 10 pedidos/s com o `k6` na mesma máquina, 2 réplicas por cor e *commit* `e947b3f` sem alterações por gravar. Cada cenário correu 3 vezes, com os quatro intercalados em cada repetição.
 
-**Duas versões diferentes:** a estável é a imagem publicada `0.0.1-SNAPSHOT-5a4deb8`; a candidata é `lms-authnusers:local`, construída depois do *commit* `706f85e`. A candidata acrescenta a paragem ordenada e só consome eventos com a base de dados acessível. Não está no GHCR: o `run-meta.json` e o `/actuator/info` dizem qual correu.
+**Duas versões diferentes:** a estável é a imagem publicada `0.0.1-SNAPSHOT-5a4deb8`; a candidata é `lms-authnusers:local`, construída depois do *commit* `706f85e`. A candidata acrescenta a paragem ordenada e só consome eventos com a base de dados acessível. Não está no GHCR. Os dados da campanha só a identificam pela etiqueta `local`; o ID, lido depois no Docker da mesma máquina, é `sha256:de6b2ac5d74e…` (criada em `2026-12-30T23:11Z`). Desde o *commit* `11fbb34`, o ID da candidata fica nas `notes` do `run-meta.json`.
 
 **Resultado:** as 12 execuções terminaram como previsto, com **0 erros em 15 848 pedidos** e todos os segundos medidos com respostas válidas.
 
@@ -178,20 +167,26 @@ O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego
 - No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
 - Com 0 erros em 15 848 pedidos, a taxa real pode ainda ir até cerca de 0,02 % (95 % de confiança).
 - 10 pedidos/s provam continuidade, não capacidade. Uma só máquina não tem falhas de rede nem de nó.
-- As duas imagens são anteriores à alteração do *login* de `2027-01-01` (`c12d535`, `#37`). O `p95` com o código atual não foi medido.
+- As duas imagens são anteriores à alteração do *login* de `2027-01-01` (`c12d535`, `#37`). Com essa alteração só há dois *builds* no Jenkins, um por cenário ([secção 5.4](#54-builds-no-jenkins)): mostram que a troca e o recuo funcionam, mas não chegam para comparar o `p95`.
 
 ### 5.4 *Builds* no Jenkins
 
-O *job* `lms-authnusers-blue-green`, no Jenkins do Daniel, corre o [`Jenkinsfile`](../../../infra/rollout/blue-green/Jenkinsfile) a partir do GitHub, com as mesmas duas imagens da campanha. Os dois *builds* são de `2027-01-01`, do *commit* `61286c7`, e não entram nos totais da secção 5.3.
+O *job* `lms-authnusers-blue-green`, no Jenkins do Daniel, corre o [`Jenkinsfile`](../../../infra/rollout/blue-green/Jenkinsfile) a partir do GitHub. Os *builds* não entram nos totais da secção 5.3.
 
-| *Build* | Cenário | Resultado no Jenkins | O que aconteceu | Pedidos / erros | Tempos |
-|---|---|---|---|---:|---|
-| [#1](../pipelines/evidence/jenkins/lms-authnusers-blue-green-1/) | `success` | `SUCCESS` | Promovida, `blue → green` | 1405 / 0 | Troca em 4,8 s |
-| [#2](../pipelines/evidence/jenkins/lms-authnusers-blue-green-2/) | `post-switch-rollback` | `UNSTABLE` | Revertida para o `blue` | 1368 / 0 | TTD 2,9 s; tráfego de volta em 7,9 s; TTR 14,6 s |
+- **#1 e #2** (`2027-01-01`, *commit* `61286c7`): as mesmas duas imagens da campanha.
+- **#3 e #4** (`2027-01-02`, *commit* `11fbb34`): a mesma estável e, como candidata, a `0.0.1-SNAPSHOT-9a8b65c`, publicada pelo `lms-authnusers-ci` e já com a alteração do *login* (`c12d535`). As duas imagens estão fixadas por *digest*, gravado no `run-meta.json`.
 
-- **`UNSTABLE` é o resultado certo no #2:** o processo funcionou, mas a versão não foi promovida. Um `FAILURE` quer dizer que o cenário não terminou como previsto.
+| *Build* | Cenário | Resultado no Jenkins | O que aconteceu | Pedidos / erros | `p95` ms | Tempos |
+|---|---|---|---|---:|---:|---|
+| [#1](../pipelines/evidence/jenkins/lms-authnusers-blue-green-1/) | `success` | `SUCCESS` | Promovida, `blue → green` | 1405 / 0 | 299 | Troca em 4,8 s |
+| [#2](../pipelines/evidence/jenkins/lms-authnusers-blue-green-2/) | `post-switch-rollback` | `UNSTABLE` | Revertida para o `blue` | 1368 / 0 | 294 | TTD 2,9 s; tráfego de volta em 7,9 s; TTR 14,6 s |
+| [#3](../pipelines/evidence/jenkins/lms-authnusers-blue-green-3/) | `success` | `SUCCESS` | Promovida, `blue → green` | 1529 / 0 | 458 | Troca em 3,7 s |
+| [#4](../pipelines/evidence/jenkins/lms-authnusers-blue-green-4/) | `post-switch-rollback` | `UNSTABLE` | Revertida para o `blue` | 1383 / 0 | 275 | TTD 3,1 s; tráfego de volta em 8,1 s; TTR 16,2 s |
+
+- **`UNSTABLE` é o resultado certo no #2 e no #4:** o processo funcionou, mas a versão não foi promovida. Um `FAILURE` quer dizer que o cenário não terminou como previsto.
+- **O `p95` do #3 é mais alto, e os dados não apontam para a versão nova:** o Traefik já gastava 23 a 35 % de CPU antes de a candidata arrancar, contra cerca de 4 % no #4 ([#3](../pipelines/evidence/jenkins/lms-authnusers-blue-green-3/container-metrics.csv), [#4](../pipelines/evidence/jenkins/lms-authnusers-blue-green-4/container-metrics.csv)). A causa não foi investigada.
 - **Repetir:** *Build with Parameters*, com `SCENARIO`, `CANDIDATE_IMAGE` e, em `STABLE_IMAGE`, uma versão diferente da candidata. O serviço Jenkins tem de encontrar o Python 3: neste, foi preciso a variável global `PATH+PYTHON`, porque o Python está instalado só para o utilizador.
-- **`dirty=True` no `run-meta.json`:** vem só da pasta temporária `.blue-green/`, criada pelo próprio *job*. O código é o do *commit*.
+- **`dirty=True` no `run-meta.json` do #1 e do #2:** vem das pastas temporárias do *job* (`Projeto_2@tmp/`, do Jenkins, e, no #2, também `.blue-green/`). O código é o do *commit*. Foram acrescentadas ao `.gitignore`, e o #3 e o #4 já têm `dirty=False`.
 
 ---
 
@@ -202,7 +197,7 @@ O *job* `lms-authnusers-blue-green`, no Jenkins do Daniel, corre o [`Jenkinsfile
 | Dimensão | **Blue/Green (Daniel — `#48`)** | Canary (Rafael — `#49`) | Rolling Update (Gonçalo — `#50` / `#45`) |
 |---|---|---|---|
 | **Coexistência de versões** | Duas *slots* completas (`blue` e `green`); apenas **1** recebe tráfego público de cada vez | Duas *slots* completas com tráfego repartido (`10% → 25% → 50% → 100%`) | Réplicas antigas e novas servem em simultâneo durante a substituição gradual |
-| **Capacidade extra exigida** | **`2×` capacidade** durante deploy *dark*, validação e janela de *warm standby* (`4` JVMs em `lms-authnusers`) | **`2×` capacidade** durante todo o *rollout* (`~4–5 min`) | **`+1` réplica** (`parallelism: 1`, `order: start-first`) |
+| **Capacidade extra exigida** | **`2×` capacidade** durante deploy *dark*, validação e janela de *warm standby* (`4` JVMs em `lms-authnusers`) | **`2×` capacidade** durante todo o *rollout* (`~3 min`) | **`+1` réplica** (`parallelism: 1`, `order: start-first`) |
 | **Validação antes de exposição a utilizadores** | **Sim** (suite funcional `#46` em *dark* via `X-LMS-Slot`) | Sim (*readiness* antes de `10%`, validação funcional + *guardrails* sob tráfego real) | Apenas *health checks* de prontidão (`/actuator/health/readiness`) |
 | **Raio de impacto de defeito que escape aos testes *dark*** | **`100%`** do tráfego público até ao *switch-back* | Limitado à percentagem da etapa (ex.: `10%`) durante `TTD` | Proporcional às réplicas já substituídas (`50%` com 2 réplicas) |
 | **Velocidade de recuperação (*rollback*)** | **`7,0–7,4 s`** da falha até o tráfego voltar ao `blue` e `14,7–15,4 s` até estar validado ([secção 5.3](#53-campanha-oficial-v10-frozen)), enquanto a cor anterior estiver em *warm standby* (sem arranque de JVM) | Muito rápida (`9,4–11,2 s` da exposição ao estado seguro, [campanha oficial da `#49`](canary-rollout.md#3-resultados), retirando pesos a `0%`) | Mais lenta (`203–214 s` até voltar a haver duas réplicas boas, [campanha oficial da `#50`](rolling-update.md#2-resultados), limitada por `healthcheck` + `monitor`) |
@@ -214,5 +209,5 @@ O *job* `lms-authnusers-blue-green`, no Jenkins do Daniel, corre o [`Jenkinsfile
 2. **Base de dados partilhada e compatibilidade de esquema (*expand-and-contract*):** Blue e Green partilham `users_1` para preservar contas, *feature flags* e dados criados durante a janela de transição. Consequentemente, **o *switch-back* repõe a imagem, mas não desfaz escritas nem migrações destrutivas**; qualquer evolução de esquema tem de ser retrocompatível com a versão anterior (padrão *expand-and-contract*).
 3. **Consumo de mensagens RabbitMQ em paralelo:** enquanto a cor *dark* ou *standby* está ligada com `replicas > 0`, as suas instâncias ligam-se à fila partilhada `lms.authnusers.sagas.queue` e ao *fanout* `lms.feature-flags.fanout`. Por isso os contratos de eventos (`ISSUE-12` / `#41`, Pact) têm de manter compatibilidade bidirecional (*Tolerant Reader*) entre `V1` e `V2`, e a cor antiga não deve permanecer ativa indefinidamente após a validação.
 4. **Raio de impacto de `100%` após o corte:** se existir um defeito que só se manifeste em operações não cobertas pela suite *dark* (`#46`), todos os utilizadores passam a vê-lo no instante da troca. A mitigação em camadas combina: (a) validação funcional *dark* obrigatória (`#46`), (b) verificação pós-troca imediata, (c) *warm standby* para *switch-back* em segundos e (d) separação de exposição funcional por *feature flags* (`ISSUE-23` / `#52`, começando a `0%`).
-5. **Atraso sub-segundo entre API do Traefik e encaminhamento real:** tal como observado em [`canary-rollout.md`](canary-rollout.md#4-análise), a API do Traefik pode refletir a nova configuração `~1–2 s` antes de todas as ligações *keep-alive* drenarem. Por isso `blue-green.sh` só considera a troca concluída após `5 s` consecutivos sem novos pedidos na cor anterior (`wait_slot_quiet`) e aguarda `DRAIN_SECONDS` (`10 s`, somando ao `SERVER_SHUTDOWN=graceful` de `15 s`) antes de escalar a cor antiga para `0`.
+5. **Atraso de 1 a 3 s entre a API do Traefik e o encaminhamento real:** tal como observado em [`canary-rollout.md`](canary-rollout.md#4-análise), a API do Traefik pode refletir a nova configuração 1 a 3 s antes de todas as ligações *keep-alive* drenarem. Por isso `blue-green.sh` só considera a troca concluída após `5 s` consecutivos sem novos pedidos na cor anterior (`wait_slot_quiet`) e aguarda `DRAIN_SECONDS` (`10 s`, somando ao `SERVER_SHUTDOWN=graceful` de `15 s`) antes de escalar a cor antiga para `0`.
 6. **Limites da medição:** Swarm de um único nó (Traefik como ponto único no *stack* de ensaio, enquanto nos ambientes `#43` tem `2` réplicas), carga sintética constante de `10 req/s` (`80%` leitura `/api/users/me` + `20%` login), amostragem de contentores a `1–2 s` e 3 repetições por cenário, que mostram que o mecanismo funciona mas não permitem estimar probabilidades. Os tempos do *canary* vêm de outra máquina (16 CPU) e não se comparam diretamente.

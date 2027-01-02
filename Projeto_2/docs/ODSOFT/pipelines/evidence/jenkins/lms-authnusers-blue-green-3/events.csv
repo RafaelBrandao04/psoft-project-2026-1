@@ -1,0 +1,8 @@
+timestamp_utc,event,detail
+2027-01-02T15:07:37.271Z,blue_green_started,"candidate=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)"
+2027-01-02T15:08:15.927Z,dark_ready,"slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) healthy with 2/2 replicas"
+2027-01-02T15:08:23.487Z,dark_validation_passed,"post-deploy validation (#46) passed on dark slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:08:23.735Z,switch_started,"atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) -> green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:08:27.441Z,switched_to_candidate,"100% public traffic routed to green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) in 4s; blue warm in standby"
+2027-01-02T15:08:38.300Z,post_switch_validated,"public route validated on green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:09:08.553Z,promoted,"0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 live on green; previous slot blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) drained and scaled to 0"

@@ -63,4 +63,4 @@
 | **`ISSUE-14` (`#43`)** — ambientes | Gonçalo | Suites executadas em Dev e *Staging*, em todas as réplicas (`2026-12-29` e JSON arquivados em `2027-01-02`) |
 | **`ISSUE-15` (`#44`)** — promoção | Rafael | *Builds* de sucesso e de falha no Jenkins do grupo, com os relatórios no repositório ([smoke-and-validation, secção 6](../../ODSOFT/pipelines/smoke-and-validation.md#6-execução-no-pipeline-jenkins-do-grupo)) |
 | **`ISSUE-20` (`#49`)** — Canary | Rafael | Usada em 6 das 9 execuções oficiais (`v1.0-frozen`); nas 3 `not-ready`, a candidata foi abortada antes da validação |
-| **`ISSUE-19` (`#48`)** — Blue/Green | Daniel | Usada em 9 das 12 execuções oficiais (`v1.0-frozen`) e nos 2 *builds* no Jenkins (`lms-authnusers-blue-green` #1 e #2); nas 3 `not-ready`, a candidata foi abortada antes da validação |
+| **`ISSUE-19` (`#48`)** — Blue/Green | Daniel | Usada em 9 das 12 execuções oficiais (`v1.0-frozen`) e nos 4 *builds* no Jenkins (`lms-authnusers-blue-green` #1 a #4); nas 3 `not-ready`, a candidata foi abortada antes da validação |

@@ -224,7 +224,7 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [x] Acoplar a suite da `ISSUE-17` (`post_deploy_validation.py` + `blue-green-validation.sh`, estendida com `--expected-release` e `GET /api/users/me` em `lms-authnusers`; `21/21` + `8/8` auto-testes OK) na validação *dark* (`X-LMS-Slot`) e pós-troca.
 - [x] Executar transição **Blue → Green sob tráfego contínuo medido** (`campaigns/rollout-release/blue-green/run-blue-green.sh success`, seguindo `ISSUE-18`), recolhendo pedidos, taxa de erro (`0` erros observados) e disponibilidade antes, durante e depois. *(3 execuções oficiais entre duas versões diferentes, 0 erros em 4088 pedidos.)*
 - [x] **Induzir falhas controladas** (`dark-validation-failure`, `not-ready`, `post-switch-rollback`) e demonstrar bloqueio *dark* sem impacto e **switch-back imediato** para a cor anterior quente. *(3 execuções oficiais de cada, todas com 0 erros.)*
-- [x] Registar um *build* no Jenkins com `infra/rollout/blue-green/Jenkinsfile`. *(`lms-authnusers-blue-green` #1 promovida e #2 revertida.)*
+- [x] Registar um *build* no Jenkins com `infra/rollout/blue-green/Jenkinsfile`. *(`lms-authnusers-blue-green` #1 e #3 promovidas, #2 e #4 revertidas.)*
 - [x] Documentar autoria individual (Daniel), arquitetura, comparação com Canary/Rolling Update, compromissos de capacidade/custo e limites ([blue-green-rollout.md](../ODSOFT/rollout-release/blue-green-rollout.md), [issue-19-resumo.md](resumos/issue-19-resumo.md)). *(Resultados oficiais na Secção 5.3.)*
 
 #### Passo 12: Executar `ISSUE-23` (`#52`) — Release Gradual + Evidência Principal de `ODSOFT 4.1` `[ODSOFT]` — ✅ feita

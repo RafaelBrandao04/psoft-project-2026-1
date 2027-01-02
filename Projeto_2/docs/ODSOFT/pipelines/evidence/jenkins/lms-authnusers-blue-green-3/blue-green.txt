@@ -1,0 +1,41 @@
+[blue-green] 2027-01-02T15:07:37Z Blue/Green deploy: candidate=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 -> dark slot=green | live=blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)
+[blue-green] 2027-01-02T15:07:37Z event blue_green_started: candidate=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)
+[blue-green] 2027-01-02T15:07:38Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2027-01-02T15:08:15Z event dark_ready: slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) healthy with 2/2 replicas
+[blue-green] 2027-01-02T15:08:19Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (1766.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (781.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (47.0 ms) - release=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (360.0 ms) - OK (2 probe(s), http=401, max=204.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (46.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (78.0 ms) - OK (2 probe(s), http=403, max=47.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (140.0 ms) - OK (2 probe(s), http=200, max=78.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (32.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 3297.0 ms total) ---
+[blue-green] 2027-01-02T15:08:23Z event dark_validation_passed: post-deploy validation (#46) passed on dark slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:08:23Z event switch_started: atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) -> green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:08:27Z event switched_to_candidate: 100% public traffic routed to green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) in 4s; blue warm in standby
+[blue-green] 2027-01-02T15:08:34Z Cutover verified: last request on blue at +5 s; 5s quiet while green served 62 reqs
+[blue-green] 2027-01-02T15:08:34Z Running post-switch public validation (#46) on active slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+    
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (766.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (1016.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (203.0 ms) - release=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (531.0 ms) - OK (2 probe(s), http=401, max=344.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (46.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (79.0 ms) - OK (2 probe(s), http=200, max=47.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (46.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2750.0 ms total) ---
+[blue-green] 2027-01-02T15:08:38Z event post_switch_validated: public route validated on green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:08:38Z Keeping previous slot blue warm in standby for 15 s
+[blue-green] 2027-01-02T15:08:57Z Draining previous slot blue for 10 s before scaling to 0
+[blue-green] 2027-01-02T15:09:08Z event promoted: 0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 live on green; previous slot blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) drained and scaled to 0
+[blue-green] 2027-01-02T15:09:08Z Blue/Green promotion complete: live=green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)

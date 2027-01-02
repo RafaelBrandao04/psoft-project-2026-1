@@ -1,0 +1,10 @@
+timestamp_utc,event,detail
+2027-01-02T15:16:55.822Z,blue_green_started,"candidate=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)"
+2027-01-02T15:17:22.293Z,dark_ready,"slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) healthy with 2/2 replicas"
+2027-01-02T15:17:29.701Z,dark_validation_passed,"post-deploy validation (#46) passed on dark slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:17:30.011Z,switch_started,"atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) -> green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:17:34.816Z,switched_to_candidate,"100% public traffic routed to green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) in 5s; blue warm in standby"
+2027-01-02T15:17:46.144Z,fault_injected,"induced post-switch fault (functional-mismatch) on green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:17:49.289Z,fault_detected,"post-switch validation failed on green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)"
+2027-01-02T15:17:54.236Z,switchback_completed,"traffic switched atomically back to blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) in 5 s"
+2027-01-02T15:18:02.299Z,recovered,"100% on blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f); switch=5s; verified=13s"

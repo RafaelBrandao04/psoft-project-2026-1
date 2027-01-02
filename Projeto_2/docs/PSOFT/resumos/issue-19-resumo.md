@@ -4,8 +4,8 @@
 > **Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `3.8` (*Blue/Green Deployment* — **9,0%** global, `30/150` de C3, avaliação individual) + evidência complementar de *zero-downtime* para `4.1` / `NFR3` *(evidência principal de `4.1` em `ISSUE-23` / `#52`)*  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`2` réplicas por *slot*: `authnusers-blue` e `authnusers-green`)  
-> **Data de atualização:** `2027-01-01`  
-> **Progresso atual:** ✅ **Concluída (100%)** — campanha oficial em Swarm local: os 4 cenários, com 3 repetições e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen)). Dois *builds* no Jenkins, um promovido e outro revertido ([secção 5.4](../../ODSOFT/rollout-release/blue-green-rollout.md#54-builds-no-jenkins)). Pronta a fechar.
+> **Data de atualização:** `2027-01-02`  
+> **Progresso atual:** ✅ **Concluída (100%)** — campanha oficial em Swarm local: os 4 cenários, com 3 repetições e duas versões diferentes do serviço, deram o resultado esperado, com 0 erros em 15 848 pedidos ([`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen)). Quatro *builds* no Jenkins, dois promovidos e dois revertidos, os últimos dois com o código atual ([secção 5.4](../../ODSOFT/rollout-release/blue-green-rollout.md#54-builds-no-jenkins)). Pronta a fechar.
 
 ---
 
@@ -46,7 +46,7 @@
 - `Projeto_2/ci/validation/test_validation_scripts.py`: **21/21 testes OK** (incluindo 3 novos testes Blue/Green: cabeçalho `X-LMS-Slot: green` em 100% dos pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão incorreta ou falha funcional).
 - `Projeto_2/campaigns/rollout-release/blue-green/test_blue_green_scripts.py`: **8/8 testes OK** (`deploy` completo com `docker` e Traefik simulados, `lib.sh`, geração YAML atómica de `active-slot.yml`, `--dry-run` dos 4 cenários, erro `exit 2` em uso inválido, `K6_RUNNER=docker`/`RUN_DIR_OVERRIDE`/`fault_injected` e execução real do adaptador `blue-green-validation.sh` contra servidor *mock* com 0 segredos nos relatórios JUnit/JSON).
 - **Swarm local:** 6 execuções dos 4 cenários, todas com o resultado esperado. A troca demorou 4,6 a 5,0 s e o *switch-back* 4,6 a 4,7 s. O ensaio encontrou um defeito em `slot_loaded()` (`lib.sh`), já corrigido.
-- **Campanha oficial (`2027-01-01`, `v1.0-frozen`):** 12 execuções entre `5a4deb8` e o código atual, todas com o resultado esperado e 0 erros em 15 848 pedidos. Troca em 4,2 a 4,6 s; tráfego de volta 7,0 a 7,4 s depois da falha.
+- **Campanha oficial (`2027-01-01`, `v1.0-frozen`):** 12 execuções entre a `5a4deb8` e a imagem local construída depois do `706f85e`, todas com o resultado esperado e 0 erros em 15 848 pedidos. Troca em 4,2 a 4,6 s; tráfego de volta 7,0 a 7,4 s depois da falha.
 - Integridade de links relativos nos documentos criados e atualizados: **0 links partidos**.
 
 ---
@@ -68,7 +68,7 @@
 |---:|---|---|---|
 | 1 | ✅ **Execução preliminar em Docker Swarm** *(máquina local)* | **Daniel** | Feito em `2026-12-29`: `success` ×2, `dark-validation-failure`, `not-ready` e `post-switch-rollback` ×2, registados na Secção 5.2 de `blue-green-rollout.md`. As duas etiquetas usadas (`v1` e `v2`) eram a mesma imagem. |
 | 2 | ✅ **Campanha oficial** *(`v1.0-frozen`)* | **Daniel** | Feita em `2027-01-01`: 4 cenários × 3 repetições, entre duas versões diferentes, no [`blue-green-rollout.md`, secção 5.3](../../ODSOFT/rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen). |
-| 3 | ✅ ***Build* no Jenkins** | **Daniel** | Feito em `2027-01-01`, no *job* `lms-authnusers-blue-green`: [#1](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-1/) `SUCCESS` (promovida) e [#2](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-2/) `UNSTABLE` (revertida). |
+| 3 | ✅ ***Build* no Jenkins** | **Daniel** | Feito em `2027-01-01`, no *job* `lms-authnusers-blue-green`: [#1](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-1/) `SUCCESS` (promovida) e [#2](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-2/) `UNSTABLE` (revertida). Repetido em `2027-01-02` com o código atual (`9a8b65c`) e imagens por *digest*: [#3](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-3/) `SUCCESS` e [#4](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-blue-green-4/) `UNSTABLE`. |
 
 ---
 

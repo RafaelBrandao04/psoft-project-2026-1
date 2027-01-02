@@ -1,0 +1,151 @@
+Started by user unknown or anonymous
+Obtained Projeto_2/infra/rollout/blue-green/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.45.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 11fbb34bf308475c9c55879f5b73df3f38a7a496 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 11fbb34bf308475c9c55879f5b73df3f38a7a496 # timeout=10
+Commit message: "fix(p2): imagem candidata identificada no run-meta e pastas temporárias do Jenkins ignoradas - refs #48"
+ > git.exe rev-list --no-walk 61286c7bab7496901dd81ca59a23293ead9ca25d # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Candidate)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] echo
+>>> Blue/Green candidate=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6 scenario=success stable=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Blue/Green rollout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green\Projeto_2
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-blue-green\Projeto_2>"C:\Program Files\Git\bin\bash.exe" -c "STABLE_IMAGE='ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4' OUTCOME_FILE='.blue-green/outcome-3.properties' ./campaigns/rollout-release/blue-green/run-blue-green.sh 'success' 'ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6' '3'"
+[blue-green] 2027-01-02T15:05:30Z Recreating Blue/Green stack with ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4 live in blue slot (2 replicas, green 0)
+[blue-green] 2027-01-02T15:05:31Z Deploying stack lmsbg (blue/green slots at 0 replicas)
+[blue-green] 2027-01-02T15:05:46Z Infrastructure (PostgreSQL, RabbitMQ, Traefik) running
+[blue-green] 2027-01-02T15:05:46Z Seeding users_1 bootstrap dataset (one-off container)
+[blue-green] 2027-01-02T15:06:04Z users_1 seeded (maria@gmail.com LIBRARIAN, manuel@gmail.com READER)
+[blue-green] 2027-01-02T15:06:05Z Waiting for 2 healthy replicas in blue slot (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)
+[blue-green] 2027-01-02T15:06:26Z Blue slot live behind Traefik (http://localhost:8130)
+[blue-green] 2027-01-02T15:06:26Z Validating live blue slot via post-deploy suite (#46)
+=== post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+  [PASS] lms-authnusers :: auth_login_librarian (1109.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: auth_login_reader (594.0 ms) - READER JWT issued (HTTP 200)
+  [PASS] lms-authnusers :: release_authnusers (31.0 ms) - release=0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f
+  [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+  [PASS] lms-authnusers :: auth_reject_invalid_password (219.0 ms) - OK (2 probe(s), http=401, max=125.0 ms)
+  [PASS] lms-authnusers :: admin_search_unauthenticated_401 (62.0 ms) - OK (2 probe(s), http=401, max=47.0 ms)
+  [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=32.0 ms)
+  [PASS] lms-authnusers :: admin_search_librarian_403 (62.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+  [PASS] lms-authnusers :: own_account_get_reader_200 (94.0 ms) - OK (2 probe(s), http=200, max=47.0 ms)
+  [PASS] lms-authnusers :: admin_search_reader_403 (47.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+--- Verdict: PASSED (10/10 passed, 0 failed, 2250.0 ms total) ---
+[blue-green] 2027-01-02T15:06:29Z Stack lmsbg ready: live=blue release=0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f replicas=2 gateway=http://localhost:8130 traefik=http://localhost:8192
+[blue-green] 2027-01-02T15:06:30Z Run 20270102-150529_blue-green-success_r3 (scenario=success, stable=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8@sha256:f10b7da6255f7cb989df47bc9a0a4e92036999636f7bf6d8492fa2d511d480e4, candidate=ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6, candidate_image_id=sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6)
+[blue-green] 2027-01-02T15:06:30Z Running separate 30s warm-up (mode=docker, excluded from k6-summary.json)
+[blue-green] 2027-01-02T15:07:05Z k6 measurement started (10 req/s, mode=docker); waiting 30s pre-transition window
+[blue-green] 2027-01-02T15:07:37Z Blue/Green deploy: candidate=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 -> dark slot=green | live=blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)
+[blue-green] 2027-01-02T15:07:37Z event blue_green_started: candidate=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 dark=green live=blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f)
+[blue-green] 2027-01-02T15:07:38Z Waiting for 2 healthy replicas on dark slot green (0% public exposure)
+[blue-green] 2027-01-02T15:08:15Z event dark_ready: slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) healthy with 2/2 replicas
+[blue-green] 2027-01-02T15:08:19Z Running post-deploy validation (#46) against dark slot green (header X-LMS-Slot: green)
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (1766.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (781.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (47.0 ms) - release=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (360.0 ms) - OK (2 probe(s), http=401, max=204.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (46.0 ms) - OK (2 probe(s), http=401, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (78.0 ms) - OK (2 probe(s), http=403, max=47.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (140.0 ms) - OK (2 probe(s), http=200, max=78.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (32.0 ms) - OK (2 probe(s), http=403, max=16.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 3297.0 ms total) ---
+[blue-green] 2027-01-02T15:08:23Z event dark_validation_passed: post-deploy validation (#46) passed on dark slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:08:23Z event switch_started: atomic cutover blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) -> green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:08:27Z event switched_to_candidate: 100% public traffic routed to green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9) in 4s; blue warm in standby
+[blue-green] 2027-01-02T15:08:34Z Cutover verified: last request on blue at +5 s; 5s quiet while green served 62 reqs
+[blue-green] 2027-01-02T15:08:34Z Running post-switch public validation (#46) on active slot green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+    === post-deploy-validation | env=blue-green | service=lms-authnusers | gateway=http://localhost:8130 ===
+      [PASS] lms-authnusers :: auth_login_librarian (766.0 ms) - LIBRARIAN JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: auth_login_reader (1016.0 ms) - READER JWT issued (HTTP 200)
+      [PASS] lms-authnusers :: release_authnusers (203.0 ms) - release=0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9
+      [PASS] lms-authnusers :: jwt_structure_claims (0.0 ms) - JWT has 3 segments with sub and roles (LIBRARIAN)
+      [PASS] lms-authnusers :: auth_reject_invalid_password (531.0 ms) - OK (2 probe(s), http=401, max=344.0 ms)
+      [PASS] lms-authnusers :: admin_search_unauthenticated_401 (31.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: own_account_patch_unauthenticated_401 (32.0 ms) - OK (2 probe(s), http=401, max=16.0 ms)
+      [PASS] lms-authnusers :: admin_search_librarian_403 (46.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+      [PASS] lms-authnusers :: own_account_get_reader_200 (79.0 ms) - OK (2 probe(s), http=200, max=47.0 ms)
+      [PASS] lms-authnusers :: admin_search_reader_403 (46.0 ms) - OK (2 probe(s), http=403, max=31.0 ms)
+    --- Verdict: PASSED (10/10 passed, 0 failed, 2750.0 ms total) ---
+[blue-green] 2027-01-02T15:08:38Z event post_switch_validated: public route validated on green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:08:38Z Keeping previous slot blue warm in standby for 15 s
+[blue-green] 2027-01-02T15:08:57Z Draining previous slot blue for 10 s before scaling to 0
+[blue-green] 2027-01-02T15:09:08Z event promoted: 0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9 live on green; previous slot blue (0.0.1-SNAPSHOT-5a4deb8@f10b7da6255f) drained and scaled to 0
+[blue-green] 2027-01-02T15:09:08Z Blue/Green promotion complete: live=green (0.0.1-SNAPSHOT-9a8b65c@6acf16314bb9)
+[blue-green] 2027-01-02T15:09:08Z Blue/Green rollout finished (exit 0); waiting 30s post-transition window
+[blue-green] 2027-01-02T15:10:12Z Outcome matched expectation (exit 0); evidence saved in /c/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-blue-green/Projeto_2/campaigns/rollout-release/blue-green/results/20270102-150529_blue-green-success_r3
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

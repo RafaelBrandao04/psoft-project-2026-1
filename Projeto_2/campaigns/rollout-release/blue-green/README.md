@@ -5,6 +5,7 @@
 ## Pré-requisitos
 
 - Docker (Swarm é inicializado automaticamente se não estiver ativo) e Bash (Linux ou Git Bash no Windows);
+- acesso ao pacote do GHCR, que é privado: `docker login ghcr.io` com um *token* `read:packages`. Sem acesso, constrói-se a estável a partir do *commit* `5a4deb8`;
 - Python 3.8+ (usado pela suite de validação `#46` e por `campaigns/common/summarize-run.py`);
 - `k6` `0.54.0`, a versão fixada no protocolo: em Windows, ou se o do *host* for outra versão, corre pela imagem `grafana/k6:0.54.0`.
 
