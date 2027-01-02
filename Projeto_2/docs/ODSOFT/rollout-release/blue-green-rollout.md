@@ -178,6 +178,7 @@ O TTR conta desde a falha injetada até a cor reposta estar validada; o tráfego
 - No `post-switch-rollback`, a falha é a validação forçada a falhar; a candidata estava saudável. Os 0 erros mostram que voltar atrás não interrompe o serviço, não que os utilizadores fiquem protegidos de uma versão avariada.
 - Com 0 erros em 15 848 pedidos, a taxa real pode ainda ir até cerca de 0,02 % (95 % de confiança).
 - 10 pedidos/s provam continuidade, não capacidade. Uma só máquina não tem falhas de rede nem de nó.
+- As duas imagens são anteriores à alteração do *login* de `2027-01-01` (`c12d535`, `#37`). O `p95` com o código atual não foi medido.
 
 ### 5.4 *Builds* no Jenkins
 
@@ -194,7 +195,7 @@ O *job* `lms-authnusers-blue-green`, no Jenkins do Daniel, corre o [`Jenkinsfile
 
 ---
 
-## 6. Análise Crítica, Compromissos e Comparação (`ODSOFT 3.8` Nível 5)
+## 6. Análise Crítica, Compromissos e Comparação (`ODSOFT 3.8`)
 
 ### 6.1 Comparação entre as 3 estratégias de *rollout* do grupo
 

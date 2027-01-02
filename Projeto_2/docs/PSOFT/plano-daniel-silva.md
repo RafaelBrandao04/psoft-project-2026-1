@@ -27,7 +27,7 @@
   - Resumos por issue: `Projeto_2/docs/PSOFT/resumos/`
 - **Estado do trabalho por colega:**
   - **Rafael:** fechou a parte técnica de `#30`, `#32`, `#35`, `#36` (RF1 validado ponta-a-ponta contra o `lms-readers`), `#42` (etapa `Contracts` + `canIDeploy`/`recordDeployment` + builds de falha controlada no Jenkins) e a sua parte da `#41`. Na `#44`, a [promoção](../ODSOFT/pipelines/promotion.md) dos serviços A e B usa as suites da `#46` e já correu no Jenkins do grupo (sucessos, falhas em *Staging* bloqueadas e os 3 desfechos de aprovação arquivados em `evidence/jenkins/`). Migrou também as [estatísticas, as sugestões e as políticas do P1](../ARQSOFT/system-to-be/functional-requirements/p1-capacidades.md) para os serviços: o `lms-readers` passou a enviar `interests` e `version` nos eventos de leitor e a responder a `LibrarySnapshotRequested`.
-  - **Daniel:** `#37` e `#38` concluídas; `#33` e `#47` concluídas em tudo o que não depende do Gonçalo.
+  - **Daniel:** `#33`, `#37`, `#38` e `#47` concluídas.
   - **Gonçalo:** `lms-lendings` (`#39`) e RF3 (`#40`) com código no `main` desde `2026-12-28`; ambientes da `#43` e *scripts* do servidor remoto da `#45` também no `main`; `#31` (PO/ASR), `#34` (ADD3/Sagas) e o servidor real da `#45` são agora o que falta.
 - **Armadilhas técnicas / pontos ainda em aberto:**
   - O ficheiro antigo [docker-compose-swarm.yml](../../infra/lms-books/docker-compose-swarm.yml) continua com `postgres` a **`replicas: 2`**: não o usar em medições. Os ambientes da `#43` têm uma só BD por serviço e o Traefik já validado em Swarm.
@@ -144,7 +144,7 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [ ] **Rever `ISSUE-02` (`#31`, Lead: Gonçalo):**
   - [ ] Validar os cenários de qualidade de `ASR-AVAIL` e `ASR-COMPAT` (Estímulo, Fonte, Ambiente, Artefacto, Resposta, Medida de Resposta) e os pressupostos numéricos (`Y`, SLA p95, taxa de erro, falhas controladas).
   - [ ] Confirmar documentação das 2 ambiguidades (*Student B = Daniel RF2*; *Serviço A vs. B*), definição do **serviço/feature-alvo para Release Gradual (`ISSUE-23`)**, definição **Swarm local vs. servidor remoto (`ISSUE-16`)** e atualização de `ODSOFT 4.1` nas issues `#48`/`#52`.
-- **Pós-revisão imediata:** fechar os valores finais em `ISSUE-04` e no documento de protocolo da `ISSUE-18` (e enviar `ISSUE-18` para revisão de Rafael e Gonçalo).
+- **Pós-revisão imediata:** fechar os valores finais em `ISSUE-04` e no documento de protocolo da `ISSUE-18`. *(Feito.)*
 
 ---
 

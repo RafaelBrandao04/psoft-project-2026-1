@@ -6,7 +6,7 @@
 
 - Docker (Swarm é inicializado automaticamente se não estiver ativo) e Bash (Linux ou Git Bash no Windows);
 - Python 3.8+ (usado pela suite de validação `#46` e por `campaigns/common/summarize-run.py`);
-- `k6` `0.54.0`, a versão de todas as campanhas: em Windows, ou se o do *host* for outra versão, corre pela imagem `grafana/k6:0.54.0`.
+- `k6` `0.54.0`, a versão fixada no protocolo: em Windows, ou se o do *host* for outra versão, corre pela imagem `grafana/k6:0.54.0`.
 
 ## Preparar duas versões diferentes do serviço
 

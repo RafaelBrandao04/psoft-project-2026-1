@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-18` ([#47](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/47)) · **Cadeira:** ODSOFT *(reutilizado parcialmente em ARQSOFT via [`experimental-evaluation-design.md`](../../ARQSOFT/evaluation/experimental-evaluation-design.md))*  
 > **Autor / Lead:** Daniel Silva (`1231046`) · **Revisão obrigatória:** Rafael Brandão (`1220879`) e Gonçalo Neto (`1260529`)  
 > **Critérios / Documentos base:** [`C1 Objectives and responsibilities.pdf`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) (*Measurement Protocol*), [`C2 Architecturally Significant Requirements.pdf`](../../enunciado/C2%20Architecturally%20Significant%20Requirements.pdf) (`ASR-PERF`, `ASR-AVAIL`, `ASR-ELAST`), Grelha P2 ODSOFT (`3.4`, `3.5`, `3.7`, `4.1`, `4.4`) e NFRs `1`, `2`, `3`, `6`, `7`  
-> **Versão do protocolo:** `v1.0-frozen` (`2026-12-30`); histórico na secção 1.3  
+> **Versão do protocolo:** `v1.0-frozen` (`2026-12-30`); histórico na secção 1.3 e desvios das campanhas oficiais na secção 1.4  
 > **Estado:** 🟢 **Congelado.** As campanhas oficiais usam esta versão. As execuções com `v0.x` são preliminares (secção 1.3). Alterações só com uma versão nova, segundo as regras da mesma secção.
 
 ---
@@ -51,6 +51,21 @@ O [`C1`](../../enunciado/C1%20Objectives%20and%20responsibilities.pdf) pede o pr
 5. **Ensaios exploratórios** (ex.: procurar a taxa que satura o sistema) são identificados como tal no relatório e não entram nas medianas.
 6. **Depois do congelamento**, mudar métricas, fórmulas, limites, cargas, durações, repetições ou scripts de forma que altere o que se mede exige uma versão nova (`v1.1`), com a razão na tabela acima, e a repetição das execuções que se queiram comparar. Corrigir texto, ou calibrar a política de escala (`[OPERACIONAL]`), não exige.
 
+### 1.4 Desvios das campanhas oficiais
+
+Diferenças entre este protocolo e o que correu, encontradas ao conferir os dados arquivados em `2027-01-02`. As regras não mudaram e nenhuma campanha foi repetida por causa delas.
+
+| Desvio | Campanhas | Consequência |
+|---|---|---|
+| **Versão do k6.** Correu a `1.8.1` instalada no *host*, e não a `0.54.0` | Release gradual (`#52`), as 6 execuções | As 6 usaram a mesma versão e comparam-se entre si. As latências não se comparam com as das outras campanhas. O `run-meta.json` da `C-CATALOG` também indica a `1.8.1`, mas esse ensaio não usa o k6 |
+| **Versão do k6 por registar** (`k6_version` a `null`). Os scripts usam por omissão a imagem `grafana/k6:0.54.0` | Canary (`#49`) e Beta (`#51`), as 18 execuções; falha de um canal de notificação (`#56`), as 2 | A versão só se confirma pelos scripts, e não pelos dados |
+| **Sem CPU e memória** (`container-metrics.csv`) | A/B (`#53`), *dark launch* (`#50`) e falha de um canal de notificação (`#56`) | Destas execuções não se tiram conclusões sobre recursos |
+| **Sem `k6-timeseries.csv` nem `summary.md`** | A/B (`#53`) | Não há disponibilidade por segundo. A análise usa os ficheiros próprios do ensaio (`results.json`, `statistics.json`, `segments.csv`) |
+| **Sem `events.csv`** | Falha de um canal de notificação (`#56`) | Os instantes estão em `phases.json` |
+| **Alterações por submeter** (`dirty = true`) | `C-CATALOG` e a última repetição das escadas exploratórias (`#54`) | O relatório da `C-CATALOG` explica porquê. As escadas não entram nas medianas |
+| **O código submetido é posterior às medições.** O `c12d535` (`#37`, `2027-01-01`) desligou o `open-in-view` no `lms-authnusers`: o *login* deixou de ocupar uma ligação à BD durante o bcrypt | Todas | O efeito sob carga não foi medido. Conta sobretudo perto da saturação, nas campanhas com *logins*: carga, escala e elasticidade |
+| **O *gateway* do Staging mudou entre campanhas:** `503` quando um serviço fica sem réplicas (`1cbfb60`) e repetição das leituras de leitores e empréstimos (`02a1eda`) | O primeiro é posterior à carga, à elasticidade e às da `#50` e da `#53`; o segundo é também posterior à disponibilidade | Cada campanha oficial usou um só *commit*, por isso as comparações dentro dela mantêm-se |
+
 ---
 
 ## 2. Variáveis Experimentais e Catálogo Formal de Métricas
@@ -89,7 +104,7 @@ Todas as campanhas devem reportar um subconjunto definido e consistente das mét
 
 | Função | Ferramenta Escolhida | Alternativa Ponderada | Justificação da Escolha |
 |---|---|---|---|
-| **Gerador de Carga e Tráfego Contínuo** | **k6** (scripts JavaScript versionados) | Apache JMeter (`.jmx`) | Scripts JS legíveis em Git (*code review* simples em PRs), baixo consumo de CPU/RAM no gerador, *thresholds* programáticos, exportação nativa de sumários JSON e séries temporais CSV, e execução trivial em CLI/Docker/Jenkins. *(Nota: a versão é a `0.54.0`, pela imagem oficial `grafana/k6:0.54.0`; `run-load.sh` e `run-blue-green.sh` só usam um `k6` nativo se for essa versão, e o `run-meta.json` regista a que correu.)* |
+| **Gerador de Carga e Tráfego Contínuo** | **k6** (scripts JavaScript versionados) | Apache JMeter (`.jmx`) | Scripts JS legíveis em Git (*code review* simples em PRs), baixo consumo de CPU/RAM no gerador, *thresholds* programáticos, exportação nativa de sumários JSON e séries temporais CSV, e execução trivial em CLI/Docker/Jenkins. *(Nota: a versão é a `0.54.0`, pela imagem oficial `grafana/k6:0.54.0`; `run-load.sh` e `run-blue-green.sh` só usam um `k6` nativo se for essa versão, e o `run-meta.json` regista a que correu. As exceções estão na secção 1.4.)* |
 | **Telemetria de Contentores e Réplicas** | **Scripts shell leves (`collect-metrics.sh`, `collect-meta.sh`)** sobre Docker CLI (`docker stats`, `docker ps`/`docker service ls`) + `curl` para `/actuator/health` | Stack completa Prometheus + cAdvisor + Grafana + Alertmanager | **Alinhado com `ASR-ELAST` (hardware parcimonioso):** evita correr 3–4 contentores extra permanentes a competir por CPU/RAM no mesmo host durante as campanhas, produzindo diretamente CSVs brutos versionáveis em `Projeto_2/campaigns/`. |
 | **Agregação e Relatórios** | **`summarize-run.py` (Python 3 stdlib)** | Folhas de cálculo manuais | Zero dependências externas (`json`, `csv`, `statistics`), elimina erros de transcrição manual e gera automaticamente tabelas Markdown e JSON comparáveis entre repetições. |
 
@@ -121,9 +136,9 @@ A inspeção direta do repositório em `2026-12-22` (atualizada em `2026-12-25` 
 |---|---|---|
 | **Orquestrador** | Docker Compose (`./infra/dev-up.sh`) | Docker Swarm, *stacks* `lms-staging` e `lms-production` ([environments](../provisioning/environments.md)) |
 | **Host / Localização** | Máquina local do executante | Swarm local, numa só máquina por campanha |
-| **Ponto de Entrada HTTP** | `lms-books`: `http://localhost:8087` e `:8088`; `lms-authnusers`: `http://localhost:8084`; `lms-readers`: `http://localhost:8085`; `Projeto_1`: `http://localhost:8080` | Traefik: `http://<host>:8300` (Staging) e `http://<host>:8400` (Production) |
-| **Réplicas Base** | 2 contentores `lms-books`, 1 `lms-authnusers`, 1 `lms-readers` | `≥ 2` réplicas concorrentes por serviço em Staging e `≥ 2` separadas em Production (`ODSOFT §1.4.2`) |
-| **Posição do Gerador k6** | Mesmo host (com limitação declarada na Secção 7) | Mesmo host, em contentor (`grafana/k6:0.54.0`) e sem limite de CPU, para não ser o gerador a travar a carga. O `summary.md` avisa se ficaram pedidos por lançar; a contenção é uma limitação declarada (secção 7) |
+| **Ponto de Entrada HTTP** | *Gateway*: `http://localhost:8000`. Portas diretas: `lms-books` `:8087` e `:8088`; `lms-authnusers` `:8084`; `lms-readers` `:8085`; `lms-lendings` `:8089` e `:8091`; `Projeto_1` `:8080` (`monolith-bench.yml`) | Traefik: `http://<host>:8300` (Staging) e `http://<host>:8400` (Production) |
+| **Réplicas Base** | `lms-books`: 2 *command* e 2 *query*; `lms-lendings`: 2; `lms-authnusers` e `lms-readers`: 1 | `≥ 2` réplicas concorrentes por serviço em Staging e `≥ 2` separadas em Production (`ODSOFT §1.4.2`) |
+| **Posição do Gerador k6** | Mesmo host (com limitação declarada na Secção 7) | Mesmo host, em contentor (`grafana/k6:0.54.0`; exceção na secção 1.4) e sem limite de CPU, para não ser o gerador a travar a carga. O `summary.md` avisa se ficaram pedidos por lançar; a contenção é uma limitação declarada (secção 7) |
 
 ### 4.2 Dataset e operações representativas (`[EXPERIMENTAL]`)
 
@@ -144,7 +159,7 @@ Tanto o monólito [`Projeto_1`](../../../../Projeto_1/src/main/java/pt/psoft/g1/
 
 ### 4.3 Fases obrigatórias de cada ensaio e repetições
 
-Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permitir quantificar a variabilidade exigida pela rubrica `ODSOFT 3.4` (Nível 5):
+Para garantir estabilidade térmica/JIT da JVM (Spring Boot / HotSpot) e permitir quantificar a variabilidade entre repetições (`ODSOFT 3.4`):
 
 1. **Pré-condição e higiene de segredos:** confirmar que todos os serviços alvo respondem saudáveis e gravar metadados (`collect-meta.sh`). **Regra de segurança (`ODSOFT 2.1`):** os coletores (`collect-meta.sh`, `collect-metrics.sh`) **nunca** gravam variáveis de ambiente, credenciais nem tokens JWT em `run-meta.json` ou `container-metrics.csv`.
 2. **Fase de *Warm-up* (estritamente excluída de `k6-summary.json`):** mínimo **`30 s`** a carga moderada (ex.: 20–30% da carga alvo) para aquecer JIT, *connection pools* HikariCP e caches. **Regra técnica de exclusão no `k6`:** executar o *warm-up* como **pré-comando `k6 run` separado** (sem `--summary-export`), imediatamente antes do `k6 run` de medição — evitando que os pedidos de *warm-up* contaminem os percentis de `http_req_duration` em `k6-summary.json`.
@@ -245,7 +260,7 @@ Projeto_2/campaigns/
 
 ## 7. Limitações e Ameaças à Validade
 
-Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada relatório de campanha deve revisitar explicitamente estas ameaças:
+Cada relatório de campanha deve revisitar explicitamente estas ameaças (`ODSOFT 3.4` e `4.1`, `ARQSOFT 2.4`):
 
 | Categoria | Ameaça à Validade | Impacto Possível | Mitigação Aplicada no Protocolo |
 |---|---|---|---|
@@ -267,6 +282,6 @@ Para atingir Nível 5 (`18–20`) em `ODSOFT 3.4`, `4.1` e `ARQSOFT 2.4`, cada r
 - [x] `collect-meta.sh` e `collect-metrics.sh` validados contra o stack `lms-staging` da `#43` (`2026-12-29`), com `--filter '^lms-staging_'`: os 18 contentores e as réplicas ativas e pedidas de cada serviço, e os 10 *probes* por réplica, todos com `200`. As portas por réplica vêm do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh).
 - [x] `#45` — Ambiente das campanhas oficiais fixado: Staging em Swarm local (secção 4.1). O servidor remoto deixa de ser condição.
 - [x] Protocolo comparado com o que os scripts fazem (mix, taxas, durações, gerador e metadados); a versão por omissão dos scripts passou a `v1.0-frozen`.
-- [x] Revisão por **Rafael Brandão** e **Gonçalo Neto**, por acompanhamento dos *commits* em `main` e não num PR. Os dois já tinham alterado o documento (Rafael em `811f736` e `02e0d37`; Gonçalo em `c9cf746` e `a4697dc`).
+- [x] Revisão por **Rafael Brandão** e **Gonçalo Neto**, por acompanhamento dos *commits* em `main` e não num PR. Antes do congelamento, o Rafael alterou o critério da `C-AVAIL` (`02e0d37`), e o Gonçalo o ambiente e os valores da `#31` (`c9cf746`, `a4697dc`). Depois, os dois aplicaram a `v1.0-frozen` nas suas campanhas (`#49`, `#51` e `#56`; `#50`, `#53` e `#55`).
 
 O congelamento conta a partir do *commit* que acrescentou a linha `v1.0-frozen` à tabela da secção 1.3. As execuções oficiais são posteriores a ele; as pastas `results/` mais antigas ficam como preliminares.

@@ -136,3 +136,4 @@ As colunas de 20 e 60 são oficiais; as de 100 e 140 vêm da escada exploratóri
 4. **Limites sem confirmação do PO:** são pressupostos do grupo (`#31`), fixados no protocolo antes das execuções oficiais.
 5. **Três repetições seguidas, na mesma noite:** mostram que o resultado se repete nestas condições, mas não medem a variação entre dias ou máquinas.
 6. **A velocidade do portátil muda sob carga prolongada.** Aconteceu nas escadas exploratórias, e não nas execuções oficiais: aí, o CPU gasto pelo mesmo serviço manteve-se estável entre repetições.
+7. **O *login* mudou depois destas medições.** Foram feitas com o `open-in-view` ativo no `lms-authnusers`, em que cada *login* ocupava uma ligação à BD também durante o bcrypt. Está desligado desde `2027-01-01` (`c12d535`, `#37`). O efeito sob carga não foi medido e pode mudar o ponto de saturação; o custo de CPU do bcrypt é o mesmo.

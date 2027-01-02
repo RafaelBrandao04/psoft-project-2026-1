@@ -211,7 +211,7 @@ A `#55` deixava em aberto se 4 réplicas já quentes serviam melhor do que 2. Se
 
 ---
 
-## 5. Análise Crítica, Alternativas e Limites (Nível 5)
+## 5. Análise Crítica, Alternativas e Limites
 
 ### 5.1 Comparação de alternativas
 

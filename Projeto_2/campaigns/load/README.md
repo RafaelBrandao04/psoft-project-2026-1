@@ -23,7 +23,7 @@ Scripts reproduzíveis de teste de carga em malha aberta (`k6`), sonda de propag
 
 - Docker (com Swarm ativo para `staging`/`p2-1replica`) e Bash (Git Bash no Windows).
 - Python 3.8+ (usado em `summarize-run.py` e `measure_propagation_lag.py`).
-- `k6` `0.54.0`, a versão de todas as campanhas. Se o do *host* for outra versão, o `run-load.sh` usa a imagem `grafana/k6:0.54.0` (`K6_RUNNER=native` força o do *host*). O `run-meta.json` regista a versão usada.
+- `k6` `0.54.0`, a versão fixada no protocolo. Se o do *host* for outra versão, o `run-load.sh` usa a imagem `grafana/k6:0.54.0` (`K6_RUNNER=native` força o do *host*). O `run-meta.json` regista a versão usada.
 - Credenciais de bibliotecário definidas **exclusivamente em variáveis de ambiente** (nunca no repositório nem em `results/`):
 
 ```bash
