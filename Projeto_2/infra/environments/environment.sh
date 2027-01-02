@@ -92,6 +92,7 @@ deploy_stack() {
   [[ -f "$ENV_DIR/stack.$ENVIRONMENT.yml" ]] && files+=(-c "$(host_path "$ENV_DIR/stack.$ENVIRONMENT.yml")")
   # Images with a registry host are resolved to their digest; local ones have none
   [[ "$BOOKS_IMAGE $AUTHNUSERS_IMAGE $READERS_IMAGE $LENDINGS_IMAGE" == *.*/* ]] && resolve=always
+  GATEWAY_FALLBACK_HASH="$(sha256sum < "$ENV_DIR/gateway-fallback.yml" | cut -c1-12)"; export GATEWAY_FALLBACK_HASH
   note_updates
   (
     local assignment; for assignment in "$@"; do export "${assignment?}"; done

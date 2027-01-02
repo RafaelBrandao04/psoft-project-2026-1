@@ -495,7 +495,9 @@ networks:
         internal: true
 
 configs:
+    # A Swarm config cannot be changed: the hash in the name (environment.sh) makes a new one when the file changes
     gateway_fallback:
+        name: "${STACK}_gateway_fallback_${GATEWAY_FALLBACK_HASH:?}"
         file: ./gateway-fallback.yml
 
 volumes:
