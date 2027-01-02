@@ -740,6 +740,24 @@ class LMSLendingsIntegrationIT {
         }
 
         @Test
+        void theLendingHistoryIsKeptAfterTheMembershipIsClosed() throws Exception {
+            createLending(READER);
+            lendingService.setReturned("2026/1", null, 0);
+            outboxRepository.deleteAll();
+
+            sagaEvent("ReaderClosureRequested", READER);
+            singleEvent("ReaderLoansVerified");
+            sagaEvent("ReaderMembershipClosed", READER);
+
+            assertThat(readerRepository.findById(READER).orElseThrow().getMembershipStatus()).isEqualTo("CLOSED");
+            mockMvc.perform(get("/api/lendings/2026/1").header("Authorization", librarian()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.lendingNumber").value("2026/1"))
+                    .andExpect(jsonPath("$.returnedDate").isNotEmpty())
+                    .andExpect(jsonPath("$._links.reader.href").value("http://localhost/api/readers/" + READER));
+        }
+
+        @Test
         void aReaderEventArrivingAfterTheClosureDoesNotReopenTheMembership() {
             sagaEvent("ReaderClosureRequested", READER);
             sagaEvent("ReaderMembershipClosed", READER);
