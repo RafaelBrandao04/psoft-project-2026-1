@@ -2,8 +2,8 @@
 
 > **Issue:** `ISSUE-17` ([#46](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/46))  
 > **Responsável:** Daniel Silva (`1231046`)  
-> **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` (*Deployment automático Serviço A*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
-> **Estado atual:** 🟢 **Concluído (`2027-01-01`).** As suites correm no Jenkins do grupo em cada [promoção](promotion.md) (`#44`), em Dev, *Staging* e produção, e já bloquearam duas versões em *Staging* (secção 6). São usadas também pelo Canary (`#49`) e pelo Blue/Green (`#48`).
+> **Critérios ODSOFT:** `3.6` (*Smoke tests em desenvolvimento e staging*) + base reutilizável para `3.1` e `3.2` (*Promoção dos Serviços A e B*, `#44`), `3.8` (*Blue/Green*, `#48`) e `4.2` (*Revogação automática Canary*, `#49`)  
+> **Estado atual:** 🟢 **Concluído (`2027-01-02`).** As suites correm no Jenkins do grupo em cada [promoção](promotion.md) (`#44`), em Dev, *Staging* e produção, e já bloquearam duas promoções em *Staging* (secção 6). São usadas também pelo Canary (`#49`) e pelo Blue/Green (`#48`), e os relatórios JSON de validação nos 4 serviços em *Staging* estão arquivados em [`evidence/validation/`](evidence/validation/).
 
 ---
 
@@ -13,8 +13,8 @@
 |---|---|---|---|---|
 | **Testes unitários e mutação** (`1.2`, `1.3`) | Surefire / PITest (`pom.xml`) | Lógica de domínio isolada | CI (antes da imagem) | ~15–60 s / serviço |
 | **Contratos CDC** (`1.4`, `ARQ 2.3`) | Pact / Pact Broker ([`cdc-contracts.md`](cdc-contracts.md)) | Compatibilidade assíncrona de eventos e `can-i-deploy` | CI + gate pré-deploy | ~10–30 s / serviço |
-| **Smoke tests** (`3.6`) | [`ci/validation/smoke_test.py`](../../../ci/validation/smoke_test.py) | Confirmar arranque saudável, commit exato em **cada réplica**, autenticação e caminhos essenciais *read-only* atrás do gateway | Pós-deploy imediato em **Dev** e **Staging** (bloqueia progressão) | **~0,3–0,7 s** (warm; ~2,5 s no 1.º pedido) |
-| **Validação pós-deploy / pós-exposição** (`3.1`, `3.8`, `4.2`) | [`ci/validation/post_deploy_validation.py`](../../../ci/validation/post_deploy_validation.py) | Validar contratos HTTP, headers `ETag`, RBAC (`401`/`403`), rotas *command*/*query* e orçamento de latência (repetível entre réplicas) | Produção Serviço A (`#44`), cor *dark* Blue/Green (`#48`) e passos Canary / *auto-revoke* (`#49`) | **~2–8 s** (`probe-count=2`; 8,1 s logo após o arranque dos 4 serviços) |
+| **Smoke tests** (`3.6`) | [`ci/validation/smoke_test.py`](../../../ci/validation/smoke_test.py) | Confirmar arranque saudável, commit exato em **cada réplica**, autenticação e caminhos essenciais *read-only* atrás do gateway | Pós-deploy imediato em **Dev** e **Staging** (bloqueia progressão) | **~0,3–1,7 s** por serviço; com os 4, `1,4 s` (`7,0 s` na 1.ª corrida) |
+| **Validação pós-deploy / pós-exposição** (`3.1`, `3.2`, `3.8`, `4.2`) | [`ci/validation/post_deploy_validation.py`](../../../ci/validation/post_deploy_validation.py) | Validar contratos HTTP, headers `ETag`, RBAC (`401`/`403`), rotas *command*/*query* e orçamento de latência (repetível entre réplicas) | Produção dos Serviços A e B (`#44`), cor *dark* Blue/Green (`#48`) e passos Canary / *auto-revoke* (`#49`) | **~2–8 s** (`probe-count=2`; 8,1 s logo após o arranque dos 4 serviços) |
 | **Campanhas de carga / falha / elasticidade** (`3.4`, `3.5`) | `k6` + coletores ([`measurement-protocol.md`](../measurement/measurement-protocol.md)) | Desempenho sob procura (`>Y`), escalabilidade e recuperação | Staging / campanhas dedicadas | Minutos |
 
 As duas suites são implementadas em **Python 3 (apenas biblioteca padrão — *stdlib*)**, seguindo o padrão de [`campaigns/common/summarize-run.py`](../../../campaigns/common/summarize-run.py), para correrem de forma idêntica em agentes Jenkins **Windows (`bat`)** e **Linux (`sh`)** sem dependências adicionais.
@@ -39,8 +39,8 @@ No gateway Traefik ([`routes.yml`](../../../infra/gateway/dynamic/routes.yml)), 
 
 | Serviço | `smoke_test.py` (rápido, *read-only*) | `post_deploy_validation.py` (*read-only* por omissão) |
 |---|---|---|
-| **Comum / Gateway** | Login JWT `LIBRARIAN` (`POST /api/public/login` → `200`), rejeição sem token (`401` em `/api/books`, `/api/readers` ou `PATCH /api/users/me`) | Login `LIBRARIAN` e `READER`, verificação estrutural do JWT (3 segmentos + `sub`/`roles`), suporte a `--probe-count` e `--max-latency-ms` |
-| **`lms-authnusers`** | `readiness` `UP`, `/actuator/info` (commit), `PATCH /api/users/me` sem token (`401`), password inválida (`401`), `/api/admin/users/search` sem token (`401`) | + `/api/admin/users/search` como `LIBRARIAN` (`403`) e `READER` (`403`) |
+| **Comum / Gateway** | Login JWT `LIBRARIAN` (`POST /api/public/login` → `200`), rejeição sem token (`401` em `/api/books`, `/api/readers` ou `PATCH /api/users/me`) | Login `LIBRARIAN` e `READER`, suporte a `--probe-count` e `--max-latency-ms` |
+| **`lms-authnusers`** | `readiness` `UP`, `/actuator/info` (commit), `PATCH /api/users/me` sem token (`401`, quando `--service lms-authnusers`), password inválida (`401`), `/api/admin/users/search` sem token (`401`) | + verificação estrutural do JWT (3 segmentos + `sub`/`roles`), `PATCH /api/users/me` sem token (`401`), `GET /api/users/me` como `READER` (`200`, `username` consistente), `/api/admin/users/search` como `LIBRARIAN` (`403`) e `READER` (`403`), e `--expected-release` (`release_authnusers`) |
 | **`lms-books`** | `readiness#1/#2` `UP`, `/actuator/info#1/#2` (commit nas 2 réplicas), `GET /api/books?title=` (`200`, `items` não vazio, *query*/MongoDB), `GET /api/books/{isbn}` (`200`), `GET /api/genres/consolidations/{uuid-zero}` (`404`, confirma rota `books-command`/PostgreSQL sem mutar estado) | + validação de campos (`isbn`, `title`, `genre`), `ETag` no detalhe, `POST /api/books/search` (`200`), `GET /api/authors?name=` (`200`), RBAC em `/api/books/{isbn}/copies` (`200` `LIBRARIAN`, `403` `READER`) e escrita recusada a `READER` no lado *command* (`403`, com um ISBN que não existe) |
 | **`lms-readers`** | `readiness` `UP`, `/actuator/info` (commit), `GET /api/readers` como `LIBRARIAN` (`200`, lista JSON não vazia) | + `GET /api/readers` como `READER` (`200`, objeto próprio + `ETag`), `POST /api/readers/search` (`200` `LIBRARIAN`, `403` `READER`), `GET /api/readers/closure-requests/{uuid-zero}` (`404`, confirma rota RF2/BD sem mutar estado) |
 | **`lms-lendings`** (pelo *gateway* e em cada réplica) | `readiness#1/#2` `UP`, `/actuator/info#1/#2` (commit), `GET /api/lendings/overdue` sem token (`401`), `POST /api/lendings/search` como `LIBRARIAN` (`200`, a lista pode estar vazia), `GET /api/lendings/losses/{uuid-zero}` (`404`, confirma a tabela da RF3 sem mutar estado) | + `POST /api/lendings/search` e `GET /api/lendings/losses/{uuid-zero}` como `READER` (`403`) |
@@ -116,7 +116,9 @@ O [`blue-green.sh`](../../../infra/rollout/blue-green/blue-green.sh) reutiliza a
 | `EXPECTED_RELEASE` | `--expected-release` | Confirma em `/actuator/info` que `lms.release` corresponde exatamente à imagem candidata (`release_authnusers`) |
 | `PROBE_COUNT` | `--probe-count` | `2` sondas por verificação (cobrindo as `2` réplicas da *slot*), incluindo `GET /api/users/me` (`own_account_get_reader_200`) |
 
-### Via [`service-pipeline.groovy`](../../../ci/service-pipeline.groovy) (reutilização em `#44`, `#48`, `#49`)
+### Via [`service-pipeline.groovy`](../../../ci/service-pipeline.groovy) (promoção `#44`)
+
+Os *helpers* Groovy `smokeTest` e `postDeployValidation` são chamados pela promoção entre ambientes ([`promotion.groovy`](../../../infra/promotion/promotion.groovy), `#44`). O Blue/Green (`#48`) e o Canary (`#49`) invocam o mesmo `post_deploy_validation.py` através dos adaptadores Bash [`blue-green-validation.sh`](../../../ci/validation/blue-green-validation.sh) e [`canary-validation.sh`](../../../ci/validation/canary-validation.sh) (que acrescentam `--header`, `--expected-release` e `--write-probe-isbn`).
 
 ```groovy
 // Dev / Staging (#44 — Serviço A e Serviço B)
@@ -129,9 +131,9 @@ ci.smokeTest(
     hostHeader: 'localhost' // opcional
 )
 
-// Pós-deploy em Produção (#44 — Serviço A), Dark Blue/Green (#48) ou passo Canary (#49)
+// Pós-deploy em Produção (#44 — Serviço A e Serviço B)
 ci.postDeployValidation(
-    environment: 'prod',
+    environment: 'production',
     service: 'lms-books',
     gatewayUrl: env.PROD_GATEWAY_URL,
     serviceUrl: ["lms-books=${env.PROD_BOOKS_R1_URL}", "lms-books=${env.PROD_BOOKS_R2_URL}"],
@@ -143,12 +145,30 @@ ci.postDeployValidation(
 
 ---
 
-## 4. Evidências de validação local após revisão (`2026-12-28` / `2026-12-29`)
+## 4. Evidências de validação local e em *Staging*
 
 ### Auto-testes (*mock* HTTP *stdlib*)
 
 - Comando: `python3 -m py_compile ... && python3 -m unittest discover -s Projeto_2/ci/validation -p 'test_*.py' -v`
-- Resultado: **21/21 testes OK** (caminho feliz *smoke* e *post-deploy* com `--probe-count 3`, validação de JUnit XML, ausência de segredos no JSON, *commit mismatch*, `readiness DOWN`, falha injetada, **multi-réplica com deteção de mismatch na réplica #2**, falha explícita quando `--expected-commit` ou `health-down` não recebem `--service-url`, e, no `lms-lendings`, verificação pelo *gateway* e em cada réplica, deteção de uma pesquisa avariada e de uma rota que ainda vá para o monólito; para o Canary, cabeçalho em todos os pedidos, versão errada, escrita avariada, ausência de escritas por omissão e código `2` só quando a suite não correu; para o Blue/Green em `lms-authnusers`, cabeçalho `X-LMS-Slot` em todos os pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão errada ou falha de `/api/users/me`).
+- Resultado: **21/21 testes OK** (caminho feliz *smoke* e *post-deploy* com `--probe-count 3`, validação de JUnit XML, ausência de segredos no JSON, *commit mismatch*, `readiness DOWN`, falha `functional-404` por serviço (`all` em `/api/books/...` e `lms-authnusers` em `/api/public/...`), **multi-réplica com deteção de mismatch na réplica #2**, falha explícita quando `--expected-commit` ou `health-down` não recebem `--service-url`, e, no `lms-lendings`, verificação pelo *gateway* e em cada réplica, deteção de uma pesquisa avariada e de uma rota que ainda vá para o monólito; para o Canary, cabeçalho em todos os pedidos, versão errada, escrita avariada, ausência de escritas por omissão e código `2` só quando a suite não correu; para o Blue/Green em `lms-authnusers`, cabeçalho `X-LMS-Slot` em todos os pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão errada ou falha de `/api/users/me`).
+
+### Evidências arquivadas em *Staging* com os 4 serviços (`2027-01-02`, *stack* `lms-staging`, 10 réplicas, *commit* `ae135ab`)
+
+Cada réplica dos quatro serviços (`lms-books` 4 réplicas, `lms-authnusers` 2, `lms-readers` 2 e `lms-lendings` 2) é verificada diretamente com o *commit* esperado através do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh), porque o *gateway* não expõe `/actuator` e reparte os pedidos por qualquer réplica. Os relatórios JSON completos (verificados com **0 segredos**) estão arquivados em [`evidence/validation/`](evidence/validation/):
+
+| Cenário executado | Alvo | Resultado | Tempo total | Exit code | Relatório |
+|---|---|---|---|---:|---|
+| *Staging* — *smoke* completo (4 serviços, 10 réplicas) | `all` | **37/37 PASS** | `6985,0 ms` *(1.ª corrida)* | `0` | [`smoke-staging-all.json`](evidence/validation/smoke-staging-all.json) |
+| *Staging* — pós-deploy completo (`probe-count=2`, `max-latency-ms=2000`) | `all` | **59/59 PASS** | `5578,0 ms` | `0` | [`post-deploy-staging-all.json`](evidence/validation/post-deploy-staging-all.json) |
+| **Falha controlada — *commit* errado** (`--expected-commit deadbeef`) | `all` | **27/37 (10 FAIL: `actuator_info` nas 10 réplicas)** | `1437,0 ms` | **`1`** | [`smoke-staging-fail-commit-mismatch.json`](evidence/validation/smoke-staging-fail-commit-mismatch.json) |
+| **Falha controlada — rota funcional** (`--inject-failure functional-404`) | `lms-authnusers` | **8/9 (1 FAIL: `GET /api/public/__injected_missing_endpoint__`)** | `734,0 ms` | **`1`** | [`smoke-staging-fail-functional-404-authnusers.json`](evidence/validation/smoke-staging-fail-functional-404-authnusers.json) |
+| **Falha controlada — violação de latência** (`--inject-failure latency-breach`) | `lms-books` | **10/19 (9 FAIL: `Latency breach`)** | `1515,0 ms` | **`1`** | [`post-deploy-staging-fail-latency-breach.json`](evidence/validation/post-deploy-staging-fail-latency-breach.json) |
+
+**Limite:** estas execuções usaram imagens do *commit* `ae135ab` (`2026-12-29`), anteriores às últimas alterações dos serviços. O `lms-books` e o `lms-authnusers` foram validados em versões posteriores no Jenkins ([secção 6](#6-execução-no-pipeline-jenkins-do-grupo), `lms-books-cd` #8 e `lms-authnusers-cd` #5). Para o `lms-readers` e o `lms-lendings`, estes são os relatórios mais recentes.
+
+### Registos exploratórios locais anteriores (`2026-12-28` / `2026-12-29`)
+
+*(Ensaios manuais durante o desenvolvimento das suites, sem ficheiros brutos arquivados no repositório; as evidências oficiais arquivadas estão na tabela acima, na [secção 6](#6-execução-no-pipeline-jenkins-do-grupo) e nas campanhas oficiais do Canary e do Blue/Green.)*
 
 ### Execução real contra as imagens de `./infra/dev-up.sh` (11 contentores *healthy*, Traefik `v3.6.2`)
 
@@ -249,10 +269,15 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 | **Postman / Newman** | Coleções visuais | Mais uma dependência Node/npm e ficheiros JSON difíceis de rever em *diff* | Rejeitada |
 | **k6 também para smoke** | Reutiliza a ferramenta de carga | Vocacionado para carga/métricas agregadas, menos claro para asserções RBAC/contrato e sem JUnit nativo | Rejeitada (reservado a `#54`/`#55`/`#56`) |
 
-### Custo e manutenção
+### Custo, manutenção e melhorias fundamentadas
 
-- **Execução:** `~0,5 s` (warm) a `~2,5 s` (1.ª corrida com *warm-up* do gateway/serviços), impacto negligenciável no tempo total do pipeline.
+- **Execução:** com os 4 serviços em *Staging*, o *smoke* demorou `1,4 s` (`7,0 s` na 1.ª corrida, com os serviços ainda frios) e a pós-deploy `5,6 s`; no Jenkins, por serviço, `0,9–1,7 s` e `1,8–3,8 s` — impacto negligenciável face aos `20–41 min` do pipeline de promoção.
 - **Manutenção:** quando um contrato REST mudar ou um novo serviço for adicionado, basta estender `ALL_SERVICES` em [`common.py`](../../../ci/validation/common.py), os *checks* respetivos e o *mock* em [`test_validation_scripts.py`](../../../ci/validation/test_validation_scripts.py).
+- **Melhorias já aplicadas a partir da medição:** uso de `127.0.0.1` em vez de `localhost` no `replica-probe.sh` (reduziu o *smoke* no Windows de `61 s` para `~1 s` ao evitar *timeouts* IPv6 `::1`), *fail-closed* quando falta `--service-url` com `--expected-commit`/`health-down`, e verificação obrigatória de todas as réplicas saudáveis no `replica-probe.sh`.
+- **Melhorias futuras identificadas:**
+  1. **Verificação multi-réplica em servidor remoto (`#45`):** hoje o `replica-probe.sh` abre portas em `127.0.0.1` no motor Docker local; num servidor remoto, a melhoria natural é correr o container da suite dentro da rede `edge` do *stack* (ou abrir túnel SSH temporário) para validar `/actuator/info` por réplica sem expor portas públicas.
+  2. **Deteção de projeções locais vazias no `lms-lendings`:** adicionar um *endpoint* de diagnóstico *read-only* (ou contagem de projeções em `/actuator/health`) permitiria à suite apanhar ambientes onde o *snapshot* inicial de leitores/livros ainda não chegou.
+  3. **Paralelismo entre serviços:** com 4 serviços o tempo sequencial (`1,4–7,0 s` em `--service all`) é aceitável, mas com mais microserviços ou `--probe-count` mais alto compensa correr as verificações por serviço em *threads* (`concurrent.futures.ThreadPoolExecutor`, ainda só *stdlib*).
 
 ---
 
@@ -262,11 +287,13 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 |---|---:|---:|---:|---|
 | [`lms-books-cd` #1](evidence/jenkins/lms-books-cd-1/) | 9/9 | 13/13 | 19/19 | Promovido |
 | [`lms-authnusers-cd` #1](evidence/jenkins/lms-authnusers-cd-1/) | 6/6 | 8/8 | 13/13 | Promovido, com aprovação manual |
-| [`lms-books-cd` #2](evidence/jenkins/lms-books-cd-2/) | 9/9 | **13/14** | — | Falha induzida: produção bloqueada |
+| [`lms-books-cd` #2](evidence/jenkins/lms-books-cd-2/) | 9/9 | **13/14** | — | Falha induzida: produção bloqueada *(a reposição de Staging falhou por defeito no `environment.sh`, corrigido e validado no #5)* |
 | [`lms-books-cd` #5](evidence/jenkins/lms-books-cd-5/) | 9/9 | **13/14** | — | Falha induzida: produção bloqueada, e *Staging* reposto na versão anterior e validado com 13/13 |
+| [`lms-books-cd` #8](evidence/jenkins/lms-books-cd-8/) | 9/9 | 13/13 | 19/19 | Promovido: última versão do `lms-books` em produção |
+| [`lms-authnusers-cd` #5](evidence/jenkins/lms-authnusers-cd-5/) | 6/6 | 8/8 | 13/13 | Promovido, com aprovação manual: última versão do `lms-authnusers` em produção |
 
 A validação pós-deploy é usada em três fluxos:
 
 - **Promoção (`#44`):** verifica a produção depois de cada *deploy*.
-- **Canary (`#49`):** decidiu as 9 execuções oficiais da [campanha](../rollout-release/canary-rollout.md#3-resultados), com a `v1.0-frozen`: as 3 falhas induzidas foram revogadas a 10 %. Os *builds* #1 a #4 do `lms-books-canary` são anteriores e usaram o `validate-release.sh`.
-- **Blue/Green (`#48`):** valida a cor nova antes da troca, na [campanha oficial em Swarm local](../rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen): rejeitou a versão com falha nas 3 repetições. Correu também no [Jenkins](../rollout-release/blue-green-rollout.md#54-builds-no-jenkins), onde a validação depois da troca fez reverter a versão no #2.
+- **Canary (`#49`):** decidiu 6 das 9 execuções oficiais da [campanha](../rollout-release/canary-rollout.md#3-resultados), com a `v1.0-frozen`: 3 promovidas e 3 com falha induzida, revogadas a 10 %. Nas outras 3, a candidata não ficou pronta e foi abortada antes de a suite correr. Os *builds* #1 a #4 do `lms-books-canary` são anteriores e usaram o `validate-release.sh`.
+- **Blue/Green (`#48`):** valida a cor nova antes da troca, na [campanha oficial em Swarm local](../rollout-release/blue-green-rollout.md#53-campanha-oficial-v10-frozen): correu em 9 das 12 execuções e rejeitou a versão com falha nas 3 repetições. Nas outras 3, a candidata não chegou a ficar pronta. Correu também no [Jenkins](../rollout-release/blue-green-rollout.md#54-builds-no-jenkins), onde a validação depois da troca fez reverter a versão no #2.

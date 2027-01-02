@@ -37,7 +37,7 @@
 
 ### 1.1 Testes de validação da *release*
 
-Por omissão corre a [suite pós-deploy da `#46`](../pipelines/smoke-and-validation.md#via-canarysh-49), que cobre a versão candidata nos dois papéis, leituras, escrita de uma cópia e segurança (não inclui o caso do livro inexistente). O ensaio local está [registado com a suite](../pipelines/smoke-and-validation.md#4-evidências-de-validação-local-após-revisão-2026-12-28--2026-12-29). A tabela descreve o `validate-release.sh`, que foi a suite das execuções preliminares (secção 3.2) e continua a correr nas máquinas sem Python.
+Por omissão corre a [suite pós-deploy da `#46`](../pipelines/smoke-and-validation.md#via-canarysh-49), que cobre a versão candidata nos dois papéis, leituras, escrita de uma cópia e segurança (não inclui o caso do livro inexistente). O ensaio local está [registado com a suite](../pipelines/smoke-and-validation.md#4-evidências-de-validação-local-e-em-staging). A tabela descreve o `validate-release.sh`, que foi a suite das execuções preliminares (secção 3.2) e continua a correr nas máquinas sem Python.
 
 | Verificação | Lado | Esperado |
 |---|---|---|

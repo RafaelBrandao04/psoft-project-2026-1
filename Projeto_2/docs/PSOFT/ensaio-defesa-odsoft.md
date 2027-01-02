@@ -40,7 +40,7 @@ Os *scripts* `run-*.sh` guardam uma pasta nova em `results/`. Os ensaios **não 
 | 4.1, 4.4 | [*Release* gradual](../ODSOFT/rollout-release/gradual-release.md): `run-gradual-release.sh --test-rollback` | Cerca de 3 min | Quem está fora da percentagem não vê; recuo aos 25 % |
 | 3.4, 3.5 | [Carga](../ODSOFT/measurement/load-testing-staging.md) e [escala](../ODSOFT/measurement/scaling-scripts.md) | 2 min | Como os números da carga levaram à regra de escala |
 | 1.4 | [Falhas de contrato](../ODSOFT/pipelines/cdc-contracts.md) e o [*build* bloqueado](../ODSOFT/pipelines/evidence/contracts-ci-breaking.txt) | 2 min | Quem consome, quem fornece e o que partiu |
-| 3.6 | `smoke_test.py --inject-failure health-down` ([comandos](../ODSOFT/pipelines/smoke-and-validation.md)) | Segundos | Termina com erro e bloqueia a promoção |
+| 3.6 | `smoke_test.py` contra *staging* com `--expected-commit deadbeef` ou `--inject-failure functional-404` ([comandos](../ODSOFT/pipelines/smoke-and-validation.md#via-cli)), com os URLs do `replica-probe.sh up staging` | Segundos, com o *staging* já ligado | Consulta real das réplicas/gateway e termina com `exit 1`, o que no *pipeline* bloqueia a promoção |
 
 ### Rafael
 
