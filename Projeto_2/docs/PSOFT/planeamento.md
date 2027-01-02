@@ -699,7 +699,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
   - [x] Consolidar documentação em `Projeto_2/docs/ARQSOFT/` com índice navegável e matriz de rastreabilidade fim-a-fim (ASR → Cenários PO → Alternativas/Decisões ADD → Vistas C4/UML → Código/Padrões → CDC → Evidências Experimentais). *(índice e [matriz](../ARQSOFT/arqsoft-documentation.md#4-matriz-de-rastreabilidade) completos e atualizados com as medições oficiais a `2027-01-01`)*
   - [x] Revisitamento crítico das decisões ADD à luz dos dados reais recolhidos (o que funcionou, regressões/limitações, melhorias propostas). *(as três iterações [revistas](../ARQSOFT/evaluation/add-review.md) com as campanhas oficiais da `#54`, `#55` e `#56`)*
   - [x] Identificar explicitamente autoria e versões dos artefactos reutilizados de ODSOFT. *([registo](../ARQSOFT/evaluation/experimental-evaluation-design.md#4-registo-de-reutilização-odsoft--arqsoft-c1))*
-  - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT. *([guião](ensaio-defesa-arqsoft.md) pronto; falta o ensaio com os três)*
+  - [ ] Realizar revisão cruzada entre os 3 membros e ensaio de defesa oral ARQSOFT. *(parte do Daniel revista e confirmada em `2027-01-02`; faltam as confirmações do Rafael e do Gonçalo e o [guião](ensaio-defesa-arqsoft.md) ensaiado com os três)*
 - **Critérios de Aceitação (Nível 5):** Documentação coerente 100% alinhada com o código e resultados; zero contradições entre diagramas, ADRs e implementação.
 
 #### `ISSUE-30` ([#59](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/59)) `[ODSOFT]` — Consolidação da Documentação ODSOFT, Índice de Evidências da Grelha P2 e Interpretação Operacional
@@ -709,7 +709,7 @@ Cada `ISSUE-NN` tem uma issue no GitHub com o número `#(29+NN)` (ex.: `ISSUE-07
 - **Tarefas:**
   - [ ] Consolidar documentação em `Projeto_2/docs/ODSOFT/`: cenários com PO, protocolo de medição, pipelines por serviço, IaC, contratos, rollout (`3.8`), release (`4.4`), resultados das campanhas e interpretação operacional global (repetibilidade, fiabilidade do pipeline, limitações de medição). *(interpretação revista com todas as campanhas oficiais; faltam os resultados no servidor remoto)*
   - [ ] Criar tabela de evidências cobrindo **todos os subcritérios `1.1` a `4.4`** com links diretos para ficheiros, commits, logs de Jenkins/Registry/Remoto e dados brutos em `Projeto_2/campaigns/`. *(criada em [`evidence-and-interpretation.md`](../ODSOFT/evidence-and-interpretation.md); com os logs do Jenkins [copiados](../ODSOFT/pipelines/evidence/jenkins/README.md); falta o servidor remoto)*
-  - [x] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`). *(falta cada um rever a sua coluna)*
+  - [x] Destacar explicitamente o contributo individual de Daniel, Rafael e Gonçalo (especialmente em `3.8` e `4.4`). *(Daniel revisto e confirmado em `2027-01-02`; faltam Rafael e Gonçalo reverem a sua coluna)*
   - [ ] Realizar ensaio de defesa oral ODSOFT validando que cada membro demonstra autonomamente os seus fluxos. *([guião](ensaio-defesa-odsoft.md) pronto; falta marcar e fazer)*
 - **Critérios de Aceitação (Nível 5):** Todas as evidências reproduzíveis e rastreáveis a commits/tags/digests, com cobertura completa dos 19 subcritérios da Grelha P2.
 
