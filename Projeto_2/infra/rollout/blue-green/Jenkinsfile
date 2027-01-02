@@ -25,9 +25,10 @@ pipeline {
         choice(name: 'SCENARIO',
                choices: ['success', 'dark-validation-failure', 'not-ready', 'post-switch-rollback'],
                description: 'success: clean Blue->Green cutover. dark-validation-failure: 768B header limit '
-                          + 'rejected before cutover (0 user impact). not-ready: bad DB user aborted before cutover. '
+                          + 'rejected before cutover (0 user impact). not-ready: invalid DB driver '
+                          + '(SPRING_DATASOURCE_DRIVER_CLASS_NAME=invalid.Driver) aborted before cutover. '
                           + 'post-switch-rollback: post-cutover failure triggering immediate switch-back to warm standby.')
-        string(name: 'STABLE_IMAGE', defaultValue: 'lms-authnusers:local', trim: true,
+        string(name: 'STABLE_IMAGE', defaultValue: 'ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-5a4deb8', trim: true,
                description: 'Stable image initially live in the blue slot.')
     }
 

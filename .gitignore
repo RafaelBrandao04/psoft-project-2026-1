@@ -58,3 +58,8 @@ Thumbs.db
 # Local Environment Variables and Secrets (Never commit .env!)
 .env
 .env.local
+
+# Jenkins temporary directories created inside the workspace during pipeline runs
+*@tmp/
+.blue-green/
+.candidate-bg/

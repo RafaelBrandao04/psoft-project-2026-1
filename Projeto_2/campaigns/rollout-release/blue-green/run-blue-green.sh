@@ -140,7 +140,9 @@ if [[ "$live" != "blue" \
 fi
 
 mkdir -p "$RUN_DIR"
-log "Run $RUN_ID (scenario=$SCENARIO, stable=$STABLE_IMAGE, candidate=$IMAGE${fault:+, fault=$fault})"
+CANDIDATE_IMAGE_ID="$(docker image inspect --format '{{.Id}}' "$IMAGE" 2>/dev/null || true)"
+CANDIDATE_IMAGE_ID="${CANDIDATE_IMAGE_ID:-unknown}"
+log "Run $RUN_ID (scenario=$SCENARIO, stable=$STABLE_IMAGE, candidate=$IMAGE, candidate_image_id=$CANDIDATE_IMAGE_ID${fault:+, fault=$fault})"
 
 redact_jwt_file() {                                        # redact_jwt_file <path>
   local target="$1"
@@ -199,6 +201,7 @@ if [[ ${#PYTHON_CMD[@]} -gt 0 ]]; then
     --filter "$STACK" \
     --protocol-version "$PROTOCOL_VERSION" \
     --author "$AUTHOR" \
+    --notes "candidate=$IMAGE; candidate_image_id=$CANDIDATE_IMAGE_ID" \
     --output "$RUN_DIR/run-meta.json" >/dev/null || log "WARNING: collect-meta.sh failed"
 
   "$COMMON/collect-metrics.sh" \

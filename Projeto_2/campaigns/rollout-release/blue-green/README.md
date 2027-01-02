@@ -23,7 +23,7 @@ CANDIDATE=lms-authnusers:local
 
 Duas etiquetas da mesma imagem só provam o mecanismo de troca, não a passagem entre versões.
 
-*(Em CI/CD, passar as duas imagens versionadas por digest, `<imagem>:<tag>@sha256:...`, com `RESOLVE_IMAGE=always`.)*
+*(Em CI/CD, passar as duas imagens versionadas por digest, `<imagem>:<tag>@sha256:...`, já descarregadas no nó Docker mantendo `RESOLVE_IMAGE=never`; só usar `RESOLVE_IMAGE=always` em pacotes públicos ou quando os comandos Swarm passam `--with-registry-auth`.)*
 
 ## Executar os cenários medidos
 

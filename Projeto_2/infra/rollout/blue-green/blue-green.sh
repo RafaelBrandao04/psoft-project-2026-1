@@ -297,7 +297,7 @@ cmd_deploy() {
   fi
   event post_switch_validated "public route validated on $cand ($release)"
 
-  # Remove standby dark router from Traefik once public check passed; keep standby warm for fast rollback window
+  # Keep previous slot warm in standby (indefinitely with KEEP_STANDBY=1), then remove its router, drain and scale to 0
   if [[ "$KEEP_STANDBY" == "1" ]]; then
     done_flag=1
     event promoted_keep_standby "$release live on $cand; $live ($live_rel) kept warm in standby"
