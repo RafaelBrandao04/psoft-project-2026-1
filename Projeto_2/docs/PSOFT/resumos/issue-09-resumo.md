@@ -49,13 +49,13 @@
 6. **`ReaderUpdated` nas reversões (depois da entrada do `lms-lendings`):** se o leitor mudasse a meio da Saga (por exemplo, o nome), o `lms-lendings` guardava `PENDING_CLOSURE` e, cancelada a Saga, continuava a recusar empréstimos. O mesmo acontecia ao cancelar a RF3, com o bloqueio. `ReaderClosureSagaService.revertReaderToActive` e `ReaderServiceImpl.unblockReaderForLossCompensation` passaram a publicar o estado final. Reproduzido antes e confirmado depois com os serviços reais.
 
 ### 2.2 Resultados das suites e ensaios reais (`2027-01-01` / `2027-01-02`)
-- **`lms-readers` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-01`):**
-  - **158 testes** (`126` unitários/CDC + `32` de integração, incluindo `ReaderClosureSagaTest` 5, `ReaderDetailsTest` 9 e `ReaderClosureSagaIT` 8 — 22 testes RF2/domínio).
+- **`lms-readers` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-01`; unitários/CDC, PITest e SpotBugs repetidos em `2027-01-02` após `a4be379`):**
+  - **160 testes** (`128` unitários/CDC + `32` de integração, incluindo `ReaderClosureSagaTest` 5, `ReaderDetailsTest` 9 e `ReaderClosureSagaIT` 8 — 22 testes RF2/domínio).
   - **PITest (classes de domínio):** **182/213 (85,4% mortos, 97% *test strength*)** — `ReaderClosureSaga` **95,7%** (45/47) e `ReaderDetails` **90,8%** (89/98).
   - **SpotBugs:** **`0` bugs / `0` warnings** (`failOnError=true`).
 - **`lms-authnusers` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-01`):**
   - **88 testes** (`86` unitários/CDC + `2` de integração, incluindo `UserDeactivationAndOutboxTest` e contratos Pact RF2); **PITest:** **73/79 (92,4%, 0 sobreviventes)**; **SpotBugs:** **`0` bugs / `0` warnings**.
-- **`lms-lendings` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-02`):** **263 testes** (`187` unitários/CDC + `76` de integração); inclui `LMSLendingsIntegrationIT.CloseMembershipSaga` (8 testes RF2, um deles sobre o histórico preservado depois do encerramento) e contratos Pact `ReadersEventsCDCDefinitionTest` / `LendingsMessageProviders`; **PITest:** **373/392 (95%, 99% *test strength*)**; **SpotBugs:** **`0` bugs / `0` warnings**.
+- **`lms-lendings` (`./mvnw -B clean verify` → `BUILD SUCCESS`, `2027-01-02`; unitários/CDC e PITest repetidos após `a4be379`):** **265 testes** (`189` unitários/CDC + `76` de integração); inclui `LMSLendingsIntegrationIT.CloseMembershipSaga` (8 testes RF2, um deles sobre o histórico preservado depois do encerramento) e contratos Pact `ReadersEventsCDCDefinitionTest` / `LendingsMessageProviders`; **PITest:** **373/392 (95%, 99% *test strength*)**; **SpotBugs:** **`0` bugs / `0` warnings**.
 - **Contratos Pact na CI Jenkins (`2026-12-30`):** **15 *pacts* e 60 interações** verificadas sem falhas (`ae135ab` e `5a4deb8`, registos em [`contracts-ci-passing.txt`](../../ODSOFT/pipelines/evidence/contracts-ci-passing.txt) e [`contracts-ci-rest.txt`](../../ODSOFT/pipelines/evidence/contracts-ci-rest.txt)).
 - **Execução real em Staging (`2027-01-02`, Docker Swarm com 2 réplicas por serviço e 2 *gateways*, `lms-readers` e `lms-authnusers` no *commit* `9a8b65c` — registo arquivado em [`evidence/rf2-staging-run.txt`](../../ARQSOFT/system-to-be/functional-requirements/evidence/rf2-staging-run.txt)):**
   - Caminho feliz (`2027/4`): `COMPLETED` em `0,60 s`, *login* recusado (`401`) e novo empréstimo recusado (`403`).

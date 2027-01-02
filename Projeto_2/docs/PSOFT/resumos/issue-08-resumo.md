@@ -3,7 +3,7 @@
 > **Issue:** `ISSUE-08` ([#37](https://github.com/RafaelBrandao04/psoft-project-2026-1/issues/37)) — `[ARQSOFT] Novo Microserviço lms-readers (DB-per-Service, Outbox, Notificações P1) e Evolução de lms-authnusers`  
 > **Responsável:** Daniel Silva (`1231046`)  
 > **Critérios / ASRs:** `ARQSOFT 2.1, 2.2` (`ASR-AVAIL`, `ASR-COMPAT`)  
-> **Data de atualização:** `2027-01-01`  
+> **Data de atualização:** `2027-01-02`  
 > **Progresso atual:** ✅ **Concluído** *(implementação, integração real com `lms-books` e `lms-lendings`, consumo pausado com BD em baixo, paragem ordenada, pipelines CI/SpotBugs/PITest e nomes RabbitMQ confirmados no código e no *broker*)*
 
 ---
@@ -35,8 +35,8 @@
 
 ## 2. Verificação e Evidências Arquivadas
 
-- **Verificação Maven completa (`./mvnw -B clean verify` com JDK 21 → `BUILD SUCCESS`, `2027-01-01`):**
-  - **`lms-readers`:** **158 testes** (`126` unitários/CDC + `32` de integração, incluindo `LMSReadersIntegrationIT`, `ReaderLendingQueriesIT`, `ReaderResilienceIT`, `ReaderClosureSagaIT` e `EventConsumptionIT` com Testcontainers/RabbitMQ) — **0 falhas**. **PITest (domínio):** **85,4% (`182/213`)**, limiar `70%`. **SpotBugs:** **`0` bugs / `0` warnings** (`failOnError=true`).
+- **Verificação Maven (`./mvnw -B clean verify` com JDK 21 → `BUILD SUCCESS`, `2027-01-01`; unitários/CDC, PITest e SpotBugs de `lms-readers` repetidos em `2027-01-02` após `a4be379`):**
+  - **`lms-readers`:** **160 testes** (`128` unitários/CDC + `32` de integração, incluindo `LMSReadersIntegrationIT`, `ReaderLendingQueriesIT`, `ReaderResilienceIT`, `ReaderClosureSagaIT` e `EventConsumptionIT` com Testcontainers/RabbitMQ) — **0 falhas**. **PITest (domínio):** **85,4% (`182/213`)**, limiar `70%`. **SpotBugs:** **`0` bugs / `0` warnings** (`failOnError=true`).
   - **`lms-authnusers`:** **88 testes** (`86` unitários/CDC + `2` de integração em `EventConsumptionIT` com Testcontainers/RabbitMQ, com `lombok.config` e `spring.jpa.open-in-view=false`) — **0 falhas**. **PITest (domínio):** **92,4% (`73/79`)**, **0 mutantes sobreviventes**, limiar `75%`. **SpotBugs:** **`0` bugs / `0` warnings** (`failOnError=true`).
 - **Consumo com BD em baixo e paragem ordenada (evidência arquivada em [`readers-users-db-down-and-shutdown.txt`](../../ODSOFT/provisioning/evidence/readers-users-db-down-and-shutdown.txt)):**
   - PostgreSQL parado `201,2 s`: ambos os serviços pausaram o consumo aos `36,2 s`, mantiveram **0 eventos na DLQ** e processaram `3/3` eventos em `5,3–5,9 s` após a BD voltar.
@@ -47,7 +47,7 @@
   - Medidos de forma repetível na campanha oficial `v1.0-frozen` da `#56` ([`availability-experiments.md`](../../ARQSOFT/evaluation/availability-experiments.md)): 0 eventos perdidos com RabbitMQ parado, 0 empréstimos falhados com canal de email indisponível, e melhoria do *relay* (lotes de 100 com *pipelining* de *confirms*) aplicada em `lms-readers` e `lms-authnusers` (o `lms-lendings` mantém lotes de 25 confirmados um a um, compromisso registado em [add-iteracao-3-elast-messaging-saga.md](../../ARQSOFT/system-to-be/ADD/add-iteracao-3-elast-messaging-saga.md#41-messaging-via-rabbitmq)).
 - **Infraestrutura e scripts:**
   - `docker compose -f Projeto_2/infra/lms-readers/docker-compose.yml config` validado sem erros; `bash -n Projeto_2/infra/dev-up.sh` validado sem erros e permissões `+x` em `dev-up.sh` e `services/lms-readers/mvnw`.
-- **Nota de rastreabilidade (`C1`):** as correções finais de `2027-01-01` (`BirthDate` persistido em `PATCH`, `spring.jpa.open-in-view=false` + `User.authorities` *eager*, limpeza de `logging.level.pt`, defaults `springdoc.*`, CORS e `USER lms` em `DockerfileWithPackaging`) entraram após as campanhas oficiais `v1.0-frozen` (`#48`, `#52`, `#54`, `#55`, `#56`, `#57`) e os registos de CI de `2026-12-30` (`ae135ab` e `5a4deb8`), sem alterar contratos nem esquemas de eventos. O `open-in-view=false` muda o *login* medido na `#55` e na `#57`: a ligação à BD deixa de ficar ocupada durante o bcrypt. O efeito sob carga não foi medido, e os relatórios dessas campanhas indicam-no.
+- **Nota de rastreabilidade (`C1`):** as correções finais de `2027-01-01` (`BirthDate` persistido em `PATCH`, `spring.jpa.open-in-view=false` + `User.authorities` *eager*, limpeza de `logging.level.pt`, defaults `springdoc.*`, CORS e `USER lms` em `DockerfileWithPackaging`) e a correção de `2027-01-02` (`a4be379`, `#56`: `LibrarySnapshotRequestConsumer` ignora pedidos `LibrarySnapshotRequested` com `occurredAt` anterior ou igual à última publicação) entraram após as campanhas oficiais `v1.0-frozen` (`#48`, `#52`, `#54`, `#55`, `#56`, `#57`) e os registos de CI de `2026-12-30` (`ae135ab` e `5a4deb8`), sem alterar contratos nem esquemas de eventos. O `open-in-view=false` muda o *login* medido na `#55` e na `#57`: a ligação à BD deixa de ficar ocupada durante o bcrypt. O efeito sob carga não foi medido, e os relatórios dessas campanhas indicam-no.
 
 ---
 
