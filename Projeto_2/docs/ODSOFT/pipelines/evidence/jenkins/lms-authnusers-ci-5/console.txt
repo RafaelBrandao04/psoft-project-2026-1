@@ -1,0 +1,1180 @@
+Started by user unknown or anonymous
+Obtained Projeto_2/services/lms-authnusers/Jenkinsfile from git https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: git.exe
+No credentials specified
+DEPRECATED: The extension that requires a workspace for polling is deprecated for Pipeline jobs. Use Pipeline-native SCM polling instead.
+ > git.exe rev-parse --resolve-git-dir C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\.git # timeout=10
+Fetching changes from the remote Git repository
+ > git.exe config remote.origin.url https://github.com/RafaelBrandao04/psoft-project-2026-1.git # timeout=10
+Fetching upstream changes from https://github.com/RafaelBrandao04/psoft-project-2026-1.git
+ > git.exe --version # timeout=10
+ > git --version # 'git version 2.45.1.windows.1'
+ > git.exe fetch --tags --force --progress -- https://github.com/RafaelBrandao04/psoft-project-2026-1.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git.exe rev-parse "refs/remotes/origin/main^{commit}" # timeout=10
+Checking out Revision 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 (refs/remotes/origin/main)
+ > git.exe config core.sparsecheckout # timeout=10
+ > git.exe checkout -f 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 # timeout=10
+Commit message: "docs(p2): resumo da #37 revisto e efeito do open-in-view nos relatórios de escala e elasticidade - refs #37 #33 #55 #57 #58"
+ > git.exe rev-list --no-walk 5a4deb85a9848c5a7f640b5e7b73a4931712f6fe # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 40 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Prepare)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] load
+[Pipeline] { (Projeto_2/ci/service-pipeline.groovy)
+[Pipeline] }
+[Pipeline] // load
+[Pipeline] echo
+>>> lms-authnusers will be built whatever changed: started by hand.
+[Pipeline] echo
+>>> lms-authnusers @ commit 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 (origin/main)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build, Test & Analyse)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers>mvnw.cmd -B clean verify
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< pt.ipp.isep:LMSUsers >------------------------
+[INFO] Building LMSUsers 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.3.2:clean (default-clean) @ LMSUsers ---
+[INFO] Deleting C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target
+[INFO]
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ LMSUsers ---
+[INFO] argLine set to -javaagent:C:\\WINDOWS\\system32\\config\\systemprofile\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\lms-authnusers-ci\\Projeto_2\\services\\lms-authnusers\\target\\jacoco.exec
+[INFO]
+[INFO] --- spring-boot:3.2.5:build-info (default) @ LMSUsers ---
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ LMSUsers ---
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.8.1:compile (default-compile) @ LMSUsers ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 78 source files to C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\classes
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/src/main/java/pt/psoft/g1/psoftg1/configuration/SecurityConfig.java: C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\src\main\java\pt\psoft\g1\psoftg1\configuration\SecurityConfig.java uses or overrides a deprecated API that is marked for removal.
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/src/main/java/pt/psoft/g1/psoftg1/configuration/SecurityConfig.java: Recompile with -Xlint:removal for details.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ LMSUsers ---
+[INFO] Copying 4 resources from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ LMSUsers ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 24 source files to C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\test-classes
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/shared/outbox/OutboxRelayTest.java: C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\src\test\java\pt\psoft\g1\psoftg1\shared\outbox\OutboxRelayTest.java uses unchecked or unsafe operations.
+[INFO] /C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/shared/outbox/OutboxRelayTest.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- surefire:3.1.2:test (default-test) @ LMSUsers ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Running CDC.consumer.LendingsSagaEventsCDCDefinitionTest
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[... 1 lines of application output omitted ...]
+            Please note: we are tracking events anonymously to gather important usage statistics like JVM version
+            and operating system. To disable tracking, set the 'pact_do_not_track' system property or environment
+            variable to 'true'.
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.946 s -- in CDC.consumer.LendingsSagaEventsCDCDefinitionTest
+[INFO] Running CDC.consumer.ReadersSagaEventsCDCDefinitionTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in CDC.consumer.ReadersSagaEventsCDCDefinitionTest
+[INFO] Running pt.psoft.g1.psoftg1.AccountLifecycleTest
+[... 2 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 1080 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.62 s -- in pt.psoft.g1.psoftg1.AccountLifecycleTest
+[INFO] Running pt.psoft.g1.psoftg1.AccountRolesTest
+[... 1062 lines of application output omitted ...]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.631 s -- in pt.psoft.g1.psoftg1.AccountRolesTest
+[INFO] Running pt.psoft.g1.psoftg1.auth.api.LoginStatusTest
+[... 111 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.507 s -- in pt.psoft.g1.psoftg1.auth.api.LoginStatusTest
+[INFO] Running pt.psoft.g1.psoftg1.AuthnUsersEvolutionTest
+[... 5 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.842 s -- in pt.psoft.g1.psoftg1.AuthnUsersEvolutionTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.EventConsumptionTest
+[... 4 lines of application output omitted ...]
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.628 s -- in pt.psoft.g1.psoftg1.configuration.EventConsumptionTest
+[INFO] Running pt.psoft.g1.psoftg1.configuration.ShutdownDrainTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in pt.psoft.g1.psoftg1.configuration.ShutdownDrainTest
+[INFO] Running pt.psoft.g1.psoftg1.featureflags.model.FeatureFlagModelTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.212 s -- in pt.psoft.g1.psoftg1.featureflags.model.FeatureFlagModelTest
+[INFO] Running pt.psoft.g1.psoftg1.GradualReleaseFeatureFlagTest
+[... 2 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 1099 lines of application output omitted ...]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.42 s -- in pt.psoft.g1.psoftg1.GradualReleaseFeatureFlagTest
+[INFO] Running pt.psoft.g1.psoftg1.LMSUsersTests
+[... 2 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 15 lines of application output omitted ...]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.811 s -- in pt.psoft.g1.psoftg1.LMSUsersTests
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.NameTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in pt.psoft.g1.psoftg1.shared.model.NameTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.model.PhotoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in pt.psoft.g1.psoftg1.shared.model.PhotoTest
+[INFO] Running pt.psoft.g1.psoftg1.shared.outbox.OutboxRelayTest
+[... 3 lines of application output omitted ...]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.281 s -- in pt.psoft.g1.psoftg1.shared.outbox.OutboxRelayTest
+[INFO] Running pt.psoft.g1.psoftg1.usermanagement.model.UserDeactivationAndOutboxTest
+[... 2 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in pt.psoft.g1.psoftg1.usermanagement.model.UserDeactivationAndOutboxTest
+[INFO] Running pt.psoft.g1.psoftg1.usermanagement.model.UserModelTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.390 s -- in pt.psoft.g1.psoftg1.usermanagement.model.UserModelTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 86, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jacoco:0.8.11:report (report) @ LMSUsers ---
+[INFO] Loading execution data file C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\jacoco.exec
+[INFO] Analyzed bundle 'LMSUsers' with 67 classes
+[INFO]
+[INFO] --- pitest:1.15.8:mutationCoverage (pitest-mutation-coverage) @ LMSUsers ---
+[INFO] Root dir is : C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers
+[INFO] Found plugin : Default csv report plugin
+[INFO] Found plugin : Default xml report plugin
+[INFO] Found plugin : Default html report plugin
+[INFO] Found plugin : Static initializer code detector plugin
+[INFO] Found plugin : Excluded annotations plugin
+[INFO] Found plugin : Try with resources filter
+[INFO] Found plugin : Inlined finally block filter plugin
+[INFO] Found plugin : Implicit null check filter
+[INFO] Found plugin : Method reference null check filter
+[INFO] Found plugin : For each loop filter
+[INFO] Found plugin : Enum junk filter
+[INFO] Found plugin : Record junk mutation filter
+[INFO] Found plugin : String switch filter
+[INFO] Found plugin : Assertions filter
+[INFO] Found plugin : Enum switch filter
+[INFO] Found plugin : Logging calls filter
+[INFO] Found plugin : Infinite for loop filter
+[INFO] Found plugin : Long running iterator loop filter
+[INFO] Found plugin : For loop counter filter
+[INFO] Found plugin : Kotlin junk mutations filter
+[INFO] Found plugin : Groovy junk mutations filter
+[INFO] Found plugin : Max mutations per class limit
+[INFO] Found plugin : Equals shortcut equivalent mutant filter
+[INFO] Found plugin : Trivial return vals equivalence filter
+[INFO] Found plugin : Filters mutants with line number <= 1
+[INFO] Found plugin : Division by one equivalent mutant filter
+[INFO] Found plugin : Lombok junk mutations filter
+[INFO] Found plugin : Filter mutations to defensive return wrappers such as unmodifiableCollection
+[INFO] Found plugin : Mutant export plugin
+[INFO] Found plugin : Auto add java.awt.headless=true to keep keyboard focus on Mac OS
+[INFO] Found plugin : Auto set number of threads based on machine
+[INFO] Found plugin : Default build verifier
+[INFO] Found plugin : Detect missing JUnit5 plugin
+[INFO] Found plugin : Detect missing TestNG plugin
+[INFO] Found plugin : Detect missing kotlin plugin
+[INFO] Found plugin : Detect missing spring plugin
+[INFO] Found plugin : Default coverage exporter
+[INFO] Found shared classpath plugin : Default mutation engine
+[INFO] Found shared classpath plugin : JUnit 5 test framework support
+[INFO] Found shared classpath plugin : JUnit plugin
+[INFO] Available mutators : EXPERIMENTAL_ARGUMENT_PROPAGATION,FALSE_RETURNS,TRUE_RETURNS,CONDITIONALS_BOUNDARY,CONSTRUCTOR_CALLS,EMPTY_RETURNS,INCREMENTS,INLINE_CONSTS,INVERT_NEGS,MATH,NEGATE_CONDITIONALS,NON_VOID_METHOD_CALLS,NULL_RETURNS,PRIMITIVE_RETURNS,REMOVE_CONDITIONALS_EQUAL_IF,REMOVE_CONDITIONALS_EQUAL_ELSE,REMOVE_CONDITIONALS_ORDER_IF,REMOVE_CONDITIONALS_ORDER_ELSE,VOID_METHOD_CALLS,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER,EXPERIMENTAL_MEMBER_VARIABLE,EXPERIMENTAL_NAKED_RECEIVER,REMOVE_INCREMENTS,EXPERIMENTAL_SWITCH,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER
+[INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
+[INFO] Adding org.pitest:pitest to SUT classpath
+[INFO] Auto adding org.junit.platform:junit-platform-launcher:jar:1.10.2 < central (https://repo.maven.apache.org/maven2, default, releases) to classpath.
+[INFO] Mutating from C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\classes
+[INFO] Replacing properties in argLine -javaagent:C:\\WINDOWS\\system32\\config\\systemprofile\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\ProgramData\\Jenkins\\.jenkins\\workspace\\lms-authnusers-ci\\Projeto_2\\services\\lms-authnusers\\target\\jacoco.exec
+23:48:54 PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+23:48:55 PIT >> INFO : Created 13 mutation test units in pre scan
+23:48:55 PIT >> INFO : MINION : Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+23:48:56 PIT >> INFO : Sending 17 test classes to minion
+23:48:56 PIT >> INFO : Sent tests to minion
+/-\|/-\|/-\|/-\|/-\|/-\|/-23:48:58 PIT >> INFO : MINION : WARNING: A Java agent has been loaded dynamically (C:\Windows\System32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+23:48:58 PIT >> INFO : MINION : WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+23:48:58 PIT >> INFO : MINION : WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+23:48:58 PIT >> INFO : MINION : WARNING: Dynamic loading of agents will be disallowed by default in a future release
+23:48:58 PIT >> INFO : MINION : Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+\|/-\|/-\|/-23:49:02 PIT >> INFO : Calculated coverage in 6 seconds.
+23:49:02 PIT >> INFO : Created 10 mutation test units
+/-\|/-\|/-23:49:28 PIT >> INFO : Completed in 33 seconds
+================================================================================
+- Mutators
+================================================================================
+> org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+>> Generated 3 Killed 3 (100%)
+> KILLED 3 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
+>> Generated 1 Killed 1 (100%)
+> KILLED 1 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+>> Generated 17 Killed 16 (94%)
+> KILLED 16 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 1
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+>> Generated 7 Killed 6 (86%)
+> KILLED 6 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 1
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+>> Generated 7 Killed 7 (100%)
+> KILLED 7 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+>> Generated 11 Killed 11 (100%)
+> KILLED 11 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
+>> Generated 6 Killed 6 (100%)
+> KILLED 6 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 0
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+>> Generated 2 Killed 1 (50%)
+> KILLED 1 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 1
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator
+>> Generated 25 Killed 22 (88%)
+> KILLED 22 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0
+> NO_COVERAGE 3
+--------------------------------------------------------------------------------
+================================================================================
+- Timings
+================================================================================
+> pre-scan for mutations : < 1 second
+> scan classpath : < 1 second
+> coverage and dependency analysis : 6 seconds
+> build mutation tests : < 1 second
+> run mutation analysis : 26 seconds
+--------------------------------------------------------------------------------
+> Total  : 33 seconds
+--------------------------------------------------------------------------------
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 127/164 (77%)
+>> Generated 79 mutations Killed 73 (92%)
+>> Mutations with no coverage 6. Test strength 100%
+>> Ran 101 tests (1.28 tests per mutation)
+Enhanced functionality available at https://www.arcmutate.com/
+!! The following issues were detected during the run !!
+Project uses Spring, but the Arcmutate Spring plugin is not present (https://docs.arcmutate.com/docs/spring.html)
+[INFO]
+[INFO] --- jar:3.3.0:jar (default-jar) @ LMSUsers ---
+[INFO] Building jar: C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\LMSUsers-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:3.2.5:repackage (repackage) @ LMSUsers ---
+[INFO] Replacing main artifact C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\LMSUsers-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\LMSUsers-0.0.1-SNAPSHOT.jar.original
+[INFO]
+[INFO] --- failsafe:3.1.2:integration-test (default) @ LMSUsers ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[... 5 lines of application output omitted ...]
+  Server Version: 29.1.2
+  API Version: 1.52
+  Operating System: Docker Desktop (containerized)
+  Total Memory: 9835 MB
+  Labels:
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+[... 9 lines of application output omitted ...]
+[INFO] Running pt.psoft.g1.psoftg1.configuration.EventConsumptionIT
+[... 4 lines of application output omitted ...]
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 21 lines of application output omitted ...]
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[... 42 lines of application output omitted ...]
+ at [Source: (String)"not json"; line: 1, column: 4]
+[... 65 lines of application output omitted ...]
+ at [Source: (String)"not json"; line: 1, column: 4]
+[... 63 lines of application output omitted ...]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 42.20 s -- in pt.psoft.g1.psoftg1.configuration.EventConsumptionIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.1.2:verify (default) @ LMSUsers ---
+[INFO]
+[INFO] >>> spotbugs:4.8.3.1:check (spotbugs-check) > :spotbugs @ LMSUsers >>>
+[INFO]
+[INFO] --- spotbugs:4.8.3.1:spotbugs (spotbugs) @ LMSUsers ---
+[INFO] Fork Value is true
+     [java] Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Done SpotBugs Analysis....
+[INFO]
+[INFO] <<< spotbugs:4.8.3.1:check (spotbugs-check) < :spotbugs @ LMSUsers <<<
+[INFO]
+[INFO]
+[INFO] --- spotbugs:4.8.3.1:check (spotbugs-check) @ LMSUsers ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:27 min
+[INFO] Finished at: 2027-01-01T23:50:40Z
+[INFO] ------------------------------------------------------------------------
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+Post stage
+[Pipeline] script
+[Pipeline] {
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers
+[Pipeline] {
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] archiveArtifacts
+Archiving artifacts
+[Pipeline] fileExists
+[Pipeline] recordCoverage
+[Coverage] Recording coverage results
+[Coverage] Creating parser for JaCoCo Coverage Reports
+[Coverage] Searching for all files in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers' that match the pattern 'target/site/jacoco/jacoco.xml'
+[Coverage] Traversing of symbolic links: enabled
+[Coverage] -> found 1 file
+[Coverage] Successfully parsed file 'C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/target/site/jacoco/jacoco.xml'
+[Coverage] Module Coverage: 100.00% (1/1)
+[Coverage] Package Coverage: 73.68% (14/19)
+[Coverage] File Coverage: 76.67% (46/60)
+[Coverage] Class Coverage: 76.12% (51/67)
+[Coverage] Method Coverage: 72.34% (204/282)
+[Coverage] Line Coverage: 72.64% (807/1111)
+[Coverage] Branch Coverage: 60.16% (222/369)
+[Coverage] Instruction Coverage: 72.87% (3860/5297)
+[Coverage] Lines of Code: 1111
+[Coverage] Cyclomatic Complexity: 467
+[Coverage] Successfully processed file 'target\site\jacoco\jacoco.xml'
+[Coverage] Resolving source code files...
+[Coverage] Searching for source code files in:
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/target/generated-sources/annotations
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/src/main/java
+[Coverage] -> resolved absolute paths for all 80 source files
+[Coverage] Making paths of 80 source code files relative to workspace root...
+[Checks API] No suitable checks publisher found.
+[Coverage] Obtaining result action of reference build
+[Coverage] Reference build recorder is not configured
+[Coverage] -> Found no reference build
+[Coverage] No quality gates have been set - skipping
+[Coverage] Storing source code files...
+[Coverage] Storing 80 source code files for 'coverage:unit-coverage' (0 already stored)
+[Coverage] -> 80 files transferred, 0 already stored, 0 not found, 0 not permitted, 0 skipped
+[Coverage] Deleted 68 source code files of build #4
+[Coverage] Finished coverage processing - adding the action to the build...
+[Pipeline] fileExists
+[Pipeline] echo
+Notice: target/site/jacoco-it/jacoco.xml not found, 'Cobertura: testes de integração' not recorded.
+[Pipeline] fileExists
+[Pipeline] recordCoverage
+[Coverage] Recording coverage results
+[Coverage] Creating parser for PIT Mutation Testing Reports
+[Coverage] Searching for all files in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers' that match the pattern 'target/pit-reports/mutations.xml'
+[Coverage] Traversing of symbolic links: enabled
+[Coverage] -> found 1 file
+[Coverage] Successfully parsed file 'C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/target/pit-reports/mutations.xml'
+[Coverage] Module Coverage: 100.00% (1/1)
+[Coverage] Package Coverage: 100.00% (3/3)
+[Coverage] File Coverage: 90.00% (9/10)
+[Coverage] Class Coverage: 90.00% (9/10)
+[Coverage] Method Coverage: 86.67% (26/30)
+[Coverage] Line Coverage: 92.00% (46/50)
+[Coverage] Mutation Coverage: 92.41% (73/79)
+[Coverage] Test Strength: 100.00% (73/73)
+[Coverage] Lines of Code: 50
+[Coverage] Successfully processed file 'target\pit-reports\mutations.xml'
+[Coverage] Resolving source code files...
+[Coverage] Searching for source code files in:
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/target/generated-sources/annotations
+[Coverage] -> C:/ProgramData/Jenkins/.jenkins/workspace/lms-authnusers-ci/Projeto_2/services/lms-authnusers/src/main/java
+[Coverage] -> resolved absolute paths for all 10 source files
+[Coverage] Making paths of 10 source code files relative to workspace root...
+[Checks API] No suitable checks publisher found.
+[Coverage] Obtaining result action of reference build
+[Coverage] Reference build recorder is not configured
+[Coverage] -> Found no reference build
+[Coverage] No quality gates have been set - skipping
+[Coverage] Storing source code files...
+[Coverage] Storing 10 source code files for 'coverage:mutation' (10 already stored)
+[Coverage] Deleted 10 source code files of build #4
+[Coverage] Finished coverage processing - adding the action to the build...
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Contracts)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] fileExists
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] withCredentials
+Masking supported pattern matches of %PACT_BROKER_PASSWORD%
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] echo
+>>> Publishing 2 pact(s) of lms-authnusers as version 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 (branch main)
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker run --rm --add-host=host.docker.internal:host-gateway -e PACT_BROKER_BASE_URL=http://host.docker.internal:9292 -e PACT_BROKER_USERNAME -e PACT_BROKER_PASSWORD -v "C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers\target\pacts:/pacts" pactfoundation/pact-cli:1.5.0.5 pact-broker publish /pacts --consumer-app-version 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 --branch main --build-url http://localhost:8080/job/lms-authnusers-ci/5/
+Created lms-authnusers version 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 with branch main
+Pact successfully published for lms-authnusers version 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 and provider lms-lendings.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-lendings/consumer/lms-authnusers/version/9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-lendings pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+Pact successfully published for lms-authnusers version 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 and provider lms-readers.
+  View the published pact at http://host.docker.internal:9292/pacts/provider/lms-readers/consumer/lms-authnusers/version/9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9
+  Events detected: contract_published (pact content is the same as previous versions with tags  and no new tags were applied)
+  Next steps:
+    * Configure separate lms-readers pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] echo
+>>> Verifying lms-authnusers as provider against the broker: UsersProducerFromPactBrokerCDCIT
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers>mvnw.cmd -B failsafe:integration-test failsafe:verify -Dit.test=UsersProducerFromPactBrokerCDCIT -Dpact.verifier.publishResults=true -Dpact.provider.version=9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 -Dpact.provider.branch=main
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< pt.ipp.isep:LMSUsers >------------------------
+[INFO] Building LMSUsers 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- failsafe:3.1.2:integration-test (default-cli) @ LMSUsers ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8 -Djava.awt.headless=true
+[INFO] Running CDC.producer.UsersProducerFromPactBrokerCDCIT
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+[... 1 lines of application output omitted ...]
+Found multiple occurrences of org.json.JSONObject on the class path:
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Windows/system32/config/systemprofile/.m2/repository/org/json/json/20240205/json-20240205.jar!/org/json/JSONObject.class
+You may wish to exclude one of them to ensure predictable runtime behavior
+[... 4 lines of application output omitted ...]
+WARNING: A Java agent has been loaded dynamically (C:\Windows\system32\config\systemprofile\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.13\byte-buddy-agent-1.14.13.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[... 20 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  a UserAccountDisableFailed event
+  Test Name: CDC.consumer.UsersEventsCDCDefinitionTest.failsClosureSagaAndTriggersCompensationOnAccountDisableFailure(List)
+[... 1 lines of application output omitted ...]
+            Please note: we are tracking events anonymously to gather important usage statistics like JVM version
+            and operating system. To disable tracking, set the 'pact_do_not_track' system property or environment
+            variable to 'true'.
+    generates a message which
+[... 1 lines of application output omitted ...]
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 12 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  a UserAccountDisabled event
+  Test Name: CDC.consumer.UsersEventsCDCDefinitionTest.recordsAccountDisabledInClosureSaga(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 11 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  a UserUpdated event
+  Test Name: CDC.consumer.UsersEventsCDCDefinitionTest.synchronizesReaderIdentityFromUserUpdatedEvent(List)
+    generates a message which
+      has a matching body (OK)
+      has matching metadata (OK)
+[... 10 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  a request to change the own account with an invalid token
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.deniesTheChangeWithAnInvalidToken(MockServer)
+  Comments:
+[... 3 lines of application output omitted ...]
+    returns a response which
+      has status code 401 (OK)
+      has a matching body (OK)
+[... 11 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given the username belongs to another account
+  Given there is a reader account
+  a request to change the own username to one that is taken
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.reportsTheConflictOfATakenUsername(MockServer)
+  Comments:
+[... 159 lines of application output omitted ...]
+    returns a response which
+      has status code 409 (OK)
+      has a matching body (OK)
+[... 9 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is a reader account
+  a login with the credentials of a reader account
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.resumesTheRegistrationWhenTheAccountIsItsOwn(MockServer)
+  Comments:
+    returns a response which
+      has status code 200 (OK)
+      has a matching body (OK)
+[... 8 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is a reader account
+  a login with the wrong password
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.refusesTheUsernameOfSomeoneElse(MockServer)
+  Comments:
+    returns a response which
+      has status code 401 (OK)
+      has a matching body (OK)
+[... 7 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is a reader account
+  a request to register a username that already exists
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.resumesTheRegistrationWhenTheAccountIsItsOwn(MockServer)
+  Comments:
+[... 162 lines of application output omitted ...]
+    returns a response which
+      has status code 409 (OK)
+      has a matching body (OK)
+[... 6 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is a reader account
+  a request to register an existing username with another password
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.refusesTheUsernameOfSomeoneElse(MockServer)
+  Comments:
+[... 162 lines of application output omitted ...]
+    returns a response which
+      has status code 409 (OK)
+      has a matching body (OK)
+[... 6 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is no account with the username
+  Given there is a reader account
+  a request to change the own account
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.changesTheOwnAccount(MockServer)
+  Comments:
+    returns a response which
+      has status code 200 (OK)
+      has a matching body (OK)
+[... 4 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is no account with the username
+  a request to register a reader account
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.registersTheAccountOfTheReader(MockServer)
+  Comments:
+    returns a response which
+      has status code 200 (OK)
+      has a matching body (OK)
+[... 3 lines of application output omitted ...]
+Verifying a pact between lms-readers (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9) and lms-authnusers
+  Notices:
+    1) The pact at http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1 is being verified because the pact content belongs to the consumer version matching the following criterion:
+    * latest version from the main branch 'main' (9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+    2) This pact has previously been successfully verified by a version of lms-authnusers from branch 'main'. If this verification fails, it will fail the build. Read more at https://docs.pact.io/go/pending
+  [from Pact Broker http://localhost:9292/pacts/provider/lms-authnusers/consumer/lms-readers/pact-version/fc60e6bb3683aee513c09d82b29979ae28e604f1/metadata/cyU1QiU1RCU1QmwlNUQ9dHJ1ZSZzJTVCJTVEJTVCY3YlNUQ9MjQmcD1mYWxzZQ]
+  Given there is no account with the username
+  a request to register an account with an invalid password
+  Test Name: CDC.consumer.UsersAccountsCDCDefinitionTest.keepsTheReasonOfAnInvalidRegistration(MockServer)
+  Comments:
+[... 167 lines of application output omitted ...]
+    returns a response which
+      has status code 400 (OK)
+      has a matching body (OK)
+[... 1 lines of application output omitted ...]
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.10 s -- in CDC.producer.UsersProducerFromPactBrokerCDCIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.1.2:verify (default-cli) @ LMSUsers ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  39.649 s
+[INFO] Finished at: 2027-01-01T23:51:32Z
+[INFO] ------------------------------------------------------------------------
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Container Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] fileExists
+[Pipeline] readFile
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker version
+Client:
+ Version:           29.1.2
+ API version:       1.52
+ Go version:        go1.25.5
+ Git commit:        890dcca
+ Built:             Tue Dec  2 21:57:33 2025
+ OS/Arch:           windows/amd64
+ Context:           default
+Server: Docker Desktop 4.54.0 (212467)
+ Engine:
+  Version:          29.1.2
+  API version:      1.52 (minimum version 1.44)
+  Go version:       go1.25.5
+  Git commit:       de45c2a
+  Built:            Tue Dec  2 21:55:26 2025
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.2.0
+  GitCommit:        1c4457e00facac03ce1d75f7b6777a7a851e5c41
+ runc:
+  Version:          1.3.4
+  GitCommit:        v1.3.4-0-gd6d73eb8
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\Projeto_2\services\lms-authnusers>docker build -t ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c --label org.opencontainers.image.revision=9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9 --label org.opencontainers.image.version=0.0.1-SNAPSHOT --label org.opencontainers.image.title=lms-authnusers --label org.opencontainers.image.source=https://github.com/RafaelBrandao04/psoft-project-2026-1 --label pt.isep.psoft.ci.build=lms-authnusers-ci-5 .
+#0 building with "default" instance using docker driver
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.05kB 0.1s done
+#1 DONE 0.1s
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.5_11-jre-alpine
+#2 DONE 0.9s
+#3 [internal] load .dockerignore
+#3 transferring context: 193B 0.0s done
+#3 DONE 0.1s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [layers 1/4] FROM docker.io/library/eclipse-temurin:21.0.5_11-jre-alpine@sha256:decee204b9a1eb333c364ba4d859a6b1380eb13f0980d2acfd65c09fee53a48a
+#5 resolve docker.io/library/eclipse-temurin:21.0.5_11-jre-alpine@sha256:decee204b9a1eb333c364ba4d859a6b1380eb13f0980d2acfd65c09fee53a48a 0.0s done
+#5 DONE 0.0s
+#4 [internal] load build context
+#4 transferring context: 77.96MB 3.9s done
+#4 DONE 4.0s
+#6 [layers 2/4] WORKDIR /build
+#6 CACHED
+#7 [layers 3/4] COPY target/LMSUsers-*.jar app.jar
+#7 DONE 0.3s
+#8 [layers 4/4] RUN java -Djarmode=layertools -jar app.jar extract
+#8 DONE 1.1s
+#9 [stage-1 3/7] WORKDIR /app
+#9 CACHED
+#10 [stage-1 4/7] COPY --from=layers /build/dependencies/ ./
+#10 CACHED
+#11 [stage-1 5/7] COPY --from=layers /build/spring-boot-loader/ ./
+#11 CACHED
+#12 [stage-1 2/7] RUN addgroup -S lms && adduser -S -G lms lms && mkdir /uploads && chown lms:lms /uploads
+#12 CACHED
+#13 [stage-1 6/7] COPY --from=layers /build/snapshot-dependencies/ ./
+#13 CACHED
+#14 [stage-1 7/7] COPY --from=layers /build/application/ ./
+#14 DONE 0.0s
+#15 exporting to image
+#15 exporting layers 0.1s done
+#15 exporting manifest sha256:47afea9278f664c2ff92527a2571cd06504085fe0095671be30b8fda9bead99b 0.0s done
+#15 exporting config sha256:4b7999f253bbdab8b9e05ba83b205580978a8f33cb0937200862ef95875884dc done
+#15 exporting attestation manifest sha256:0e33f78b28896d002e048fef198b32da33fefb8d3590a708a083f6de9882221a 0.0s done
+#15 exporting manifest list sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6 0.0s done
+#15 naming to ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c done
+#15 unpacking to ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c 0.1s done
+#15 DONE 0.3s
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker run --rm --entrypoint java ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c -version
+openjdk version "21.0.5" 2024-10-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.5+11 (build 21.0.5+11-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.5+11 (build 21.0.5+11-LTS, mixed mode, sharing)
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker run --rm --entrypoint ls ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c -l /app/META-INF/build-info.properties
+-rw-r--r-- 1 root root 199 Jan  1 23:47 /app/META-INF/build-info.properties
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] echo
+>>> Built ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c (sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6) from commit 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Publish Image)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] writeFile
+[Pipeline] isUnix
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of %REG_PSW%
+[Pipeline] {
+[Pipeline] isUnix
+[Pipeline] bat
+WARNING! Your credentials are stored unencrypted in 'C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\.docker-ci\config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+Login Succeeded
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker push ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c
+The push refers to repository [ghcr.io/daniel41silva05/lms-authnusers]
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Waiting
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Waiting
+2554ef038bab: Layer already exists
+eb79489a8569: Waiting
+4f4fb700ef54: Waiting
+31c2ea1743ef: Waiting
+c60b2ad13be1: Waiting
+5659b39bd49d: Waiting
+bcfa8694a598: Waiting
+fde96ae108e0: Waiting
+1f3e46996e29: Waiting
+c60b2ad13be1: Layer already exists
+5659b39bd49d: Layer already exists
+bcfa8694a598: Layer already exists
+fde96ae108e0: Layer already exists
+1f3e46996e29: Layer already exists
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+b993f9652cd4: Layer already exists
+eb79489a8569: Layer already exists
+4f4fb700ef54: Layer already exists
+31c2ea1743ef: Layer already exists
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+c17c8753bd56: Waiting
+dabb15f01732: Waiting
+c17c8753bd56: Pushed
+dabb15f01732: Pushed
+0.0.1-SNAPSHOT-9a8b65c: digest: sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6 size: 856
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker image rm ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c
+Untagged: ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c
+Deleted: sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker pull ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6: Pulling from daniel41silva05/lms-authnusers
+dabb15f01732: Pulling fs layer
+dabb15f01732: Already exists
+dabb15f01732: Pull complete
+c17c8753bd56: Download complete
+Digest: sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+Status: Downloaded newer image for ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+[Pipeline] isUnix
+[Pipeline] bat
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker tag ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6 ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c
+[Pipeline] echo
+>>> Pull check OK: ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6 has the same image ID as the build (sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6).
+[Pipeline] isUnix
+[Pipeline] bat
+C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci>docker logout ghcr.io
+Removing login credentials for ghcr.io
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] dir
+Running in C:\ProgramData\Jenkins\.jenkins\workspace\lms-authnusers-ci\.docker-ci
+[Pipeline] {
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // dir
+[Pipeline] writeFile
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] echo
+>>> Published ghcr.io/daniel41silva05/lms-authnusers:0.0.1-SNAPSHOT-9a8b65c
+service=lms-authnusers
+image=ghcr.io/daniel41silva05/lms-authnusers
+tag=0.0.1-SNAPSHOT-9a8b65c
+digest=sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+ref=ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6
+version=0.0.1-SNAPSHOT
+commit=9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9
+job=lms-authnusers-ci
+build=5
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] echo
+>>> lms-authnusers: ghcr.io/daniel41silva05/lms-authnusers@sha256:6acf16314bb9214fe7fef985c7a0624847d3898e643759b8cfde05ea1f8d00e6 (tag 0.0.1-SNAPSHOT-9a8b65c, commit 9a8b65c00e941c342a9a8dd25cd5a66dab2fcca9)
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

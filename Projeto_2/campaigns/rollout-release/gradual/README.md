@@ -8,7 +8,7 @@ Campanha automatizada e repetível **`C-ROLLOUT-REL`** para demonstrar **Release
 |---|---|
 | [`gradual_release_cohort.py`](gradual_release_cohort.py) | CLI Python 3 *stdlib* (`prepare`, `set-stage`, `verify-stage`, `check-stage`, `analyze-stages`). Garante o mesmo hash SHA-256 `u32 % 100` de `RolloutBucket.java`, verifica inclusão/exclusão exata e nunca grava tokens/passwords nos relatórios. |
 | [`test_gradual_release_cohort.py`](test_gradual_release_cohort.py) | Testes unitários (`unittest`) com servidor HTTP *mock*, vetores SHA-256 cruzados com Java e validação de ausência de segredos. |
-| [`gradual-release.js`](gradual-release.js) | Script `k6` em malha aberta (`constant-arrival-rate`), usando [`../../common/k6-helpers.js`](../../common/k6-helpers.js), com métricas por segmento (`feature_on_*`, `feature_off_*`, `feature_contract_errors`). |
+| [`gradual-release.js`](gradual-release.js) | Script `k6` em malha aberta (`constant-arrival-rate`), usando [`../../common/k6-helpers.js`](../../common/k6-helpers.js), com métricas por segmento (`feature_on_*`, `feature_off_*`, `feature_contract_errors`). Usa as primeiras 20 contas da coorte (`--k6-cohort-size`), por isso a percentagem de pedidos expostos não é igual à da etapa. |
 | [`stack.yml`](stack.yml), [`env-up.sh`](env-up.sh) | Ambiente próprio em Docker Swarm: 2 réplicas de `lms-authnusers` atrás do Traefik, PostgreSQL e RabbitMQ, com a BD semeada uma vez e uma porta por réplica só para a telemetria. |
 | [`run-gradual-release.sh`](run-gradual-release.sh) | Orquestrador da campanha completa (`collect-meta.sh` → `prepare` → *warm-up* separado `30 s` → `collect-metrics.sh` + `k6` contínuo → `0% → 10% → 25% → 50% → 100%`, com *gate* automático em cada etapa → `summarize-run.py` + `analyze-stages`). |
 

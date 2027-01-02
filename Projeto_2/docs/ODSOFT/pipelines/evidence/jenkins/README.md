@@ -16,6 +16,7 @@ Cópia dos *builds* citados na [tabela de evidências](../../../evidence-and-int
 | [`lms-authnusers-blue-green` #2](lms-authnusers-blue-green-2/) | 3.8 | `UNSTABLE` | 2027-01-01 20:34 | 5 min | `61286c7` | Falha depois da troca: versão anterior reposta, com 0 erros |
 | [`lms-authnusers-blue-green` #3](lms-authnusers-blue-green-3/) | 3.8 | `SUCCESS` | 2027-01-02 15:05 | 5 min | `11fbb34` | Código atual (`9a8b65c`) promovido, com 0 erros |
 | [`lms-authnusers-blue-green` #4](lms-authnusers-blue-green-4/) | 3.8 | `UNSTABLE` | 2027-01-02 15:14 | 5 min | `11fbb34` | Falha depois da troca com o código atual: versão anterior reposta, com 0 erros |
+| [`lms-authnusers-ci` #5](lms-authnusers-ci-5/) | 4.1, 4.4 | `SUCCESS` | 2027-01-01 23:46 | 5 min | `9a8b65c` | Testes do serviço com o código atual, incluindo os da *flag*; citado na [*release* gradual](../../../rollout-release/gradual-release.md#5-validação-automática-e-reproduzível) |
 
 **No Jenkins do grupo:**
 

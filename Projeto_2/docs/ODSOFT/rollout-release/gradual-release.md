@@ -4,7 +4,7 @@
 > **Autor / Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `4.4` — *Release Gradual* (**13,5%** global, avaliação estritamente individual) e `4.1` — *Exposição progressiva sem interrupção observável* (**9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
-> **Data de atualização:** `2027-01-01`  
+> **Data de atualização:** `2027-01-02`  
 > **Estado atual:** 🟢 **Implementada e medida na campanha oficial** (`v1.0-frozen`), no Staging da `#43`, com 2 réplicas: 3 progressões `0% → 100%` e 3 recuos automáticos, com 0 erros em 9004 pedidos e 0 desvios de audiência ([secção 6.4](#64-campanha-oficial-v10-frozen)).
 
 ---
@@ -70,7 +70,7 @@ flowchart LR
    - `feature_flag_evaluations_total{flag,outcome="on|off"}` (contador incrementado apenas nas avaliações reais em `GET /api/users/me`; o endpoint diagnóstico `GET /api/admin/feature-flags/{key}/evaluate` usa `previewEvaluation` estritamente *read-only* e devolve `404` para chaves inexistentes).
    - `feature_flag_rollout_percentage{flag}` (gauge efetivo; `0` quando o *kill switch* desativa a flag).
    - `run-gradual-release.sh` passa `--prometheus-filter '^(feature_flag_|outbox_)'` ao [`collect-metrics.sh`](../../../campaigns/common/collect-metrics.sh) para gravar estas métricas em `app-metrics.csv`.
-6. **Reutilização pela equipa:** o mesmo modelo `T_FEATURE_FLAG` + API `/api/admin/feature-flags` pode suportar o *kill switch* de `ISSUE-21` (Gonçalo) e servir de referência para o esquema de audiência de `ISSUE-22` (Rafael) e `ISSUE-24` (Gonçalo).
+6. **Mecanismos dos colegas:** o *kill switch* da `ISSUE-21`, o Beta da `ISSUE-22` e o A/B da `ISSUE-24` têm implementação própria, cada um no seu serviço. Não há dependência entre eles e esta *flag*.
 
 ---
 
@@ -83,12 +83,13 @@ flowchart LR
 
 | Etapa | Condição de Progressão (para a etapa seguinte) | Condição de Recuo Imediato (`enabled=false, pct=0`) |
 |---|---|---|
-| `0%` (base / *dark*) | `0` erros `5xx`/transporte, `p95 ≤ SLA` (`300 ms`, pressuposto da `#31`), `0` *mismatches* inclusão/exclusão | Qualquer falha de contrato ou erro `5xx`/transporte |
-| `10%` → `25%` → `50%` → `100%` | `0` *mismatches* entre `bucket < pct`, `X-Feature-Enabled`, `profileVersion` e `accountSummary`; `0` erros `5xx`/transporte; `p95 ≤ SLA`; monotonicidade preservada | Qualquer *mismatch* de audiência, erro `5xx`/transporte `> 0` ou `p95 > SLA` sustentado |
+| `0%` (base / *dark*) | `0` pedidos falhados (`4xx`, `5xx` ou transporte), `p95 ≤ SLA` (`300 ms`, pressuposto da `#31`), `0` *mismatches* nas 100 contas | Um pedido falhado, um *mismatch* ou `p95` da etapa `> SLA` |
+| `10%` → `25%` → `50%` → `100%` | O mesmo. Não há *mismatch* quando `bucket < pct`, `X-Feature-Enabled`, `profileVersion` e `accountSummary` concordam em todas as contas | O mesmo |
 
 **Quem decide é o orquestrador, durante a campanha**, a partir do que o `k6` vai escrevendo (`gradual_release_cohort.py check-stage`):
 
 - um pedido falhado (`4xx`, `5xx` ou transporte) pára a etapa em cerca de 3 s. Um `4xx` também conta, porque todas as contas da coorte são válidas;
+- a audiência e o conteúdo da resposta verificam-se uma vez por etapa, cerca de 1 s depois da mudança, nas 100 contas. O `k6` compara depois cada resposta com o contrato, mas só regista o resultado: não faz recuar ([secção 7.3](#73-limites-e-enviesamentos-das-medições));
 - o `p95` e a existência de tráfego avaliam-se no fim da etapa, com todos os pedidos dela: poucos segundos não chegam para julgar um percentil;
 - quando o *gate* falha, a flag passa a `enabled=false` / `0%`, a coorte inteira confirma que ninguém a vê e a campanha termina com erro (`exit 1`).
 
@@ -96,15 +97,14 @@ O modo `--test-rollback` prova esse caminho: na etapa `25%` o limite do `p95` pa
 
 ---
 
-## 5. Validação da Parte A (Automática e Reproduzível)
+## 5. Validação Automática e Reproduzível
 
 | Verificação | Comando | Resultado |
 |---|---|---|
-| **Java (`lms-authnusers`)**: unitários, integração, Pact consumer, JaCoCo, PITest, SpotBugs | `mvn -B clean verify` | **`BUILD SUCCESS`** — **58/58** testes OK (`FeatureFlagModelTest`: 24/24, `GradualReleaseFeatureFlagTest`: 5/5 incl. Prometheus, `/evaluate` *read-only* e duas réplicas a criar a flag ao mesmo tempo); **PITest 92% (73/79 mortos, 0 sobreviventes, 100% *test strength*)** com **`FeatureFlag` 18/18 (100%)** e **`RolloutBucket` 17/17 (100%)**; **SpotBugs `effort=Max`: 0 bugs / 0 erros** |
-| **Python (`campaigns/rollout-release/gradual/`)**: vetores SHA-256 cruzados com Java, `prepare`/`set-stage`/`verify-stage`/`analyze-stages`, ordenação numérica, janela vazia, *gate* da etapa em curso e zero segredos | `python3 -m unittest discover -s Projeto_2/campaigns/rollout-release/gradual -p "test_*.py" -v` | **5/5 OK**, incluindo falha detetada (`exit 1`) e `no_requests_in_window` |
-| **Regressão `ci/validation/`** | `python3 -m unittest discover -s Projeto_2/ci/validation -p "test_*.py" -v` | **18/18 OK** |
+| **Java (`lms-authnusers`)**: unitários, integração, Pact, JaCoCo, PITest, SpotBugs | `mvn -B clean verify`, no [`lms-authnusers-ci` #5](../pipelines/evidence/jenkins/lms-authnusers-ci-5/) do Jenkins do Daniel (`2027-01-01`, *commit* `9a8b65c`) | **`SUCCESS`** — **88 testes** sem falhas (86 + 2 de integração), dos quais `FeatureFlagModelTest` 24 e `GradualReleaseFeatureFlagTest` 5 (incl. Prometheus, `/evaluate` *read-only* e duas réplicas a criar a flag ao mesmo tempo); 12 interações Pact verificadas; **PITest 92% (73/79 mortos, 0 sobreviventes, 6 sem cobertura)**, com **`FeatureFlag` 18/18** e **`RolloutBucket` 17/17**; **SpotBugs `effort=Max`: 0 bugs** |
+| **Python (`campaigns/rollout-release/gradual/`)**: vetores SHA-256 cruzados com Java, `prepare`/`set-stage`/`verify-stage`/`analyze-stages`, ordenação numérica, janela vazia, *gate* da etapa em curso e zero segredos | `python3 -m unittest discover -s Projeto_2/campaigns/rollout-release/gradual -p "test_*.py" -v` | **5/5 OK** (`2027-01-02`), incluindo falha detetada (`exit 1`) e `no_requests_in_window` |
+| **Regressão `ci/validation/`** | `python3 -m unittest discover -s Projeto_2/ci/validation -p "test_*.py" -v` | **21/21 OK** (`2027-01-02`) |
 | **Orquestrador shell (`--dry-run --repetition 2 --test-rollback`)** | `bash -n ... && ./run-gradual-release.sh --dry-run --repetition 2 --test-rollback` | **OK** (`exit 0`, `_r2`, `total_duration=135s`, permissões `-rwxr-xr-x`) |
-| **Campanha curta em contentores locais** (1 réplica, etapas de 8 s, coorte de 20) | `run-gradual-release.sh --stage-seconds 8 --warmup-seconds 5 --cohort-size 20 --k6-cohort-size 5` | **PASS** nas 5 etapas: 551 pedidos medidos, 0 erros, `p95` 19,9 ms, 0 *mismatches*, 0 JWTs nos resultados. Só valida os scripts; não é resultado oficial |
 
 ---
 
@@ -112,7 +112,7 @@ O modo `--test-rollback` prova esse caminho: na etapa `25%` o limite do `p95` pa
 
 > **O resultado a citar é o da [campanha oficial](#64-campanha-oficial-v10-frozen)**, com a `v1.0-frozen`. As secções 6.1 a 6.3 são medições preliminares (`v0.10-pre-freeze`) e não se misturam com ela.
 
-**Condições:** Swarm local com **2 réplicas** de `lms-authnusers` atrás do Traefik, PostgreSQL e RabbitMQ; 10 pedidos/s contínuos a `GET /api/users/me`; coorte de 100 contas; etapas de 30 s; portátil com Windows 11, 8 CPUs e 20 GB, com o `k6` na mesma máquina. Código sobre o commit `fac533a`, com alterações ainda por commitar.
+**Condições:** Swarm local com **2 réplicas** de `lms-authnusers` atrás do Traefik, PostgreSQL e RabbitMQ; 10 pedidos/s contínuos a `GET /api/users/me`; coorte de 100 contas, das quais o `k6` usa as primeiras 20 (ver [6.4](#64-campanha-oficial-v10-frozen)); etapas de 30 s; portátil com Windows 11, 8 CPUs e 20 GB, com o `k6` na mesma máquina. Código sobre o commit `fac533a`, com alterações ainda por commitar.
 
 ### 6.1 Progressão `0% → 100%` (2 repetições)
 
@@ -150,7 +150,7 @@ A decisão é a do *gate* real, mas a causa é artificial: a funcionalidade não
 
 ### 6.3 Ensaio no Staging da `#43` (1 repetição)
 
-Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-29`): 4 microserviços e *gateway* com 2 réplicas cada, imagens do *commit* `c9cf746`, na mesma máquina. Réplicas verificadas uma a uma através do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh).
+Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-29`): 4 microserviços e *gateway* com 2 réplicas cada, imagens do *commit* `c9cf746`, com alterações ainda por commitar, na mesma máquina. Réplicas verificadas uma a uma através do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh).
 
 | Etapa | Pedidos | `p50` ms | `p95` ms | `p99` ms | Contas incluídas (de 100) | Veredicto |
 |---|---:|---:|---:|---:|---:|---|
@@ -168,7 +168,7 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 
 ### 6.4 Campanha oficial (`v1.0-frozen`)
 
-**Condições:** `2027-01-01`, no *stack* `lms-staging` completo (4 microserviços e *gateway* com 2 réplicas cada), *commit* `e947b3f` sem alterações por gravar. A carga, a coorte e as etapas são as das medições preliminares. Foram 3 progressões e 3 recuos, alternados.
+**Condições:** `2027-01-01`, no *stack* `lms-staging` completo (4 microserviços e *gateway* com 2 réplicas cada), *commit* `e947b3f` sem alterações por gravar. A carga, a coorte e as etapas são as das medições preliminares. O `k6` foi a versão `1.8.1` instalada na máquina, e não a `0.54.0` do protocolo ([desvios](../measurement/measurement-protocol.md#14-desvios-das-campanhas-oficiais)): as 6 execuções comparam-se entre si, mas não com as latências das outras campanhas. Foram 3 progressões e 3 recuos, alternados.
 
 **Resultado:** **0 erros em 9004 pedidos**, todos os segundos medidos com respostas válidas, 0 desvios de audiência e as 2 réplicas sempre ativas. O total é igual ao das preliminares porque o ritmo e a duração são os mesmos.
 
@@ -182,6 +182,18 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 | `50%` | 310 / 310 / 319 | 9,0 / 6,4 / 6,2 | 30,0 / 12,3 / 11,1 | 95,4 / 19,3 / 14,7 | 54 |
 | `100%` | 366 / 361 / 349 | 8,1 / 6,7 / 6,0 | 19,6 / 10,7 / 10,1 | 29,4 / 14,7 / 15,3 | 100 |
 | **Total da execução** | **1650 / 1651 / 1651** | 9,3 / 6,8 / 6,2 | **25,2 / 12,7 / 11,4** | 49,4 / 19,7 / 17,1 | |
+
+**Tráfego exposto em cada etapa.** A percentagem da *flag* aplica-se a contas, e não a pedidos. A audiência é verificada nas 100 contas, mas o tráfego contínuo vem só das primeiras 20, e nessas há mais contas com *bucket* baixo. Por isso, os pedidos com a funcionalidade ligada passam a percentagem da etapa:
+
+| Etapa | Contas incluídas (de 100) | Contas do `k6` incluídas (de 20) | Pedidos com a funcionalidade ligada (r1 / r2 / r3) |
+|---|---:|---:|---:|
+| `0%` | 0 | 0 | 0,6 / 0 / 0 % |
+| `10%` | 8 | 3 | 15,2 / 15,5 / 15,8 % |
+| `25%` | 26 | 8 | 40,3 / 40,0 / 42,2 % |
+| `50%` | 54 | 15 | 75,5 / 75,8 / 75,5 % |
+| `100%` | 100 | 20 | 100 / 100 / 100 % |
+
+Os 0,6 % são 2 pedidos dos últimos 0,6 s da etapa `0%`, quando a mudança para `10%` já estava a ser aplicada. A conclusão sobre a continuidade não muda, porque conta todos os pedidos. Muda a leitura de cada etapa: o tráfego exposto foi 15, 40 e 75 %, e não 10, 25 e 50 %.
 
 **Recuo automático aos `25%`** (provocado como em 6.2):
 
@@ -197,14 +209,15 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 - **Audiência repetível:** em todas as execuções entram 8, 26, 54 e 100 contas, as previstas pelo *bucket*, servidas pelas duas réplicas.
 - **Sem custo visível da funcionalidade:** `p95` com ela ligada e desligada de 23,6 e 26,4 ms (r1), 12,1 e 13,2 ms (r2) e 10,9 e 11,8 ms (r3).
 - **A latência desceu de execução para execução,** e não de etapa para etapa; os recuos, feitos pelo meio, seguem a mesma descida. A r1 começou cerca de 4 min depois de o ambiente ficar pronto, o que aponta para aquecimento do serviço, e não para a percentagem exposta. A causa não foi investigada. Mesmo o pior `p95` (30,0 ms) está muito abaixo do limite de 300 ms.
-- **Pedidos fora das etapas:** os totais incluem 42 a 50 pedidos por execução, quase todos dos segundos anteriores à etapa `0%`.
+- **Pedidos fora das etapas:** os totais incluem 37 a 50 pedidos por execução, registados antes do início da etapa `0%`.
 
 **Dados:** progressão [r1](../../../campaigns/rollout-release/gradual/results/20270101-195250_staging_gradual-release_r1/), [r2](../../../campaigns/rollout-release/gradual/results/20270101-200105_staging_gradual-release_r2/), [r3](../../../campaigns/rollout-release/gradual/results/20270101-200902_staging_gradual-release_r3/); recuo [r1](../../../campaigns/rollout-release/gradual/results/20270101-195721_staging_gradual-release-rollback_r1/), [r2](../../../campaigns/rollout-release/gradual/results/20270101-200519_staging_gradual-release-rollback_r2/), [r3](../../../campaigns/rollout-release/gradual/results/20270101-201315_staging_gradual-release-rollback_r3/).
 
 ### 6.5 O que estes resultados não provam
 
 - As 3 repetições oficiais correram no Staging local, na máquina que também gerava a carga: não se extrapolam para o servidor remoto (`#45`).
-- No recuo, a decisão é a do *gate* real, mas a causa é artificial: a funcionalidade não tinha nenhum defeito.
+- No recuo, a decisão é a do *gate* real, mas a causa é artificial: a funcionalidade não tinha nenhum defeito. Só se provocou o recuo por `p95`; o recuo por pedidos falhados está coberto pelos testes do *script*, e não por uma campanha.
+- O `lms-authnusers` mudou depois da campanha (`c12d535`, `#37`): deixou de ocupar uma ligação à BD durante o *login* e passou a carregar os papéis da conta junto com ela, o que também abrange o `GET /api/users/me`. Com esse código, os testes da *flag* passam ([secção 5](#5-validação-automática-e-reproduzível)) e os *builds* #3 e #4 do [Blue/Green](blue-green-rollout.md#54-builds-no-jenkins) serviram esse pedido com 0 erros, mas sem mudar a percentagem. As latências não foram medidas de novo.
 - Com 0 erros em 9004 pedidos, a taxa real pode ainda ir até cerca de 0,03 % (95 % de confiança).
 - 10 pedidos/s ficam longe da carga alvo do protocolo (40 pedidos/s). Provam continuidade, não capacidade.
 - O limite de 300 ms é um pressuposto do grupo (`#31`), sem resposta do PO.
@@ -228,12 +241,15 @@ Mesma carga, coorte e etapas, agora no *stack* `lms-staging` completo (`2026-12-
 
 - **Janela de *skew* entre réplicas:** durante a propagação da invalidação RabbitMQ, uma réplica pode servir `v1` e outra `v2` por alguns milissegundos (ou até `500 ms` se o broker estiver em baixo). **Mitigação:** `RolloutBucket` é idêntico em todas as réplicas e `accountSummary` é aditivo (`v1` e `v2` são ambos válidos para o cliente).
 - **Incompatibilidade de dados no recuo:** um recuo instantâneo só é seguro quando a funcionalidade é *stateless* ou *backward-compatible* em esquema/dados. Em funcionalidades que gravam novos estados na BD, seria obrigatório adotar *expand-and-contract*.
+- **Falha do próprio recuo:** se o `PUT` que muda a percentagem falhar (por exemplo, com o *gateway* ou a BD em baixo) ou se o orquestrador for interrompido, o *script* termina sem recuar e a *flag* fica na última percentagem gravada. Hoje é preciso repetir o `PUT` à mão com `enabled=false`. **Melhoria proposta:** tentar o recuo à saída do *script*, com repetições, e alertar se não for confirmado.
 - **Dívida técnica de flags (*feature flag debt*):** flags permanentes acumulam ramificações mortas e aumentam a complexidade de teste. **Melhoria proposta:** definir uma data de expiração por flag e remover o ramo `v1` (e o registo da flag) após estabilização em `100%`.
 - **Resiliência da gestão de flags:** se o endpoint administrativo (`/api/admin/feature-flags`) ficar exposto indevidamente, qualquer utilizador poderia ativar funcionalidades em *dark launch*. **Mitigação:** RBAC estrito (`ROLE_ADMIN`/`ROLE_LIBRARIAN`), validação `@Min(0) @Max(100)` e auditoria estruturada de quem alterou e porquê.
 
 ### 7.3 Limites e enviesamentos das medições
 
 - **Coorte sintética vs. tráfego real:** 100 utilizadores criados sinteticamente validam o mecanismo de *bucketing* e consistência multi-réplica, mas não refletem distribuição real de papéis, horários ou padrões de acesso. Além disso, em `N = 100` é normal haver pequenos desvios de amostragem (ex.: `20%` ou `28%` incluídos na etapa alvo de `25%`), razão pela qual o *gate* verifica o **conjunto esperado exato** (`bucket < pct`) e reporta ambos os valores.
+- **Poucas contas no tráfego contínuo:** o `k6` usa 20 das 100 contas, e a exposição real ficou acima da nominal (15, 40 e 75 %, [secção 6.4](#64-campanha-oficial-v10-frozen)). Quem decidisse pela percentagem da etapa estaria a subestimar os pedidos afetados por um defeito. **Melhoria proposta:** usar a coorte inteira no `k6`, o que muda o que se mede e exige uma versão nova do protocolo e a repetição da campanha.
+- **Contrato verificado, mas sem decidir:** depois da verificação inicial de cada etapa, um erro de conteúdo com resposta `200` ficaria registado em `feature_contract_errors` sem provocar recuo. Foram 0 nas 6 execuções oficiais. **Melhoria proposta:** incluir esse contador no *gate*.
 - **Hardware partilhado:** correr `k6`, Traefik, réplicas, PostgreSQL e RabbitMQ no mesmo host introduz contenção de CPU/I/O que afeta `p95`/`p99` (mitigado por *warm-up* separado de `30 s`, malha aberta `constant-arrival-rate` e registo de hardware em `run-meta.json`).
 - **Granularidade de telemetria (`1 s`):** `docker stats` e *probes* HTTP podem não capturar micro-picos sub-segundo; a disponibilidade `M4` baseia-se primariamente em **todos** os pedidos emitidos pelo `k6` (`k6-timeseries.csv`).
 - **Latência extra do `GET /api/users/me`:** a chamada `v2` serializa poucos bytes extra (`accountSummary`) e consulta `T_FEATURE_FLAG` em cache local (`500 ms`), e nas medições não se viu custo (secções 6.1 e 6.4). Falta confirmar com a carga alvo.

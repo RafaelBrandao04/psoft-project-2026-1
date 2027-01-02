@@ -4,7 +4,7 @@
 > **Responsável (Individual):** Daniel Silva (`1231046`)  
 > **Critérios ODSOFT:** `4.4` (*Release Gradual* — **13,5%** global, avaliação individual) e `4.1` (*Exposição gradual sem interrupção observável* — **9,0%** global, evidência principal)  
 > **Serviço-alvo:** [`lms-authnusers`](../../../services/lms-authnusers/) (`enhanced-account-profile` em `GET /api/users/me`)  
-> **Data de atualização:** `2027-01-01`  
+> **Data de atualização:** `2027-01-02`  
 > **Progresso atual:** ✅ **Concluída (100%)** — campanha oficial no Staging, com 3 progressões e 3 recuos automáticos: 0 erros em 9004 pedidos e 0 desvios de audiência ([`gradual-release.md`, secção 6.4](../../ODSOFT/rollout-release/gradual-release.md#64-campanha-oficial-v10-frozen)). Pronta a fechar.
 
 ---
@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Tudo o que foi feito (Parte A)
+## 2. Tudo o que foi feito
 
 ### Ficheiros criados / atualizados
 
@@ -33,9 +33,9 @@
 | [`infra/gateway/dynamic/routes.yml`](../../../infra/gateway/dynamic/routes.yml) | Adicionado `PathPrefix('/api/admin/feature-flags')` à rota de `lms-authnusers` no Traefik. |
 | [`FeatureFlagModelTest.java`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/featureflags/model/FeatureFlagModelTest.java) & [`GradualReleaseFeatureFlagTest.java`](../../../services/lms-authnusers/src/test/java/pt/psoft/g1/psoftg1/GradualReleaseFeatureFlagTest.java) | 24 testes unitários de domínio (vetores SHA-256 cruzados com Python, fronteiras, monotonicidade, *kill switch*) + testes Spring Boot (RBAC, coorte 20 utilizadores, `0% → 100%`, *kill switch*, recuo `0%`, simulação multi-réplica via BD + invalidação, Prometheus). |
 | [`campaigns/rollout-release/gradual/`](../../../campaigns/rollout-release/gradual/README.md) | Campanha completa `C-ROLLOUT-REL`: `gradual_release_cohort.py` (CLI *stdlib* com zero segredos), `test_gradual_release_cohort.py` (5/5 OK), `gradual-release.js` (`k6` em malha aberta `constant-arrival-rate`) e `run-gradual-release.sh` (com `--repetition`, `--setup-grace-seconds`, `--dry-run` e `--test-rollback`). |
-| [`docs/ODSOFT/rollout-release/gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md) | Documentação Nível 5 com separação *Deployment* vs. *Release*, arquitetura multi-réplica, *gates*, comparação Beta/A-B, riscos e limites/enviesamentos das métricas. |
+| [`docs/ODSOFT/rollout-release/gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md) | Documentação com separação *Deployment* vs. *Release*, arquitetura multi-réplica, *gates*, comparação Beta/A-B, riscos e limites/enviesamentos das métricas. |
 
-### Problemas identificados e corrigidos na revisão da Parte A
+### Problemas identificados e corrigidos na revisão
 
 1. **Publicação pré-commit em `FeatureFlagService.updateFlag()`:** a cache local, o *gauge* Prometheus e o broadcast RabbitMQ *fanout* disparavam antes do commit na BD. Com ≥2 réplicas sob `READ COMMITTED`, outra réplica podia recarregar a linha antiga pré-commit e cacheá-la por `500 ms` (ou receber invalidação fantasma em *rollback*). Corrigido com `TransactionSynchronization.afterCommit()` (`afterCommitOrNow`).
 2. **Endpoint diagnóstico `/evaluate` poluía métricas e aceitava flags inexistentes:** `FeatureFlagAdminApi.evaluate()` chamava `evaluate()`, incrementando `feature_flag_evaluations_total` e devolvendo `200` para chaves inexistentes. Criado `previewEvaluation()` estritamente *read-only* (`404` se inexistente, sem alterar métricas) e validado em `GradualReleaseFeatureFlagTest`.
@@ -52,20 +52,19 @@
 11. **O *gate* não decidia durante a campanha:** o orquestrador só verificava a audiência entre etapas; os erros e o `p95` eram avaliados no fim, com tudo já exposto. Agora `check-stage` avalia a etapa em curso e recua sozinho; `--test-rollback` passa por essa mesma decisão, em vez de a simular.
 12. **`4xx` contados como disponibilidade:** um `404` do *gateway* sem réplicas não fazia falhar o *gate*. Passou a contar como pedido falhado.
 
-### Validação técnica efetuada (`2026-12-28`)
+### Validação técnica efetuada
 
-- **Java (`lms-authnusers`, `mvn -B clean verify`):** **`BUILD SUCCESS`** — **58/58** testes OK (incl. `FeatureFlagModelTest` 24/24, `GradualReleaseFeatureFlagTest` 5/5 com Prometheus, criação simultânea da flag e validação *read-only* de `/evaluate`, contratos Pact *consumer* intactos); **PITest 92% (73/79 mortos, 0 sobreviventes, 100% *test strength*)** — `FeatureFlag` **18/18 (100%)** e `RolloutBucket` **17/17 (100%)**; **SpotBugs (`effort=Max`): 0 bugs / 0 erros**.
+- **Java (`lms-authnusers`, `mvn -B clean verify`):** [`lms-authnusers-ci` #5](../../ODSOFT/pipelines/evidence/jenkins/lms-authnusers-ci-5/) do Jenkins do Daniel (`2027-01-01`, *commit* `9a8b65c`) — **88 testes** sem falhas (incl. `FeatureFlagModelTest` 24 e `GradualReleaseFeatureFlagTest` 5), 12 interações Pact verificadas; **PITest 92% (73/79 mortos, 0 sobreviventes, 6 sem cobertura)** — `FeatureFlag` **18/18** e `RolloutBucket` **17/17**; **SpotBugs (`effort=Max`): 0 bugs**.
 - **Python (`campaigns/rollout-release/gradual/`):** **5/5 OK**, incluindo vetores SHA-256 idênticos a Java, deteção de *mismatch* (`exit 1`), ordenação numérica, falha de janela vazia e validação de zero segredos em relatórios.
-- **Regressão `ci/validation/`:** **18/18 OK**.
+- **Regressão `ci/validation/`:** **21/21 OK**.
 - **Bash (`run-gradual-release.sh --dry-run --repetition 2 --test-rollback`):** `exit 0` (`_r2`, `total_duration=135s`), scripts executáveis (`-rwxr-xr-x`).
-- **Campanha curta em contentores locais (1 réplica, só para validar os scripts):** **PASS** nas 5 etapas, 551 pedidos medidos, 0 erros, 0 *mismatches* e 0 JWTs nos resultados.
 - **Campanha preliminar em Swarm local (2 réplicas, 10 pedidos/s, protocolo `v0.10-pre-freeze`):** 2 progressões completas `0% → 100%` e 2 recuos automáticos aos `25%`. **6002 pedidos, 0 erros, 0 desvios de audiência**, `p95` total entre 13,7 e 24,2 ms, funcionalidade desligada até 1,3 s depois da decisão. Detalhe e limites na secção 6 de [`gradual-release.md`](../../ODSOFT/rollout-release/gradual-release.md).
 - **Ensaio no Staging da `#43` (`2026-12-29`, stack completo com 2 réplicas por serviço):** 1 progressão e 1 recuo automático, **3002 pedidos, 0 erros, 0 desvios**, `p95` total 32,4 e 20,2 ms, funcionalidade desligada 1,2 s depois da decisão.
-- **Campanha oficial no Staging (`2027-01-01`, `v1.0-frozen`):** 3 progressões e 3 recuos, **9004 pedidos, 0 erros, 0 desvios**, `p95` total entre 10,3 e 25,2 ms, funcionalidade desligada 0,6 a 0,8 s depois da decisão.
+- **Campanha oficial no Staging (`2027-01-01`, `v1.0-frozen`):** 3 progressões e 3 recuos, **9004 pedidos, 0 erros, 0 desvios**, `p95` total entre 10,3 e 25,2 ms, funcionalidade desligada 0,6 a 0,8 s depois da decisão. O `k6` usou 20 das 100 contas: nas etapas `10%`, `25%` e `50%`, o tráfego exposto foi cerca de 15, 40 e 75 %.
 
 ---
 
-## 3. Alinhamento com as rubricas ODSOFT `4.1` e `4.4` (Nível 5: 18–20)
+## 3. Alinhamento com os critérios ODSOFT `4.1` e `4.4`
 
 | Requisito da rubrica | Estado | Evidência / Bloqueio |
 |---|---|---|
@@ -77,7 +76,7 @@
 
 ---
 
-## 4. Dependências da Parte B (todas resolvidas)
+## 4. Dependências da campanha oficial (todas resolvidas)
 
 | # | Issue bloqueante | Responsável | O que falta |
 |---:|---|---|---|
