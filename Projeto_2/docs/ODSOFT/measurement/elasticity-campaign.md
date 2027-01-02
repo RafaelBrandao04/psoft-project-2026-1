@@ -127,6 +127,6 @@ As conclusões são as mesmas. O que a oficial corrige é a ideia de que os temp
 |---|---|---|---|
 | 1 | Limitar os *logins* em espera e baixar o *timeout* do HikariCP (30 s) | Recusa rápida em vez de uma fila que gasta memória e derruba réplicas | `lms-authnusers`, por fazer. Desde `2027-01-01` o *login* já não ocupa a ligação à BD durante o bcrypt (`#37`), por medir |
 | 2 | Contar o `cooldown` da descida a partir da decisão | Descida em cerca de 47 a 90 s, dentro do objetivo | **Feito** na política `1.0` (`#57`), por medir |
-| 3 | Não escalar com o *host* acima de um limite de CPU | Evita o agravamento medido | **Feito** na política `1.0` (`#57`), e a rever: com a escala feita antes do pico, [4 réplicas serviram muito melhor](scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou) |
+| 3 | Não escalar com o *host* acima de um limite de CPU | Evita o agravamento medido | **Feito** na política `1.0` (`#57`), por medir no laço. A `1.1` aplica-o só ao laço: com a escala feita antes do pico, [4 réplicas serviram muito melhor](scaling-scripts.md#43-a-regra-da-cpu-do-host-falhou) |
 | 4 | Passo de 1 réplica | Metade do CPU gasto em arranques simultâneos | `--step 1`, a ensaiar |
 | 5 | Repetir com folga de CPU e o k6 noutra máquina | Medir o ganho das 4 réplicas, e não só o custo | `#45` |

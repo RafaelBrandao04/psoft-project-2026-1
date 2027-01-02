@@ -133,17 +133,17 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [x] Implementar domínios de suporte a RF1 (já validado ponta-a-ponta com `lms-books`), RF2 (`PENDING_CLOSURE`/`CLOSED`) e RF3 (`lendingBlocks` por `sagaId`), mais criação/alteração de conta (`TM-06`).
 - [x] Implementar **Transactional Outbox** (`SKIP LOCKED`), **consumidores idempotentes**, **UUIDs no backend**, **Actuator** e `Jenkinsfile` / SpotBugs / PITest (83%, 97% *test strength*, 0 SpotBugs).
 
-#### Passo 4: Revisões Obrigatórias da Onda 1 (`ISSUE-01` e `ISSUE-02`) — 👀 Revisão do Daniel
-- [ ] **Verificar `ISSUE-01` (`#30`, Lead: Rafael) — já na `main` (`f795abf`, `a9c7726`), sem PR, por isso é verificação pós-merge:**
+#### Passo 4: Revisões Obrigatórias da Onda 1 (`ISSUE-01` e `ISSUE-02`) — 👀 Revisão do Daniel — ✅ feitas
+- [x] **Verificar `ISSUE-01` (`#30`, Lead: Rafael) — já na `main` (`f795abf`, `a9c7726`), sem PR, por isso é verificação pós-merge:**
   - [x] Confirmar no código a correção de `build.context`, `lms-books/Dockerfile`, `DockerfileWithPackaging`, `traefik.yml` (incluindo `- mode: host`), imagens sem `:latest`/`openjdk:21-jdk-slim` e volume Postgres coerente *(verificado a 21/12)*.
-  - [ ] Localmente (Git Bash + Docker Desktop + `JAVA_HOME` no JDK 21), a partir de `Projeto_2/`: `./infra/dev-up.sh` e confirmar os 3 contentores a responder (`8084`, `8087`, `8088`) + RabbitMQ em `http://localhost:15672`.
-  - [ ] `./mvnw clean verify` em `services/lms-books` e `services/lms-authnusers`.
-  - [ ] Subir `infra/PactDockerCompose.yml` e abrir o Pact Broker em `http://localhost:9292`.
-  - [ ] Arrancar a baseline `Projeto_1/` (está marcada como feita no [planeamento.md](planeamento.md), mas sem commits que o evidenciem).
-  - [ ] Comentar na `#30` os pontos ainda em aberto (Secção 0): `postgres` `replicas: 2` no Swarm e Traefik em Swarm por validar — e combinar quem fica com cada um.
-- [ ] **Rever `ISSUE-02` (`#31`, Lead: Gonçalo):**
-  - [ ] Validar os cenários de qualidade de `ASR-AVAIL` e `ASR-COMPAT` (Estímulo, Fonte, Ambiente, Artefacto, Resposta, Medida de Resposta) e os pressupostos numéricos (`Y`, SLA p95, taxa de erro, falhas controladas).
-  - [ ] Confirmar documentação das 2 ambiguidades (*Student B = Daniel RF2*; *Serviço A vs. B*), definição do **serviço/feature-alvo para Release Gradual (`ISSUE-23`)**, definição **Swarm local vs. servidor remoto (`ISSUE-16`)** e atualização de `ODSOFT 4.1` nas issues `#48`/`#52`.
+  - [x] Localmente (Git Bash + Docker Desktop + `JAVA_HOME` no JDK 21), a partir de `Projeto_2/`: `./infra/dev-up.sh` e confirmar os 3 contentores a responder (`8084`, `8087`, `8088`) + RabbitMQ em `http://localhost:15672`.
+  - [x] `./mvnw clean verify` em `services/lms-books` e `services/lms-authnusers`.
+  - [x] Subir `infra/PactDockerCompose.yml` e abrir o Pact Broker em `http://localhost:9292`.
+  - [x] Arrancar a baseline `Projeto_1/`. *(Medida depois nas execuções `p1-*` de [`campaigns/load/results/`](../../campaigns/load/results/).)*
+  - [x] Fechar os pontos em aberto da Secção 0, sem ser preciso comentar na `#30`: os ambientes da `#43` têm uma só BD por serviço e o Traefik validado em Swarm; o `docker-compose-swarm.yml` antigo, com `postgres` a `replicas: 2`, não é usado.
+- [x] **Rever `ISSUE-02` (`#31`, Lead: Gonçalo):**
+  - [x] Validar os cenários de qualidade de `ASR-AVAIL` e `ASR-COMPAT` (Estímulo, Fonte, Ambiente, Artefacto, Resposta, Medida de Resposta) e os pressupostos numéricos (`Y`, SLA p95, taxa de erro, falhas controladas).
+  - [x] Confirmar documentação das 2 ambiguidades (*Student B = Daniel RF2*; *Serviço A vs. B*), definição do **serviço/feature-alvo para Release Gradual (`ISSUE-23`)**, definição **Swarm local vs. servidor remoto (`ISSUE-16`)** e atualização de `ODSOFT 4.1` nas issues `#48`/`#52`.
 - **Pós-revisão imediata:** fechar os valores finais em `ISSUE-04` e no documento de protocolo da `ISSUE-18`. *(Feito.)*
 
 ---
@@ -246,15 +246,15 @@ Mesmo sem ser Lead, há **4 integrações diretas em código** onde os colegas p
 - [x] **Bloco 3 — Comparação P1 vs. P2 ARQSOFT (`2.4`)** *(após `ISSUE-06`, `08`, `10`)*: medir microserviços P2 (**1 instância vs. 2+ instâncias**) em condições comparáveis à baseline P1 do Bloco 1.
 - [x] Produzir **interpretação arquitetural** (`ARQSOFT`: gargalos, trade-offs, impacto de CQRS/mensageria) e **interpretação operacional** (`ODSOFT`: variabilidade, repetibilidade, comparação entre configurações, limites) *(o Rafael reviu o `TM-01` e o `TM-02`; a leitura do Gonçalo faz parte da `#58`)*. *(Nota C1: regressão ou ganho <25% é totalmente admissível para Nível 5 se rigorosamente medido e explicado.)*
 
-#### Passo 14: Executar `ISSUE-28` (`#57`) — Scripts de Escalabilidade `[ODSOFT]` + Revisões de `ISSUE-26` e `ISSUE-27` — ✅ feita
-- **Critérios:** `ODSOFT 3.5` (6%). *(Interface e scripts prontos para `ISSUE-26` do Gonçalo!)*
-- [x] Definir regras/limiares objetivos de scale-up e scale-down diretamente ligados aos números medidos em `ISSUE-25`. *(Política `1.0` em [`infra/scaling/policy.json`](../../infra/scaling/policy.json).)*
+#### Passo 14: Executar `ISSUE-28` (`#57`) — Scripts de Escalabilidade `[ODSOFT]` + Revisões de `ISSUE-26` e `ISSUE-27` — ✅ `#57` e revisões feitas
+- **Critérios:** `ODSOFT 3.5` (6%). *(Scripts usados na campanha da `ISSUE-26`.)*
+- [x] Definir regras/limiares objetivos de scale-up e scale-down diretamente ligados aos números medidos em `ISSUE-25`. *(Política `1.1` em [`infra/scaling/policy.json`](../../infra/scaling/policy.json).)*
 - [x] Criar scripts versionados em `Projeto_2/infra/scaling/` que ajustam réplicas no Docker Swarm (subida e descida), registam contagem antes/depois e validam estado saudável (`evaluate-scaling.py`, `scale-service.sh`, `autoscale-loop.sh`, testes unitários e `campaigns/scaling/run-scaling-campaign.sh`).
 - [x] **Executar nova medição de carga após o scaling** para validar o efeito. *([Campanha oficial](../ODSOFT/measurement/scaling-scripts.md#42-execuções-oficiais-v10-frozen-n--3-2027-01-01), `n = 3`.)*
 - [x] Analisar limites, efeitos adversos (ex.: saturação da BD/broker), custos e melhorias: [scaling-scripts.md](../ODSOFT/measurement/scaling-scripts.md).
-- [ ] **Revisões finais de campanhas dos colegas (👀 Revisão do Daniel):**
-  - [ ] **Rever `ISSUE-26` (`#55`, Lead: Gonçalo — Elasticidade):** validar aderência ao protocolo `18`, utilização dos scripts `28`, série temporal completa (scale-up, scale-down e libertação de recursos) e interpretações.
-  - [ ] **Rever `ISSUE-27` (`#56`, Lead: Rafael — Disponibilidade/Falhas):** validar aderência ao protocolo `18`, cenários de falha parcial/Outbox/rollback (incluindo `lms-readers`/`authnusers`) e interpretações.
+- [x] **Revisões finais de campanhas dos colegas (👀 Revisão do Daniel):**
+  - [x] **Rever `ISSUE-26` (`#55`, Lead: Gonçalo — Elasticidade):** validar aderência ao protocolo `18`, utilização dos scripts `28`, série temporal completa (scale-up, scale-down e libertação de recursos) e interpretações.
+  - [x] **Rever `ISSUE-27` (`#56`, Lead: Rafael — Disponibilidade/Falhas):** validar aderência ao protocolo `18`, cenários de falha parcial/Outbox/rollback (incluindo `lms-readers`/`authnusers`) e interpretações.
 
 ---
 

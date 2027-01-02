@@ -1,9 +1,9 @@
 {
-  "policy_version": "1.0",
+  "policy_version": "1.1",
   "protocol_version": "v1.0-frozen",
   "author": "Daniel Silva (1231046)",
   "issue": "ISSUE-28 (#57)",
-  "derived_from": "C-LOAD-STG (#54): gargalo e limiares de p95 e CPU; C-ELAST (#55): CPU do host, limite global e contagem do cooldown",
+  "derived_from": "C-LOAD-STG (#54): gargalo e limiares de p95 e CPU; C-ELAST (#55): CPU do host, limite global e contagem do cooldown; C-SCALE (#57): a CPU do host só trava o laço automático",
   "scalable_services": [
     "books-query",
     "books-command",
@@ -58,6 +58,7 @@
       "default_target_service": "authnusers"
     }
   },
+  "max_sample_age_s": 30,
   "rules": {
     "scale_up": {
       "logic": "OR",
@@ -69,7 +70,8 @@
       "cpu_avg_pct_gt": 70.0,
       "error_rate_pct_gt": 1.0,
       "dropped_iterations_gt": 0,
-      "host_cpu_avg_pct_max": 75.0
+      "host_cpu_avg_pct_max": 75.0,
+      "host_cpu_modes": ["metrics_csv"]
     },
     "scale_down": {
       "logic": "AND",

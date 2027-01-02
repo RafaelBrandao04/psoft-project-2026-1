@@ -7,6 +7,7 @@ Não requer Docker, Swarm nem `k6`.
 
 from __future__ import annotations
 
+import copy
 import importlib.util
 import json
 import os
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -90,7 +92,13 @@ def _write_run_dir(
     return rdir
 
 
-def _write_metrics_csv(path: Path, rows: list[tuple[float, str, str, str, str, str]]) -> None:
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _write_metrics_csv(
+    path: Path, rows: list[tuple[float, str, str, str, str, str]], when: str = "2026-12-29T10:00:00Z"
+) -> None:
     header = (
         "timestamp_utc,elapsed_s,source,service_or_container,"
         "replicas_running,replicas_desired,cpu_pct,mem_used_mib,mem_limit_mib,"
@@ -99,7 +107,7 @@ def _write_metrics_csv(path: Path, rows: list[tuple[float, str, str, str, str, s
     lines = [header]
     for elapsed, source, name, r_run, r_des, cpu in rows:
         lines.append(
-            f"2026-12-29T10:00:00Z,{elapsed},{source},{name},{r_run},{r_des},{cpu},300,640,46.8,1,1,,,\n"
+            f"{when},{elapsed},{source},{name},{r_run},{r_des},{cpu},300,640,46.8,1,1,,,\n"
         )
     path.write_text("".join(lines), encoding="utf-8")
 
@@ -276,9 +284,11 @@ class EvaluatorTests(unittest.TestCase):
                     dec = self.ev.evaluate_decision(self.policy, "staging", "authnusers", run_dirs=[d])
                     self.assertEqual((dec["action"], dec["target_replicas"], dec["blocked_by"]), (action, target, blocked_by))
 
-    def test_scale_up_needs_free_host_cpu_in_run_dirs(self) -> None:
+    def test_planned_scale_up_only_warns_about_a_full_host(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+
+            policy = copy.deepcopy(self.policy)
 
             def decide(name: str, host: float | None, **kwargs: Any) -> dict[str, Any]:
                 run = {"p95": 420.0, "cpus": {"authnusers": 90.0}, "replicas": {"authnusers": 2}, **kwargs}
@@ -287,25 +297,63 @@ class EvaluatorTests(unittest.TestCase):
                 _write_metrics_csv(d / "container-metrics.csv", [(0.0, "swarm_service", "lms-staging_authnusers", "2", "2", "")])
                 if host is not None:
                     _write_host_cpu(d / "host-cpu.csv", [("09:59:00", 5.0), ("10:00:00", host)])
-                return self.ev.evaluate_decision(self.policy, "staging", "authnusers", run_dirs=[d])
+                return self.ev.evaluate_decision(policy, "staging", "authnusers", run_dirs=[d])
 
             full = decide("full", 82.0)
-            self.assertEqual((full["action"], full["candidate_action"], full["blocked_by"]), ("hold", "scale_up", "host_cpu"))
-            self.assertEqual(full["target_replicas"], 2)
+            self.assertEqual((full["action"], full["target_replicas"], full["blocked_by"]), ("scale_up", 4, None))
             self.assertEqual(full["observed_metrics"]["host_cpu_avg_pct"], 82.0)
+            self.assertTrue(any("82.00%" in w for w in full["warnings"]))
             self.assertIn("82.00%", self.ev.render_markdown(full))
 
             free = decide("free", 60.0)
             self.assertEqual((free["action"], free["target_replicas"], free["warnings"]), ("scale_up", 4, []))
 
-            # Sem registo da CPU do host decide como antes, mas avisa
+            # Neste modo a CPU do host não decide nada: não ter o registo não merece aviso
             unknown = decide("unknown", None)
-            self.assertEqual(unknown["action"], "scale_up")
-            self.assertTrue(any("host-cpu.csv" in w for w in unknown["warnings"]))
+            self.assertEqual((unknown["action"], unknown["warnings"]), ("scale_up", []))
 
             # O host cheio só impede subir
             idle = decide("idle", 95.0, p95=90.0, cpus={"authnusers": 10.0}, replicas={"authnusers": 4})
             self.assertEqual((idle["action"], idle["target_replicas"]), ("scale_down", 2))
+
+            # Uma política sem host_cpu_modes (a 1.0) recusa nos dois modos, como na campanha oficial
+            policy["rules"]["scale_up"].pop("host_cpu_modes")
+            old = decide("full-1.0", 82.0)
+            self.assertEqual((old["action"], old["candidate_action"], old["blocked_by"]), ("hold", "scale_up", "host_cpu"))
+            self.assertTrue(decide("unknown-1.0", None)["warnings"])
+
+    def test_policy_on_the_official_campaign_data(self) -> None:
+        campaigns = PROJETO2_DIR / "campaigns"
+        for folder, expected in (
+            (campaigns / "load" / "results" / "20261230-234758_staging-peak_r", ("hold", 2)),
+            (campaigns / "scaling" / "results" / "20270101-182453_c-scale_staging" / "baseline-2r_r", ("scale_up", 4)),
+        ):
+            with self.subTest(runs=folder.name):
+                runs = [folder.with_name(f"{folder.name}{r}") for r in (1, 2, 3)]
+                dec = self.ev.evaluate_decision(self.policy, "staging", run_dirs=runs)
+                self.assertEqual((dec["service"], dec["action"], dec["target_replicas"]), ("authnusers", *expected))
+
+    def test_loop_does_not_decide_on_stale_metrics(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "container-metrics.csv"
+            _write_metrics_csv(csv_path, [
+                (100.0, "docker_stats", "lms-staging_authnusers.1.aaa", "1", "1", "90.0"),
+                (100.0, "swarm_service", "lms-staging_authnusers", "2", "2", ""),
+            ])
+            last = datetime(2026, 12, 29, 10, 0, 0, tzinfo=timezone.utc).timestamp()
+
+            def decide(now: float | None) -> dict[str, Any]:
+                return self.ev.evaluate_decision(self.policy, "staging", "authnusers", metrics_csv=csv_path, now_epoch=now)
+
+            limit = float(self.policy["max_sample_age_s"])
+            self.assertEqual(decide(last + limit)["action"], "scale_up")
+            stale = decide(last + limit + 1)
+            # Nem a ação nem a candidata: a amostra não pode contar para as amostras seguidas do laço
+            self.assertEqual((stale["action"], stale["candidate_action"], stale["blocked_by"]), ("hold", "hold", "stale_metrics"))
+            self.assertEqual(stale["target_replicas"], 2)
+            self.assertTrue(stale["warnings"])
+            # Sem hora atual é a análise de um CSV arquivado
+            self.assertEqual(decide(None)["action"], "scale_up")
 
     def test_scale_up_needs_free_host_cpu_in_rolling_window(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -480,7 +528,7 @@ class ShellScriptTests(unittest.TestCase):
             _write_metrics_csv(csv_path, [
                 (10.0, "docker_stats", "lms-staging_books-query.1.aaa", "1", "1", "85.0"),
                 (20.0, "swarm_service", "lms-staging_books-query", "2", "2", ""),
-            ])
+            ], _utc_now())
             res_loop_csv = subprocess.run(
                 [BASH, str(LOOP_SH), "--env", "staging", "--service", "books-query", "--metrics-csv", str(csv_path), "--dry-run"],
                 capture_output=True, text=True, check=False,
@@ -514,6 +562,7 @@ class ShellScriptTests(unittest.TestCase):
             shutil.copy(LOOP_SH, root / "autoscale-loop.sh")
             shutil.copy(EVALUATOR_PATH, root / "evaluate-scaling.py")
             policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+            policy["max_sample_age_s"] = 600  # os CSV são escritos uma só vez, no início
             policy["rules"]["scale_up"].update(cooldown_s=1)
             policy["rules"]["scale_down"].update(cooldown_s=down_cooldown_s, consecutive_breaches=2)
             (root / "policy.json").write_text(json.dumps(policy), encoding="utf-8")
@@ -522,7 +571,7 @@ class ShellScriptTests(unittest.TestCase):
                 _write_metrics_csv(root / name, [
                     (10.0, "docker_stats", "lms-staging_books-query.1.aaa", "1", "1", cpu),
                     (10.0, "swarm_service", "lms-staging_books-query", replicas, replicas, ""),
-                ])
+                ], _utc_now())
 
             metrics("metrics.csv", "85.0", "2")
             metrics("idle.csv", "10.0", "4")
@@ -564,6 +613,45 @@ class ShellScriptTests(unittest.TestCase):
         decisions, calls = self._run_loop(down_cooldown_s=5, scale_up_takes_s=6)
         self.assertEqual([d["action"] for d in decisions], ["scale_up"] * 2 + ["scale_down"] * 2)
         self.assertEqual(len(calls), 2)
+
+    def test_autoscale_loop_survives_a_failed_scale(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copy(LOOP_SH, root / "autoscale-loop.sh")
+            shutil.copy(EVALUATOR_PATH, root / "evaluate-scaling.py")
+            policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+            policy["max_sample_age_s"] = 600
+            policy["rules"]["scale_up"].update(cooldown_s=2)
+            (root / "policy.json").write_text(json.dumps(policy), encoding="utf-8")
+            _write_metrics_csv(root / "metrics.csv", [
+                (10.0, "docker_stats", "lms-staging_books-query.1.aaa", "1", "1", "85.0"),
+                (10.0, "swarm_service", "lms-staging_books-query", "2", "2", ""),
+            ], _utc_now())
+            # A 1.ª escala falha; a 2.ª passa e manda parar
+            stub = root / "scale-service.sh"
+            stub.write_bytes(
+                b"#!/usr/bin/env bash\n"
+                b'cd "$(dirname "$0")"\n'
+                b'echo "$*" >> calls.txt\n'
+                b'if [[ "$(wc -l < calls.txt)" -eq 1 ]]; then exit 3; fi\n'
+                b"touch stop\n"
+            )
+            stub.chmod(0o755)
+            res = subprocess.run(
+                [
+                    BASH, (root / "autoscale-loop.sh").as_posix(), "--service", "books-query",
+                    "--policy", (root / "policy.json").as_posix(), "--metrics-csv", (root / "metrics.csv").as_posix(),
+                    "--interval", "0", "--duration", "60", "--stop-file", (root / "stop").as_posix(),
+                    "--log-dir", (root / "log").as_posix(),
+                ],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+            self.assertEqual(len((root / "calls.txt").read_text(encoding="utf-8").splitlines()), 2, res.stderr)
+            self.assertIn("exit=3", res.stderr)
+            self.assertEqual(res.returncode, 1, "A falha tem de chegar a quem lançou o laço")
+            # Entre as duas há cooldown: o pedido falhado não se repete logo a seguir
+            log = (root / "log" / "autoscale-decisions.jsonl").read_text(encoding="utf-8")
+            self.assertTrue(any(json.loads(line)["cooldown_active"] for line in log.splitlines()))
 
     def test_scale_service_enforces_global_limit_with_swarm_replicas(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

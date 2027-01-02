@@ -145,7 +145,7 @@ SCALED_UP_PENDING_RESTORE=false
 HOST_PID=""
 HOST_STOP_FILE=""
 
-# CPU total da máquina durante cada medição: a política só deixa subir com folga no host
+# CPU total da máquina durante cada medição: fica na decisão, que avisa se o host não tiver folga
 start_host_cpu() {
   HOST_STOP_FILE="$1/.stop-host-cpu"
   rm -f "$HOST_STOP_FILE"

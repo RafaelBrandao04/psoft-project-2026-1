@@ -8,8 +8,9 @@ Suporta dois modos de entrada:
   2) Janela deslizante (`--metrics-csv <csv> --window-s 30`): analisa as amostras mais
      recentes de `container-metrics.csv` para integração com `autoscale-loop.sh` (`ISSUE-26`).
 
-Nos dois modos, um `host-cpu.csv` na mesma pasta (campaigns/elasticity/host_cpu.py) dá a CPU total da máquina, que
-pode recusar a subida: num só nó, réplicas novas num host sem folga tiram CPU às que já lá estão.
+Nos dois modos, um `host-cpu.csv` na mesma pasta (campaigns/elasticity/host_cpu.py) dá a CPU total da máquina. A
+política diz em que modos ela pode recusar a subida (`host_cpu_modes`): no laço, as réplicas novas arrancam a meio do
+pico e tiram CPU às que já lá estão (#55); numa decisão planeada arrancam antes dele, e o host cheio só gera um aviso (#57).
 
 Nunca grava nem imprime segredos, credenciais ou tokens JWT.
 """
@@ -350,14 +351,17 @@ def _extract_from_metrics_csv(
 
     instants = [t for r in rows if (t := _instant(r.get("timestamp_utc"))) is not None]
     host_cpu = None
+    last_sample_epoch = None
     if instants:
         end = max(instants)
+        last_sample_epoch = end.timestamp()
         host_cpu = _host_cpu_avg(
             host_cpu_csv or csv_path.parent / "host-cpu.csv", end - timedelta(seconds=max(0.0, window_s)), end
         )
 
     return {
         "mode": "metrics_csv",
+        "last_sample_epoch": last_sample_epoch,
         "sources": [str(csv_path)],
         "runs_count": None,
         "window_s": window_s,
@@ -400,12 +404,19 @@ def _extra_replicas(replicas: dict[str, Any], min_replicas: int) -> int:
     return sum(max(0, int(n) - min_replicas) for n in replicas.values() if n is not None)
 
 
+def _host_cpu_limit(policy: dict[str, Any], mode: str) -> float | None:
+    """CPU máxima do host para subir neste modo. Sem `host_cpu_modes` (política 1.0) vale em todos."""
+    up_rule = policy["rules"]["scale_up"]
+    modes = up_rule.get("host_cpu_modes")
+    return None if modes is not None and mode not in modes else _safe_float(up_rule.get("host_cpu_avg_pct_max"))
+
+
 def _scale_up_block(
     service: str, current_replicas: int, extracted: dict[str, Any], policy: dict[str, Any], env_cfg: dict[str, Any]
 ) -> tuple[str | None, str, int | None]:
     """O que impede reforçar o serviço: (regra, explicação, réplicas que ainda cabem no ambiente)."""
     host_cpu = extracted.get("host_cpu_avg_pct")
-    host_max = _safe_float(policy["rules"]["scale_up"].get("host_cpu_avg_pct_max"))
+    host_max = _host_cpu_limit(policy, extracted["mode"])
     if host_cpu is not None and host_max is not None and host_cpu > host_max:
         return "host_cpu", f"CPU do host={host_cpu:.2f}% > {host_max:.2f}%; réplicas novas tirariam CPU às atuais", None
     limit = env_cfg.get("max_extra_replicas")
@@ -595,6 +606,20 @@ def evaluate_decision(
     else:
         decision_reason = "hold: métricas dentro da banda morta de histerese"
 
+    # Um coletor que parou deixa sempre a mesma janela, e o laço decidiria para sempre sobre ela. Só se verifica com
+    # --now-epoch, que o laço passa sempre: analisar um CSV arquivado não é um atraso.
+    blocked_by = None
+    max_age = _safe_float(policy.get("max_sample_age_s"))
+    last_sample = extracted.get("last_sample_epoch")
+    if now_epoch is not None and max_age is not None and last_sample is not None:
+        age = float(now_epoch) - last_sample
+        if age > max_age:
+            blocked_by = "stale_metrics"
+            candidate_action = "hold"
+            raw_target = current_replicas
+            decision_reason = f"hold: última amostra há {age:.0f} s (máximo {max_age:.0f} s); o coletor pode ter parado"
+            warnings.append("Métricas desatualizadas: nenhuma decisão é tomada até chegarem amostras novas.")
+
     # 3) Verificar cooldown anti-flapping. Conta desde que as réplicas ficaram prontas ("ready") ou desde a decisão
     # ("decision"): na descida, contar desde que ficaram prontas somava-lhe o tempo de arranque da subida (#55).
     cooldown_active = False
@@ -640,10 +665,17 @@ def evaluate_decision(
     elif action == "hold":
         target_replicas = current_replicas
 
-    # 5) Uma subida ainda precisa de folga no host e de lugar no limite global do ambiente
-    blocked_by = None
-    if candidate_action == "scale_up" and observed["host_cpu_avg_pct"] is None and "host_cpu_avg_pct_max" in up_rule:
+    # 5) Uma subida ainda precisa de lugar no limite global do ambiente e, no laço, de folga no host
+    host_cpu = observed["host_cpu_avg_pct"]
+    host_ref = _safe_float(up_rule.get("host_cpu_avg_pct_max"))
+    host_applies = _host_cpu_limit(policy, extracted["mode"]) is not None
+    if candidate_action == "scale_up" and host_applies and host_cpu is None:
         warnings.append("Sem amostras de CPU do host (host-cpu.csv): a folga da máquina não foi verificada.")
+    elif candidate_action == "scale_up" and not host_applies and host_cpu is not None and host_ref is not None and host_cpu > host_ref:
+        warnings.append(
+            f"CPU do host={host_cpu:.2f}% > {host_ref:.2f}%: não impede uma subida planeada, mas as réplicas novas "
+            f"devem ficar prontas antes do pico."
+        )
     if action == "scale_up":
         blocked_by, block_reason, room = _scale_up_block(service, current_replicas, extracted, policy, env_cfg)
         if blocked_by:
@@ -678,6 +710,7 @@ def evaluate_decision(
         "max_extra_replicas": env_cfg.get("max_extra_replicas"),
         "clamped": clamped,
         "blocked_by": blocked_by,
+        "host_cpu_rule_applies": host_applies,
         "cooldown_active": cooldown_active,
         "cooldown_remaining_s": cooldown_remaining_s,
         "observed_metrics": observed,
@@ -722,7 +755,7 @@ def render_markdown(decision: dict[str, Any]) -> str:
         f"| CPU média `{decision['service']}` (`M5`) | {_fmt(obs.get('service_cpu_avg_pct'), '%')} | `> {up.get('cpu_avg_pct_gt')}%` | `< {down.get('cpu_avg_pct_lt')}%` |",
         f"| Taxa de erro (`M3`) | {_fmt(obs.get('error_rate_pct'), '%')} | `> {up.get('error_rate_pct_gt')}%` | `<= {down.get('error_rate_pct_lte')}%` |",
         f"| `dropped_iterations` (`k6`) | {_fmt(obs.get('dropped_iterations'))} | `> {up.get('dropped_iterations_gt')}` | `== {down.get('dropped_iterations_eq')}` |",
-        f"| CPU média do *host* | {_fmt(obs.get('host_cpu_avg_pct'), '%')} | `<= {up.get('host_cpu_avg_pct_max', 'n/a')}%` (condição para subir) | — |",
+        f"| CPU média do *host* | {_fmt(obs.get('host_cpu_avg_pct'), '%')} | `<= {up.get('host_cpu_avg_pct_max', 'n/a')}%` ({'condição para subir' if decision['host_cpu_rule_applies'] else 'só trava o laço automático'}) | — |",
         f"| Débito (`M2`, informativo) | {_fmt(obs.get('throughput_rps'), ' req/s')} | — | — |",
         f"| Latência p99 (`M1`, informativo) | {_fmt(obs.get('latency_p99_ms'), ' ms')} | — | — |",
         f"| CPU p95 `{decision['service']}` (`M5`, informativo) | {_fmt(obs.get('service_cpu_p95_pct'), '%')} | — | — |",
