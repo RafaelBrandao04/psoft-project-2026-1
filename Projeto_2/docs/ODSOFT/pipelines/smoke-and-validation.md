@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | **Testes unitários e mutação** (`1.2`, `1.3`) | Surefire / PITest (`pom.xml`) | Lógica de domínio isolada | CI (antes da imagem) | ~15–60 s / serviço |
 | **Contratos CDC** (`1.4`, `ARQ 2.3`) | Pact / Pact Broker ([`cdc-contracts.md`](cdc-contracts.md)) | Compatibilidade assíncrona de eventos e `can-i-deploy` | CI + gate pré-deploy | ~10–30 s / serviço |
-| **Smoke tests** (`3.6`) | [`ci/validation/smoke_test.py`](../../../ci/validation/smoke_test.py) | Confirmar arranque saudável, commit exato em **cada réplica**, autenticação e caminhos essenciais *read-only* atrás do gateway | Pós-deploy imediato em **Dev** e **Staging** (bloqueia progressão) | **~0,3–1,7 s** por serviço; com os 4, `1,4 s` (`7,0 s` na 1.ª corrida) |
+| **Smoke tests** (`3.6`) | [`ci/validation/smoke_test.py`](../../../ci/validation/smoke_test.py) | Confirmar arranque saudável, commit exato em **cada réplica**, autenticação e caminhos essenciais *read-only* atrás do gateway | Pós-deploy imediato em **Dev** e **Staging** (bloqueia progressão) | **~0,3–1,7 s** por serviço; com os 4, `1,4 s` (`8,3 s` na 1.ª corrida) |
 | **Validação pós-deploy / pós-exposição** (`3.1`, `3.2`, `3.8`, `4.2`) | [`ci/validation/post_deploy_validation.py`](../../../ci/validation/post_deploy_validation.py) | Validar contratos HTTP, headers `ETag`, RBAC (`401`/`403`), rotas *command*/*query* e orçamento de latência (repetível entre réplicas) | Produção dos Serviços A e B (`#44`), cor *dark* Blue/Green (`#48`) e passos Canary / *auto-revoke* (`#49`) | **~2–8 s** (`probe-count=2`; 8,1 s logo após o arranque dos 4 serviços) |
 | **Campanhas de carga / falha / elasticidade** (`3.4`, `3.5`) | `k6` + coletores ([`measurement-protocol.md`](../measurement/measurement-protocol.md)) | Desempenho sob procura (`>Y`), escalabilidade e recuperação | Staging / campanhas dedicadas | Minutos |
 
@@ -152,19 +152,19 @@ ci.postDeployValidation(
 - Comando: `python3 -m py_compile ... && python3 -m unittest discover -s Projeto_2/ci/validation -p 'test_*.py' -v`
 - Resultado: **21/21 testes OK** (caminho feliz *smoke* e *post-deploy* com `--probe-count 3`, validação de JUnit XML, ausência de segredos no JSON, *commit mismatch*, `readiness DOWN`, falha `functional-404` por serviço (`all` em `/api/books/...` e `lms-authnusers` em `/api/public/...`), **multi-réplica com deteção de mismatch na réplica #2**, falha explícita quando `--expected-commit` ou `health-down` não recebem `--service-url`, e, no `lms-lendings`, verificação pelo *gateway* e em cada réplica, deteção de uma pesquisa avariada e de uma rota que ainda vá para o monólito; para o Canary, cabeçalho em todos os pedidos, versão errada, escrita avariada, ausência de escritas por omissão e código `2` só quando a suite não correu; para o Blue/Green em `lms-authnusers`, cabeçalho `X-LMS-Slot` em todos os pedidos, `release_authnusers`, `own_account_get_reader_200` e bloqueio `exit 1` em versão errada ou falha de `/api/users/me`).
 
-### Evidências arquivadas em *Staging* com os 4 serviços (`2027-01-02`, *stack* `lms-staging`, 10 réplicas, *commit* `ae135ab`)
+### Evidências arquivadas em *Staging* com os 4 serviços (`2027-01-02`, *stack* `lms-staging`, 10 réplicas, *commit* `7afa5e4`)
 
 Cada réplica dos quatro serviços (`lms-books` 4 réplicas, `lms-authnusers` 2, `lms-readers` 2 e `lms-lendings` 2) é verificada diretamente com o *commit* esperado através do [`replica-probe.sh`](../../../infra/environments/replica-probe.sh), porque o *gateway* não expõe `/actuator` e reparte os pedidos por qualquer réplica. Os relatórios JSON completos (verificados com **0 segredos**) estão arquivados em [`evidence/validation/`](evidence/validation/):
 
 | Cenário executado | Alvo | Resultado | Tempo total | Exit code | Relatório |
 |---|---|---|---|---:|---|
-| *Staging* — *smoke* completo (4 serviços, 10 réplicas) | `all` | **37/37 PASS** | `6985,0 ms` *(1.ª corrida)* | `0` | [`smoke-staging-all.json`](evidence/validation/smoke-staging-all.json) |
-| *Staging* — pós-deploy completo (`probe-count=2`, `max-latency-ms=2000`) | `all` | **59/59 PASS** | `5578,0 ms` | `0` | [`post-deploy-staging-all.json`](evidence/validation/post-deploy-staging-all.json) |
-| **Falha controlada — *commit* errado** (`--expected-commit deadbeef`) | `all` | **27/37 (10 FAIL: `actuator_info` nas 10 réplicas)** | `1437,0 ms` | **`1`** | [`smoke-staging-fail-commit-mismatch.json`](evidence/validation/smoke-staging-fail-commit-mismatch.json) |
-| **Falha controlada — rota funcional** (`--inject-failure functional-404`) | `lms-authnusers` | **8/9 (1 FAIL: `GET /api/public/__injected_missing_endpoint__`)** | `734,0 ms` | **`1`** | [`smoke-staging-fail-functional-404-authnusers.json`](evidence/validation/smoke-staging-fail-functional-404-authnusers.json) |
-| **Falha controlada — violação de latência** (`--inject-failure latency-breach`) | `lms-books` | **10/19 (9 FAIL: `Latency breach`)** | `1515,0 ms` | **`1`** | [`post-deploy-staging-fail-latency-breach.json`](evidence/validation/post-deploy-staging-fail-latency-breach.json) |
+| *Staging* — *smoke* completo (4 serviços, 10 réplicas) | `all` | **37/37 PASS** | `8297,0 ms` *(1.ª corrida)* | `0` | [`smoke-staging-all.json`](evidence/validation/smoke-staging-all.json) |
+| *Staging* — pós-deploy completo (`probe-count=2`, `max-latency-ms=2000`) | `all` | **59/59 PASS** | `5641,0 ms` | `0` | [`post-deploy-staging-all.json`](evidence/validation/post-deploy-staging-all.json) |
+| **Falha controlada — *commit* errado** (`--expected-commit deadbeef`) | `all` | **27/37 (10 FAIL: `actuator_info` nas 10 réplicas)** | `1422,0 ms` | **`1`** | [`smoke-staging-fail-commit-mismatch.json`](evidence/validation/smoke-staging-fail-commit-mismatch.json) |
+| **Falha controlada — rota funcional** (`--inject-failure functional-404`) | `lms-authnusers` | **8/9 (1 FAIL: `GET /api/public/__injected_missing_endpoint__`)** | `797,0 ms` | **`1`** | [`smoke-staging-fail-functional-404-authnusers.json`](evidence/validation/smoke-staging-fail-functional-404-authnusers.json) |
+| **Falha controlada — violação de latência** (`--inject-failure latency-breach`) | `lms-books` | **10/19 (9 FAIL: `Latency breach`)** | `719,0 ms` | **`1`** | [`post-deploy-staging-fail-latency-breach.json`](evidence/validation/post-deploy-staging-fail-latency-breach.json) |
 
-**Limite:** estas execuções usaram imagens do *commit* `ae135ab` (`2026-12-29`), anteriores às últimas alterações dos serviços. O `lms-books` e o `lms-authnusers` foram validados em versões posteriores no Jenkins ([secção 6](#6-execução-no-pipeline-jenkins-do-grupo), `lms-books-cd` #8 e `lms-authnusers-cd` #5). Para o `lms-readers` e o `lms-lendings`, estes são os relatórios mais recentes.
+As quatro imagens foram construídas localmente do mesmo *commit* (`7afa5e4`), com o código dos serviços à data das execuções. As publicadas pela CI são validadas no Jenkins ([secção 6](#6-execução-no-pipeline-jenkins-do-grupo)).
 
 ### Registos exploratórios locais anteriores (`2026-12-28` / `2026-12-29`)
 
@@ -271,13 +271,13 @@ Verificação adicional nos artefactos gerados: pesquisa por passwords e `Bearer
 
 ### Custo, manutenção e melhorias fundamentadas
 
-- **Execução:** com os 4 serviços em *Staging*, o *smoke* demorou `1,4 s` (`7,0 s` na 1.ª corrida, com os serviços ainda frios) e a pós-deploy `5,6 s`; no Jenkins, por serviço, `0,9–1,7 s` e `1,8–3,8 s` — impacto negligenciável face aos `20–41 min` do pipeline de promoção.
+- **Execução:** com os 4 serviços em *Staging*, o *smoke* demorou `1,4 s` (`8,3 s` na 1.ª corrida, com os serviços ainda frios) e a pós-deploy `5,6 s`; no Jenkins, por serviço, `0,9–1,7 s` e `1,8–3,8 s` — impacto negligenciável face aos `20–41 min` do pipeline de promoção.
 - **Manutenção:** quando um contrato REST mudar ou um novo serviço for adicionado, basta estender `ALL_SERVICES` em [`common.py`](../../../ci/validation/common.py), os *checks* respetivos e o *mock* em [`test_validation_scripts.py`](../../../ci/validation/test_validation_scripts.py).
 - **Melhorias já aplicadas a partir da medição:** uso de `127.0.0.1` em vez de `localhost` no `replica-probe.sh` (reduziu o *smoke* no Windows de `61 s` para `~1 s` ao evitar *timeouts* IPv6 `::1`), *fail-closed* quando falta `--service-url` com `--expected-commit`/`health-down`, e verificação obrigatória de todas as réplicas saudáveis no `replica-probe.sh`.
 - **Melhorias futuras identificadas:**
   1. **Verificação multi-réplica em servidor remoto (`#45`):** hoje o `replica-probe.sh` abre portas em `127.0.0.1` no motor Docker local; num servidor remoto, a melhoria natural é correr o container da suite dentro da rede `edge` do *stack* (ou abrir túnel SSH temporário) para validar `/actuator/info` por réplica sem expor portas públicas.
   2. **Deteção de projeções locais vazias no `lms-lendings`:** adicionar um *endpoint* de diagnóstico *read-only* (ou contagem de projeções em `/actuator/health`) permitiria à suite apanhar ambientes onde o *snapshot* inicial de leitores/livros ainda não chegou.
-  3. **Paralelismo entre serviços:** com 4 serviços o tempo sequencial (`1,4–7,0 s` em `--service all`) é aceitável, mas com mais microserviços ou `--probe-count` mais alto compensa correr as verificações por serviço em *threads* (`concurrent.futures.ThreadPoolExecutor`, ainda só *stdlib*).
+  3. **Paralelismo entre serviços:** com 4 serviços o tempo sequencial (`1,4–8,3 s` em `--service all`) é aceitável, mas com mais microserviços ou `--probe-count` mais alto compensa correr as verificações por serviço em *threads* (`concurrent.futures.ThreadPoolExecutor`, ainda só *stdlib*).
 
 ---
 

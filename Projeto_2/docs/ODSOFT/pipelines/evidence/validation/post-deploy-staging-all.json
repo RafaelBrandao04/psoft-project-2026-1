@@ -3,9 +3,9 @@
   "environment": "staging",
   "service_target": "all",
   "gateway_url": "http://127.0.0.1:8300",
-  "expected_commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
-  "started_at": "2027-01-02T12:41:16.076002+00:00",
-  "total_duration_ms": 5578.0,
+  "expected_commit": "7afa5e48901042add4482d501c7975a74f4aab23",
+  "started_at": "2027-01-02T13:07:17.217311+00:00",
+  "total_duration_ms": 5641.0,
   "total_checks": 59,
   "passed": 59,
   "failed": 0,
@@ -15,7 +15,7 @@
       "name": "readiness#1",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 78.0,
+      "duration_ms": 94.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8305/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8305/actuator/health/readiness",
@@ -27,20 +27,20 @@
       "name": "actuator_info#1",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 0.0,
-      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=ae135ab52e22",
+      "duration_ms": 15.0,
+      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8305/actuator/info",
         "artifact": "LMSUsers",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842"
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23"
       }
     },
     {
       "name": "readiness#2",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 15.0,
+      "duration_ms": 16.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8306/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8306/actuator/health/readiness",
@@ -53,19 +53,19 @@
       "service": "lms-authnusers",
       "passed": true,
       "duration_ms": 16.0,
-      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=ae135ab52e22",
+      "message": "artifact=LMSUsers, version=0.0.1-SNAPSHOT, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8306/actuator/info",
         "artifact": "LMSUsers",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842"
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23"
       }
     },
     {
       "name": "readiness#1",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 15.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8301/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8301/actuator/health/readiness",
@@ -77,13 +77,13 @@
       "name": "actuator_info#1",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 15.0,
-      "message": "artifact=LMSBooks, version=2.0.2, commit=ae135ab52e22",
+      "duration_ms": 16.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8301/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "command"
       }
     },
@@ -91,7 +91,7 @@
       "name": "readiness#2",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 47.0,
+      "duration_ms": 15.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8302/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8302/actuator/health/readiness",
@@ -103,13 +103,13 @@
       "name": "actuator_info#2",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 31.0,
-      "message": "artifact=LMSBooks, version=2.0.2, commit=ae135ab52e22",
+      "duration_ms": 16.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8302/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "command"
       }
     },
@@ -117,7 +117,7 @@
       "name": "readiness#3",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 31.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8303/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8303/actuator/health/readiness",
@@ -129,13 +129,13 @@
       "name": "actuator_info#3",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 47.0,
-      "message": "artifact=LMSBooks, version=2.0.2, commit=ae135ab52e22",
+      "duration_ms": 16.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8303/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "query"
       }
     },
@@ -143,7 +143,7 @@
       "name": "readiness#4",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 31.0,
+      "duration_ms": 16.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8304/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8304/actuator/health/readiness",
@@ -155,13 +155,13 @@
       "name": "actuator_info#4",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 16.0,
-      "message": "artifact=LMSBooks, version=2.0.2, commit=ae135ab52e22",
+      "duration_ms": 31.0,
+      "message": "artifact=LMSBooks, version=2.0.2, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8304/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "query"
       }
     },
@@ -181,13 +181,13 @@
       "name": "actuator_info#1",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 0.0,
-      "message": "artifact=LMSReaders, version=0.0.1-SNAPSHOT, commit=ae135ab52e22",
+      "duration_ms": 16.0,
+      "message": "artifact=LMSReaders, version=0.0.1-SNAPSHOT, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8307/actuator/info",
         "artifact": "LMSReaders",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842"
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23"
       }
     },
     {
@@ -206,20 +206,20 @@
       "name": "actuator_info#2",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 31.0,
-      "message": "artifact=LMSReaders, version=0.0.1-SNAPSHOT, commit=ae135ab52e22",
+      "duration_ms": 0.0,
+      "message": "artifact=LMSReaders, version=0.0.1-SNAPSHOT, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8308/actuator/info",
         "artifact": "LMSReaders",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842"
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23"
       }
     },
     {
       "name": "readiness#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 15.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8309/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8309/actuator/health/readiness",
@@ -232,19 +232,19 @@
       "service": "lms-lendings",
       "passed": true,
       "duration_ms": 0.0,
-      "message": "artifact=LMSLendings, version=0.0.1-SNAPSHOT, commit=ae135ab52e22",
+      "message": "artifact=LMSLendings, version=0.0.1-SNAPSHOT, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8309/actuator/info",
         "artifact": "LMSLendings",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842"
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23"
       }
     },
     {
       "name": "readiness#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
+      "duration_ms": 16.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8310/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8310/actuator/health/readiness",
@@ -256,20 +256,20 @@
       "name": "actuator_info#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
-      "message": "artifact=LMSLendings, version=0.0.1-SNAPSHOT, commit=ae135ab52e22",
+      "duration_ms": 16.0,
+      "message": "artifact=LMSLendings, version=0.0.1-SNAPSHOT, commit=7afa5e489010",
       "details": {
         "url": "http://127.0.0.1:8310/actuator/info",
         "artifact": "LMSLendings",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842"
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23"
       }
     },
     {
       "name": "auth_login_librarian",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 250.0,
+      "duration_ms": 140.0,
       "message": "LIBRARIAN JWT issued (HTTP 200)",
       "details": {
         "http_status": 200
@@ -279,7 +279,7 @@
       "name": "auth_login_reader",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 297.0,
+      "duration_ms": 219.0,
       "message": "READER JWT issued (HTTP 200)",
       "details": {
         "http_status": 200
@@ -297,7 +297,7 @@
       "name": "auth_reject_invalid_password",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 375.0,
+      "duration_ms": 469.0,
       "message": "OK (2 probe(s), http=401, max=235.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/public/login",
@@ -311,7 +311,7 @@
       "name": "admin_search_unauthenticated_401",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 32.0,
+      "duration_ms": 31.0,
       "message": "OK (2 probe(s), http=401, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/admin/users/search",
@@ -325,13 +325,13 @@
       "name": "own_account_patch_unauthenticated_401",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 62.0,
-      "message": "OK (2 probe(s), http=401, max=31.0 ms)",
+      "duration_ms": 16.0,
+      "message": "OK (2 probe(s), http=401, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/users/me",
         "probes": 2,
         "http_status": 401,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 16.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -339,7 +339,35 @@
       "name": "admin_search_librarian_403",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 31.0,
+      "duration_ms": 62.0,
+      "message": "OK (2 probe(s), http=403, max=46.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8300/api/admin/users/search",
+        "probes": 2,
+        "http_status": 403,
+        "max_probe_ms": 46.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "own_account_get_reader_200",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 234.0,
+      "message": "OK (2 probe(s), http=200, max=172.0 ms)",
+      "details": {
+        "url": "http://127.0.0.1:8300/api/users/me",
+        "probes": 2,
+        "http_status": 200,
+        "max_probe_ms": 172.0,
+        "max_latency_ms": 2000.0
+      }
+    },
+    {
+      "name": "admin_search_reader_403",
+      "service": "lms-authnusers",
+      "passed": true,
+      "duration_ms": 47.0,
       "message": "OK (2 probe(s), http=403, max=31.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/admin/users/search",
@@ -350,44 +378,16 @@
       }
     },
     {
-      "name": "own_account_get_reader_200",
-      "service": "lms-authnusers",
-      "passed": true,
-      "duration_ms": 375.0,
-      "message": "OK (2 probe(s), http=200, max=344.0 ms)",
-      "details": {
-        "url": "http://127.0.0.1:8300/api/users/me",
-        "probes": 2,
-        "http_status": 200,
-        "max_probe_ms": 344.0,
-        "max_latency_ms": 2000.0
-      }
-    },
-    {
-      "name": "admin_search_reader_403",
-      "service": "lms-authnusers",
-      "passed": true,
-      "duration_ms": 16.0,
-      "message": "OK (2 probe(s), http=403, max=16.0 ms)",
-      "details": {
-        "url": "http://127.0.0.1:8300/api/admin/users/search",
-        "probes": 2,
-        "http_status": 403,
-        "max_probe_ms": 16.0,
-        "max_latency_ms": 2000.0
-      }
-    },
-    {
       "name": "books_unauthenticated_401",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 16.0,
-      "message": "OK (2 probe(s), http=401, max=16.0 ms)",
+      "duration_ms": 47.0,
+      "message": "OK (2 probe(s), http=401, max=32.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books",
         "probes": 2,
         "http_status": 401,
-        "max_probe_ms": 16.0,
+        "max_probe_ms": 32.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -395,13 +395,13 @@
       "name": "books_list_contract",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 47.0,
-      "message": "OK (2 probe(s), http=200, max=31.0 ms)",
+      "duration_ms": 125.0,
+      "message": "OK (2 probe(s), http=200, max=78.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books?title=",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 78.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -409,13 +409,13 @@
       "name": "books_detail_etag",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 484.0,
-      "message": "OK (2 probe(s), http=200, max=391.0 ms)",
+      "duration_ms": 78.0,
+      "message": "OK (2 probe(s), http=200, max=47.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books/9789720706386",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 391.0,
+        "max_probe_ms": 47.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -423,13 +423,13 @@
       "name": "books_search_query",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 547.0,
-      "message": "OK (2 probe(s), http=200, max=516.0 ms)",
+      "duration_ms": 735.0,
+      "message": "OK (2 probe(s), http=200, max=453.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books/search",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 516.0,
+        "max_probe_ms": 453.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -437,7 +437,7 @@
       "name": "books_copies_librarian_200",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 219.0,
+      "duration_ms": 156.0,
       "message": "OK (2 probe(s), http=200, max=125.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books/9789720706386/copies",
@@ -451,13 +451,13 @@
       "name": "authors_list_contract",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 109.0,
-      "message": "OK (2 probe(s), http=200, max=63.0 ms)",
+      "duration_ms": 78.0,
+      "message": "OK (2 probe(s), http=200, max=47.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/authors?name=",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 63.0,
+        "max_probe_ms": 47.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -465,13 +465,13 @@
       "name": "books_command_rf1_route_404",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 282.0,
-      "message": "OK (2 probe(s), http=404, max=172.0 ms)",
+      "duration_ms": 422.0,
+      "message": "OK (2 probe(s), http=404, max=313.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/genres/consolidations/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 404,
-        "max_probe_ms": 172.0,
+        "max_probe_ms": 313.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -479,13 +479,13 @@
       "name": "books_command_reader_403",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 62.0,
-      "message": "OK (2 probe(s), http=403, max=31.0 ms)",
+      "duration_ms": 78.0,
+      "message": "OK (2 probe(s), http=403, max=62.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books/9780000000002/copies",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 62.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -493,13 +493,13 @@
       "name": "books_copies_reader_403",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 31.0,
-      "message": "OK (2 probe(s), http=403, max=16.0 ms)",
+      "duration_ms": 47.0,
+      "message": "OK (2 probe(s), http=403, max=31.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books/9789720706386/copies",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 16.0,
+        "max_probe_ms": 31.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -507,13 +507,13 @@
       "name": "readers_unauthenticated_401",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 63.0,
-      "message": "OK (2 probe(s), http=401, max=32.0 ms)",
+      "duration_ms": 62.0,
+      "message": "OK (2 probe(s), http=401, max=46.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers",
         "probes": 2,
         "http_status": 401,
-        "max_probe_ms": 32.0,
+        "max_probe_ms": 46.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -521,13 +521,13 @@
       "name": "readers_list_librarian_200",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 94.0,
-      "message": "OK (2 probe(s), http=200, max=47.0 ms)",
+      "duration_ms": 282.0,
+      "message": "OK (2 probe(s), http=200, max=235.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 47.0,
+        "max_probe_ms": 235.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -535,13 +535,13 @@
       "name": "readers_search_librarian_200",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 656.0,
-      "message": "OK (2 probe(s), http=200, max=547.0 ms)",
+      "duration_ms": 547.0,
+      "message": "OK (2 probe(s), http=200, max=281.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers/search",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 547.0,
+        "max_probe_ms": 281.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -549,13 +549,13 @@
       "name": "readers_closure_rf2_route_404",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 47.0,
-      "message": "OK (2 probe(s), http=404, max=31.0 ms)",
+      "duration_ms": 171.0,
+      "message": "OK (2 probe(s), http=404, max=125.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers/closure-requests/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 404,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 125.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -563,13 +563,13 @@
       "name": "readers_self_reader_200_etag",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 187.0,
-      "message": "OK (2 probe(s), http=200, max=140.0 ms)",
+      "duration_ms": 454.0,
+      "message": "OK (2 probe(s), http=200, max=282.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 140.0,
+        "max_probe_ms": 282.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -577,13 +577,13 @@
       "name": "readers_search_reader_403",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 47.0,
-      "message": "OK (2 probe(s), http=403, max=32.0 ms)",
+      "duration_ms": 31.0,
+      "message": "OK (2 probe(s), http=403, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers/search",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 32.0,
+        "max_probe_ms": 16.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -591,13 +591,13 @@
       "name": "lendings_unauthenticated_401@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 47.0,
-      "message": "OK (2 probe(s), http=401, max=31.0 ms)",
+      "duration_ms": 15.0,
+      "message": "OK (2 probe(s), http=401, max=15.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/overdue",
         "probes": 2,
         "http_status": 401,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 15.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -605,13 +605,13 @@
       "name": "lendings_search_librarian_200@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 63.0,
-      "message": "OK (2 probe(s), http=200, max=47.0 ms)",
+      "duration_ms": 32.0,
+      "message": "OK (2 probe(s), http=200, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/search",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 47.0,
+        "max_probe_ms": 16.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -619,13 +619,13 @@
       "name": "lendings_loss_rf3_route_404@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
-      "message": "OK (2 probe(s), http=404, max=16.0 ms)",
+      "duration_ms": 47.0,
+      "message": "OK (2 probe(s), http=404, max=32.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/losses/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 404,
-        "max_probe_ms": 16.0,
+        "max_probe_ms": 32.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -633,13 +633,13 @@
       "name": "lendings_search_reader_403@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 15.0,
-      "message": "OK (2 probe(s), http=403, max=15.0 ms)",
+      "duration_ms": 46.0,
+      "message": "OK (2 probe(s), http=403, max=31.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/search",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 15.0,
+        "max_probe_ms": 31.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -647,7 +647,7 @@
       "name": "lendings_loss_reader_403@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 32.0,
+      "duration_ms": 16.0,
       "message": "OK (2 probe(s), http=403, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/losses/00000000-0000-0000-0000-000000000000",
@@ -661,13 +661,13 @@
       "name": "lendings_unauthenticated_401#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 15.0,
-      "message": "OK (2 probe(s), http=401, max=15.0 ms)",
+      "duration_ms": 16.0,
+      "message": "OK (2 probe(s), http=401, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/overdue",
         "probes": 2,
         "http_status": 401,
-        "max_probe_ms": 15.0,
+        "max_probe_ms": 16.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -675,13 +675,13 @@
       "name": "lendings_search_librarian_200#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 78.0,
-      "message": "OK (2 probe(s), http=200, max=62.0 ms)",
+      "duration_ms": 62.0,
+      "message": "OK (2 probe(s), http=200, max=47.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/search",
         "probes": 2,
         "http_status": 200,
-        "max_probe_ms": 62.0,
+        "max_probe_ms": 47.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -689,13 +689,13 @@
       "name": "lendings_loss_rf3_route_404#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 94.0,
-      "message": "OK (2 probe(s), http=404, max=62.0 ms)",
+      "duration_ms": 31.0,
+      "message": "OK (2 probe(s), http=404, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/losses/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 404,
-        "max_probe_ms": 62.0,
+        "max_probe_ms": 16.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -703,13 +703,13 @@
       "name": "lendings_search_reader_403#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 47.0,
-      "message": "OK (2 probe(s), http=403, max=31.0 ms)",
+      "duration_ms": 79.0,
+      "message": "OK (2 probe(s), http=403, max=79.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/search",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 79.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -717,13 +717,13 @@
       "name": "lendings_loss_reader_403#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 63.0,
-      "message": "OK (2 probe(s), http=403, max=47.0 ms)",
+      "duration_ms": 93.0,
+      "message": "OK (2 probe(s), http=403, max=78.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/losses/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 47.0,
+        "max_probe_ms": 78.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -731,13 +731,13 @@
       "name": "lendings_unauthenticated_401#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
-      "message": "OK (2 probe(s), http=401, max=31.0 ms)",
+      "duration_ms": 32.0,
+      "message": "OK (2 probe(s), http=401, max=32.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/overdue",
         "probes": 2,
         "http_status": 401,
-        "max_probe_ms": 31.0,
+        "max_probe_ms": 32.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -759,13 +759,13 @@
       "name": "lendings_loss_rf3_route_404#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 78.0,
-      "message": "OK (2 probe(s), http=404, max=47.0 ms)",
+      "duration_ms": 109.0,
+      "message": "OK (2 probe(s), http=404, max=94.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/losses/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 404,
-        "max_probe_ms": 47.0,
+        "max_probe_ms": 94.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -774,12 +774,12 @@
       "service": "lms-lendings",
       "passed": true,
       "duration_ms": 78.0,
-      "message": "OK (2 probe(s), http=403, max=62.0 ms)",
+      "message": "OK (2 probe(s), http=403, max=47.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/search",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 62.0,
+        "max_probe_ms": 47.0,
         "max_latency_ms": 2000.0
       }
     },
@@ -787,13 +787,13 @@
       "name": "lendings_loss_reader_403#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 63.0,
-      "message": "OK (2 probe(s), http=403, max=32.0 ms)",
+      "duration_ms": 32.0,
+      "message": "OK (2 probe(s), http=403, max=16.0 ms)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/losses/00000000-0000-0000-0000-000000000000",
         "probes": 2,
         "http_status": 403,
-        "max_probe_ms": 32.0,
+        "max_probe_ms": 16.0,
         "max_latency_ms": 2000.0
       }
     }

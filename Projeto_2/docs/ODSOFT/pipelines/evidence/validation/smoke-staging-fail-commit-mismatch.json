@@ -4,8 +4,8 @@
   "service_target": "all",
   "gateway_url": "http://127.0.0.1:8300",
   "expected_commit": "deadbeef",
-  "started_at": "2027-01-02T12:41:22.203344+00:00",
-  "total_duration_ms": 1437.0,
+  "started_at": "2027-01-02T13:07:23.248033+00:00",
+  "total_duration_ms": 1422.0,
   "total_checks": 37,
   "passed": 27,
   "failed": 10,
@@ -15,7 +15,7 @@
       "name": "readiness#1",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 93.0,
+      "duration_ms": 110.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8305/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8305/actuator/health/readiness",
@@ -27,13 +27,13 @@
       "name": "actuator_info#1",
       "service": "lms-authnusers",
       "passed": false,
-      "duration_ms": 16.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 15.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8305/actuator/info",
         "artifact": "LMSUsers",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "expected_commit": "deadbeef"
       }
     },
@@ -41,7 +41,7 @@
       "name": "readiness#2",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 0.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8306/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8306/actuator/health/readiness",
@@ -53,13 +53,13 @@
       "name": "actuator_info#2",
       "service": "lms-authnusers",
       "passed": false,
-      "duration_ms": 31.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 16.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8306/actuator/info",
         "artifact": "LMSUsers",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "expected_commit": "deadbeef"
       }
     },
@@ -67,7 +67,7 @@
       "name": "readiness#1",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 15.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8301/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8301/actuator/health/readiness",
@@ -79,13 +79,13 @@
       "name": "actuator_info#1",
       "service": "lms-books",
       "passed": false,
-      "duration_ms": 15.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 16.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8301/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "command",
         "expected_commit": "deadbeef"
       }
@@ -107,12 +107,12 @@
       "service": "lms-books",
       "passed": false,
       "duration_ms": 15.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8302/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "command",
         "expected_commit": "deadbeef"
       }
@@ -133,13 +133,13 @@
       "name": "actuator_info#3",
       "service": "lms-books",
       "passed": false,
-      "duration_ms": 31.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 16.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8303/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "query",
         "expected_commit": "deadbeef"
       }
@@ -148,7 +148,7 @@
       "name": "readiness#4",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 0.0,
+      "duration_ms": 15.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8304/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8304/actuator/health/readiness",
@@ -160,13 +160,13 @@
       "name": "actuator_info#4",
       "service": "lms-books",
       "passed": false,
-      "duration_ms": 16.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 31.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8304/actuator/info",
         "artifact": "LMSBooks",
         "version": "2.0.2",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "role": "query",
         "expected_commit": "deadbeef"
       }
@@ -187,13 +187,13 @@
       "name": "actuator_info#1",
       "service": "lms-readers",
       "passed": false,
-      "duration_ms": 31.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 16.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8307/actuator/info",
         "artifact": "LMSReaders",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "expected_commit": "deadbeef"
       }
     },
@@ -214,12 +214,12 @@
       "service": "lms-readers",
       "passed": false,
       "duration_ms": 16.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8308/actuator/info",
         "artifact": "LMSReaders",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "expected_commit": "deadbeef"
       }
     },
@@ -227,7 +227,7 @@
       "name": "readiness#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 63.0,
+      "duration_ms": 16.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8309/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8309/actuator/health/readiness",
@@ -239,13 +239,13 @@
       "name": "actuator_info#1",
       "service": "lms-lendings",
       "passed": false,
-      "duration_ms": 15.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 0.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8309/actuator/info",
         "artifact": "LMSLendings",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "expected_commit": "deadbeef"
       }
     },
@@ -253,7 +253,7 @@
       "name": "readiness#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 31.0,
       "message": "UP on attempt 1/15 (http://127.0.0.1:8310/actuator/health/readiness)",
       "details": {
         "url": "http://127.0.0.1:8310/actuator/health/readiness",
@@ -265,13 +265,13 @@
       "name": "actuator_info#2",
       "service": "lms-lendings",
       "passed": false,
-      "duration_ms": 47.0,
-      "message": "Commit mismatch: expected 'deadbeef', got 'ae135ab52e22f46caf949aacfbc1b1f874045842'",
+      "duration_ms": 15.0,
+      "message": "Commit mismatch: expected 'deadbeef', got '7afa5e48901042add4482d501c7975a74f4aab23'",
       "details": {
         "url": "http://127.0.0.1:8310/actuator/info",
         "artifact": "LMSLendings",
         "version": "0.0.1-SNAPSHOT",
-        "commit": "ae135ab52e22f46caf949aacfbc1b1f874045842",
+        "commit": "7afa5e48901042add4482d501c7975a74f4aab23",
         "expected_commit": "deadbeef"
       }
     },
@@ -279,7 +279,7 @@
       "name": "auth_login_librarian",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 328.0,
+      "duration_ms": 329.0,
       "message": "POST /api/public/login -> HTTP 200 with JWT",
       "details": {
         "url": "http://127.0.0.1:8300/api/public/login",
@@ -290,7 +290,7 @@
       "name": "auth_reject_unauthenticated",
       "service": "gateway",
       "passed": true,
-      "duration_ms": 47.0,
+      "duration_ms": 15.0,
       "message": "GET http://127.0.0.1:8300/api/books -> HTTP 401 (expected 401)",
       "details": {
         "url": "http://127.0.0.1:8300/api/books",
@@ -302,7 +302,7 @@
       "name": "auth_reject_invalid_credentials",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 234.0,
+      "duration_ms": 188.0,
       "message": "POST http://127.0.0.1:8300/api/public/login -> HTTP 401 (expected 401)",
       "details": {
         "url": "http://127.0.0.1:8300/api/public/login",
@@ -314,7 +314,7 @@
       "name": "admin_search_requires_auth",
       "service": "lms-authnusers",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 15.0,
       "message": "POST http://127.0.0.1:8300/api/admin/users/search -> HTTP 401 (expected 401)",
       "details": {
         "url": "http://127.0.0.1:8300/api/admin/users/search",
@@ -326,7 +326,7 @@
       "name": "lendings_reject_unauthenticated@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
+      "duration_ms": 16.0,
       "message": "GET http://127.0.0.1:8300/api/lendings/overdue -> HTTP 401 (expected 401)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/overdue",
@@ -338,7 +338,7 @@
       "name": "lendings_reject_unauthenticated#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
+      "duration_ms": 0.0,
       "message": "GET http://127.0.0.1:8309/api/lendings/overdue -> HTTP 401 (expected 401)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/overdue",
@@ -350,7 +350,7 @@
       "name": "lendings_reject_unauthenticated#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 0.0,
+      "duration_ms": 31.0,
       "message": "GET http://127.0.0.1:8310/api/lendings/overdue -> HTTP 401 (expected 401)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/overdue",
@@ -374,7 +374,7 @@
       "name": "books_get_by_isbn_query",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 31.0,
       "message": "GET /api/books/9789720706386 -> HTTP 200",
       "details": {
         "url": "http://127.0.0.1:8300/api/books/9789720706386",
@@ -385,7 +385,7 @@
       "name": "books_command_route_probe",
       "service": "lms-books",
       "passed": true,
-      "duration_ms": 15.0,
+      "duration_ms": 47.0,
       "message": "GET http://127.0.0.1:8300/api/genres/consolidations/00000000-0000-0000-0000-000000000000 -> HTTP 404 (expected 404) (books-command/Postgres reachable without mutating state)",
       "details": {
         "url": "http://127.0.0.1:8300/api/genres/consolidations/00000000-0000-0000-0000-000000000000",
@@ -397,7 +397,7 @@
       "name": "readers_list_librarian",
       "service": "lms-readers",
       "passed": true,
-      "duration_ms": 32.0,
+      "duration_ms": 63.0,
       "message": "GET /api/readers -> HTTP 200 (10 readers)",
       "details": {
         "url": "http://127.0.0.1:8300/api/readers",
@@ -409,7 +409,7 @@
       "name": "lendings_search_librarian@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 15.0,
+      "duration_ms": 47.0,
       "message": "POST /api/lendings/search -> HTTP 200 (1 items; empty is valid)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/search",
@@ -420,7 +420,7 @@
       "name": "lendings_loss_route_probe@gateway",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 31.0,
+      "duration_ms": 46.0,
       "message": "GET http://127.0.0.1:8300/api/lendings/losses/00000000-0000-0000-0000-000000000000 -> HTTP 404 (expected 404) (RF3 Saga table reachable without mutating state)",
       "details": {
         "url": "http://127.0.0.1:8300/api/lendings/losses/00000000-0000-0000-0000-000000000000",
@@ -432,7 +432,7 @@
       "name": "lendings_search_librarian#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 47.0,
       "message": "POST /api/lendings/search -> HTTP 200 (1 items; empty is valid)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/search",
@@ -443,7 +443,7 @@
       "name": "lendings_loss_route_probe#1",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 16.0,
+      "duration_ms": 32.0,
       "message": "GET http://127.0.0.1:8309/api/lendings/losses/00000000-0000-0000-0000-000000000000 -> HTTP 404 (expected 404) (RF3 Saga table reachable without mutating state)",
       "details": {
         "url": "http://127.0.0.1:8309/api/lendings/losses/00000000-0000-0000-0000-000000000000",
@@ -455,7 +455,7 @@
       "name": "lendings_search_librarian#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 47.0,
+      "duration_ms": 46.0,
       "message": "POST /api/lendings/search -> HTTP 200 (1 items; empty is valid)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/search",
@@ -466,7 +466,7 @@
       "name": "lendings_loss_route_probe#2",
       "service": "lms-lendings",
       "passed": true,
-      "duration_ms": 15.0,
+      "duration_ms": 16.0,
       "message": "GET http://127.0.0.1:8310/api/lendings/losses/00000000-0000-0000-0000-000000000000 -> HTTP 404 (expected 404) (RF3 Saga table reachable without mutating state)",
       "details": {
         "url": "http://127.0.0.1:8310/api/lendings/losses/00000000-0000-0000-0000-000000000000",
